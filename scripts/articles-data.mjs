@@ -124,7 +124,7 @@ export const ARTICLES = [
       },
       {
         type: "p",
-        text: "Deciding between software and a person? [AI receptionist vs hiring a receptionist](/articles/ai-receptionist-vs-hiring-a-receptionist) does that math, [AI receptionist vs virtual receptionist](/articles/ai-receptionist-vs-virtual-receptionist) covers the human remote option, and the [buyer's checklist](/articles/best-ai-receptionist-for-small-business) lists the tests to run before you choose, plus the [Smith.ai comparison](/articles/aihiddenleads-vs-smith-ai) and the [Rosie comparison](/articles/aihiddenleads-vs-rosie).",
+        text: "Deciding between software and a person? [AI receptionist vs hiring a receptionist](/articles/ai-receptionist-vs-hiring-a-receptionist) does that math, [AI receptionist vs virtual receptionist](/articles/ai-receptionist-vs-virtual-receptionist) covers the human remote option, and the [buyer's checklist](/articles/best-ai-receptionist-for-small-business) lists the tests to run before you choose, plus the [Smith.ai comparison](/articles/aihiddenleads-vs-smith-ai), the [Rosie comparison](/articles/aihiddenleads-vs-rosie), and the [Goodcall comparison](/articles/aihiddenleads-vs-goodcall).",
       },
     ],
     faq: [
@@ -245,7 +245,7 @@ ARTICLES.push(
       },
       {
         type: "p",
-        text: "Two comparisons owners ask about next: [AI receptionist vs hiring a receptionist](/articles/ai-receptionist-vs-hiring-a-receptionist), if the alternative is an employee, and [AI receptionist vs virtual receptionist](/articles/ai-receptionist-vs-virtual-receptionist), if it is a remote human service. Comparing AI providers themselves? The [buyer's checklist](/articles/best-ai-receptionist-for-small-business) lists what to test, and two comparisons work through specific pairings: [AiHiddenLeads vs Smith.ai](/articles/aihiddenleads-vs-smith-ai) and [AiHiddenLeads vs Rosie](/articles/aihiddenleads-vs-rosie).",
+        text: "Two comparisons owners ask about next: [AI receptionist vs hiring a receptionist](/articles/ai-receptionist-vs-hiring-a-receptionist), if the alternative is an employee, and [AI receptionist vs virtual receptionist](/articles/ai-receptionist-vs-virtual-receptionist), if it is a remote human service. Comparing AI providers themselves? The [buyer's checklist](/articles/best-ai-receptionist-for-small-business) lists what to test, and three comparisons work through specific pairings: [AiHiddenLeads vs Smith.ai](/articles/aihiddenleads-vs-smith-ai), [AiHiddenLeads vs Rosie](/articles/aihiddenleads-vs-rosie), and [AiHiddenLeads vs Goodcall](/articles/aihiddenleads-vs-goodcall).",
       },
     ],
     faq: [
@@ -353,7 +353,7 @@ ARTICLES.push(
       },
       {
         type: "p",
-        text: "Comparing the alternatives first? [AI receptionist vs hiring a receptionist](/articles/ai-receptionist-vs-hiring-a-receptionist) does the employee math, [AI receptionist vs virtual receptionist](/articles/ai-receptionist-vs-virtual-receptionist) covers remote human services, and the [buyer's checklist](/articles/best-ai-receptionist-for-small-business) lists the tests any provider — us included — should pass. Two pairings worked through in full: [AiHiddenLeads vs Smith.ai](/articles/aihiddenleads-vs-smith-ai) and [AiHiddenLeads vs Rosie](/articles/aihiddenleads-vs-rosie).",
+        text: "Comparing the alternatives first? [AI receptionist vs hiring a receptionist](/articles/ai-receptionist-vs-hiring-a-receptionist) does the employee math, [AI receptionist vs virtual receptionist](/articles/ai-receptionist-vs-virtual-receptionist) covers remote human services, and the [buyer's checklist](/articles/best-ai-receptionist-for-small-business) lists the tests any provider — us included — should pass. Three pairings worked through in full: [AiHiddenLeads vs Smith.ai](/articles/aihiddenleads-vs-smith-ai), [AiHiddenLeads vs Rosie](/articles/aihiddenleads-vs-rosie), and [AiHiddenLeads vs Goodcall](/articles/aihiddenleads-vs-goodcall).",
       },
     ],
     faq: [
@@ -472,7 +472,7 @@ ARTICLES.push(
       },
       {
         type: "p",
-        text: "Run your own math against your own call volume, then watch the AI work before you decide: the [free live demo](/demo) puts Aspen on your own website in about 2 minutes, and the [buyer's checklist](/articles/best-ai-receptionist-for-small-business) lists the tests any provider should pass. Comparing AI providers head to head? See [AiHiddenLeads vs Smith.ai](/articles/aihiddenleads-vs-smith-ai) and [AiHiddenLeads vs Rosie](/articles/aihiddenleads-vs-rosie).",
+        text: "Run your own math against your own call volume, then watch the AI work before you decide: the [free live demo](/demo) puts Aspen on your own website in about 2 minutes, and the [buyer's checklist](/articles/best-ai-receptionist-for-small-business) lists the tests any provider should pass. Comparing AI providers head to head? See [AiHiddenLeads vs Smith.ai](/articles/aihiddenleads-vs-smith-ai), [AiHiddenLeads vs Rosie](/articles/aihiddenleads-vs-rosie), and [AiHiddenLeads vs Goodcall](/articles/aihiddenleads-vs-goodcall).",
       },
     ],
     faq: [
@@ -576,7 +576,7 @@ ARTICLES.push(
       },
       {
         type: "p",
-        text: "Comparing the employee option instead? [AI receptionist vs hiring a receptionist](/articles/ai-receptionist-vs-hiring-a-receptionist) does that math. Comparing AI providers against each other? The [buyer's checklist](/articles/best-ai-receptionist-for-small-business) lists the tests to run, and the [2026 price guide](/articles/ai-receptionist-cost) compares published plans. Or skip the reading: the [free live demo](/demo) puts Aspen on your own website in about 2 minutes. Two provider pairings, worked through honestly: [AiHiddenLeads vs Smith.ai](/articles/aihiddenleads-vs-smith-ai) and [AiHiddenLeads vs Rosie](/articles/aihiddenleads-vs-rosie).",
+        text: "Comparing the employee option instead? [AI receptionist vs hiring a receptionist](/articles/ai-receptionist-vs-hiring-a-receptionist) does that math. Comparing AI providers against each other? The [buyer's checklist](/articles/best-ai-receptionist-for-small-business) lists the tests to run, and the [2026 price guide](/articles/ai-receptionist-cost) compares published plans. Or skip the reading: the [free live demo](/demo) puts Aspen on your own website in about 2 minutes. Three provider pairings, worked through honestly: [AiHiddenLeads vs Smith.ai](/articles/aihiddenleads-vs-smith-ai), [AiHiddenLeads vs Rosie](/articles/aihiddenleads-vs-rosie), and [AiHiddenLeads vs Goodcall](/articles/aihiddenleads-vs-goodcall).",
       },
     ],
     faq: [
@@ -672,7 +672,7 @@ ARTICLES.push(
       },
       {
         type: "p",
-        text: "Start with test eight: the [free live demo](/demo) puts Aspen on your own website — your pages, your services — in about 2 minutes, nothing installed. Then run the other seven tests on her, and on anyone else you're considering, and buy whoever passes. New to the category itself? The [comparison with a traditional answering service](/articles/ai-receptionist-vs-answering-service) explains what an AI receptionist replaces — and what it doesn't. For two head-to-head pairings, see [AiHiddenLeads vs Smith.ai](/articles/aihiddenleads-vs-smith-ai) and [AiHiddenLeads vs Rosie](/articles/aihiddenleads-vs-rosie).",
+        text: "Start with test eight: the [free live demo](/demo) puts Aspen on your own website — your pages, your services — in about 2 minutes, nothing installed. Then run the other seven tests on her, and on anyone else you're considering, and buy whoever passes. New to the category itself? The [comparison with a traditional answering service](/articles/ai-receptionist-vs-answering-service) explains what an AI receptionist replaces — and what it doesn't. For three head-to-head pairings, see [AiHiddenLeads vs Smith.ai](/articles/aihiddenleads-vs-smith-ai), [AiHiddenLeads vs Rosie](/articles/aihiddenleads-vs-rosie), and [AiHiddenLeads vs Goodcall](/articles/aihiddenleads-vs-goodcall).",
       },
     ],
     faq: [
@@ -795,7 +795,7 @@ ARTICLES.push(
       },
       {
         type: "p",
-        text: "Still deciding between models rather than brands? Our [AI receptionist vs virtual receptionist](/articles/ai-receptionist-vs-virtual-receptionist) and [AI receptionist vs answering service](/articles/ai-receptionist-vs-answering-service) guides lay out the categories without a sales pitch, and the [buyer's checklist](/articles/best-ai-receptionist-for-small-business) lists the tests to run on any provider, us included. Comparing a phone-only AI instead? See [AiHiddenLeads vs Rosie](/articles/aihiddenleads-vs-rosie).",
+        text: "Still deciding between models rather than brands? Our [AI receptionist vs virtual receptionist](/articles/ai-receptionist-vs-virtual-receptionist) and [AI receptionist vs answering service](/articles/ai-receptionist-vs-answering-service) guides lay out the categories without a sales pitch, and the [buyer's checklist](/articles/best-ai-receptionist-for-small-business) lists the tests to run on any provider, us included. Comparing a phone-only AI instead? See [AiHiddenLeads vs Rosie](/articles/aihiddenleads-vs-rosie) and [AiHiddenLeads vs Goodcall](/articles/aihiddenleads-vs-goodcall).",
       },
       {
         type: "p",
@@ -923,7 +923,7 @@ ARTICLES.push(
       },
       {
         type: "p",
-        text: "Still deciding between models rather than brands? Our [AI receptionist vs virtual receptionist](/articles/ai-receptionist-vs-virtual-receptionist), [AI receptionist vs answering service](/articles/ai-receptionist-vs-answering-service), and [AI receptionist vs hiring a receptionist](/articles/ai-receptionist-vs-hiring-a-receptionist) guides lay out the categories without a sales pitch, and [AiHiddenLeads vs Smith.ai](/articles/aihiddenleads-vs-smith-ai) works through the other provider pairing.",
+        text: "Still deciding between models rather than brands? Our [AI receptionist vs virtual receptionist](/articles/ai-receptionist-vs-virtual-receptionist), [AI receptionist vs answering service](/articles/ai-receptionist-vs-answering-service), and [AI receptionist vs hiring a receptionist](/articles/ai-receptionist-vs-hiring-a-receptionist) guides lay out the categories without a sales pitch, and [AiHiddenLeads vs Smith.ai](/articles/aihiddenleads-vs-smith-ai) and [AiHiddenLeads vs Goodcall](/articles/aihiddenleads-vs-goodcall) work through the other provider pairings.",
       },
       {
         type: "p",
@@ -946,6 +946,110 @@ ARTICLES.push(
       {
         q: "Can I try AiHiddenLeads before paying?",
         a: "Yes. The demo at aihiddenleads.com/demo shows her working on your own website, free. You can also call 1-877-862-4949. And for new customers this month, setup is waived and the video avatar is free for the first month.",
+      },
+    ],
+  },
+);
+
+// Batch 5 (2026-11-29): article 9 of the 24-article program — the
+// Goodcall comparison, third of the three honest comparison pages
+// queued in ~/workspace/seo/article-queue/. Same discipline: Goodcall's
+// published tiers ($79/100 unique customers, $129/500, $299/2,000;
+// minutes never metered) verified against goodcall.com/pricing, their
+// per-customer model's genuine strengths conceded, the site's verified
+// plan facts, and the two approved statistics.
+ARTICLES.push(
+  {
+    slug: "aihiddenleads-vs-goodcall",
+    path: "/articles/aihiddenleads-vs-goodcall",
+    headline: "AiHiddenLeads vs Goodcall: Per-Customer Pricing vs Flat Minutes",
+    seoTitle: "AiHiddenLeads vs Goodcall: Per-Customer Pricing vs Flat Minutes | AI Hidden Leads",
+    description:
+      "AiHiddenLeads vs Goodcall compared honestly: per-customer pricing vs flat minutes, phone AI vs phone plus video avatar, and which model fits you.",
+    excerpt:
+      "Goodcall bills per customer helped and never meters minutes; AiHiddenLeads bills flat minutes and adds a live video avatar for your website. The honest comparison, including where Goodcall's model wins.",
+    image: "/articles/aihiddenleads-vs-goodcall.webp",
+    imageAlt: "A scene split by a seam of light: a crowd of callers around a lone desk telephone in cool shadow on one side, a smiling video-avatar receptionist on a laptop in warm sunlight on the other",
+    targetKeyword: "aihiddenleads vs goodcall",
+    datePublished: "2026-11-29",
+    dateModified: "2026-11-29",
+    body: [
+      {
+        type: "lead",
+        text: "Goodcall is an AI phone agent built for small, busy businesses — it answers calls, takes messages, and handles routine requests, and it prices in an unusual way: per customer, meaning per unique caller helped, rather than per minute. AiHiddenLeads prices the conventional way — flat monthly minutes — and adds a second front door: the same AI that answers your phone also appears on your website as a live video avatar your visitors can see and talk to. Goodcall is a phone product; AiHiddenLeads is a phone and website product. Both are legitimate answers to the same problem, and this page compares the pricing models, the coverage, and the fit — including where Goodcall's model is genuinely smarter for some businesses.",
+      },
+      { type: "h2", text: "What is the real difference between AiHiddenLeads and Goodcall?" },
+      {
+        type: "p",
+        text: "Goodcall answers people who dial your number, and it never meters minutes: a thirty-second call and a nine-minute booking cost the same, because the meter runs on distinct customers, not talk time. AiHiddenLeads answers the phone the same way — and then covers the visitor who never dials at all. She appears on your website as a [live video avatar](/articles/ai-receptionist-with-video-avatar), answers out loud from your real services, prices, and service area, qualifies the job, books the appointment, and captures the contact details — the same work she does on the phone, because she is the same AI, trained once on your business.",
+      },
+      { type: "h2", text: "How does the pricing actually compare?" },
+      {
+        type: "p",
+        text: "Goodcall's published plans are Starter at $79/mo including 100 unique customers a month, Growth at $129/mo including 500, and Scale at $299/mo including 2,000 — one phone number counts once a month no matter how many times it calls, and extra customers bill at each plan's own per-customer rate (check their site for current tiers; this category reprices often). AiHiddenLeads is a flat monthly price:",
+      },
+      {
+        type: "list",
+        items: [
+          "Premium: $99/mo with 400 minutes included — about 25 cents a minute.",
+          "Professional: $199/mo with 1,200 minutes, for heavier volume.",
+          "Video avatar add-on: $79/mo — and for new customers this month, the avatar is free for the first month and the setup fee is waived, so you can start for $99 out of pocket.",
+        ],
+      },
+      {
+        type: "p",
+        text: "Neither model is cheaper in the abstract — it depends on your call pattern. Lots of long calls from a loyal base of repeat customers? Per-customer pricing never punishes talk time, and repeat calls in the same month add nothing. Lots of short calls from many different people? Your customer count climbs fast, while flat minutes stay predictable. The only honest method is to pull last month's phone bill, count calls, minutes, and distinct callers, and run both models against your real numbers — any comparison page that skips that step, this one included, is guessing. Our broader breakdown: [How Much Does an AI Receptionist Cost?](/articles/ai-receptionist-cost)",
+      },
+      { type: "h2", text: "What happens to the customer who finds you on Google instead of calling?" },
+      {
+        type: "p",
+        text: "Here is the structural difference no pricing table shows. Goodcall answers people who dial your number; it does not stand on your website. The visitor who lands on your site at 9 p.m., wants to know whether you serve their area and what a job costs, gets your contact form — and 78% of customers have abandoned a business after just one unanswered attempt to reach it. A form that replies tomorrow is, to that visitor, an unanswered attempt. AiHiddenLeads greets that visitor with a face, answers on the spot, and books the work while your competitors' sites are still showing a phone number.",
+      },
+      { type: "h2", text: "How do they compare on the phone itself?" },
+      {
+        type: "p",
+        text: "Both answer 24/7. Both are configured on your business rather than reading a generic script. And both exist because of the number that built this whole category: 85% of callers who hit voicemail never call back. If your callers currently reach a machine, either service is a major upgrade — we would rather you choose Goodcall than choose nothing. Where they differ:",
+      },
+      {
+        type: "list",
+        items: [
+          "Pricing risk — Goodcall's bill moves with your customer count; AiHiddenLeads' bill is fixed by the plan you pick. Seasonal businesses should model their busiest month, not their average one, on both.",
+          "Website coverage — only AiHiddenLeads answers the website visitor, with a visible spokesperson. If your site is a brochure that ends in a phone number, Goodcall may be all you need. If your site is where customers decide, the avatar is the difference.",
+          "Trying before buying — we put her live on your own website in the demo, free, so you judge her on your own services and prices, the only test that actually predicts anything.",
+        ],
+      },
+      { type: "stats" },
+      { type: "h2", text: "What should you check before choosing either one?" },
+      {
+        type: "p",
+        text: "Pull one month of phone records and count three numbers: total calls, total minutes, and distinct callers. Those three figures tell you exactly what each pricing model would have cost you — no guessing, no sales math. Then check your website analytics for evening and weekend visits; if that traffic is real, weigh the website half of the comparison as heavily as the phone half. If you are still comparing models rather than brands, our [AI receptionist vs hiring a receptionist](/articles/ai-receptionist-vs-hiring-a-receptionist) page runs the math against a human hire, and the [buyer's checklist](/articles/best-ai-receptionist-for-small-business) lists the questions every vendor should have to answer.",
+      },
+      { type: "h2", text: "So which should you choose?" },
+      {
+        type: "p",
+        text: "Choose Goodcall if your business is phone-first, your callers are mostly distinct customers with long conversations, and per-customer pricing models out cheaper on your real call log. Choose AiHiddenLeads if you want a predictable flat bill, your website sends you customers who never dial, and you want one AI covering both front doors — phone and site — with a face your visitors can see.",
+      },
+      {
+        type: "p",
+        text: "Still deciding between models rather than brands? Our [AI receptionist vs virtual receptionist](/articles/ai-receptionist-vs-virtual-receptionist) and [AI receptionist vs answering service](/articles/ai-receptionist-vs-answering-service) guides lay out the categories without a sales pitch. Comparing other providers head to head? See [AiHiddenLeads vs Smith.ai](/articles/aihiddenleads-vs-smith-ai) and [AiHiddenLeads vs Rosie](/articles/aihiddenleads-vs-rosie). Either way, test before you commit: ours is free, on your own website — try the [free live demo](/demo) or call 1-877-862-4949 and hear her answer.",
+      },
+    ],
+    faq: [
+      {
+        q: "Which is cheaper, AiHiddenLeads or Goodcall?",
+        a: "It depends on your call pattern. Goodcall charges $79 to $299 a month priced per unique customer helped, with minutes never metered; AiHiddenLeads charges a flat $99/mo with 400 minutes included (Premium) or $199/mo on Professional. Businesses with long calls from few customers often model cheaper on per-customer pricing; businesses with many short calls usually model cheaper on flat minutes. Run your last phone bill against both.",
+      },
+      {
+        q: "Does Goodcall put anything on my website?",
+        a: "Goodcall is a phone answering product. AiHiddenLeads is the one that also appears on your website as a live video avatar — a spokesperson visitors can see, talk to, and book with, trained on the same knowledge as the phone AI.",
+      },
+      {
+        q: "What does per-customer pricing mean in practice?",
+        a: "You pay based on how many distinct customers the AI assists in a month, rather than the minutes those conversations take. Goodcall counts one phone number once a month, so the same person calling five times counts once, and spam and wrong numbers do not count. It rewards businesses whose customers have long, complex calls — but your bill rises as your customer count grows, so model your busiest month.",
+      },
+      {
+        q: "Can I try AiHiddenLeads free?",
+        a: "Yes. The demo at aihiddenleads.com/demo shows her working on your own website at no charge, and you can call 1-877-862-4949 to talk to her by phone. New customers this month also get the setup fee waived and the video avatar free for the first month.",
       },
     ],
   },
