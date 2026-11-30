@@ -42,7 +42,7 @@ export const ARTICLES = [
     body: [
       {
         type: "lead",
-        text: "An AI receptionist typically costs $49–$299 per month for a small business, priced by the minutes or callers included. At AI Hidden Leads, Premium is $99/mo with 400 voice minutes included; Professional is $199/mo with 1,200 minutes. For scale: a full-time human receptionist commonly costs several thousand dollars a month in salary alone, and an answering service usually charges a base fee plus a per-minute or per-call meter. Here is the full breakdown, with real published prices.",
+        text: "An AI receptionist typically costs $49–$299 per month for a small business, priced by the minutes or callers included. At AI Hidden Leads, Premium is $99/mo with 400 voice minutes included; Professional is $199/mo with 1,200 minutes. For scale: a full-time human receptionist commonly costs several thousand dollars a month in salary alone, and an answering service usually charges a base fee plus a per-minute or per-call meter. Here is the breakdown, with published prices.",
       },
       { type: "h2", text: "The three ways to pay for answered calls" },
       {
@@ -52,7 +52,7 @@ export const ARTICLES = [
       { type: "h2", text: "What a human receptionist costs" },
       {
         type: "p",
-        text: "A full-time in-house receptionist commonly runs about $2,800–$3,800 a month in salary alone, depending on your market — before payroll taxes, benefits, equipment, and covering sick days and vacations. What you get is a real person at a desk during business hours: greeting walk-ins, handling office work, answering one call at a time. Calls that arrive at 7 PM, on weekends, or while that person is already on the phone still go to voicemail — and 85% of callers who hit voicemail never call back.",
+        text: "A full-time in-house receptionist commonly runs about $2,800–$3,800 a month in salary alone — before payroll taxes, benefits, equipment, and covering sick days and vacations. What you get is a real person at a desk during business hours: greeting walk-ins, handling office work, answering one call at a time. Calls that arrive at 7 PM, on weekends, or while that person is already on the phone still go to voicemail — and 85% of callers who hit voicemail never call back.",
       },
       {
         type: "p",
@@ -87,7 +87,7 @@ export const ARTICLES = [
       },
       {
         type: "p",
-        text: "Prices change; check each provider's own site before you buy. The shape matters as much as the number: per-minute plans punish a busy month, per-customer pricing is hard to compare until you know your caller count, and included minutes only help if the plan also does the work you need — booking and answering real questions.",
+        text: "The shape matters as much as the number: per-minute plans punish a busy month, per-customer pricing is hard to compare until you know your caller count, and included minutes only help if the plan also does the work you need — booking and answering real questions.",
       },
       { type: "stats" },
       { type: "h2", text: "Do the per-minute math before you compare stickers" },
@@ -120,11 +120,15 @@ export const ARTICLES = [
       },
       {
         type: "p",
-        text: "The fastest way to price it for your own business is to watch it work: the [free live demo](/demo) puts Aspen on your own website in about 2 minutes and installs nothing. The [plans page](/plans) shows exactly what is in each tier, and [AI receptionist vs answering service](/articles/ai-receptionist-vs-answering-service) covers how the two differ beyond price.",
+        text: "The fastest way to price it is to watch it work: the [free live demo](/demo) puts Aspen on your own website in about 2 minutes. The [plans page](/plans) shows exactly what is in each tier, and [AI receptionist vs answering service](/articles/ai-receptionist-vs-answering-service) covers how the two differ beyond price.",
       },
       {
         type: "p",
         text: "Deciding between software and a person? [AI receptionist vs hiring a receptionist](/articles/ai-receptionist-vs-hiring-a-receptionist) does that math, [AI receptionist vs virtual receptionist](/articles/ai-receptionist-vs-virtual-receptionist) covers the human remote option, and the [buyer's checklist](/articles/best-ai-receptionist-for-small-business) lists the tests to run before you choose, plus the [Smith.ai comparison](/articles/aihiddenleads-vs-smith-ai), the [Rosie comparison](/articles/aihiddenleads-vs-rosie), and the [Goodcall comparison](/articles/aihiddenleads-vs-goodcall).",
+      },
+      {
+        type: "p",
+        text: "Before any of this, one question owners ask: [do customers actually talk to a video avatar?](/articles/do-customers-talk-to-a-video-avatar) — we answer it head-on.",
       },
     ],
     faq: [
@@ -247,6 +251,10 @@ ARTICLES.push(
         type: "p",
         text: "Two comparisons owners ask about next: [AI receptionist vs hiring a receptionist](/articles/ai-receptionist-vs-hiring-a-receptionist), if the alternative is an employee, and [AI receptionist vs virtual receptionist](/articles/ai-receptionist-vs-virtual-receptionist), if it is a remote human service. Comparing AI providers themselves? The [buyer's checklist](/articles/best-ai-receptionist-for-small-business) lists what to test, and three comparisons work through specific pairings: [AiHiddenLeads vs Smith.ai](/articles/aihiddenleads-vs-smith-ai), [AiHiddenLeads vs Rosie](/articles/aihiddenleads-vs-rosie), and [AiHiddenLeads vs Goodcall](/articles/aihiddenleads-vs-goodcall).",
       },
+      {
+        type: "p",
+        text: "Before any of this, one question owners ask: [do customers actually talk to a video avatar?](/articles/do-customers-talk-to-a-video-avatar) — we answer it head-on.",
+      },
     ],
     faq: [
       {
@@ -354,6 +362,10 @@ ARTICLES.push(
       {
         type: "p",
         text: "Comparing the alternatives first? [AI receptionist vs hiring a receptionist](/articles/ai-receptionist-vs-hiring-a-receptionist) does the employee math, [AI receptionist vs virtual receptionist](/articles/ai-receptionist-vs-virtual-receptionist) covers remote human services, and the [buyer's checklist](/articles/best-ai-receptionist-for-small-business) lists the tests any provider — us included — should pass. Three pairings worked through in full: [AiHiddenLeads vs Smith.ai](/articles/aihiddenleads-vs-smith-ai), [AiHiddenLeads vs Rosie](/articles/aihiddenleads-vs-rosie), and [AiHiddenLeads vs Goodcall](/articles/aihiddenleads-vs-goodcall).",
+      },
+      {
+        type: "p",
+        text: "Before any of this, one question owners ask: [do customers actually talk to a video avatar?](/articles/do-customers-talk-to-a-video-avatar) — we answer it head-on.",
       },
     ],
     faq: [
@@ -474,6 +486,10 @@ ARTICLES.push(
         type: "p",
         text: "Run your own math against your own call volume, then watch the AI work before you decide: the [free live demo](/demo) puts Aspen on your own website in about 2 minutes, and the [buyer's checklist](/articles/best-ai-receptionist-for-small-business) lists the tests any provider should pass. Comparing AI providers head to head? See [AiHiddenLeads vs Smith.ai](/articles/aihiddenleads-vs-smith-ai), [AiHiddenLeads vs Rosie](/articles/aihiddenleads-vs-rosie), and [AiHiddenLeads vs Goodcall](/articles/aihiddenleads-vs-goodcall).",
       },
+      {
+        type: "p",
+        text: "Before any of this, one question owners ask: [do customers actually talk to a video avatar?](/articles/do-customers-talk-to-a-video-avatar) — we answer it head-on.",
+      },
     ],
     faq: [
       {
@@ -578,6 +594,10 @@ ARTICLES.push(
         type: "p",
         text: "Comparing the employee option instead? [AI receptionist vs hiring a receptionist](/articles/ai-receptionist-vs-hiring-a-receptionist) does that math. Comparing AI providers against each other? The [buyer's checklist](/articles/best-ai-receptionist-for-small-business) lists the tests to run, and the [2026 price guide](/articles/ai-receptionist-cost) compares published plans. Or skip the reading: the [free live demo](/demo) puts Aspen on your own website in about 2 minutes. Three provider pairings, worked through honestly: [AiHiddenLeads vs Smith.ai](/articles/aihiddenleads-vs-smith-ai), [AiHiddenLeads vs Rosie](/articles/aihiddenleads-vs-rosie), and [AiHiddenLeads vs Goodcall](/articles/aihiddenleads-vs-goodcall).",
       },
+      {
+        type: "p",
+        text: "Before any of this, one question owners ask: [do customers actually talk to a video avatar?](/articles/do-customers-talk-to-a-video-avatar) — we answer it head-on.",
+      },
     ],
     faq: [
       {
@@ -673,6 +693,10 @@ ARTICLES.push(
       {
         type: "p",
         text: "Start with test eight: the [free live demo](/demo) puts Aspen on your own website — your pages, your services — in about 2 minutes, nothing installed. Then run the other seven tests on her, and on anyone else you're considering, and buy whoever passes. New to the category itself? The [comparison with a traditional answering service](/articles/ai-receptionist-vs-answering-service) explains what an AI receptionist replaces — and what it doesn't. For three head-to-head pairings, see [AiHiddenLeads vs Smith.ai](/articles/aihiddenleads-vs-smith-ai), [AiHiddenLeads vs Rosie](/articles/aihiddenleads-vs-rosie), and [AiHiddenLeads vs Goodcall](/articles/aihiddenleads-vs-goodcall).",
+      },
+      {
+        type: "p",
+        text: "Before any of this, one question owners ask: [do customers actually talk to a video avatar?](/articles/do-customers-talk-to-a-video-avatar) — we answer it head-on.",
       },
     ],
     faq: [
@@ -800,6 +824,10 @@ ARTICLES.push(
       {
         type: "p",
         text: "And the simplest test of all: you can see and talk to our receptionist on your own website, free, before you pay anything — try the [free live demo](/demo) or call 1-877-862-4949.",
+      },
+      {
+        type: "p",
+        text: "Before any of this, one question owners ask: [do customers actually talk to a video avatar?](/articles/do-customers-talk-to-a-video-avatar) — we answer it head-on.",
       },
     ],
     faq: [
@@ -929,6 +957,10 @@ ARTICLES.push(
         type: "p",
         text: "Test ours free, on your own website, before you decide: [aihiddenleads.com/demo](/demo) — or call 1-877-862-4949 and talk to her yourself.",
       },
+      {
+        type: "p",
+        text: "Before any of this, one question owners ask: [do customers actually talk to a video avatar?](/articles/do-customers-talk-to-a-video-avatar) — we answer it head-on.",
+      },
     ],
     faq: [
       {
@@ -1033,6 +1065,10 @@ ARTICLES.push(
         type: "p",
         text: "Still deciding between models rather than brands? Our [AI receptionist vs virtual receptionist](/articles/ai-receptionist-vs-virtual-receptionist) and [AI receptionist vs answering service](/articles/ai-receptionist-vs-answering-service) guides lay out the categories without a sales pitch. Comparing other providers head to head? See [AiHiddenLeads vs Smith.ai](/articles/aihiddenleads-vs-smith-ai) and [AiHiddenLeads vs Rosie](/articles/aihiddenleads-vs-rosie). Either way, test before you commit: ours is free, on your own website — try the [free live demo](/demo) or call 1-877-862-4949 and hear her answer.",
       },
+      {
+        type: "p",
+        text: "Before any of this, one question owners ask: [do customers actually talk to a video avatar?](/articles/do-customers-talk-to-a-video-avatar) — we answer it head-on.",
+      },
     ],
     faq: [
       {
@@ -1050,6 +1086,133 @@ ARTICLES.push(
       {
         q: "Can I try AiHiddenLeads free?",
         a: "Yes. The demo at aihiddenleads.com/demo shows her working on your own website at no charge, and you can call 1-877-862-4949 to talk to her by phone. New customers this month also get the setup fee waived and the video avatar free for the first month.",
+      },
+    ],
+  },
+);
+
+
+// Batch 6 (2026-11-30): article 10 of the 24-article program — the
+// visitor-behavior question from the program report ("Do Customers
+// Actually Talk to a Video Avatar?"). Same discipline: Q&A-led H2
+// questions, the site's verified plan facts, the two approved
+// statistics, a 4-question FAQ, and links to every live guide + demo.
+ARTICLES.push(
+  {
+    slug: "do-customers-talk-to-a-video-avatar",
+    path: "/articles/do-customers-talk-to-a-video-avatar",
+    headline: "Do Customers Actually Talk to a Video Avatar?",
+    seoTitle: "Do Customers Actually Talk to a Video Avatar? | AI Hidden Leads",
+    description:
+      "Do customers actually talk to a video avatar? Yes — when she answers real questions and books on the spot. What visitors ask, and what makes them stop.",
+    excerpt:
+      "The honest answer is yes — with conditions. Visitors talk when the avatar answers real questions, books on the spot, and hands off gracefully when a human is needed. Here is what they ask, and what makes them stop.",
+    image: "/articles/do-customers-talk-to-a-video-avatar.webp",
+    imageAlt: "A small business owner talking face to face with a smiling video-avatar receptionist on a laptop, while a visitor listens nearby",
+    targetKeyword: "do customers talk to a video avatar",
+    datePublished: "2026-11-30",
+    dateModified: "2026-11-30",
+    body: [
+      {
+        type: "lead",
+        text: "Yes — and the honest version of that answer matters more than the short one. Customers talk to a video avatar when the conversation is useful: when she greets them in the first seconds, answers a real question about your services or prices, and can book the appointment on the spot. They stop talking, quickly, when she is a decoration, a recorded pitch, or a maze that ends at 'please call us.' This page is about the difference, drawn from how visitors actually use Aspen, the [live video avatar](/articles/ai-receptionist-with-video-avatar) on our customers' websites.",
+      },
+      { type: "h2", text: "Do customers actually talk to a video avatar?" },
+      {
+        type: "p",
+        text: "They do, for the same reason they talk to a person behind a counter: somebody greeted them and offered help with the thing they came for. Most website visitors arrive with one question — do you serve my area, what does this cost, can I get in this week — and most websites make them hunt for the answer through pages, menus and a contact form. A face that says hello and asks what they need turns that hunt into a conversation. The visitors who were never going to fill out a form are exactly the ones who talk: asking out loud is easier than typing into a box and waiting a day for a reply.",
+      },
+      { type: "h2", text: "What do visitors actually ask her?" },
+      {
+        type: "p",
+        text: "The questions are unglamorous, and that is the point. They are the questions your phone rings with all day:",
+      },
+      {
+        type: "list",
+        items: [
+          "How much does this cost — and what does that price actually include?",
+          "Do you serve my neighborhood, and how soon could you come out?",
+          "Are you open on Saturday? Can I get an appointment this week?",
+          "What is the difference between your two options — which one fits me?",
+          "Can I talk to a real person about my specific situation?",
+        ],
+      },
+      {
+        type: "p",
+        text: "Notice what is missing: nobody asks about the technology. Visitors do not care that she is an avatar; they care that their question got answered and their appointment got booked. She is trained on your business — your services, prices, hours and service area — so the answers are yours, not generic filler. When a question needs you, she says so and takes the visitor's details or transfers the call, instead of guessing.",
+      },
+      { type: "h2", text: "What makes visitors stop talking?" },
+      {
+        type: "p",
+        text: "Three things kill the conversation, and every owner testing an avatar should watch for them:",
+      },
+      {
+        type: "list",
+        items: [
+          "A pitch instead of an answer. If the first stretch is a sales monologue, visitors treat her like an ad and close her like one.",
+          "Answers that dodge. 'It depends, please call us' in response to a price question teaches the visitor that talking gets them nothing typing would not.",
+          "No way to finish. A conversation that cannot book, name the next step, or capture a number is a dead end with a face on it.",
+        ],
+      },
+      {
+        type: "p",
+        text: "The standard we hold Aspen to is the counter standard: greet, answer the actual question, offer the booking, and get out of the way. It is the same discipline we describe in [what an AI receptionist with a video avatar is](/articles/ai-receptionist-with-video-avatar): the face earns the first ten seconds; the answers earn the rest.",
+      },
+      { type: "stats" },
+      { type: "h2", text: "Is it a real conversation, or a video with buttons?" },
+      {
+        type: "p",
+        text: "A real one. A recorded video cannot hear a follow-up question, and a chatbot decision tree cannot handle 'actually, I meant Thursday, and do you also do the bigger job?' Aspen's conversations are live: visitors can interrupt, change direction, ask the same thing a different way, and speak or type — both run in the browser, on a phone or a computer, with nothing to install. She is presented as your AI assistant, never as a human employee, and that honesty costs nothing in practice: visitors judge the conversation by whether it helped, the same way they judge a phone call with our [AI receptionist](/articles/ai-receptionist-vs-answering-service) — who is also Aspen, answering your business line by voice.",
+      },
+      { type: "h2", text: "What about visitors who would rather call, or just read?" },
+      {
+        type: "p",
+        text: "They should get to. Talking to a face is an offer, not a toll booth: your pages, your prices and your phone number stay exactly where they were. Some visitors type in the chat instead of speaking; some read two paragraphs and call; some book in ninety seconds without a word. The avatar exists for the large middle group who would otherwise have left silently — the website version of the caller who reaches voicemail and never tries again. 85% of callers who hit voicemail never call back, and 78% of customers have abandoned a business after just one unanswered attempt to reach it; a silent website exit is the same loss, just uncounted. Covering it does not require removing any other door — Aspen also answers the phone, which is why the [cost guide](/articles/ai-receptionist-cost) prices her as one receptionist, not two products.",
+      },
+      { type: "h2", text: "How can you tell whether it will work on your website?" },
+      {
+        type: "p",
+        text: "Do not take our word for it — including this page's. Run the test your visitors will run:",
+      },
+      {
+        type: "list",
+        items: [
+          "Open your own site as a stranger and ask the three questions your customers ask most. Does she answer them from your real information, or dodge?",
+          "Try to book. A conversation that ends in a real calendar appointment is a receptionist; one that ends in 'we will be in touch' is a form wearing a face.",
+          "Ask something she should not answer, and watch whether she hands off gracefully instead of inventing an answer.",
+          "Time it. If getting an answer takes longer than finding the phone number used to, the face is decoration.",
+        ],
+      },
+      {
+        type: "p",
+        text: "Our [buyer's checklist](/articles/best-ai-receptionist-for-small-business) turns those into eight tests for any provider. The questions owners ask alongside this one: [AI receptionist vs hiring a receptionist](/articles/ai-receptionist-vs-hiring-a-receptionist) for the employee math, [AI receptionist vs virtual receptionist](/articles/ai-receptionist-vs-virtual-receptionist) for the remote-human option, and the head-to-heads — [AiHiddenLeads vs Smith.ai](/articles/aihiddenleads-vs-smith-ai), [AiHiddenLeads vs Rosie](/articles/aihiddenleads-vs-rosie), and [AiHiddenLeads vs Goodcall](/articles/aihiddenleads-vs-goodcall).",
+      },
+      { type: "h2", text: "What does it cost to find out?" },
+      {
+        type: "p",
+        text: "Less than the argument about it. AI Hidden Leads Premium is $99/mo with 400 voice minutes included, and the live video avatar is an optional add-on at $79/mo whose first month is free for new customers this month, with the standard setup fee waived — so the experiment is simple: put her on your site, watch what visitors actually ask, and keep the face only if the conversations earn it. The voice receptionist works fully without the avatar, at the same $99/mo, if you would rather start with the phones.",
+      },
+      {
+        type: "p",
+        text: "Then judge her the way your visitors will: the [free live demo](/demo) puts Aspen on a preview of your own website — your pages, your services — in about 2 minutes, nothing installed. Ask her your customers' questions out loud. That conversation, not this article, is the real answer to the title.",
+      },
+    ],
+    faq: [
+      {
+        q: "Do customers really talk to a video avatar, or do they just look at it?",
+        a: "They talk — when the conversation is useful. Visitors ask the same questions they would ask a person at a counter: prices, service area, hours, and booking. What they will not do is listen to a pitch or fight a decision tree; a useful answer in the first seconds is what turns a look into a conversation.",
+      },
+      {
+        q: "What do visitors ask a video avatar most often?",
+        a: "Prices and what they include, whether you serve their area, how soon they can get an appointment, and the difference between your options. Nobody asks about the technology. Aspen answers from your own business's information — your services, prices, hours and service area — because she is trained on your website and the details you give her.",
+      },
+      {
+        q: "Do visitors know they are talking to an AI?",
+        a: "Yes. Aspen is presented as your AI assistant, never as a human employee, and her identity is stated up front in every session. Visitors judge the conversation the way they judge any call: by whether their question got answered and their appointment got booked.",
+      },
+      {
+        q: "How much does it cost to try a video avatar on my website?",
+        a: "AI Hidden Leads Premium is $99/mo with 400 voice minutes included. The live video avatar is an optional add-on at $79/mo, free for the first month for new customers this month, and the standard setup fee is waived this month. The free live demo shows her on a preview of your own website before you pay anything.",
       },
     ],
   },
