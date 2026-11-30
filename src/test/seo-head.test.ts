@@ -56,6 +56,13 @@ describe("SEO route data (scripts/seo-routes.mjs — prerender + client source o
       "/articles/ai-receptionist-vs-virtual-receptionist",
       "/articles/best-ai-receptionist-for-small-business",
       "/articles/aihiddenleads-vs-smith-ai",
+      // Batches 4–6: Rosie (2026-11-28), Goodcall (2026-11-29) and the
+      // video-avatar visitor-behavior article (2026-11-30). The Rosie and
+      // Goodcall entries were missed when those batches shipped — this
+      // list was red on main until batch 6 restored it.
+      "/articles/aihiddenleads-vs-rosie",
+      "/articles/aihiddenleads-vs-goodcall",
+      "/articles/do-customers-talk-to-a-video-avatar",
       // City landing pages (2026-11-27): Fort Lauderdale first, then
       // Dallas — generated from scripts/cities-data.mjs.
       "/ai-receptionist/fort-lauderdale",
