@@ -37,6 +37,7 @@ describe("articles foundation (Phase 1 of the SEO program, 2026-11-23)", () => {
     // comparison. Batch 4 (2026-11-28): Rosie comparison.
     // Batch 5 (2026-11-29): Goodcall comparison.
     // Batch 6 (2026-11-30): video-avatar visitor-behavior question.
+    // Batch 7 (2026-12-01): face-on-the-website explainer.
     expect(ARTICLES.map((a) => a.slug)).toEqual([
       "ai-receptionist-cost",
       "ai-receptionist-vs-answering-service",
@@ -48,6 +49,7 @@ describe("articles foundation (Phase 1 of the SEO program, 2026-11-23)", () => {
       "aihiddenleads-vs-rosie",
       "aihiddenleads-vs-goodcall",
       "do-customers-talk-to-a-video-avatar",
+      "ai-receptionist-that-shows-a-face-on-your-website",
     ]);
     for (const a of ARTICLES) {
       const words = articleWordCount(a);
