@@ -56,7 +56,7 @@ export const ARTICLES = [
       },
       {
         type: "p",
-        text: "A part-time or shared receptionist costs less but covers fewer hours, and still buys one conversation at a time. When most calls are simple — hours, prices, booking — most of that salary pays for presence, not call handling.",
+        text: "A part-time or shared receptionist costs less but covers fewer hours, and still buys one conversation at a time.",
       },
       { type: "h2", text: "What an answering service costs" },
       {
@@ -129,6 +129,10 @@ export const ARTICLES = [
       {
         type: "p",
         text: "Before any of this, one question owners ask: [do customers actually talk to a video avatar?](/articles/do-customers-talk-to-a-video-avatar) — we answer it head-on.",
+      },
+      {
+        type: "p",
+        text: "See also: an [AI receptionist that shows a face on your website](/articles/ai-receptionist-that-shows-a-face-on-your-website).",
       },
     ],
     faq: [
@@ -255,6 +259,10 @@ ARTICLES.push(
         type: "p",
         text: "Before any of this, one question owners ask: [do customers actually talk to a video avatar?](/articles/do-customers-talk-to-a-video-avatar) — we answer it head-on.",
       },
+      {
+        type: "p",
+        text: "See also: an [AI receptionist that shows a face on your website](/articles/ai-receptionist-that-shows-a-face-on-your-website).",
+      },
     ],
     faq: [
       {
@@ -366,6 +374,10 @@ ARTICLES.push(
       {
         type: "p",
         text: "Before any of this, one question owners ask: [do customers actually talk to a video avatar?](/articles/do-customers-talk-to-a-video-avatar) — we answer it head-on.",
+      },
+      {
+        type: "p",
+        text: "See also: an [AI receptionist that shows a face on your website](/articles/ai-receptionist-that-shows-a-face-on-your-website).",
       },
     ],
     faq: [
@@ -490,6 +502,10 @@ ARTICLES.push(
         type: "p",
         text: "Before any of this, one question owners ask: [do customers actually talk to a video avatar?](/articles/do-customers-talk-to-a-video-avatar) — we answer it head-on.",
       },
+      {
+        type: "p",
+        text: "See also: an [AI receptionist that shows a face on your website](/articles/ai-receptionist-that-shows-a-face-on-your-website).",
+      },
     ],
     faq: [
       {
@@ -598,6 +614,10 @@ ARTICLES.push(
         type: "p",
         text: "Before any of this, one question owners ask: [do customers actually talk to a video avatar?](/articles/do-customers-talk-to-a-video-avatar) — we answer it head-on.",
       },
+      {
+        type: "p",
+        text: "See also: an [AI receptionist that shows a face on your website](/articles/ai-receptionist-that-shows-a-face-on-your-website).",
+      },
     ],
     faq: [
       {
@@ -697,6 +717,10 @@ ARTICLES.push(
       {
         type: "p",
         text: "Before any of this, one question owners ask: [do customers actually talk to a video avatar?](/articles/do-customers-talk-to-a-video-avatar) — we answer it head-on.",
+      },
+      {
+        type: "p",
+        text: "See also: an [AI receptionist that shows a face on your website](/articles/ai-receptionist-that-shows-a-face-on-your-website).",
       },
     ],
     faq: [
@@ -828,6 +852,10 @@ ARTICLES.push(
       {
         type: "p",
         text: "Before any of this, one question owners ask: [do customers actually talk to a video avatar?](/articles/do-customers-talk-to-a-video-avatar) — we answer it head-on.",
+      },
+      {
+        type: "p",
+        text: "See also: an [AI receptionist that shows a face on your website](/articles/ai-receptionist-that-shows-a-face-on-your-website).",
       },
     ],
     faq: [
@@ -961,6 +989,10 @@ ARTICLES.push(
         type: "p",
         text: "Before any of this, one question owners ask: [do customers actually talk to a video avatar?](/articles/do-customers-talk-to-a-video-avatar) — we answer it head-on.",
       },
+      {
+        type: "p",
+        text: "See also: an [AI receptionist that shows a face on your website](/articles/ai-receptionist-that-shows-a-face-on-your-website).",
+      },
     ],
     faq: [
       {
@@ -1069,6 +1101,10 @@ ARTICLES.push(
         type: "p",
         text: "Before any of this, one question owners ask: [do customers actually talk to a video avatar?](/articles/do-customers-talk-to-a-video-avatar) — we answer it head-on.",
       },
+      {
+        type: "p",
+        text: "See also: an [AI receptionist that shows a face on your website](/articles/ai-receptionist-that-shows-a-face-on-your-website).",
+      },
     ],
     faq: [
       {
@@ -1172,7 +1208,7 @@ ARTICLES.push(
       { type: "h2", text: "How can you tell whether it will work on your website?" },
       {
         type: "p",
-        text: "Do not take our word for it — including this page's. Run the test your visitors will run:",
+        text: "Do not take our word for it. Run the test your visitors will run:",
       },
       {
         type: "list",
@@ -1190,11 +1226,15 @@ ARTICLES.push(
       { type: "h2", text: "What does it cost to find out?" },
       {
         type: "p",
-        text: "Less than the argument about it. AI Hidden Leads Premium is $99/mo with 400 voice minutes included, and the live video avatar is an optional add-on at $79/mo whose first month is free for new customers this month, with the standard setup fee waived — so the experiment is simple: put her on your site, watch what visitors actually ask, and keep the face only if the conversations earn it. The voice receptionist works fully without the avatar, at the same $99/mo, if you would rather start with the phones.",
+        text: "Less than the argument about it. AI Hidden Leads Premium is $99/mo with 400 voice minutes included, and the live video avatar is an optional add-on at $79/mo whose first month is free for new customers this month, with the standard setup fee waived — so the experiment is simple: put her on your site and keep the face only if the conversations earn it. The voice receptionist works fully without the avatar, at the same $99/mo, if you would rather start with the phones.",
       },
       {
         type: "p",
         text: "Then judge her the way your visitors will: the [free live demo](/demo) puts Aspen on a preview of your own website — your pages, your services — in about 2 minutes, nothing installed. Ask her your customers' questions out loud. That conversation, not this article, is the real answer to the title.",
+      },
+      {
+        type: "p",
+        text: "See also: an [AI receptionist that shows a face on your website](/articles/ai-receptionist-that-shows-a-face-on-your-website).",
       },
     ],
     faq: [
@@ -1212,6 +1252,116 @@ ARTICLES.push(
       },
       {
         q: "How much does it cost to try a video avatar on my website?",
+        a: "AI Hidden Leads Premium is $99/mo with 400 voice minutes included. The live video avatar is an optional add-on at $79/mo, free for the first month for new customers this month, and the standard setup fee is waived this month. The free live demo shows her on a preview of your own website before you pay anything.",
+      },
+    ],
+  },
+);
+
+// Batch 7 (2026-12-01): article 11 of the 24-article program — the
+// face-on-the-website explainer from the program report ("AI
+// Receptionist That Shows a Face on Your Website"). Same discipline:
+// Q&A-led H2 questions, the site's verified plan facts, the two
+// approved statistics, a 4-question FAQ, and links to every live
+// guide + demo.
+ARTICLES.push(
+  {
+    slug: "ai-receptionist-that-shows-a-face-on-your-website",
+    path: "/articles/ai-receptionist-that-shows-a-face-on-your-website",
+    headline: "AI Receptionist That Shows a Face on Your Website",
+    seoTitle: "AI Receptionist That Shows a Face on Your Website | AI Hidden Leads",
+    description:
+      "An AI receptionist that shows a face on your website greets visitors out loud, answers from your own prices and hours, and books on the spot. How it works.",
+    excerpt:
+      "Most websites are silent brochures. An AI receptionist with a face greets each visitor, answers questions from your own business facts, and books the appointment in the same conversation — here is what that means in practice.",
+    image: "/articles/ai-receptionist-that-shows-a-face-on-your-website.webp",
+    imageAlt: "A smiling video-avatar receptionist on a laptop in warm sunlight, beside an unanswered ringing desk phone in cool shadow, split by a seam of light",
+    targetKeyword: "ai receptionist that shows a face on your website",
+    datePublished: "2026-12-01",
+    dateModified: "2026-12-01",
+    body: [
+      {
+        type: "lead",
+        text: "An AI receptionist that shows a face on your website is a greeter, not a graphic: a live video avatar who appears on your pages, says hello out loud, answers visitors' questions from your own services, prices and hours, and books the appointment before they leave. She is the website half of Aspen, our [AI receptionist with a video avatar](/articles/ai-receptionist-with-video-avatar) — the same assistant who answers your business phone by voice, so a customer gets one consistent receptionist on the screen and on the line.",
+      },
+      { type: "h2", text: "What is an AI receptionist that shows a face on your website?" },
+      {
+        type: "p",
+        text: "Exactly what the name says, in three parts. A face: a real, lip-synced video presence on the page, not a cartoon bubble in the corner. A receptionist: she is trained on your business — your services, your prices, your hours, your service area — and her job is the receptionist's job, greeting, answering, and booking. And live: the conversation happens in real time, in the visitor's browser, on a phone or a computer, with nothing to install. Visitors can speak or type, interrupt, and change their minds mid-sentence, the way they would with a person at a front desk.",
+      },
+      {
+        type: "p",
+        text: "She is also honest about what she is. Aspen is presented as your AI assistant, never as a human employee, and her identity is stated up front in every session. In practice visitors do not mind — they judge the conversation the way they judge any call, by whether their question got answered. We looked at that behavior head-on in [do customers actually talk to a video avatar?](/articles/do-customers-talk-to-a-video-avatar)",
+      },
+      { type: "h2", text: "Why does a face change what visitors do?" },
+      {
+        type: "p",
+        text: "Because most websites are silent. A visitor lands, scans, and — if the answer to their one question is not obvious in seconds — leaves without a trace. There is no ringing phone to notice, no voicemail to check; the lead simply never existed as far as you know. A face breaks that silence the way a person behind a counter does: somebody has greeted you, so asking becomes the natural next step. Speaking a question out loud is also easier than typing it into a contact form and waiting a day for a reply, which is why the visitors who talk are so often the ones who would never have filled out the form.",
+      },
+      {
+        type: "p",
+        text: "The phone taught businesses this lesson first. 85% of callers who hit voicemail never call back, and 78% of customers have abandoned a business after just one unanswered attempt to reach it. A website that greets nobody is the same unanswered attempt, repeated quietly all day — the face is how the website answers.",
+      },
+      { type: "stats" },
+      { type: "h2", text: "What does she actually do on the page?" },
+      {
+        type: "p",
+        text: "The receptionist's whole job, on the page where the visitor already is:",
+      },
+      {
+        type: "list",
+        items: [
+          "Greets the visitor in the first seconds and asks what they need, in the language they picked on your site.",
+          "Answers real questions — prices and what they include, service area, hours, how soon you can come out — from your own business facts, not generic filler.",
+          "Books the appointment into your calendar during the conversation, instead of ending at 'we will be in touch.'",
+          "Takes a name and number when a question needs you, or transfers to your phone, instead of guessing at an answer she should not give.",
+          "Works around the clock — nights, weekends, and the lunch hour when the phones go unanswered too.",
+        ],
+      },
+      {
+        type: "p",
+        text: "That last point is why we price her as one receptionist rather than two products: the same Aspen who greets the website answers the business line, which the [cost guide](/articles/ai-receptionist-cost) lays out in full.",
+      },
+      { type: "h2", text: "How is this different from a chatbot or a recorded video?" },
+      {
+        type: "p",
+        text: "A chatbot is a decision tree with a text box: fine for picking from menus, brittle the moment a visitor says 'actually, I meant Thursday, and do you also do the bigger job?' A recorded video cannot hear a follow-up question at all. A live avatar conversation handles both, because it is a conversation — she hears the correction, answers the new question, and keeps the booking moving. The face matters for a simpler reason too: people talk to a face the way they talk at a counter, and read a chat widget the way they read a form. If you are weighing the text-and-voice options first, [AI receptionist vs answering service](/articles/ai-receptionist-vs-answering-service) covers how the categories differ.",
+      },
+      { type: "h2", text: "What does she need to know about your business?" },
+      {
+        type: "p",
+        text: "What any good receptionist learns in the first week: what you sell, what it costs, where you go, when you are open, and how you like appointments booked. Setup trains Aspen on your website and the details you give her, connects your calendar, and sets the handoff rules — which questions she answers, which ones she takes a message on, and when she transfers to you live. She never invents an answer outside that training; a graceful handoff beats a confident guess, every time.",
+      },
+      { type: "h2", text: "Does a face replace your phone, your pages, or your people?" },
+      {
+        type: "p",
+        text: "No — it covers the gap none of them reach. Your pages stay exactly where they were for visitors who would rather read; your phone number stays for visitors who would rather call; your people keep the work that needs a person. What changes is the silent middle: visitors who were leaving without asking anything now get greeted and answered. Owners comparing the human options will find the math in [AI receptionist vs hiring a receptionist](/articles/ai-receptionist-vs-hiring-a-receptionist) and [AI receptionist vs virtual receptionist](/articles/ai-receptionist-vs-virtual-receptionist), the provider tests in our [buyer's checklist](/articles/best-ai-receptionist-for-small-business), and the head-to-heads with [Smith.ai](/articles/aihiddenleads-vs-smith-ai), [Rosie](/articles/aihiddenleads-vs-rosie), and [Goodcall](/articles/aihiddenleads-vs-goodcall) — none of which put a live face on your website.",
+      },
+      { type: "h2", text: "What does it cost, and how do you try it?" },
+      {
+        type: "p",
+        text: "AI Hidden Leads Premium is $99/mo with 400 voice minutes included, and Professional is $199/mo with 1,200 minutes for busier phones. The live video avatar — the face on your website — is an optional add-on at $79/mo whose first month is free for new customers this month, with the standard setup fee waived. The voice receptionist works fully without the avatar at the same $99/mo, so you can start with the phones and add the face when you are ready.",
+      },
+      {
+        type: "p",
+        text: "The honest way to judge it is to stand where your visitors stand: the [free live demo](/demo) puts Aspen on a preview of your own website — your pages, your services — in about 2 minutes, nothing installed. Ask her the questions your customers ask, out loud, and watch whether the conversation ends in a booking. That is what a face on your website is for.",
+      },
+    ],
+    faq: [
+      {
+        q: "What is an AI receptionist that shows a face on your website?",
+        a: "A live video avatar who greets visitors on your pages, answers their questions from your own services, prices and hours, and books appointments during the conversation. At AI Hidden Leads she is Aspen — the same AI receptionist who answers your business phone by voice, presented openly as your AI assistant.",
+      },
+      {
+        q: "Do visitors have to talk out loud to her?",
+        a: "No. Visitors can speak or type — both run live in the browser, on a phone or a computer, with nothing to install. Your pages and your phone number stay exactly where they were, so anyone who would rather read or call still can.",
+      },
+      {
+        q: "Is she a recording, or a real conversation?",
+        a: "A real conversation. A recording cannot hear a follow-up question; Aspen's sessions are live, so visitors can interrupt, correct themselves, and ask the next thing, and she answers from your business's own information — or hands off to you when a question needs a person.",
+      },
+      {
+        q: "How much does it cost to put a face on my website?",
         a: "AI Hidden Leads Premium is $99/mo with 400 voice minutes included. The live video avatar is an optional add-on at $79/mo, free for the first month for new customers this month, and the standard setup fee is waived this month. The free live demo shows her on a preview of your own website before you pay anything.",
       },
     ],
