@@ -52,7 +52,7 @@ describe("film gallery data (2026-11-20)", () => {
 describe("intro film spotlight + chapter index (Ron, 2026-11-27)", () => {
   it("the intro film is its own top-slot entry, not a catalogue film", () => {
     expect(INTRO_FILM.slug).toBe("aspen-intro");
-    expect(INTRO_FILM.youtubeId).toBe("ls4E4dKRybA");
+    expect(INTRO_FILM.youtubeId).toBe("_UzybIpO9YM");
     expect(INTRO_FILM.youtubeId).toMatch(/^[\w-]{11}$/);
     expect(INTRO_FILM.poster).toBe("/videos/testimonials/aspen-intro.jpg");
     expect(INTRO_FILM.runtime).toBe("6:44");
@@ -61,14 +61,14 @@ describe("intro film spotlight + chapter index (Ron, 2026-11-27)", () => {
     expect(FILMS.map((f) => f.youtubeId)).not.toContain(INTRO_FILM.youtubeId);
   });
 
-  it("the chapter index carries the chapters Ron named, at the V7.7 times", () => {
+  it("the chapter index carries the chapters Ron named, at the V7.8 times", () => {
     const byLabel = new Map(INTRO_CHAPTERS.map((c) => [c.label, c]));
     expect(byLabel.get("Frank's story")?.time).toBe("0:07");
-    expect(byLabel.get("Dave's story")?.time).toBe("0:57");
-    expect(byLabel.get("The 85% number")?.time).toBe("0:45");
-    expect(byLabel.get("The 78% number")?.time).toBe("2:18");
+    expect(byLabel.get("Dave's story")?.time).toBe("0:58");
+    expect(byLabel.get("The 82% number")?.time).toBe("0:45");
+    expect(byLabel.get("The 78% number")?.time).toBe("2:19");
     expect(byLabel.get("Choose your spokesperson")?.time).toBe("4:59");
-    expect(byLabel.get("Pricing")?.time).toBe("5:07");
+    expect(byLabel.get("Pricing")?.time).toBe("5:08");
     expect(byLabel.get("Meet Alex — support & onboarding")?.time).toBe("5:39");
     expect(byLabel.get("The close")?.time).toBe("5:58");
     // Display time and startSeconds must agree, in film order, and
@@ -90,7 +90,7 @@ describe("intro film spotlight + chapter index (Ron, 2026-11-27)", () => {
     expect(CHAPTER_LEAD_IN_SECONDS).toBe(2);
     expect(chapterSeekSeconds(0)).toBe(0);
     expect(chapterSeekSeconds(7)).toBe(5);
-    expect(chapterSeekSeconds(138)).toBe(136);
+    expect(chapterSeekSeconds(139)).toBe(137);
     expect(chapterSeekSeconds(358)).toBe(356);
   });
 

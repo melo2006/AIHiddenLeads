@@ -112,9 +112,10 @@ export const FILMS: Film[] = [
 
 /**
  * The intro film (2026-11-27) — Aspen's 6:44 introduction to the
- * whole service, published on the channel 2026-11-27. It holds the
- * top slot of this section; the testimonial catalogue (FILMS) sits
- * below it in the row.
+ * whole service. V7.8 (the two statistics corrected to the sourced
+ * CallRail lines) replaced V7.7 on the channel 2026-12-01. It holds
+ * the top slot of this section; the testimonial catalogue (FILMS)
+ * sits below it in the row.
  */
 export const INTRO_FILM = {
   slug: "aspen-intro",
@@ -122,7 +123,7 @@ export const INTRO_FILM = {
   runtime: "6:44",
   blurb:
     "Aspen hosts the whole story: two customers whose calls went unanswered everywhere else, the numbers behind the missed-call problem, how she learns your business, what it costs, and how Alex gets you set up.",
-  youtubeId: "ls4E4dKRybA",
+  youtubeId: "_UzybIpO9YM",
   poster: "/videos/testimonials/aspen-intro.jpg",
 };
 
@@ -137,8 +138,8 @@ export interface IntroChapter {
 }
 
 /**
- * Chapter index for the intro film — V7.7 timings (chapter map,
- * 2026-11-26). Jumps land CHAPTER_LEAD_IN_SECONDS before the listed
+ * Chapter index for the intro film — V7.8 timings (chapter map,
+ * 2026-12-01). Jumps land CHAPTER_LEAD_IN_SECONDS before the listed
  * start so a tap never eats the chapter's first word.
  */
 export const INTRO_CHAPTERS: IntroChapter[] = [
@@ -164,30 +165,30 @@ export const INTRO_CHAPTERS: IntroChapter[] = [
       "Frank's wife Susan shows what happened instead: booked for tomorrow morning, confirmed by text.",
   },
   {
-    label: "The 85% number",
+    label: "The 82% number",
     time: "0:45",
     startSeconds: 45,
     description:
-      "85% of callers who reach voicemail never call back — Aspen puts the number on screen.",
+      "82% of consumers say they would call a competitor if a business doesn't answer — Aspen puts the number on screen.",
   },
   {
     label: "Dave's story",
-    time: "0:57",
-    startSeconds: 57,
+    time: "0:58",
+    startSeconds: 58,
     description:
       "Dave needed a pump kit with twelve guests boarding at nine — and only one marine supplier's website answered.",
   },
   {
     label: "The 78% number",
-    time: "2:18",
-    startSeconds: 138,
+    time: "2:19",
+    startSeconds: 139,
     description:
-      "78% of customers abandon a business after just one unanswered call.",
+      "78% of customers have abandoned a business after an unanswered call.",
   },
   {
     label: "The payoff",
-    time: "2:32",
-    startSeconds: 152,
+    time: "2:33",
+    startSeconds: 153,
     description:
       "Frank and Dave's stories — and dozens more like them — are right here on this website.",
   },
@@ -200,22 +201,22 @@ export const INTRO_CHAPTERS: IntroChapter[] = [
   },
   {
     label: "The problem",
-    time: "3:20",
-    startSeconds: 200,
+    time: "3:21",
+    startSeconds: 201,
     description:
       "Every business that runs on calls loses the ones it never hears ring.",
   },
   {
     label: "She learns your business",
-    time: "4:20",
-    startSeconds: 260,
+    time: "4:21",
+    startSeconds: 261,
     description:
       "Aspen studies your website and your services, so she answers the way your own team would.",
   },
   {
     label: "Live demos on real websites",
-    time: "4:45",
-    startSeconds: 285,
+    time: "4:46",
+    startSeconds: 286,
     description:
       "Watch Aspen answer live on real business websites — and try one yourself in the examples below.",
   },
@@ -228,8 +229,8 @@ export const INTRO_CHAPTERS: IntroChapter[] = [
   },
   {
     label: "Pricing",
-    time: "5:07",
-    startSeconds: 307,
+    time: "5:08",
+    startSeconds: 308,
     description:
       "$99 a month for the voice service, the video avatar free for your first month, and this month's new-customer offer.",
   },
