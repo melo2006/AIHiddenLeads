@@ -42,7 +42,7 @@ import {
 import {
   DEMO_NOT_TOUCHED_REASSURANCE, DEMO_SITE_COMFORT_LINE, DEMO_SITE_FOLLOW_UP_BEATS, DEMO_SITE_GREETING_VARIANTS, DEMO_SITE_SARA_INTRO,
   DEMO_SITE_STAT_LINES, SIMULATION_CLOSE_SEGMENT, SIMULATION_GREETING, SIMULATION_RECEPTIONIST_SEGMENT,
-  businessDemoConfig,
+  TRANSFER_ANNOUNCEMENT_RULE, businessDemoConfig,
 } from '../../supabase/functions/_shared/voice-config';
 import { DEMO_INVITE_GREETING, DEMO_INVITE_GREETING_VARIANTS, DEMO_VERIFICATION_GREETING } from '../../supabase/functions/_shared/demo-sales';
 import { openingText, personaResumeInstruction, swapOpeningInstruction } from '../../supabase/functions/_shared/session-opening';
@@ -107,8 +107,8 @@ describe('prompt content pins', () => {
 
 describe('segment routing', () => {
   test('intro segments build for the right persona/boundary pairs', () => {
-    expect(personaSegmentPrompt('sara', 'intro-sara', 'Any', '').systemPrompt).toBe(SARA_CAMEO_PROMPT);
-    expect(personaSegmentPrompt('alex', 'intro-alex', 'Any', '').systemPrompt).toBe(ALEX_CAMEO_PROMPT);
+    expect(personaSegmentPrompt('sara', 'intro-sara', 'Any', '').systemPrompt).toBe(`${SARA_CAMEO_PROMPT}\n${TRANSFER_ANNOUNCEMENT_RULE}`);
+    expect(personaSegmentPrompt('alex', 'intro-alex', 'Any', '').systemPrompt).toBe(`${ALEX_CAMEO_PROMPT}\n${TRANSFER_ANNOUNCEMENT_RULE}`);
     const host = personaSegmentPrompt('aspen', 'intro-return-1', 'Any', '', undefined, false, { parentPrompt: 'PARENT PROMPT' });
     expect(host.systemPrompt).toContain('PARENT PROMPT');
     expect(host.systemPrompt).toContain(TEAM_INTRO_HOST_SEGMENT);

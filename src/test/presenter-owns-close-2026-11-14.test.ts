@@ -43,6 +43,7 @@ import {
 } from '../../supabase/functions/_shared/personas';
 import {
   SIMULATION_CLOSE_SEGMENT, SIMULATION_PROMPT, SIMULATION_RECEPTIONIST_SEGMENT,
+  TRANSFER_ANNOUNCEMENT_RULE,
 } from '../../supabase/functions/_shared/voice-config';
 import {
   buildExampleListingsLayer, examplePackBySlug,
@@ -66,7 +67,10 @@ describe('presenter prompt: no Aspen-handoff beat survives', () => {
     const prompt = presenterSimulationPrompt(binding);
 
     test(`${binding.displayName}: the bring-Aspen-back beat is gone`, () => {
-      expect(prompt).not.toContain('bring Aspen back');
+      // TRANSFERS rule (2026-12-02): its generic example line ("I'll
+      // bring Aspen back in") rides at the prompt's tail by design —
+      // strip it before asserting the BEAT itself is gone.
+      expect(prompt.replace(TRANSFER_ANNOUNCEMENT_RULE, '')).not.toContain('bring Aspen back');
       expect(prompt).not.toContain('BRING ASPEN BACK');
       expect(prompt).not.toContain('NOT YOURS TO SELL');
       expect(prompt).not.toContain('brings Aspen back IMMEDIATELY');

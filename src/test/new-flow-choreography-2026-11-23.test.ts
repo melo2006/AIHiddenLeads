@@ -49,6 +49,7 @@ import {
   personaSegmentPrompt,
 } from '../../supabase/functions/_shared/personas';
 import { demoStartApplies } from '../../supabase/functions/_shared/demo-start';
+import { TRANSFER_ANNOUNCEMENT_RULE } from '../../supabase/functions/_shared/voice-config';
 import {
   ALEX_DEMO_GREETING,
   ALEX_DEMO_GUEST_PROMPT,
@@ -175,12 +176,12 @@ describe('step 2 — Sara\'s pre-staged intake', () => {
 describe('segment builds (personaSegmentPrompt offer branch)', () => {
   test('offer-sara builds Sara\'s standalone intake pack, no greeting', () => {
     const built = personaSegmentPrompt('sara', 'offer-sara', '', 'PARENT PROMPT', undefined, false, undefined, undefined, { parentPrompt: 'PARENT PROMPT' });
-    expect(built.systemPrompt).toBe(SARA_INTAKE_PROMPT);
+    expect(built.systemPrompt).toBe(`${SARA_INTAKE_PROMPT}\n${TRANSFER_ANNOUNCEMENT_RULE}`);
     expect(built.greeting).toBe('');
   });
   test('offer-return builds Aspen riding the parent prompt + the landing block', () => {
     const built = personaSegmentPrompt('aspen', 'offer-return', '', 'PARENT PROMPT', undefined, false, undefined, undefined, { parentPrompt: 'PARENT PROMPT' });
-    expect(built.systemPrompt).toBe(`PARENT PROMPT\n${DEMO_OFFER_HOST_SEGMENT}`);
+    expect(built.systemPrompt).toBe(`PARENT PROMPT\n${DEMO_OFFER_HOST_SEGMENT}\n${TRANSFER_ANNOUNCEMENT_RULE}`);
     expect(built.greeting).toBe('');
   });
   test('wrong persona for an offer boundary is refused', () => {

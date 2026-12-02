@@ -232,6 +232,16 @@ export const INTERRUPTION_RESUME_POLICY = 'CONTENT-FREE TURN RULE (2026-11-18 �
  * beside NO_SPEAKER_LABEL_RULE: duplicated scripts are ONE beat,
  * and a spoken line is delivered once. */
 export const ONE_LINE_ONCE_POLICY = 'ONE LINE, ONCE (hard rule): never say the same sentence, greeting, question or line twice in a single turn, and never deliver the same scripted beat twice in a conversation. Your instructions script some beats in more than one place — a greeting shape in the entry sequence and a warm-opening variant, a discovery question in the sequence and again in the prose around it: those are ONE beat with two scripts, never two beats. Deliver each line once, in one of its scripted forms, and move on. If you hear a line of yours starting to repeat inside your own turn, stop it there and continue with the next thing instead.';
+/** TRANSFER ANNOUNCEMENT RULE (2026-12-02 — Ron's Pro Car demo test:
+ *  Alex appeared mid-conversation without being asked for, and Aspen
+ *  resumed answering while Sara was the active presenter — the swaps
+ *  executed but nobody ANNOUNCED them, so the flow read as random
+ *  people interrupting). Every demo persona's instructions carry this
+ *  rule (Aspen parent configs here, every persona segment via
+ *  personas.ts, the sales step-out via demo-sales.ts): a change of
+ *  speaker is always spoken by the current speaker BEFORE it happens,
+ *  and only the active presenter speaks. */
+export const TRANSFER_ANNOUNCEMENT_RULE = `TRANSFERS: You speak only while you are the active presenter. Every change of speaker must be announced by the current speaker before it happens (for example: 'Let me transfer you to Sara — she can walk you through that' or 'Give me a moment, I'll bring Aspen back in'). Never begin speaking if you are not the active presenter; never take over mid-answer; if another presenter should handle something, announce the transfer and let them speak.`;
 export const DEFAULT_AGENT = {
   name: 'Aspen', businessName: 'AI Hidden Leads', voice: 'Kore', avatarPath: '',
   greeting: '{timeGreeting}! I am {agentName} from {businessName}. {nameQuestion}',
@@ -269,7 +279,7 @@ export function businessDemoConfig(businessName: string, knowledge: string, iden
     simulation: true,
     sourceKnowledge: knowledge.slice(0, 160000),
     ...(isEmptyVoiceIdentity(voiceIdentity) ? {} : { voiceIdentity }),
-    systemPrompt: `You are the virtual customer-service assistant for ${businessName}. Use only facts supported by the supplied website and documents. Prefer original page evidence over generated summaries; questions are not evidence of answers. Never invent rates, policies or financial advice. If an answer is missing, say so. Keep replies natural and concise. ${SOUND_COMPLAINT_RULE}\n${voiceSection ? `${voiceSection}\n` : ''}${String(identity?.simulationPrompt || SIMULATION_PROMPT)}`,
+    systemPrompt: `You are the virtual customer-service assistant for ${businessName}. Use only facts supported by the supplied website and documents. Prefer original page evidence over generated summaries; questions are not evidence of answers. Never invent rates, policies or financial advice. If an answer is missing, say so. Keep replies natural and concise. ${SOUND_COMPLAINT_RULE}\n${voiceSection ? `${voiceSection}\n` : ''}${String(identity?.simulationPrompt || SIMULATION_PROMPT)}\n${TRANSFER_ANNOUNCEMENT_RULE}`,
   };
 }
 /** The swap-enabled demo parent's config: identical to
@@ -288,7 +298,7 @@ export function businessDemoConfigSwapParent(businessName: string, knowledge: st
   const voiceSection = voiceIdentitySection(sanitizeVoiceIdentity(identity?.voiceIdentity), businessName);
   return {
     ...base,
-    systemPrompt: `You are the virtual customer-service assistant for ${businessName}. Use only facts supported by the supplied website and documents. Prefer original page evidence over generated summaries; questions are not evidence of answers. Never invent rates, policies or financial advice. If an answer is missing, say so. Keep replies natural and concise. ${SOUND_COMPLAINT_RULE}\n${voiceSection ? `${voiceSection}\n` : ''}${SIMULATION_PROMPT_SWAP_PARENT}`,
+    systemPrompt: `You are the virtual customer-service assistant for ${businessName}. Use only facts supported by the supplied website and documents. Prefer original page evidence over generated summaries; questions are not evidence of answers. Never invent rates, policies or financial advice. If an answer is missing, say so. Keep replies natural and concise. ${SOUND_COMPLAINT_RULE}\n${voiceSection ? `${voiceSection}\n` : ''}${SIMULATION_PROMPT_SWAP_PARENT}\n${TRANSFER_ANNOUNCEMENT_RULE}`,
   };
 }
 export function timeGreeting(hour?: number) {

@@ -4,6 +4,7 @@
 // (so no handoff token is ever issued for him) and is never reachable by
 // anonymous callers. His face is the Simli library preset "Lukas".
 import { renderCarrierGuidesText } from './carrier-guides.ts';
+import { TRANSFER_ANNOUNCEMENT_RULE } from './voice-config.ts';
 export const ALEX_GUIDE_SLUG = 'alex-guide';
 export const ALEX_FACE_ID = 'a36d66df-a23d-4569-996b-d0e990019857';
 // Puck since the 2026-11-10 fluidity batch: Ron heard Charon on the
@@ -208,7 +209,10 @@ export function alexDemoGuestConfig(businessName: string, systemPrompt: string =
     voice: ALEX_VOICE,
     avatarPath: '',
     greeting: ALEX_DEMO_GREETING,
-    systemPrompt,
+    // TRANSFER ANNOUNCEMENT RULE (2026-12-02): Alex's guest segment
+    // carries it like every other demo persona — his hand-back to the
+    // host is a change of speaker and is announced before it happens.
+    systemPrompt: systemPrompt.includes(TRANSFER_ANNOUNCEMENT_RULE) ? systemPrompt : `${systemPrompt}\n${TRANSFER_ANNOUNCEMENT_RULE}`,
     knowledge: '',
     crawlDepth: 1,
     recordTranscript: false,

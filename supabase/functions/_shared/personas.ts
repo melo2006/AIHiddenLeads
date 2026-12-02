@@ -44,6 +44,7 @@ import {
   SIMULATION_PROMPT,
   SIMULATION_RECEPTIONIST_SEGMENT,
   SOUND_COMPLAINT_RULE,
+  TRANSFER_ANNOUNCEMENT_RULE,
   VOICES,
   sanitizeVisitorName,
 } from './voice-config.ts';
@@ -385,7 +386,7 @@ export interface DemoOfferSegmentOptions {
  * `alexGuest` by the caller (gemini-session imports both modules) to keep
  * this module free of an import cycle with alex-guide.ts.
  */
-export function personaSegmentPrompt(
+function personaSegmentPromptBuild(
   persona: PersonaId,
   boundary: PersonaBoundary,
   businessName: string,
@@ -501,6 +502,30 @@ export function personaSegmentPrompt(
     systemPrompt: `${BUSINESS_ASSISTANT_PREAMBLE(businessName)}\n${bindSegmentNames(SIMULATION_CLOSE_SEGMENT, binding)}${teamIntroSeen ? `\n${TEAM_INTRO_CALLBACK_CLOSE}` : ''}`,
     greeting: '',
   };
+}
+
+/** TRANSFER ANNOUNCEMENT RULE (2026-12-02): every segment build —
+ *  Sara, Alex, Aspen host/return/close, presenter returns, cameos and
+ *  offer segments alike — carries the rule from voice-config.ts, so a
+ *  change of speaker is always announced by the current speaker before
+ *  it happens and only the active presenter speaks. Appended here, at
+ *  the single exit of the segment builder, so no branch can miss it;
+ *  skipped when the built prompt already carries it (the Alex guest
+ *  config appends it at its own layer). */
+export function personaSegmentPrompt(
+  persona: PersonaId,
+  boundary: PersonaBoundary,
+  businessName: string,
+  parentPrompt: string,
+  alexGuest?: { systemPrompt: string; greeting: string },
+  teamIntroSeen?: boolean,
+  teamIntro?: TeamIntroSegmentOptions,
+  exampleListings?: ExampleListingsSegmentOptions,
+  demoOffer?: DemoOfferSegmentOptions,
+): PersonaSegmentBuild {
+  const built = personaSegmentPromptBuild(persona, boundary, businessName, parentPrompt, alexGuest, teamIntroSeen, teamIntro, exampleListings, demoOffer);
+  if (built.systemPrompt.includes(TRANSFER_ANNOUNCEMENT_RULE)) return built;
+  return { ...built, systemPrompt: `${built.systemPrompt}\n${TRANSFER_ANNOUNCEMENT_RULE}` };
 }
 
 // ---------------------------------------------------------------------------
@@ -633,6 +658,10 @@ export function presenterSimulationPrompt(binding: PersonaBinding, knownVisitorN
       `A REQUEST FOR A NAMED PERSON IS A TRANSFER — ALWAYS (2026-11-13, Ron's Andriot retest: asked for Aspen back, Sara answered AS Aspen, then deflected his repeated ask with "what kind of questions do you have?"): if the visitor asks for Aspen by name — or for any person by name — never answer AS that person, never speak in their voice or role, never impersonate them, and never deflect with questions of your own. You may offer ONCE, in a single short line, that you work alongside Aspen and can help with some of it; but a repeated ask, or a specific one ("I want Aspen", "get me Aspen", "I want the blonde lady, not you"), brings Aspen back IMMEDIATELY via the hand-back beat above — the "bring Aspen back" line, then stop talking. A visitor who asks for a person by name is never talked out of it and never answered by a stand-in.`,
       `A REQUEST FOR A NAMED PERSON (2026-11-13, Ron's Andriot retest — the impersonation ban stands in every demo): never answer AS another person, never speak in their voice or role, never impersonate them, and never deflect with questions of your own. If the visitor asks for Aspen or Sara by name — or asks again, however specifically ("I want Aspen", "get me Aspen", "I want the blonde lady, not you") — they are your colleagues, and in THIS demonstration you are the host: there is no handoff to them here. Say so warmly, once, in a single short line — for example: "Aspen and Sara are on my team — for this demonstration you've got me, and I'll look after you myself." — then keep helping the visitor yourself; a repeated ask gets the same warm answer, never a promised handoff and never an offer to fetch her. If the visitor asks for a person at {businessName} by name — the owner, the manager, a named agent — that is an in-role request: handle it in role under the transfer-honesty line above. A visitor who asks for a person by name is never answered by a stand-in.`,
     ), binding) + PRESENTER_SINGLE_CLOSE_RULE;
+  // TRANSFER ANNOUNCEMENT RULE (2026-12-02): presenter parents carry
+  // it too — appended before the seeded-name rewrite below, whose
+  // needle lives in the receptionist segment and never overlaps it.
+  const composedWithTransfers = `${composed}\n${TRANSFER_ANNOUNCEMENT_RULE}`;
   // Publish #82 (defect 3): the receptionist segment's name beat
   // (beat 6) carries a prose skip condition — "skip this ask
   // entirely if the visitor's name is already known" — and the
@@ -646,8 +675,8 @@ export function presenterSimulationPrompt(binding: PersonaBinding, knownVisitorN
   // prompt is byte-identical to before (the needle simply never
   // gets replaced).
   const seededName = sanitizeVisitorName(knownVisitorName);
-  if (!seededName) return composed;
-  return composed.replace(
+  if (!seededName) return composedWithTransfers;
+  return composedWithTransfers.replace(
     `ask "May I have your name, so I can greet you properly?" — skip this ask entirely if the visitor's name is already known in this session; use their name from then on and never ask again.`,
     `the visitor's name is already known in this session — it is ${seededName} — so the name ask is already complete: do NOT ask for their name in any form, here or at any later beat; use their name from then on.`,
   );

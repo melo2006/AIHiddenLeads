@@ -10,9 +10,10 @@ import {
   ALEX_KNOWLEDGE,
   ALEX_SYSTEM_PROMPT,
   ALEX_VOICE,
+  alexDemoGuestConfig,
   alexGuideConfig,
 } from '../../supabase/functions/_shared/alex-guide';
-import { openingFor, VOICES } from '../../supabase/functions/_shared/voice-config';
+import { openingFor, TRANSFER_ANNOUNCEMENT_RULE, VOICES } from '../../supabase/functions/_shared/voice-config';
 import { SIMLI_FACE_CATALOG } from '@/lib/simliFaceCatalog';
 import { STEPS } from '@/components/setup-wizard/wizardModel';
 
@@ -303,5 +304,17 @@ describe('widget mount: wizard only, visually distinct, no double-mount', () => 
     const frame = read('components/FloatingPersonFrame.tsx');
     expect(frame).toContain('const bubblePhoto = avatarUrl === undefined ? aspenIdleBeckon : avatarUrl;');
     expect(frame).toContain('const src = avatarUrl || (animated ? aspenIdleBeckon : aspenPortrait);');
+  });
+});
+
+describe('Alex demo guest — TRANSFERS announcement rule (2026-12-02)', () => {
+  test('the guest config carries the rule exactly once', () => {
+    const guest = alexDemoGuestConfig('Durgin Electric');
+    expect(guest.systemPrompt).toContain(TRANSFER_ANNOUNCEMENT_RULE);
+    expect(guest.systemPrompt.split(TRANSFER_ANNOUNCEMENT_RULE)).toHaveLength(2);
+  });
+  test('a caller-supplied prompt already carrying the rule is not doubled', () => {
+    const guest = alexDemoGuestConfig('Durgin Electric', `Custom guest prompt.\n${TRANSFER_ANNOUNCEMENT_RULE}`);
+    expect(guest.systemPrompt.split(TRANSFER_ANNOUNCEMENT_RULE)).toHaveLength(2);
   });
 });

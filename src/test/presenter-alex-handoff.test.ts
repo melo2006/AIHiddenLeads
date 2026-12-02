@@ -31,6 +31,7 @@ import path from 'node:path';
 import { describe, expect, test } from 'vitest';
 import { PERSONAS, personaSegmentPrompt, presenterAlexGuestPrompt } from '../../supabase/functions/_shared/personas';
 import { ALEX_DEMO_GUEST_PROMPT } from '../../supabase/functions/_shared/alex-guide';
+import { TRANSFER_ANNOUNCEMENT_RULE } from '../../supabase/functions/_shared/voice-config';
 import { personaDisplayName, swapOpeningInstruction } from '../../supabase/functions/_shared/session-opening';
 import {
   boundaryForAssistantLine, boundaryTargetFor, buildSwapRecap, INITIAL_SWAP_STATE,
@@ -158,7 +159,7 @@ describe('presenter segment builds (server)', () => {
   test("Alex's guest segment builds from a presenter parent exactly as from Aspen's", () => {
     const cfg = personaSegmentPrompt('alex', 'meet-alex', 'Aurelia Perez Real Estate', 'PARENT PROMPT',
       { systemPrompt: 'ALEX GUEST PROMPT', greeting: 'ALEX GREETING' });
-    expect(cfg.systemPrompt).toBe('ALEX GUEST PROMPT');
+    expect(cfg.systemPrompt).toBe(`ALEX GUEST PROMPT\n${TRANSFER_ANNOUNCEMENT_RULE}`);
     expect(cfg.greeting).toBe('ALEX GREETING');
   });
 

@@ -31,7 +31,9 @@ import { describe, expect, it, vi } from 'vitest';
 import {
   DEMO_SITE_GREETING_VARIANTS,
   SIMULATION_GREETING_LEGACY_SLIM,
+  TRANSFER_ANNOUNCEMENT_RULE,
   businessDemoConfig,
+  businessDemoConfigSwapParent,
   greeting,
   hourInTimeZone,
   openingFor,
@@ -200,5 +202,14 @@ describe('scoping — the render lives in the demo-parent gate only', () => {
 
   it('gemini-session sanitizes the lead name into the stored visitorContact', () => {
     expect(sessionSource).toContain('visitorContact={name:sanitizeVisitorName(lead.full_name)');
+  });
+
+  it('both demo parent configs carry the TRANSFERS announcement rule (2026-12-02)', () => {
+    const plain = businessDemoConfig('Pro Car Auto Body Shop', 'website knowledge') as Record<string, unknown>;
+    expect(String(plain.systemPrompt)).toContain(TRANSFER_ANNOUNCEMENT_RULE);
+    const swap = businessDemoConfigSwapParent('Pro Car Auto Body Shop', 'website knowledge') as Record<string, unknown>;
+    expect(String(swap.systemPrompt)).toContain(TRANSFER_ANNOUNCEMENT_RULE);
+    expect(TRANSFER_ANNOUNCEMENT_RULE).toContain('Let me transfer you to Sara — she can walk you through that');
+    expect(TRANSFER_ANNOUNCEMENT_RULE).toContain("Give me a moment, I'll bring Aspen back in");
   });
 });

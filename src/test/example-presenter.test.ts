@@ -152,6 +152,13 @@ describe('example presenter map', () => {
 describe('presenter simulation prompt', () => {
   const prompt = presenterSimulationPrompt(personaFor('frank'));
 
+  test('carries the TRANSFERS announcement rule on both name paths (2026-12-02)', () => {
+    expect(prompt).toContain('TRANSFERS: You speak only while you are the active presenter');
+    expect(prompt).toContain('announce the transfer and let them speak');
+    const seeded = presenterSimulationPrompt(personaFor('frank'), 'Dana');
+    expect(seeded).toContain('TRANSFERS: You speak only while you are the active presenter');
+  });
+
   test('the two-persona beats are rewritten for the solo presenter', () => {
     // No Sara doorway: nobody to transfer to in a solo demo.
     expect(prompt).not.toContain('Can I transfer you to Sara now?');

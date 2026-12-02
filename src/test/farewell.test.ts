@@ -32,6 +32,7 @@ import {
 import {
   SIMULATION_PROMPT,
   SIMULATION_PROMPT_SWAP_PARENT,
+  TRANSFER_ANNOUNCEMENT_RULE,
 } from '../../supabase/functions/_shared/voice-config';
 
 const read = (rel: string) => fs.readFileSync(path.join(__dirname, '..', '..', rel), 'utf8');
@@ -361,7 +362,9 @@ describe('presenter prompt — one closing line, declared once', () => {
       const prompt = presenterSimulationPrompt(personaFor(id));
       expect(prompt).toContain('ONE CLOSING LINE — TOTAL');
       expect(prompt).toContain('never follow your closing line with a second thank-you');
-      expect(prompt.endsWith(PRESENTER_SINGLE_CLOSE_RULE)).toBe(true);
+      expect(prompt).toContain(PRESENTER_SINGLE_CLOSE_RULE);
+      // TRANSFERS rule (2026-12-02) is appended after the close rule.
+      expect(prompt.endsWith(TRANSFER_ANNOUNCEMENT_RULE)).toBe(true);
     }
   });
 
