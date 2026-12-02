@@ -8,6 +8,7 @@ import ScrollToTop from "@/components/ScrollToTop";
 import RouteHead, { LocationHead } from "@/components/RouteHead";
 import Index from "./pages/Index.tsx";
 import DemoSite from "./pages/DemoSite.tsx";
+import ClientDemo from "./pages/ClientDemo.tsx";
 import CRM from "./pages/CRM.tsx";
 import TryDemo from "./pages/TryDemo.tsx";
 import DemoBr from "./pages/DemoBr.tsx";
@@ -79,6 +80,7 @@ const App = () => {
           <Routes>
             <Route path="/" element={<Index />} />
             <Route path="/demo-site" element={<DemoSite />} />
+            <Route path="/clients/:clientSlug" element={<ClientDemo />} />
             <Route path="/demo" element={<TryDemo />} />
             <Route path="/demo/br" element={<DemoBr />} />
             <Route path="/demo/:slug/:code?" element={<InviteDemo />} />
