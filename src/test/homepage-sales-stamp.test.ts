@@ -26,10 +26,10 @@ describe('homepage greeting rotation (owner-approved 2026-11-15)', () => {
   });
 
   test('each variant carries exactly its own approved statistic', () => {
-    expect(HOMEPAGE_GREETING_VARIANTS[0]).toContain('85% of callers who reach a business\'s voicemail don\'t call back');
+    expect(HOMEPAGE_GREETING_VARIANTS[0]).toContain('82% of consumers say they would call a competitor if a business doesn\'t answer');
     expect(HOMEPAGE_GREETING_VARIANTS[1]).toContain('78% said they had abandoned a business after a call went unanswered');
     expect(HOMEPAGE_GREETING_VARIANTS[1]).toContain('2025 survey of 1,000 U.S. consumers');
-    expect(HOMEPAGE_GREETING_VARIANTS[2]).toContain('67% of callers hang up the moment they can\'t reach a real person');
+    expect(HOMEPAGE_GREETING_VARIANTS[2]).toContain('78% of customers have abandoned a business after an unanswered call');
   });
 
   test('the banned first-responder paraphrase of the 78% figure never appears', () => {
@@ -52,13 +52,16 @@ describe('Publish #67 extension — homepage opener restructured (Ron 2026-11-15
     }
   });
 
-  test('each segment carries ONLY its own statistic — the other two never appear', () => {
+  test('each segment carries ONLY its own statistic — the other segments\' figures never appear, and the banned figures never appear at all', () => {
     expect(HOMEPAGE_GREETING_VARIANTS[0]).not.toContain('78%');
     expect(HOMEPAGE_GREETING_VARIANTS[0]).not.toContain('67%');
-    expect(HOMEPAGE_GREETING_VARIANTS[1]).not.toContain('85%');
+    expect(HOMEPAGE_GREETING_VARIANTS[1]).not.toContain('82%');
     expect(HOMEPAGE_GREETING_VARIANTS[1]).not.toContain('67%');
-    expect(HOMEPAGE_GREETING_VARIANTS[2]).not.toContain('85%');
-    expect(HOMEPAGE_GREETING_VARIANTS[2]).not.toContain('78%');
+    expect(HOMEPAGE_GREETING_VARIANTS[2]).not.toContain('82%');
+    expect(HOMEPAGE_GREETING_VARIANTS[2]).not.toContain('67%');
+    for (const greeting of HOMEPAGE_GREETING_VARIANTS) {
+      expect(greeting).not.toContain('85%');
+    }
   });
 
   test('the rest of each approved opener survives verbatim as follow-up beats', () => {
@@ -144,13 +147,13 @@ describe('sales conversation arc content (the draft Ron approved)', () => {
 });
 
 describe('Publish #61 fixes (live-test defects, 2026-11-15)', () => {
-  test('the silence bridge statistic is pinned to the 85% line — no invented figures', () => {
+  test('the silence bridge statistic is pinned to the 82% line — no invented figures', () => {
     // The first live bridge improvised "69%". The bridge may now use
     // exactly one figure, in exactly this framing.
-    expect(HOMEPAGE_SALES_LAYER).toContain('Surveys of businesses like yours tell us that 85% of callers who reach a business\'s voicemail don\'t call back');
+    expect(HOMEPAGE_SALES_LAYER).toContain('Surveys of businesses like yours tell us that 82% of consumers say they would call a competitor if a business doesn\'t answer');
     expect(HOMEPAGE_SALES_LAYER).toContain('NEVER invent, blend, round or substitute a statistic');
     const proxy = readFileSync(new URL('../../supabase/functions/gemini-live-proxy/index.ts', import.meta.url), 'utf8');
-    expect(proxy).toContain('That 85% figure is the ONLY percentage or statistic you may use in this turn');
+    expect(proxy).toContain('That 82% figure is the ONLY percentage or statistic you may use in this turn');
   });
 
   test('setup-time questions get the short answer first (first-answer rule)', () => {

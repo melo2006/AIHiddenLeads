@@ -191,7 +191,8 @@ describe("realtor landing page — calendar, evidence, money math (additions 2)"
     expect(byValue["33%"].source).toMatch(/Pied Piper/);
     expect(byValue["33%"].source).toMatch(/2,198 inquiries/);
     expect(byValue["73%"].label).toMatch(/no follow-up within 24 hours/);
-    expect(byValue["85%"].label).toMatch(/never call back/);
+    expect(byValue["82%"].label).toMatch(/call a competitor/);
+    expect(byValue["82%"].source).toMatch(/CallRail/);
     const surfaces = [
       templateSource,
       JSON.stringify(REALTOR_VERTICAL),

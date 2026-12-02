@@ -360,7 +360,7 @@
     "priceStrip": "Gardez-la pour 99 $/mois — le prix permanent, sans rabais de lancement. 400 minutes vocales + jusqu'à 50 prospects B2B/mois inclus, et l'avatar vidéo en direct est gratuit le premier mois.",
     "askAspen": "Posez vos questions à Aspen sur cette démo",
     "benefitsTitle": "Pourquoi les entreprises ajoutent Aspen",
-    "perkVoicemail": "85 % des appelants qui tombent sur la boîte vocale ne rappellent pas — la plupart passent simplement au nom suivant sur la liste. Aspen répond en quelques secondes; vos appelants n'atteignent donc jamais la boîte vocale.",
+    "perkVoicemail": "82 % des consommateurs disent qu'ils appelleraient un concurrent si une entreprise ne répond pas. Aspen répond en quelques secondes; vos appelants n'atteignent donc jamais la boîte vocale.",
     "perkFast": "Répond en quelques secondes, 24/7 — les soirs, les fins de semaine et pendant que votre équipe est occupée.",
     "perkCapture": "Capte le nom, le courriel et le téléphone pendant qu'elle parle; chaque conversation peut donc devenir un prospect.",
     "perkBookings": "Prend les demandes de rendez-vous et vous les envoie.",
@@ -856,7 +856,7 @@
       },
       {
         "q": "Une réceptionniste IA répond-elle aux appels 24/7 et réserve-t-elle les rendez-vous?",
-        "a": "Oui. Aspen répond 24/7 — les nuits, les fins de semaine et les jours fériés — de sorte que les appelants n'atterrissent jamais dans la boîte vocale; 85 % des appelants qui tombent sur la boîte vocale ne rappellent pas. Elle réserve les rendez-vous directement dans votre calendrier, envoie des confirmations et des rappels, et peut transférer un appelant directement à vous quand un humain est nécessaire."
+        "a": "Oui. Aspen répond 24/7 — les nuits, les fins de semaine et les jours fériés — de sorte que les appelants n'atterrissent jamais dans la boîte vocale; 82 % des consommateurs disent qu'ils appelleraient un concurrent si une entreprise ne répond pas. Elle réserve les rendez-vous directement dans votre calendrier, envoie des confirmations et des rappels, et peut transférer un appelant directement à vous quand un humain est nécessaire."
       },
       {
         "q": "En quoi une réceptionniste IA diffère-t-elle d'un service de réponse?",

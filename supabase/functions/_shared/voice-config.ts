@@ -42,15 +42,18 @@ export const DEMO_NOT_TOUCHED_REASSURANCE = 'Before we start: this is a mock-up 
 // changed.
 // ---------------------------------------------------------------------------
 /** The three approved statistic lines, in rotation order. Framings are
- *  the approved ones: 85% voicemail-never-call-back (homepage greeting
- *  wording), 78% of 1,000 U.S. consumers SAID they had abandoned a
- *  business after an unanswered call (2025 survey — reported behavior,
- *  scope retained, no publisher named), 67% hang-up (the site's own
- *  rotating-headline wording). Exactly ONE appears per greeting. */
+ *  the approved ones (statistics swept 2026-12-02 — only the two
+ *  sourced CallRail figures may be used; the old 85% voicemail and
+ *  67% hang-up figures are banned): 82% of consumers say they would
+ *  call a competitor if a business doesn't answer, 78% of 1,000 U.S.
+ *  consumers SAID they had abandoned a business after an unanswered
+ *  call (2025 survey — reported behavior, scope retained, no publisher
+ *  named), and the same 78% figure in its approved line form.
+ *  Exactly ONE appears per greeting. */
 export const DEMO_SITE_STAT_LINES = [
-  `It matters because 85% of callers who hit a business's voicemail don't call back — most just move on to the next name on the list.`,
+  `It matters because 82% of consumers say they would call a competitor if a business doesn't answer.`,
   `It matters because in a 2025 survey, 78% of 1,000 U.S. consumers said they had abandoned a business after an unanswered call.`,
-  `It matters because 67% of callers hang up the moment they can't reach a real person.`,
+  `It matters because 78% of customers have abandoned a business after an unanswered call.`,
 ] as const;
 /** The partner pitch: (i) AI Hidden Leads is a growth PARTNER, not a
  *  vendor; (ii) the specialty — finding the leads businesses are

@@ -33,7 +33,7 @@ const read = (rel: string) => fs.readFileSync(path.join(__dirname, '..', '..', r
 
 const EXPECTED_A = `Hi, I'm Aspen — and at AiHiddenLeads, we cater to realtors. Did you know the average agent takes over 15 hours to respond to a new inquiry? And here's the part that stings — 48% of inquiries never get a response at all. I answer your calls and website visitors in seconds, 24/7. I qualify buyers and sellers, book showings on your calendar, and warm-transfer hot leads straight to your phone. It's $99 a month with 400 minutes, and I can show you live on your own website, free. May I have your name?`;
 const EXPECTED_B = `Hi, I'm Aspen with AiHiddenLeads — we cater to realtors and brokers. Have you heard that 78% of buyers work with the first agent who responds? And did you know that answering in 5 minutes, instead of 30, makes you 21x more likely to qualify that lead? While you're at a showing or a closing, I answer in seconds — I qualify them, book them on your calendar, or transfer them to you live with a quick summary. $99 a month, 400 minutes included. Want to see me do it on your own website, free? May I have your name?`;
-const EXPECTED_C = `Hi, I'm Aspen — realtors, you're exactly who we cater to. Ever wonder where callers who hit your voicemail actually go? 85% of them never call back. And here's another one — only 1 in 3 callers ever reaches an agent at all. I make sure they reach you: I answer 24/7, talk with your buyers and sellers, book showings on your calendar, and hand hot leads back to you live. I'm also the video receptionist your website visitors would get — $99 a month with 400 minutes. Try me free on your own website. May I have your name?`;
+const EXPECTED_C = `Hi, I'm Aspen — realtors, you're exactly who we cater to. Ever wonder where callers who hit your voicemail actually go? 82% of consumers say they would call a competitor if a business doesn't answer. And here's another one — only 1 in 3 callers ever reaches an agent at all. I make sure they reach you: I answer 24/7, talk with your buyers and sellers, book showings on your calendar, and hand hot leads back to you live. I'm also the video receptionist your website visitors would get — $99 a month with 400 minutes. Try me free on your own website. May I have your name?`;
 const EXPECTED_D = `Let me ask you something. When a buyer finds you on Zillow at nine at night — after everything you spend to be at the top of that page — and they call… who answers? For most agents, nobody does. I'm Aspen. Let me show you what your marketing dollars sound like when they're never wasted.`;
 
 describe('the four approved realtor greetings', () => {
@@ -50,7 +50,7 @@ describe('the four approved realtor greetings', () => {
     expect(b).toContain('78%');
     expect(b).toContain('21x');
     expect(c).toContain('Ever wonder');
-    expect(c).toContain('85%');
+    expect(c).toContain('82%');
     expect(c).toContain('1 in 3');
     // No variant borrows another variant's statistics.
     expect(a).not.toContain('78%');
@@ -95,7 +95,7 @@ describe('the four approved realtor greetings', () => {
   it('the standard homepage greeting is untouched by the rotation', () => {
     expect(HOMEPAGE_GREETING).not.toContain('built for realtors');
     expect(HOMEPAGE_GREETING).not.toContain('this one\'s for you');
-    expect(HOMEPAGE_GREETING).toContain('85% of callers who reach a business\'s voicemail');
+    expect(HOMEPAGE_GREETING).toContain('82% of consumers say they would call a competitor');
   });
 });
 

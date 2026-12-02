@@ -80,10 +80,10 @@ test("the eight services lead, in order, in the copy data and the details", () =
   }
 });
 
-test("phone card uses the approved softened 85% framing", () => {
+test("phone card uses the approved 82% framing", () => {
   const phone = SERVICE_DETAILS.find((s) => s.id === "voice");
   expect(phone?.problem).toBe(
-    "85% of callers who hit voicemail don't call back — most move on to the next name on the list.",
+    "82% of consumers say they would call a competitor if a business doesn't answer.",
   );
 });
 

@@ -344,9 +344,9 @@ export const REALTOR_VERTICAL: AgentVertical = {
       source: "Pied Piper Lead Handling Effectiveness Study 2026",
     },
     {
-      value: "85%",
-      label: "Of callers who don't reach a live person never call back",
-      source: "",
+      value: "82%",
+      label: "Of consumers say they would call a competitor if a business doesn't answer",
+      source: "CallRail survey of 1,000 U.S. consumers, Sept 2025",
     },
   ],
   scenario:
