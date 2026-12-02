@@ -120,8 +120,8 @@ describe("city landing pages (SEO program, 2026-11-27)", () => {
         }
         const lead = c.body.find((b) => b.type === "lead");
         expect(lead && "text" in lead ? html.includes(escapeHtml(lead.text.slice(0, 60))) : false).toBe(true);
-        expect(html).toContain("<strong>85%</strong> of callers who hit voicemail never call back.");
-        expect(html).toContain("<strong>78%</strong> of customers abandoned a business after just one unanswered call.");
+        expect(html).toContain("<strong>82%</strong> of consumers say they would call a competitor if a business doesn't answer.");
+        expect(html).toContain("<strong>78%</strong> of customers have abandoned a business after an unanswered call.");
       });
 
       it("cross-links the cost guide, the answering-service comparison, /plans and /demo in raw HTML", () => {
@@ -188,7 +188,7 @@ describe("city landing pages (SEO program, 2026-11-27)", () => {
       expect(text).not.toMatch(/(rank|page)[^.]{0,24}guarantee/i);
       expect(text).not.toMatch(/\$\s?99\s*\+\s*\$\s?79/);
       const percents = text.match(/\d+(?:\.\d+)?%/g) ?? [];
-      for (const p of percents) expect(["85%", "78%"]).toContain(p);
+      for (const p of percents) expect(["85%", "82%", "78%"]).toContain(p);
     }
   });
 });
