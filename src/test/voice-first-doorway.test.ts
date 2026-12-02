@@ -314,6 +314,12 @@ describe('7 — script guardrails (prompt pins)', () => {
     expect(disclaimerAt).toBeGreaterThan(greetingAt);
     expect(overviewAt).toBeGreaterThan(disclaimerAt);
     expect(opening).not.toContain('confirm in ONE line that the site on their screen');
+    // Hardening (2026-12-02, Ron's live re-run): the abolished beat's
+    // remark was improvised anyway, so the opening now carries an
+    // explicit HARD BAN on any website/screen remark in her first turn.
+    expect(opening).toContain('HARD BAN for this opening turn');
+    expect(opening).toContain('the greeting EXACTLY as templated and nothing more');
+    expect(opening).toContain('never add any remark about the website, the screen, or what the visitor is looking at');
     expect(opening).toContain('ROLE LOCK');
     expect(opening).toContain('never pitch AI Hidden Leads or Maxdream');
     expect(opening).toContain('sales machine');

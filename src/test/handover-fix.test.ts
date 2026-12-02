@@ -273,6 +273,18 @@ describe('6 — Sara overview conditioning (defense in depth)', () => {
     expect(opening).not.toContain('confirm in ONE line that the site on their screen is the business');
     expect(opening).toContain('no remark about the site on their screen');
   });
+  test('the opening turn carries the HARD BAN on improvised website lines (owner fix, 2026-12-02 — Ron\'s live re-run)', () => {
+    // After the confirm beat was abolished, Sara STILL ad-libbed
+    // "You're looking at your business's own website right now." after
+    // her greeting (session bb9c6490). The opening instruction now
+    // names that failure and bans the whole class explicitly.
+    expect(opening).toContain('HARD BAN for this opening turn');
+    expect(opening).toContain('your first turn is the greeting EXACTLY as templated and nothing more');
+    expect(opening).toContain('never add any remark about the website, the screen, or what the visitor is looking at');
+    expect(opening).toContain('never describe the site as theirs, "their own", official, real or live');
+    expect(opening).toContain('no second sentence, no aside, no confirmation of anything');
+    expect(opening).toContain('"You\'re looking at your business\'s own website right now."');
+  });
   test('Publish #67 extension: her first turn is the plain greeting alone — the overview is a follow-up beat', () => {
     expect(opening).toContain('that greeting is your whole first turn, complete on its own');
     expect(opening).toContain('Do NOT continue into the overview, the name ask or any further question in this turn');
