@@ -41,7 +41,7 @@ describe('handoffReturnInstruction — the come-back wording matrix', () => {
     expect(text).toContain('Alex, our onboarding engineer');
     expect(text).toContain('setup wizard');
     expect(text).toContain('choose a plan');
-    expect(text).toContain('about 15 minutes');
+    expect(text).toContain('about 20 to 30 minutes');
     expect(text).toContain('Start now button');
   });
 

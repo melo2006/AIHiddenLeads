@@ -124,7 +124,7 @@ describe('standard chain: the scripted announcement binds in host phase too', ()
   });
 
   test('the close comfort line (mentions Alex by role) arms nothing in host', () => {
-    expect(boundaryForAssistantLine('We can get you going in about 15 minutes. Alex, our onboarding engineer, will walk you through it — all you need to do is pick a plan.', { ...INITIAL_SWAP_STATE })).toBeNull();
+    expect(boundaryForAssistantLine('We can get you going in about 20 to 30 minutes. Alex, our onboarding engineer, will walk you through it — all you need to do is pick a plan.', { ...INITIAL_SWAP_STATE })).toBeNull();
   });
 
   test('meet-alex already done: the announcement cannot re-arm', () => {

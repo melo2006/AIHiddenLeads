@@ -269,12 +269,12 @@ describe('6 — Sara overview conditioning (defense in depth)', () => {
     // And the plain path still offers the full overview when it was not delivered.
     expect(opening).toContain('introduce the business in TWO OR THREE SENTENCES');
   });
-  test('the website-confirm question moved into her first beat', () => {
-    expect(opening).toContain('confirm in ONE line that the site on their screen is the business');
-    expect(opening).toContain('the host deliberately did not ask this');
+  test('the website-confirm beat is abolished (owner fix, 2026-12-02): no "official website" confirmation line in her opening', () => {
+    expect(opening).not.toContain('confirm in ONE line that the site on their screen is the business');
+    expect(opening).toContain('no remark about the site on their screen');
   });
-  test('Publish #67 extension: her first turn is the greeting plus that ONE line — the overview is a follow-up beat', () => {
-    expect(opening).toContain('That is your whole first turn: the greeting plus that one line, nothing more');
+  test('Publish #67 extension: her first turn is the plain greeting alone — the overview is a follow-up beat', () => {
+    expect(opening).toContain('that greeting is your whole first turn, complete on its own');
     expect(opening).toContain('Do NOT continue into the overview, the name ask or any further question in this turn');
     expect(opening).not.toContain('then straight to the overview');
     // The overview still exists — as its own turn, after the visitor speaks.

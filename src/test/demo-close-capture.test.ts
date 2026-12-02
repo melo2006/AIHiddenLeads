@@ -35,7 +35,7 @@ import {
 const occurrences = (haystack: string, needle: string) => haystack.split(needle).length - 1;
 
 const NAME_LINE = 'Before we start — who do I have the pleasure of speaking with?';
-const START_NOW_LINE = 'We can get you going in about 15 minutes. Alex, our onboarding engineer, will walk you through it — all you need to do is pick a plan.';
+const START_NOW_LINE = 'We can get you going in about 20 to 30 minutes. Alex, our onboarding engineer, will walk you through it — all you need to do is pick a plan.';
 const SUMMARY_LINE = 'Or I can email you a summary of this conversation and the simulation, so you can show your colleagues or your manager.';
 const CAPTURE_LINE = 'So we can send the summary and follow up properly — may I have your name, your email, and the best phone number for you?';
 const PARTNER_LINE = "we're here to be your vendor — and your partner";
