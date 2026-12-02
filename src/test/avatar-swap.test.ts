@@ -19,7 +19,7 @@ import {
   PERSONAS, SARA_VOICE, SARA_FACE_ID, avatarSwapEnabled, personaRegistryProblems, personaSegmentPrompt,
 } from '../../supabase/functions/_shared/personas';
 import { ALEX_FACE_ID, ALEX_DEMO_GREETING, alexDemoGuestConfig } from '../../supabase/functions/_shared/alex-guide';
-import { SIMULATION_PROMPT, SIMULATION_HOST_SEGMENT, SIMULATION_RECEPTIONIST_SEGMENT, SIMULATION_CLOSE_SEGMENT, resumeInstruction } from '../../supabase/functions/_shared/voice-config';
+import { SIMULATION_PROMPT, SIMULATION_HOST_SEGMENT, SIMULATION_RECEPTIONIST_SEGMENT, SIMULATION_CLOSE_SEGMENT, TRANSFER_ANNOUNCEMENT_RULE, resumeInstruction } from '../../supabase/functions/_shared/voice-config';
 import { openingText, swapOpeningInstruction, personaDropInstruction, dropReconnectInstruction, dropApology, DROP_APOLOGY_VARIANTS } from '../../supabase/functions/_shared/session-opening';
 import { boundaryForAssistantLine, buildSwapRecap, cutoverReady, INITIAL_SWAP_STATE, reconnectTarget, visitorSignalsStepOut, type SwapState } from '@/lib/personaSwap';
 
@@ -83,6 +83,23 @@ describe('prompt split', () => {
     expect(built.greeting).toBe(ALEX_DEMO_GREETING);
     expect(PERSONAS.alex.voiceName).toBe('Puck');
     expect(PERSONAS.alex.faceId).toBe(ALEX_FACE_ID);
+  });
+  test('TRANSFERS rule: every segment build carries it, exactly once (2026-12-02)', () => {
+    expect(TRANSFER_ANNOUNCEMENT_RULE).toContain('TRANSFERS: You speak only while you are the active presenter');
+    expect(TRANSFER_ANNOUNCEMENT_RULE).toContain('Every change of speaker must be announced by the current speaker before it happens');
+    expect(TRANSFER_ANNOUNCEMENT_RULE).toContain('never take over mid-answer');
+    const sara = personaSegmentPrompt('sara', 'doorway', 'Durgin Electric', SIMULATION_PROMPT);
+    expect(sara.systemPrompt).toContain(TRANSFER_ANNOUNCEMENT_RULE);
+    const aspen = personaSegmentPrompt('aspen', 'stepout', 'Durgin Electric', SIMULATION_PROMPT);
+    expect(aspen.systemPrompt).toContain(TRANSFER_ANNOUNCEMENT_RULE);
+    const doorway = personaSegmentPrompt('aspen', 'doorway', 'Durgin Electric', SIMULATION_PROMPT);
+    expect(doorway.systemPrompt).toContain(TRANSFER_ANNOUNCEMENT_RULE);
+    // Alex: his guest config appends the rule at its own layer; the
+    // segment wrapper must not stack a second copy on top.
+    const guest = alexDemoGuestConfig('Durgin Electric');
+    const alex = personaSegmentPrompt('alex', 'meet-alex', 'Durgin Electric', SIMULATION_PROMPT, guest);
+    expect(alex.systemPrompt).toContain(TRANSFER_ANNOUNCEMENT_RULE);
+    expect(alex.systemPrompt.split(TRANSFER_ANNOUNCEMENT_RULE)).toHaveLength(2);
   });
 });
 
