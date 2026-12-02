@@ -30,6 +30,7 @@ import { finalizeRecord } from '../_shared/conversation-records.ts'
 import { mergeTranscriptTurns, transcriptTurnsToText } from '../_shared/transcript-turns.ts'
 import { pcmWav } from '../_shared/recording-audio.ts'
 import { languageLockFor, requestedConversationLanguage, startingLanguageForUiLocale } from '../_shared/conversation-language.ts'
+import { languageOfferAffirmation, languageOfferFromConfig, offeredLanguageInModelTurn } from '../_shared/language-offer.ts'
 import { transferDestination } from '../_shared/browser-handoff.ts'
 import { searchKnowledgeBase } from '../_shared/kb-distill.ts'
 import { MANAGER_HANDOFF_DELAY_MS, MANAGER_TRANSFER_POLICY, managerTransferAnnouncement } from '../_shared/manager-transfer.ts'
@@ -559,6 +560,18 @@ Deno.serve(async (req) => {
   // consent-ask decision reads it to tell whether the turn that
   // just completed actually contained the texting question.
   let modelTurnText = ''
+  // LANGUAGE OFFER-AND-CONFIRM (Ron's rule, 2026-12-02 — see
+  // _shared/language-offer.ts): on a session whose config carries
+  // the per-lead offer stamp, the proxy tracks an outstanding offer:
+  // set at the turn boundary where the model's completed turn
+  // contained an offer for one of the stamped languages, consumed by
+  // the select_conversation_language gate when the visitor's answer
+  // corroborates it, and lapsed at the first later boundary where
+  // the visitor's completed utterance is neither a confirmation nor
+  // a directed request for that language. Null on every session
+  // without the stamp — the gate below never sees it.
+  const sessionLanguageOffer = languageOfferFromConfig(config)
+  let pendingLanguageOffer: string | null = null
   // TRANSITION GATE (Publish #74 — see _shared/capture-gate.ts):
   // #70's consent machinery arms on the record_captured_contact
   // call, and the live verification showed the model crossing the
@@ -1449,6 +1462,19 @@ Deno.serve(async (req) => {
             if (call.name === 'select_conversation_language') {
               const requested = String(call.args?.language || '');
               if (callerLanguageRequest && requested.toLowerCase() === callerLanguageRequest.toLowerCase()) { conversationLanguage = callerLanguageRequest; callerLanguageRequest = null; respond({authorized:true,language:conversationLanguage}); }
+              // OFFER-CONFIRMATION CORROBORATION (2026-12-02): on an
+              // offer-stamped session, a bare "sim" / "sí" answering
+              // Aspen's own offer names no language, so the directed-
+              // request check above can never see it. The claim is
+              // honored only when BOTH halves corroborate from the
+              // actual transcripts: an offer for exactly this
+              // language is outstanding (set at the boundary where
+              // her completed turn contained it) AND the visitor's
+              // answering utterance is an affirmation in that
+              // language. The directed-request rule above is
+              // untouched and remains the only path on every session
+              // without the stamp.
+              else if (pendingLanguageOffer && requested.toLowerCase() === pendingLanguageOffer.toLowerCase() && languageOfferAffirmation(callerUtterance || lastCompletedCallerUtterance, pendingLanguageOffer)) { conversationLanguage = pendingLanguageOffer; pendingLanguageOffer = null; console.log(JSON.stringify({ event: 'language_offer_confirmed', sessionId: session.id, language: conversationLanguage })); respond({authorized:true,language:conversationLanguage}); }
               else respond({authorized:false,language:conversationLanguage,error:'No explicit caller language request was verified. Stay in the current language.'});
             } else if (call.name === 'end_conversation') {
               // VISITOR-REQUESTED END (2026-11-21, item 1b): dispatched
@@ -1910,6 +1936,21 @@ Deno.serve(async (req) => {
             // waits for the first turn boundary after it resolves.
             const completedModelTurn = modelTurnText
             modelTurnText = ''
+            // LANGUAGE OFFER BOOKKEEPING (2026-12-02): an offer the
+            // model just completed arms the pending state the
+            // language gate corroborates against; a later boundary
+            // whose visitor utterance neither confirms it nor asks
+            // for that language directly lapses it (declined, ignored
+            // or talked past — the protocol does not offer twice).
+            // The boundary that ARMS the offer never lapses it: the
+            // visitor utterance completed there is the foreign-
+            // language speech that prompted the offer, not its
+            // answer. Inert without the session's offer stamp.
+            if (sessionLanguageOffer) {
+              const offeredNow = offeredLanguageInModelTurn(completedModelTurn, sessionLanguageOffer.languages)
+              if (offeredNow) pendingLanguageOffer = offeredNow
+              else if (pendingLanguageOffer && completedUtterance.trim() && !languageOfferAffirmation(completedUtterance, pendingLanguageOffer) && requestedConversationLanguage(completedUtterance) !== pendingLanguageOffer) pendingLanguageOffer = null
+            }
             // MODEL-CLOSE BACKSTOP (2026-11-16): the farewell arm
             // above keys on the VISITOR's words; when speech-to-text
             // garbles the visitor's goodbye it never fires, and a
