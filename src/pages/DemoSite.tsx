@@ -18,7 +18,7 @@ import { preloadVoiceIdentity } from "@/lib/voicePreload";
 import { linkCampaignLead } from "@/lib/campaignTracking";
 import { canPresentRawIframe, isCapturedCopyPreview, resolveConsentCoveredRoute, resolveForcedCoveredView, shouldHoldLoadingOverlay, shouldStartLiveView, shouldWaitForFreshLeadData, SCREENSHOT_LOAD_TIMEOUT_MS, LIVE_VIEW_LOAD_TIMEOUT_MS, PINNED_REVEAL_DEADLINE_MS } from "@/lib/demoStartup";
 import { pinnedExampleSeedForLeadId } from "@/lib/pinnedExampleSeed";
-import { clientDemoForSlug } from "@/lib/clientDemoRoutes";
+import { clientDemoForSlug, clientDemoPosition } from "@/lib/clientDemoRoutes";
 import { explicitUiLocale, normalizeUiLocale } from "@/lib/uiLocale";
 import DemoVerificationGate from "@/components/landing/demo-results/DemoVerificationGate";
 import { useTenantBrand } from "@/components/TenantBrandProvider";
@@ -285,6 +285,13 @@ const DemoSite = () => {
   // params, byte-identical to before.
   const { clientSlug } = useParams<{ clientSlug?: string }>();
   const clientDemo = clientDemoForSlug(clientSlug);
+  // Client demo routes present CLEAN (2026-12-02, Ron's direction
+  // after walking the Pro Car demo himself): no AiHiddenLeads demo
+  // header bar, no DEMO watermark tiling, no geo-grid diagnostic —
+  // the prospect's site fills the page with Aspen as the only
+  // overlay, exactly like a real customer install. The regular
+  // /demo keeps every piece of that chrome, byte-identical.
+  const isClientDemo = Boolean(clientDemo);
   const searchParams = useMemo(
     () =>
       clientDemo
@@ -1318,9 +1325,13 @@ const DemoSite = () => {
   previewRevealedRef.current = hasAnyPreview;
   iframeLoadedRef.current = hasIframeLoaded;
   const isScanFailed = !isScanning && !hasGeneratedPreviewData && !isPreviewAvailable && !isPreviewLoading;
+  // With the header bar hidden on client routes there is no bar to
+  // measure — the site preview takes the full viewport height.
+  const barHeight = isClientDemo ? 0 : previewBarHeight;
 
   return (
     <div className="relative min-h-[100dvh] bg-background">
+      {!isClientDemo && (
       <header className="relative z-40" aria-label={t("demoSite.headerAria")}>
         <div ref={previewBarRef} className="border-b border-border bg-card px-3 py-2 sm:px-5">
           <div className="flex min-w-0 items-center gap-2">
@@ -1401,19 +1412,20 @@ const DemoSite = () => {
           </div>
         )}
       </header>
+      )}
 
       {/* Website — iframe first, screenshot fallback. On the consent-covered
           route the order inverts: covered live view first, raw iframe only
           as the last resort once the covered view has failed. */}
-      {hasAnyPreview && <DemoWatermark />}
-      <div className="relative" style={{ minHeight: `calc(100dvh - ${previewBarHeight}px)` }}>
+      {hasAnyPreview && !isClientDemo && <DemoWatermark />}
+      <div className="relative" style={{ minHeight: `calc(100dvh - ${barHeight}px)` }}>
         {/* While the verification gate waits, the prospect's site stays visible but blurred and inert behind the bright widget. */}
         <div className={gatePhase === "waiting" ? "pointer-events-none select-none blur-[6px]" : undefined}>
         {canRenderInlineIframe && (
           <iframe
             src={livePreviewUrl}
             className="w-full border-0"
-            style={{ height: `calc(100dvh - ${previewBarHeight}px)`, minHeight: 320 }}
+            style={{ height: `calc(100dvh - ${barHeight}px)`, minHeight: 320 }}
             title={t("demoSite.siteTitle", { name: siteName })}
             onLoad={() => {
               setHasIframeLoaded(true);
@@ -1466,7 +1478,7 @@ const DemoSite = () => {
               <iframe
                 src={liveViewUrl}
                 className={`absolute inset-0 h-full w-full border-0 transition-opacity duration-300 ${hasLiveViewLoaded ? "opacity-100" : "opacity-0"}`}
-                style={{ height: `calc(100dvh - ${previewBarHeight}px)`, minHeight: 320 }}
+                style={{ height: `calc(100dvh - ${barHeight}px)`, minHeight: 320 }}
                 title={t("demoSite.siteLiveTitle", { name: siteName })}
                 allow="clipboard-read; clipboard-write"
                 onLoad={() => setHasLiveViewLoaded(true)}
@@ -1552,7 +1564,7 @@ const DemoSite = () => {
         {shouldHoldLoadingOverlay(isPreviewLoading, hasAnyPreview, assistantReady, isPinnedExample) && <DemoLoadingState websiteUrl={homepageUrl} businessName={siteName} overlay language={detectedSiteLocale ?? undefined} />}
 
         {/* ===== Local Google Maps Geo-Grid Blind-Spot Diagnostic ===== */}
-        {hasAnyPreview && (
+        {hasAnyPreview && !isClientDemo && (
           <GeoGridWidget
             businessName={siteName}
             websiteUrl={homepageUrl}
@@ -1578,6 +1590,7 @@ const DemoSite = () => {
           callerPhone={knownCallerPhone}
           leadId={leadData.leadId || leadIdParam || undefined}
           prospectId={leadData.prospectId || prospectIdParam || undefined}
+          framePosition={clientDemoPosition(clientDemo)}
           voiceRequested={voiceOpen}
           onClosed={() => setVoiceOpen(false)}
           onAssistantReady={() => setAssistantReady(true)}
