@@ -1,0 +1,195 @@
+/**
+ * LANGUAGE OFFER-AND-CONFIRM (Ron's rule, 2026-12-02) — a per-lead
+ * demo behavior, OFF by default for every lead.
+ *
+ * Ron's rule: some businesses serve customers who speak another
+ * language (first case: Pro Car Auto Body Shop — Brazilian-owned,
+ * many customers speak Brazilian Portuguese or Spanish). On a lead
+ * with this setting, the demo agent may NOTICE a visitor speaking
+ * one of the offered languages clearly and OFFER the switch, in the
+ * visitor's language — and switch ONLY when the visitor explicitly
+ * confirms. Detection alone never authorizes a switch; an accent
+ * never authorizes anything; a garbled or unclear turn is never a
+ * trigger. This is an offer-and-confirm protocol layered on top of
+ * the standing language lock (conversation-language.ts), whose rule
+ * for every other session is unchanged: start in the authorized
+ * language, switch only on a clear directed request.
+ *
+ * WHERE THE SETTING LIVES: this module's LEAD_LANGUAGE_OFFERS map —
+ * a structured, server-side per-lead settings record, consumed by
+ * gemini-session at composition time (the same trust pattern as the
+ * pinned-lead and example-pack maps: the setting is derived from the
+ * lead row the server itself fetched, never from anything the
+ * client sent). gemini-session stamps it into the session config as
+ * `languageOffer` and splices languageOfferProtocol() into the
+ * composed system prompt. The lead's stored knowledge text is NOT
+ * edited — the protocol is behavior, not business facts.
+ *
+ * THE CONFIRMATION GATE: the Live proxy authorizes
+ * select_conversation_language only against the visitor's own words
+ * (requestedConversationLanguage). A bare "sim" / "sí" answering an
+ * offer names no language and matches no directed-request pattern,
+ * so the proxy additionally corroborates on offer-stamped sessions
+ * only: the model's own just-completed turn must have contained an
+ * offer for that language (offeredLanguageInModelTurn) AND the
+ * visitor's answering utterance must be an affirmation in it
+ * (languageOfferAffirmation). Both halves are checked against the
+ * actual transcripts server-side — the same corroboration pattern
+ * the end_conversation gate uses. Sessions without the stamp get
+ * none of this: the directed-request rule stands alone, exactly as
+ * before.
+ */
+
+export interface LanguageOfferSetting {
+  /** Conversation-language names, as used across conversation-language.ts. */
+  languages: string[];
+}
+
+/**
+ * Per-lead offer settings, keyed by lead id. An absent lead has NO
+ * offer behavior — the standard explicit-request rule stands.
+ *
+ * Pro Car Auto Body Shop (Ron's first customer prospect, 2026-12-02):
+ * Brazilian-owned; the owner asked for Portuguese + Spanish offers
+ * ahead of the meeting with Tiago and his designer Bruno.
+ */
+export const LEAD_LANGUAGE_OFFERS: Record<string, LanguageOfferSetting> = {
+  '488bae46-10ef-48db-85b0-60fa0dd80449': { languages: ['Portuguese', 'Spanish'] },
+};
+
+/** The offer setting for a lead, or null when the lead has none. */
+export function languageOfferForLead(leadId: unknown): LanguageOfferSetting | null {
+  if (typeof leadId !== 'string') return null;
+  const setting = LEAD_LANGUAGE_OFFERS[leadId];
+  if (!setting || !Array.isArray(setting.languages)) return null;
+  const languages = setting.languages.filter((l) => typeof l === 'string' && l.trim().length > 0);
+  return languages.length ? { languages } : null;
+}
+
+/**
+ * Validate a session config's `languageOffer` stamp (written by
+ * gemini-session from languageOfferForLead). Stored values are never
+ * trusted blindly: anything malformed resolves to null, which keeps
+ * the proxy's confirmation gate closed.
+ */
+export function languageOfferFromConfig(config: unknown): LanguageOfferSetting | null {
+  if (!config || typeof config !== 'object') return null;
+  const stamp = (config as Record<string, unknown>).languageOffer;
+  if (!stamp || typeof stamp !== 'object') return null;
+  const languages = (stamp as Record<string, unknown>).languages;
+  if (!Array.isArray(languages)) return null;
+  const clean = languages.filter((l): l is string => typeof l === 'string' && l.trim().length > 0);
+  return clean.length ? { languages: clean } : null;
+}
+
+/**
+ * The canonical offer lines, one per language — spoken IN the
+ * visitor's language, as the offer's own short turn. Brazilian
+ * Portuguese only (the product's only Portuguese), matching Ron's
+ * example: detect Portuguese, then ask in Portuguese whether they
+ * would like to continue in Portuguese.
+ */
+export const LANGUAGE_OFFER_LINES: Record<string, string> = {
+  Portuguese: 'Notei que você está falando português. Quer que eu continue em português?',
+  Spanish: 'Noté que está hablando español. ¿Quiere que continúe en español?',
+  French: 'Je remarque que vous parlez français. Voulez-vous que je continue en français?',
+  German: 'Ich merke, dass Sie Deutsch sprechen. Möchten Sie, dass ich auf Deutsch fortfahre?',
+  Italian: 'Noto che sta parlando italiano. Vuole che continui in italiano?',
+};
+
+/**
+ * The protocol spliced into an offer-stamped demo's system prompt.
+ * It is written as a narrow, explicit companion to the language
+ * lock: detection authorizes ONLY the one-line offer; the switch
+ * still needs the visitor's confirmation (or their own clear
+ * directed request, which the lock already honors).
+ */
+export function languageOfferProtocol(languages: string[]): string {
+  const names = languages.join(' or ');
+  const lines = languages
+    .filter((l) => LANGUAGE_OFFER_LINES[l])
+    .map((l) => `- ${l}: "${LANGUAGE_OFFER_LINES[l]}"`)
+    .join('\n');
+  return `LANGUAGE OFFER — OFFER AND CONFIRM (this business only): many of this business's customers speak ${names}. If a visitor speaks to you CLEARLY in one of those languages — real words and sentences you can understand, never just an accent, a foreign-sounding name, or a garbled or unclear turn — you may make ONE brief offer to continue in that language. Say the offer as its own short line, IN the visitor's language, and nothing else in that language yet:
+${lines}
+Then wait for their answer and keep helping in your current language. Switch ONLY if they clearly confirm the offer: a plain yes answering your offer counts ("sim", "sí", "yes"), and so does asking in their own words (for example "pode falar português" or "habla español, por favor"). On a confirmation, call select_conversation_language for that language and continue in it only after the call succeeds. If they decline, ignore the offer, or change the subject, stay in your current language and do not offer that language again. NEVER switch because of an accent or a guess: detection alone never authorizes a switch — only the visitor's confirmation of your offer, or their own clear directed request, does. A turn you cannot clearly understand is never a trigger: follow the unclear-turn rule and do not mention language at all. This single offer sentence is the one exception to speaking only your current language before a switch is authorized.`;
+}
+
+// ---------------------------------------------------------------------------
+// Proxy-side corroboration matchers. Pure and deterministic so the
+// unit tests can pin them against real offer/answer shapes.
+// ---------------------------------------------------------------------------
+
+/** How a language is named — in English or in itself. */
+const LANGUAGE_NAMES: Record<string, RegExp> = {
+  Portuguese: /português|portugues|portuguese/i,
+  Spanish: /español|espanol|spanish/i,
+  French: /français|francais|french/i,
+  German: /deutsch|german/i,
+  Italian: /italiano|italian/i,
+  English: /english|inglês|inglés/i,
+};
+
+/** Signals that a model turn OFFERED a switch (not merely mentioned
+ *  a language): a question, or an offer verb phrase in any of the
+ *  languages this product speaks. */
+const OFFER_SIGNALS = /(\?|would you like|do you want|quer\b|quiere|gostaria|prefere|prefiere|continue in|continuar em|continuar en|switch to|mudar para|cambiar a|passar para|seguir em|seguir en)/i;
+
+/**
+ * The language a completed model turn offered to switch to, among
+ * `languages` — or null when the turn offered none of them. A turn
+ * that merely MENTIONS a language ("we also serve Portuguese
+ * speakers") is not an offer: the language name and an offer signal
+ * must both be present.
+ */
+export function offeredLanguageInModelTurn(modelText: string, languages: string[]): string | null {
+  if (typeof modelText !== 'string' || !modelText.trim()) return null;
+  for (const language of languages) {
+    const names = LANGUAGE_NAMES[language];
+    if (names && names.test(modelText) && OFFER_SIGNALS.test(modelText)) return language;
+  }
+  return null;
+}
+
+/** Strong affirmatives per offered language — the visitor's own yes. */
+const STRONG_AFFIRMATIVES: Record<string, string[]> = {
+  Portuguese: ['sim', 'claro', 'quero'],
+  Spanish: ['sí', 'si', 'claro', 'quiero'],
+  French: ['oui', 'bien', 'sûr', 'sur'],
+  German: ['ja', 'gerne', 'klar'],
+  Italian: ['sì', 'si', 'certo', 'voglio'],
+};
+/** An answer in English confirms an offer in any language. */
+const ENGLISH_AFFIRMATIVES = ['yes', 'yeah', 'yep', 'sure'];
+/** Filler that may ride along with a strong affirmative — politeness
+ *  and short confirmations, never content words. */
+const AFFIRMATION_FILLER = new Set([
+  'por', 'favor', 'please', 'que', 'com', 'certeza', 'isso', 'pode', 'ser',
+  'tá', 'ta', 'bom', 'está', 'esta', 'bien', 'vale', 'de', 'acuerdo', 'ok',
+  'okay', 'mesmo', 'go', 'ahead', 'obrigado', 'obrigada', 'gracias', 'merci',
+  'obrigado', 'claro', 'quero', 'quiero', 'sim', 'sí', 'si', 'oui', 'ja',
+]);
+/** Any negation anywhere in the utterance kills the affirmation. */
+const AFFIRMATION_NEGATIONS = new Set([
+  'não', 'nao', 'no', 'nunca', 'jamás', 'jamas', 'nope', 'not', 'non', 'nein', 'nunca',
+]);
+
+/**
+ * Whether a visitor utterance is a plain confirmation of an offer of
+ * `language`: SHORT (at most 8 words), built only from that
+ * language's strong affirmatives (+ English yes-forms) and politeness
+ * filler, with at least one strong affirmative and no negation.
+ * Anything with real content words ("sim, e quanto custa o reparo?")
+ * is NOT a bare confirmation — it either carries its own directed
+ * request (handled by requestedConversationLanguage) or it is a new
+ * topic, and the offer lapses.
+ */
+export function languageOfferAffirmation(text: string, language: string): boolean {
+  if (typeof text !== 'string') return false;
+  const words = text.toLowerCase().replace(/[¡!¿?.,;:()"“”]/g, ' ').split(/\s+/).filter(Boolean);
+  if (!words.length || words.length > 8) return false;
+  if (words.some((w) => AFFIRMATION_NEGATIONS.has(w))) return false;
+  const strong = new Set([...(STRONG_AFFIRMATIVES[language] || []), ...ENGLISH_AFFIRMATIVES]);
+  if (!words.some((w) => strong.has(w))) return false;
+  return words.every((w) => strong.has(w) || AFFIRMATION_FILLER.has(w));
+}

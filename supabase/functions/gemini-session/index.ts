@@ -22,6 +22,7 @@ import { examplePracticeLayerForType, examplePracticeTypeForSiteUrl, stampExampl
 import { PUBLIC_PATHS } from '../_shared/report-context.ts';
 import { sanitizePageContext } from '../_shared/page-context.ts';
 import { normalizeUiLocale, resolveDemoStartLocale, startingLanguageForUiLocale, type UiLocale } from '../_shared/conversation-language.ts';
+import { languageOfferForLead, languageOfferProtocol } from '../_shared/language-offer.ts';
 import { voiceForLocaleSession } from '../_shared/locale-voices.ts';
 import { buildTranscriptRecap } from '../_shared/recap-builder.ts';
 import { capturedContactFromConfig, type CapturedContact } from '../_shared/captured-contact.ts';
@@ -620,6 +621,21 @@ Deno.serve(async req=>{
     const demoStart=resolveDemoStartLocale(b.locale, leadWebsiteLanguage);
     if(demoStart?.source==='detected') detectedSiteLocale=demoStart.locale;
     if(demoStart && demoStart.locale!=='en') config.voice=voiceForLocaleSession(String(config.voice || ''), presenter ? presenter.id : 'aspen', demoStart.locale);
+    // LANGUAGE OFFER-AND-CONFIRM STAMP (Ron's rule, 2026-12-02 — see
+    // _shared/language-offer.ts): a lead carrying a per-lead offer
+    // setting (today: Pro Car Auto Body Shop — Portuguese + Spanish)
+    // earns the offer-and-confirm protocol in its composed prompt
+    // plus the structured stamp the Live proxy's confirmation gate
+    // reads. The setting is resolved from the lead id THIS branch
+    // fetched server-side, never from a client flag; a lead with no
+    // setting composes byte-identically to before, and the stored
+    // knowledge text is never edited — the protocol is behavior,
+    // appended at composition like the other stamps in this branch.
+    const languageOffer=b.leadId ? languageOfferForLead(b.leadId) : null;
+    if(languageOffer) {
+      config.languageOffer={languages:languageOffer.languages};
+      config.systemPrompt=`${String(config.systemPrompt || '')}\n\n${languageOfferProtocol(languageOffer.languages)}`;
+    }
   } else {
     let query=db.from('voice_agents').select('*'); query=b.agentId?query.eq('id',b.agentId):query.eq('slug','aspen-homepage');
     const {data:agent}=await query.maybeSingle(); if(!agent?.published) return json({error:'Voice agent is not published yet'},409);
