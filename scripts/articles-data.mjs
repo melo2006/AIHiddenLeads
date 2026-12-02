@@ -42,7 +42,7 @@ export const ARTICLES = [
     body: [
       {
         type: "lead",
-        text: "An AI receptionist typically costs $49–$299 per month for a small business, priced by the minutes or callers included. At AI Hidden Leads, Premium is $99/mo with 400 voice minutes included; Professional is $199/mo with 1,200 minutes. For scale: a full-time human receptionist commonly costs several thousand dollars a month in salary alone, and an answering service usually charges a base fee plus a per-minute or per-call meter. Here is the breakdown, with published prices.",
+        text: "An AI receptionist typically costs $49–$299 per month for a small business, priced by the minutes or callers included. At AI Hidden Leads, Premium is $99/mo with 400 voice minutes included; Professional is $199/mo with 1,200 minutes. For scale: a full-time human receptionist commonly costs several thousand dollars a month in salary alone, and an answering service usually charges a base fee plus a per-minute or per-call meter. Here is the breakdown.",
       },
       { type: "h2", text: "The three ways to pay for answered calls" },
       {
@@ -52,11 +52,11 @@ export const ARTICLES = [
       { type: "h2", text: "What a human receptionist costs" },
       {
         type: "p",
-        text: "A full-time in-house receptionist commonly runs about $2,800–$3,800 a month in salary alone — before payroll taxes, benefits, equipment, and covering sick days and vacations. What you get is a real person at a desk during business hours: greeting walk-ins, handling office work, answering one call at a time. Calls that arrive at 7 PM, on weekends, or while that person is already on the phone still go to voicemail — and 85% of callers who hit voicemail never call back.",
+        text: "A full-time in-house receptionist runs about $2,800–$3,800 a month in salary alone — before payroll taxes, benefits, equipment, and covering sick days and vacations. You get a real person at a desk during business hours: greeting walk-ins, handling office work, answering one call at a time. Calls that arrive at 7 PM, on weekends, or while that person is already on the phone still go to voicemail — and 82% of consumers say they would call a competitor if a business doesn't answer.",
       },
       {
         type: "p",
-        text: "A part-time receptionist costs less, covers fewer hours, and still buys one conversation at a time.",
+        text: "A part-time receptionist costs less, covers fewer hours, and buys one conversation at a time.",
       },
       { type: "h2", text: "What an answering service costs" },
       {
@@ -182,7 +182,7 @@ ARTICLES.push(
     body: [
       {
         type: "lead",
-        text: "An answering service employs people who take your calls and pass you messages. An AI receptionist is software that answers instantly, follows your script the same way on every call, and does the work during the call itself — answering questions, booking the appointment, and sending you a summary. Neither is better in the abstract; the right choice depends on the calls you actually get. Here is the honest side-by-side.",
+        text: "An answering service employs people who take your calls and pass you messages. An AI receptionist is software that answers instantly, follows your script the same way on every call, and does the work during the call — answering questions, booking the appointment, and sending you a summary. Neither is better in the abstract; the right choice depends on the calls you get. Here is the honest side-by-side.",
       },
       { type: "h2", text: "What an answering service actually does" },
       {
@@ -192,7 +192,7 @@ ARTICLES.push(
       { type: "h2", text: "What an AI receptionist actually does" },
       {
         type: "p",
-        text: "An AI receptionist answers on the first ring, at any hour, and is trained on your business — your website, services, prices and way of working. It holds a real conversation: answering questions, qualifying the caller, booking the appointment into your calendar, and sending confirmations and reminders. When a call needs you, it can transfer the caller straight to your phone. After every call you get a summary and the full transcript. It performs the same way on the first call of the day and the fiftieth, and it can handle several callers at the same moment — no queue, no hold music, no voicemail. At AI Hidden Leads the price is one flat monthly plan with minutes included, not a meter running on every message.",
+        text: "An AI receptionist answers on the first ring, at any hour, and is trained on your business — your website, services, prices and way of working. It holds a real conversation: answering questions, qualifying the caller, booking the appointment into your calendar, and sending confirmations and reminders. When a call needs you, it can transfer the caller straight to your phone. After every call you get a summary and the full transcript. It performs the same way on the first call of the day and the fiftieth, and it can handle several callers at once — no queue, no hold music, no voicemail. At AI Hidden Leads the price is one flat monthly plan with minutes included, not a meter on every message.",
       },
       { type: "h2", text: "Side by side" },
       {
@@ -234,7 +234,7 @@ ARTICLES.push(
       {
         type: "list",
         items: [
-          "Nobody reaches voicemail. 85% of callers who hit voicemail never call back — an AI answers every call, instantly, including nights and weekends.",
+          "Nobody reaches voicemail. 82% of consumers say they would call a competitor if a business doesn't answer — an AI answers every call, instantly, including nights and weekends.",
           "The work finishes in the call. The appointment is booked and confirmed before the caller hangs up, instead of starting a callback chain that decays by the hour.",
           "The cost is predictable. One flat plan with minutes included, instead of a meter that makes your busiest month your most expensive.",
           "It never has a bad day. The greeting, the questions and the follow-through are identical on every call.",
@@ -331,7 +331,7 @@ ARTICLES.push(
       },
       {
         type: "p",
-        text: "That matters because most website visitors never call and never submit a form — they look, and they leave. 78% of customers abandon a business after just one unanswered call; the website version of the same problem is the silent exit. A face that greets people in the first seconds gives them someone to ask, in the moment they were deciding.",
+        text: "That matters because most website visitors never call and never submit a form — they look, and they leave. 78% of customers have abandoned a business after an unanswered call; the website version of the same problem is the silent exit. A face that greets people in the first seconds gives them someone to ask, in the moment they were deciding.",
       },
       { type: "h2", text: "How it works on your phone" },
       {
@@ -421,7 +421,7 @@ ARTICLES.push(
 // comparison, and the buyer's checklist — articles 4–6 of the 24-article
 // program. Same discipline as batch 1: published competitor facts only
 // (from the articles above), the site's verified plan facts, and the
-// homepage's own 85%/78% statistics as the only performance numbers.
+// homepage's own 82%/78% statistics as the only performance numbers.
 ARTICLES.push(
   {
     slug: "ai-receptionist-vs-hiring-a-receptionist",
@@ -445,7 +445,7 @@ ARTICLES.push(
       { type: "h2", text: "The full cost of hiring a receptionist" },
       {
         type: "p",
-        text: "The salary line is the one everyone quotes, and it is only the start of the stack. Payroll taxes and benefits sit on top of it. So do the desk, the computer and the phone. So does the time you spend recruiting, interviewing and training — and the day the person calls in sick, takes a vacation, or resigns and takes everything they learned about your callers with them. During every one of those gaps, your phone goes back to voicemail, and 85% of callers who hit voicemail never call back.",
+        text: "The salary line is the one everyone quotes, and it is only the start of the stack. Payroll taxes and benefits sit on top of it. So do the desk, the computer and the phone. So does the time you spend recruiting, interviewing and training — and the day the person calls in sick, takes a vacation, or resigns and takes everything they learned about your callers with them. During every one of those gaps, your phone goes back to voicemail, and 82% of consumers say they would call a competitor if a business doesn't answer.",
       },
       {
         type: "table",
@@ -534,7 +534,7 @@ ARTICLES.push(
       },
       {
         q: "What happens to callers when a hired receptionist is sick or on vacation?",
-        a: "Unless you pay for cover, the phone falls back to voicemail or to whoever is nearest — and 85% of callers who hit voicemail never call back. An AI receptionist has no sick days and no vacations; it answers the fiftieth call of a bad week exactly the way it answered the first.",
+        a: "Unless you pay for cover, the phone falls back to voicemail or to whoever is nearest — and 82% of consumers say they would call a competitor if a business doesn't answer. An AI receptionist has no sick days and no vacations; it answers the fiftieth call of a bad week exactly the way it answered the first.",
       },
       {
         q: "Does the AI get worse over time, or need retraining like a new hire?",
@@ -611,7 +611,7 @@ ARTICLES.push(
         type: "list",
         items: [
           "The 2 AM call costs the same as the 2 PM call. Round-the-clock coverage is the plan, not a premium tier.",
-          "Nobody reaches voicemail while a pool is busy. 85% of callers who hit voicemail never call back; the AI answers every call instantly, several at once.",
+          "Nobody reaches voicemail while a pool is busy. 82% of consumers say they would call a competitor if a business doesn't answer; the AI answers every call instantly, several at once.",
           "Its knowledge is your whole business, not a script card — your services, your prices, your service area, in its own words, and updated the moment you change them.",
           "The bill is predictable: one flat plan with minutes included, instead of a bundle that meters your busiest month hardest.",
           "It also works your website — voice, chat and video — where a phone-only service never meets the visitors who never dial.",
@@ -758,7 +758,7 @@ ARTICLES.push(
       },
       {
         q: "What should I test first when comparing AI receptionists?",
-        a: "The after-hours call and the booking test. Call the demo line at 9 PM on a Sunday and see if it answers instantly — 85% of callers who hit voicemail never call back, so the after-hours answer is the product. Then make it book a real appointment and verify the booking, confirmation and reminder exist. Most contenders fail one of those two.",
+        a: "The after-hours call and the booking test. Call the demo line at 9 PM on a Sunday and see if it answers instantly — 82% of consumers say they would call a competitor if a business doesn't answer, so the after-hours answer is the product. Then make it book a real appointment and verify the booking, confirmation and reminder exist. Most contenders fail one of those two.",
       },
       {
         q: "Do I need a video avatar, or is voice enough?",
@@ -835,7 +835,7 @@ ARTICLES.push(
       },
       {
         type: "p",
-        text: "Why does that matter? Because the callers you're worried about missing are only half the picture. The other half never call at all — they land on your website after hours, look around, and leave. 78% of customers have abandoned a business after just one unanswered attempt to reach it. A website visitor who gets no answer is an unanswered attempt.",
+        text: "Why does that matter? Because the callers you're worried about missing are only half the picture. The other half never call at all — they land on your website after hours, look around, and leave. 78% of customers have abandoned a business after an unanswered attempt to reach it. A website visitor who gets no answer is an unanswered attempt.",
       },
       { type: "h2", text: "Which one learns your business better?" },
       {
@@ -852,7 +852,7 @@ ARTICLES.push(
       },
       {
         type: "p",
-        text: "The trade-off is consistency and hours. An AI answers the same way at 2 p.m. and 2 a.m., never calls in sick, and never puts a caller on hold. 85% of callers who hit voicemail never call back — the most expensive call is the one nobody picks up, and both services exist to fix that. The question is which fix fits your callers.",
+        text: "The trade-off is consistency and hours. An AI answers the same way at 2 p.m. and 2 a.m., never calls in sick, and never puts a caller on hold. 82% of consumers say they would call a competitor if a business doesn't answer — the most expensive call is the one nobody picks up, and both services exist to fix that. The question is which fix fits your callers.",
       },
       { type: "stats" },
       { type: "h2", text: "What about after hours and weekends?" },
@@ -958,7 +958,7 @@ ARTICLES.push(
       { type: "h2", text: "What happens to the customer who never calls?" },
       {
         type: "p",
-        text: "This is the question that decides it for most businesses, so let's be direct about it. A phone receptionist — Rosie, ours, anyone's — only helps people who dial. But a large share of your potential customers find you on Google, land on your website at 9 p.m., and decide there. If the site can't answer a question, they hit the back button and call the next listing. 78% of customers have abandoned a business after just one unanswered attempt to reach it — and a silent website counts.",
+        text: "This is the question that decides it for most businesses, so let's be direct about it. A phone receptionist — Rosie, ours, anyone's — only helps people who dial. But a large share of your potential customers find you on Google, land on your website at 9 p.m., and decide there. If the site can't answer a question, they hit the back button and call the next listing. 78% of customers have abandoned a business after an unanswered attempt to reach it — and a silent website counts.",
       },
       {
         type: "p",
@@ -971,7 +971,7 @@ ARTICLES.push(
       { type: "h2", text: "How do the two compare on the phone itself?" },
       {
         type: "p",
-        text: "Both answer 24/7, both are trained on your business rather than reading a generic script, and both exist because of one brutal number: 85% of callers who hit voicemail never call back. Any working AI receptionist beats voicemail, an answering machine, or a phone that rings out — if that's your current setup, either service is a step up, and we'd rather you pick Rosie than pick nothing. The differences on the phone are about fit:",
+        text: "Both answer 24/7, both are trained on your business rather than reading a generic script, and both exist because of one brutal number: 82% of consumers say they would call a competitor if a business doesn't answer. Any working AI receptionist beats voicemail, an answering machine, or a phone that rings out — if that's your current setup, either service is a step up, and we'd rather you pick Rosie than pick nothing. The differences on the phone are about fit:",
       },
       {
         type: "list",
@@ -1037,7 +1037,7 @@ ARTICLES.push(
       },
       {
         q: "Which one is better for after-hours calls?",
-        a: "Both answer 24/7, and both beat voicemail — 85% of callers who reach voicemail never call back. The difference is that AiHiddenLeads also covers the after-hours website visitor, who never dials at all.",
+        a: "Both answer 24/7, and both beat voicemail — because 82% of consumers say they would call a competitor if a business doesn't answer. The difference is that AiHiddenLeads also covers the after-hours website visitor, who never dials at all.",
       },
       {
         q: "Can I try AiHiddenLeads before paying?",
@@ -1099,12 +1099,12 @@ ARTICLES.push(
       { type: "h2", text: "What happens to the customer who finds you on Google instead of calling?" },
       {
         type: "p",
-        text: "Here is the structural difference no pricing table shows. Goodcall answers people who dial your number; it does not stand on your website. The visitor who lands on your site at 9 p.m., wants to know whether you serve their area and what a job costs, gets your contact form — and 78% of customers have abandoned a business after just one unanswered attempt to reach it. A form that replies tomorrow is, to that visitor, an unanswered attempt. AiHiddenLeads greets that visitor with a face, answers on the spot, and books the work while your competitors' sites are still showing a phone number.",
+        text: "Here is the structural difference no pricing table shows. Goodcall answers people who dial your number; it does not stand on your website. The visitor who lands on your site at 9 p.m., wants to know whether you serve their area and what a job costs, gets your contact form — and 78% of customers have abandoned a business after an unanswered attempt to reach it. A form that replies tomorrow is, to that visitor, an unanswered attempt. AiHiddenLeads greets that visitor with a face, answers on the spot, and books the work while your competitors' sites are still showing a phone number.",
       },
       { type: "h2", text: "How do they compare on the phone itself?" },
       {
         type: "p",
-        text: "Both answer 24/7. Both are configured on your business rather than reading a generic script. And both exist because of the number that built this whole category: 85% of callers who hit voicemail never call back. If your callers currently reach a machine, either service is a major upgrade — we would rather you choose Goodcall than choose nothing. Where they differ:",
+        text: "Both answer 24/7. Both are configured on your business rather than reading a generic script. And both exist because of the number that built this whole category: 82% of consumers say they would call a competitor if a business doesn't answer. If your callers currently reach a machine, either service is a major upgrade — we would rather you choose Goodcall than choose nothing. Where they differ:",
       },
       {
         type: "list",
@@ -1187,12 +1187,12 @@ ARTICLES.push(
     body: [
       {
         type: "lead",
-        text: "Yes — and the honest version of that answer matters more than the short one. Customers talk to a video avatar when the conversation is useful: when she greets them in the first seconds, answers a real question about your services or prices, and can book the appointment on the spot. They stop talking, quickly, when she is a decoration, a recorded pitch, or a maze that ends at 'please call us.' This page is about the difference, drawn from how visitors actually use Aspen, the [live video avatar](/articles/ai-receptionist-with-video-avatar) on our customers' websites.",
+        text: "Yes — and the honest version of that answer matters more than the short one. Customers talk to a video avatar when the conversation is useful: when she greets them in the first seconds, answers a question about your services or prices, and can book the appointment on the spot. They stop talking, quickly, when she is a decoration, a recorded pitch, or a maze that ends at 'please call us.' This page is about the difference, drawn from how visitors use Aspen, the [live video avatar](/articles/ai-receptionist-with-video-avatar) on our customers' websites.",
       },
       { type: "h2", text: "Do customers actually talk to a video avatar?" },
       {
         type: "p",
-        text: "They do, for the same reason they talk to a person behind a counter: somebody greeted them and offered help with the thing they came for. Most website visitors arrive with one question — do you serve my area, what does this cost, can I get in this week — and most websites make them hunt for the answer through pages, menus and a contact form. A face that says hello and asks what they need turns that hunt into a conversation. The visitors who were never going to fill out a form are exactly the ones who talk: asking out loud is easier than typing into a box and waiting a day for a reply.",
+        text: "They do, for the same reason they talk to a person behind a counter: somebody greeted them and offered help with the thing they came for. Most website visitors arrive with one question — do you serve my area, what does this cost, can I get in this week — and most websites make them hunt for the answer through pages, menus and a contact form. A face that says hello and asks what they need turns that hunt into a conversation. The visitors who were never going to fill out a form are exactly the ones who talk: asking out loud is easier than typing into a box and waiting for a reply.",
       },
       { type: "h2", text: "What do visitors actually ask her?" },
       {
@@ -1239,7 +1239,7 @@ ARTICLES.push(
       { type: "h2", text: "What about visitors who would rather call, or just read?" },
       {
         type: "p",
-        text: "Talking to a face is an offer, not a toll booth: your pages, your prices and your phone number stay exactly where they were. Some visitors type instead of speaking; some read and call; some book in ninety seconds. The avatar exists for the large middle group who would otherwise have left silently — the website version of the caller who reaches voicemail and never tries again. 85% of callers who hit voicemail never call back, and 78% of customers have abandoned a business after just one unanswered attempt to reach it; a silent website exit is the same loss, just uncounted. Covering it removes no other door — Aspen also answers the phone, which is why the [cost guide](/articles/ai-receptionist-cost) prices her as one receptionist, not two.",
+        text: "Talking to a face is an offer, not a toll booth: your pages, your prices and your phone number stay exactly where they were. Some visitors type instead of speaking; some read and call; some book in ninety seconds. The avatar exists for the large middle group who would otherwise have left silently — the website version of the caller who reaches voicemail and never tries again. 82% of consumers say they would call a competitor if a business doesn't answer, and 78% of customers have abandoned a business after an unanswered attempt to reach it; a silent website exit is the same loss, just uncounted. Covering it removes no other door — Aspen also answers the phone, which is why the [cost guide](/articles/ai-receptionist-cost) prices her as one receptionist, not two.",
       },
       { type: "h2", text: "How can you tell whether it will work on your website?" },
       {
@@ -1340,7 +1340,7 @@ ARTICLES.push(
       },
       {
         type: "p",
-        text: "The phone taught businesses this lesson first. 85% of callers who hit voicemail never call back, and 78% of customers have abandoned a business after just one unanswered attempt to reach it. A website that greets nobody is the same unanswered attempt, repeated quietly all day — the face is how the website answers.",
+        text: "The phone taught businesses this lesson first. 82% of consumers say they would call a competitor if a business doesn't answer, and 78% of customers have abandoned a business after an unanswered attempt to reach it. A website that greets nobody is the same unanswered attempt, repeated quietly all day — the face is how the website answers.",
       },
       { type: "stats" },
       { type: "h2", text: "What does she actually do on the page?" },
