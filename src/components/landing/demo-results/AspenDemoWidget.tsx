@@ -11,6 +11,7 @@ import AspenSalesActions from '@/components/AspenSalesActions';
 import { matchingAspenVideo } from '@/lib/aspenFace';
 import { PersonPortrait } from '@/components/FloatingPersonFrame';
 import { PERSONAS } from '../../../../supabase/functions/_shared/personas';
+import type { ClientDemoPosition } from '@/lib/clientDemoRoutes';
 import { presenterForExampleLeadId } from '@/data/realtorExamplePinnedLeads';
 import { examplePackForSiteUrl } from '@/data/realtorExampleListings';
 import { presenterPortraitImage } from '@/lib/simliFaceCatalog';
@@ -46,6 +47,10 @@ const presenterPortraitFor = (presenter: keyof typeof PERSONAS): string | undefi
 
 type Props = React.ComponentProps<typeof ChatWidget> & {
   voiceRequested?: boolean;
+  /** Which bottom corner the frame seats in. Default bottom-right
+   * (the regular /demo seat); client demo routes whose prospect site
+   * already carries a bottom-right widget pass 'bottom-left'. */
+  framePosition?: ClientDemoPosition;
   onClosed: () => void;
   onAssistantReady?: () => void;
   /** Verified Demo Gate: session phase forwarded to gemini-session ('pending' = Act 1 host phase). */
@@ -59,7 +64,7 @@ type Props = React.ComponentProps<typeof ChatWidget> & {
   /** While the gate waits for the code, her live video pauses to the static portrait; the session stays mounted and alive underneath. */
   gateWaiting?: boolean;
 };
-function AspenDemoWidgetContent({ voiceRequested = false, onClosed, onAssistantReady, verification, invite, sample, onUserTranscript, gateWaiting = false, ...chatProps }: Props) {
+function AspenDemoWidgetContent({ voiceRequested = false, framePosition = 'bottom-right', onClosed, onAssistantReady, verification, invite, sample, onUserTranscript, gateWaiting = false, ...chatProps }: Props) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const [minimized, setMinimized] = useState(false);
@@ -112,7 +117,7 @@ function AspenDemoWidgetContent({ voiceRequested = false, onClosed, onAssistantR
     onToggleSpeaker: () => shellControlsRef.current?.toggleSpeaker(),
     onReplay: () => shellControlsRef.current?.replay(),
   } : undefined;
-  return <DraggableFloating initialX={12} initialY={12} anchorRight anchorBottom resetKey={expanded ? 'open' : 'closed'} dragHandlePlacement={expanded ? 'chest' : minimized ? 'top' : 'below'}>
+  return <DraggableFloating initialX={12} initialY={12} anchorRight={framePosition === 'bottom-right'} anchorBottom resetKey={expanded ? 'open' : 'closed'} dragHandlePlacement={expanded ? 'chest' : minimized ? 'top' : 'below'}>
     <FloatingPersonFrame name={presenterName} avatarUrl={presenterPortrait} open={expanded} minimized={minimized} mode={mode} onOpen={() => { setHasOpened(true); setMinimized(false); setOpen(true); }} onMinimize={minimize} onClose={close} onMode={next => { setMode(next); if (next === 'chat') setChatVisited(true); }} keepRendered={prewarm} stage3={stage3} inviteArrival={!!invite} focus={mode === 'voice' ? (shellState?.focus ?? false) : false}>
       {mounted && mode === 'voice' && <>
         {gateWaiting && <div className="aspen-panel flex flex-col items-center gap-2 px-4 py-3 text-center" role="status">

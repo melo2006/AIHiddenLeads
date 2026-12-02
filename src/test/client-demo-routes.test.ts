@@ -1,7 +1,10 @@
 import { describe, expect, it } from "vitest";
 import {
   CLIENT_DEMO_ROUTES,
+  DEFAULT_CLIENT_DEMO_POSITION,
   clientDemoForSlug,
+  clientDemoPosition,
+  type ClientDemoRoute,
 } from "@/lib/clientDemoRoutes";
 
 describe("client demo routes", () => {
@@ -25,6 +28,39 @@ describe("client demo routes", () => {
       expect(route.leadId).toMatch(/^[0-9a-f-]{36}$/);
       expect(route.websiteUrl).toMatch(/^https:\/\//);
       expect(route.businessName.length).toBeGreaterThan(0);
+    }
+  });
+
+  it("seats Aspen bottom-left on the Pro Car route (their site has a WhatsApp button bottom-right)", () => {
+    expect(clientDemoForSlug("pro-car-auto-body-shop")?.position).toBe(
+      "bottom-left",
+    );
+    expect(
+      clientDemoPosition(clientDemoForSlug("pro-car-auto-body-shop")),
+    ).toBe("bottom-left");
+  });
+
+  it("defaults the position to bottom-right when a route does not set one", () => {
+    expect(DEFAULT_CLIENT_DEMO_POSITION).toBe("bottom-right");
+    const bareRoute: ClientDemoRoute = {
+      leadId: "488bae46-10ef-48db-85b0-60fa0dd80449",
+      websiteUrl: "https://example.com/",
+      businessName: "Example",
+    };
+    expect(clientDemoPosition(bareRoute)).toBe("bottom-right");
+    // No client route at all (the regular /demo) also seats bottom-right.
+    expect(clientDemoPosition(undefined)).toBe("bottom-right");
+    expect(clientDemoPosition(null)).toBe("bottom-right");
+  });
+
+  it("every route's position, when set, is a valid corner", () => {
+    for (const route of Object.values(CLIENT_DEMO_ROUTES)) {
+      if (route.position !== undefined) {
+        expect(["bottom-left", "bottom-right"]).toContain(route.position);
+      }
+      expect(["bottom-left", "bottom-right"]).toContain(
+        clientDemoPosition(route),
+      );
     }
   });
 });

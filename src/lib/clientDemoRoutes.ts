@@ -11,10 +11,21 @@
  * for the query params the demo normally rides in on. An unknown slug
  * never reaches DemoSite (the route wrapper sends it home).
  */
+/** Which bottom corner Aspen's frame seats in on a client demo. The
+ * default is bottom-right (where she sits on the regular /demo); a
+ * route overrides it when the prospect's own site already carries a
+ * bottom-right widget of its own (a WhatsApp/chat button) that must
+ * stay visible and clickable — never covered by Aspen. */
+export type ClientDemoPosition = "bottom-left" | "bottom-right";
+
+export const DEFAULT_CLIENT_DEMO_POSITION: ClientDemoPosition = "bottom-right";
+
 export interface ClientDemoRoute {
   leadId: string;
   websiteUrl: string;
   businessName: string;
+  /** Aspen's seat on this route; omit for the default (bottom-right). */
+  position?: ClientDemoPosition;
 }
 
 export const CLIENT_DEMO_ROUTES: Record<string, ClientDemoRoute> = {
@@ -22,6 +33,9 @@ export const CLIENT_DEMO_ROUTES: Record<string, ClientDemoRoute> = {
     leadId: "488bae46-10ef-48db-85b0-60fa0dd80449",
     websiteUrl: "https://procarautobodyshop.com/",
     businessName: "Pro Car Auto Body Shop",
+    // Pro Car's own site carries a WhatsApp button at bottom-right;
+    // Aspen seats bottom-left so it stays visible and clickable.
+    position: "bottom-left",
   },
 };
 
@@ -30,4 +44,13 @@ export function clientDemoForSlug(
 ): ClientDemoRoute | undefined {
   if (!slug) return undefined;
   return CLIENT_DEMO_ROUTES[slug];
+}
+
+/** The seat a client demo route resolves to — the route's own
+ * position when set, otherwise the default (bottom-right). Also the
+ * answer for the regular /demo (no client route): bottom-right. */
+export function clientDemoPosition(
+  route: ClientDemoRoute | undefined | null,
+): ClientDemoPosition {
+  return route?.position ?? DEFAULT_CLIENT_DEMO_POSITION;
 }
