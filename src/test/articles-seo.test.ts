@@ -38,6 +38,7 @@ describe("articles foundation (Phase 1 of the SEO program, 2026-11-23)", () => {
     // Batch 5 (2026-11-29): Goodcall comparison.
     // Batch 6 (2026-11-30): video-avatar visitor-behavior question.
     // Batch 7 (2026-12-01): face-on-the-website explainer.
+    // Batch 8 (2026-12-02): the 82% competitor statistic, costed.
     expect(ARTICLES.map((a) => a.slug)).toEqual([
       "ai-receptionist-cost",
       "ai-receptionist-vs-answering-service",
@@ -50,6 +51,7 @@ describe("articles foundation (Phase 1 of the SEO program, 2026-11-23)", () => {
       "aihiddenleads-vs-goodcall",
       "do-customers-talk-to-a-video-avatar",
       "ai-receptionist-that-shows-a-face-on-your-website",
+      "call-a-competitor-if-business-doesnt-answer",
     ]);
     for (const a of ARTICLES) {
       const words = articleWordCount(a);
@@ -115,8 +117,8 @@ describe("articles foundation (Phase 1 of the SEO program, 2026-11-23)", () => {
 
       it("prerenders the mid-article stat panel's two approved statistics", () => {
         expect(a.body.filter((b) => b.type === "stats")).toHaveLength(1);
-        expect(html).toContain("<strong>85%</strong> of callers who hit voicemail never call back.");
-        expect(html).toContain("<strong>78%</strong> of customers abandoned a business after just one unanswered call.");
+        expect(html).toContain("<strong>82%</strong> of consumers say they would call a competitor if a business doesn't answer.");
+        expect(html).toContain("<strong>78%</strong> of customers have abandoned a business after an unanswered call.");
       });
 
       it("prerenders the FAQPage schema from the same Q&A the page shows", () => {
@@ -206,7 +208,7 @@ describe("articles foundation (Phase 1 of the SEO program, 2026-11-23)", () => {
       // The only performance statistics the program allows are the two
       // the homepage itself publishes.
       const percents = allText.match(/\d+(?:\.\d+)?%/g) ?? [];
-      for (const p of percents) expect(["85%", "78%"]).toContain(p);
+      for (const p of percents) expect(["85%", "82%", "78%"]).toContain(p);
     }
   });
 

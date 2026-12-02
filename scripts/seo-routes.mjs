@@ -390,7 +390,7 @@ export function seoBodyHtml(route) {
         // page): the program's two approved statistics, printed here as
         // plain fallback facts so the crawler copy carries the same
         // numbers the designed panel shows.
-        return `          <aside>\n            <p><strong>85%</strong> of callers who hit voicemail never call back.</p>\n            <p><strong>78%</strong> of customers abandoned a business after just one unanswered call.</p>\n          </aside>`;
+        return `          <aside>\n            <p><strong>82%</strong> of consumers say they would call a competitor if a business doesn't answer.</p>\n            <p><strong>78%</strong> of customers have abandoned a business after an unanswered call.</p>\n          </aside>`;
       case "table": {
         const head = block.head.map((h) => `<th>${escapeHtml(h)}</th>`).join("");
         const rows = block.rows

@@ -33,7 +33,7 @@ export const ARTICLES = [
     description:
       "Real 2026 prices for AI receptionists, answering services and human receptionists — published provider plans compared, the per-minute math, and exactly what AI Hidden Leads charges.",
     excerpt:
-      "Published AI receptionist plans run $49–$299/mo. Here's how that compares with an answering service's meter and a human receptionist's salary — with the per-minute math done for you.",
+      "Published AI receptionist plans run $49–$299/mo. Here's how that compares with an answering service and a human receptionist — with the per-minute math done.",
     image: "/articles/ai-receptionist-cost.webp",
     imageAlt: "Aspen, the AI receptionist from AI Hidden Leads, smiling in a navy blazer",
     targetKeyword: "ai receptionist cost",
@@ -47,7 +47,7 @@ export const ARTICLES = [
       { type: "h2", text: "The three ways to pay for answered calls" },
       {
         type: "p",
-        text: "Every option for covering your phone is one of three shapes. You can employ a person, which buys a set number of hours at a fixed salary. You can rent people by the minute from an answering service — flexible, but metered. Or you can subscribe to an AI receptionist: a flat monthly plan with a block of minutes included. The stickers aren't comparable until you look at what each shape covers — hours, call volume, and whether the work finishes during the call or comes back to you as a message.",
+        text: "Every option for covering your phone has three shapes. You can employ a person, which buys a set number of hours at a fixed salary. You can rent people by the minute from an answering service — flexible, but metered. Or you can subscribe to an AI receptionist: a flat monthly plan with a block of minutes included. The stickers aren't comparable until you look at what each shape covers — hours, call volume, and whether the work finishes during the call or comes back to you as a message.",
       },
       { type: "h2", text: "What a human receptionist costs" },
       {
@@ -56,7 +56,7 @@ export const ARTICLES = [
       },
       {
         type: "p",
-        text: "A part-time or shared receptionist costs less but covers fewer hours, and still buys one conversation at a time.",
+        text: "A part-time receptionist costs less, covers fewer hours, and still buys one conversation at a time.",
       },
       { type: "h2", text: "What an answering service costs" },
       {
@@ -65,7 +65,7 @@ export const ARTICLES = [
       },
       {
         type: "p",
-        text: "What the meter buys is message-taking: the operator follows a script, writes down the caller's name, number and reason, and passes it to you. The actual work — answering the real question, booking the appointment — still lands back on you as a callback. Some services can book into a shared calendar, but in most engagements the deliverable is the message slip.",
+        text: "What the meter buys is message-taking: the operator follows a script, writes down the caller's name, number and reason, and passes it to you. The actual work — answering the real question, booking the appointment — still lands back on you as a callback. Some services can book into a shared calendar, but usually the deliverable is the message slip.",
       },
       { type: "h2", text: "What an AI receptionist costs" },
       {
@@ -134,6 +134,10 @@ export const ARTICLES = [
         type: "p",
         text: "See also: an [AI receptionist that shows a face on your website](/articles/ai-receptionist-that-shows-a-face-on-your-website).",
       },
+      {
+        type: "p",
+        text: "See also: [what an unanswered call really costs you](/articles/call-a-competitor-if-business-doesnt-answer) — the 82% number, in plain math.",
+      },
     ],
     faq: [
       {
@@ -183,7 +187,7 @@ ARTICLES.push(
       { type: "h2", text: "What an answering service actually does" },
       {
         type: "p",
-        text: "You forward your line to a call center, where trained operators follow a script in your business's name. They greet the caller, write down the name, number and reason for the call, and deliver the message to you by text, email or an app. Some services can also patch a caller through to you, and some can book into a shared calendar — but in most engagements, the deliverable is the message slip, and the real work still waits for your callback. Quality is human: a good operator brings judgment to an odd request, and a tired one, at a busy center, may not. You are billed a base fee plus a meter — per minute, per call or per message.",
+        text: "You forward your line to a call center, where trained operators follow a script in your business's name. They greet the caller, write down the name, number and reason, and deliver the message by text, email or an app. Some services can also patch a caller through to you, and some can book into a shared calendar — but in most engagements, the deliverable is the message slip, and the real work still waits for your callback. Quality is human: a good operator brings judgment to an odd request, and a tired one, at a busy center, may not. You are billed a base fee plus a meter — per minute, per call or per message.",
       },
       { type: "h2", text: "What an AI receptionist actually does" },
       {
@@ -262,6 +266,10 @@ ARTICLES.push(
       {
         type: "p",
         text: "See also: an [AI receptionist that shows a face on your website](/articles/ai-receptionist-that-shows-a-face-on-your-website).",
+      },
+      {
+        type: "p",
+        text: "See also: [what an unanswered call really costs you](/articles/call-a-competitor-if-business-doesnt-answer) — the 82% number, in plain math.",
       },
     ],
     faq: [
@@ -378,6 +386,10 @@ ARTICLES.push(
       {
         type: "p",
         text: "See also: an [AI receptionist that shows a face on your website](/articles/ai-receptionist-that-shows-a-face-on-your-website).",
+      },
+      {
+        type: "p",
+        text: "See also: [what an unanswered call really costs you](/articles/call-a-competitor-if-business-doesnt-answer) — the 82% number, in plain math.",
       },
     ],
     faq: [
@@ -506,6 +518,10 @@ ARTICLES.push(
         type: "p",
         text: "See also: an [AI receptionist that shows a face on your website](/articles/ai-receptionist-that-shows-a-face-on-your-website).",
       },
+      {
+        type: "p",
+        text: "See also: [what an unanswered call really costs you](/articles/call-a-competitor-if-business-doesnt-answer) — the 82% number, in plain math.",
+      },
     ],
     faq: [
       {
@@ -618,6 +634,10 @@ ARTICLES.push(
         type: "p",
         text: "See also: an [AI receptionist that shows a face on your website](/articles/ai-receptionist-that-shows-a-face-on-your-website).",
       },
+      {
+        type: "p",
+        text: "See also: [what an unanswered call really costs you](/articles/call-a-competitor-if-business-doesnt-answer) — the 82% number, in plain math.",
+      },
     ],
     faq: [
       {
@@ -721,6 +741,10 @@ ARTICLES.push(
       {
         type: "p",
         text: "See also: an [AI receptionist that shows a face on your website](/articles/ai-receptionist-that-shows-a-face-on-your-website).",
+      },
+      {
+        type: "p",
+        text: "See also: [what an unanswered call really costs you](/articles/call-a-competitor-if-business-doesnt-answer) — the 82% number, in plain math.",
       },
     ],
     faq: [
@@ -856,6 +880,10 @@ ARTICLES.push(
       {
         type: "p",
         text: "See also: an [AI receptionist that shows a face on your website](/articles/ai-receptionist-that-shows-a-face-on-your-website).",
+      },
+      {
+        type: "p",
+        text: "See also: [what an unanswered call really costs you](/articles/call-a-competitor-if-business-doesnt-answer) — the 82% number, in plain math.",
       },
     ],
     faq: [
@@ -993,6 +1021,10 @@ ARTICLES.push(
         type: "p",
         text: "See also: an [AI receptionist that shows a face on your website](/articles/ai-receptionist-that-shows-a-face-on-your-website).",
       },
+      {
+        type: "p",
+        text: "See also: [what an unanswered call really costs you](/articles/call-a-competitor-if-business-doesnt-answer) — the 82% number, in plain math.",
+      },
     ],
     faq: [
       {
@@ -1105,6 +1137,10 @@ ARTICLES.push(
         type: "p",
         text: "See also: an [AI receptionist that shows a face on your website](/articles/ai-receptionist-that-shows-a-face-on-your-website).",
       },
+      {
+        type: "p",
+        text: "See also: [what an unanswered call really costs you](/articles/call-a-competitor-if-business-doesnt-answer) — the 82% number, in plain math.",
+      },
     ],
     faq: [
       {
@@ -1203,7 +1239,7 @@ ARTICLES.push(
       { type: "h2", text: "What about visitors who would rather call, or just read?" },
       {
         type: "p",
-        text: "They should get to. Talking to a face is an offer, not a toll booth: your pages, your prices and your phone number stay exactly where they were. Some visitors type in the chat instead of speaking; some read two paragraphs and call; some book in ninety seconds without a word. The avatar exists for the large middle group who would otherwise have left silently — the website version of the caller who reaches voicemail and never tries again. 85% of callers who hit voicemail never call back, and 78% of customers have abandoned a business after just one unanswered attempt to reach it; a silent website exit is the same loss, just uncounted. Covering it does not require removing any other door — Aspen also answers the phone, which is why the [cost guide](/articles/ai-receptionist-cost) prices her as one receptionist, not two products.",
+        text: "Talking to a face is an offer, not a toll booth: your pages, your prices and your phone number stay exactly where they were. Some visitors type instead of speaking; some read and call; some book in ninety seconds. The avatar exists for the large middle group who would otherwise have left silently — the website version of the caller who reaches voicemail and never tries again. 85% of callers who hit voicemail never call back, and 78% of customers have abandoned a business after just one unanswered attempt to reach it; a silent website exit is the same loss, just uncounted. Covering it removes no other door — Aspen also answers the phone, which is why the [cost guide](/articles/ai-receptionist-cost) prices her as one receptionist, not two.",
       },
       { type: "h2", text: "How can you tell whether it will work on your website?" },
       {
@@ -1235,6 +1271,10 @@ ARTICLES.push(
       {
         type: "p",
         text: "See also: an [AI receptionist that shows a face on your website](/articles/ai-receptionist-that-shows-a-face-on-your-website).",
+      },
+      {
+        type: "p",
+        text: "See also: [what an unanswered call really costs you](/articles/call-a-competitor-if-business-doesnt-answer) — the 82% number, in plain math.",
       },
     ],
     faq: [
@@ -1346,6 +1386,10 @@ ARTICLES.push(
         type: "p",
         text: "The honest way to judge it is to stand where your visitors stand: the [free live demo](/demo) puts Aspen on a preview of your own website — your pages, your services — in about 2 minutes, nothing installed. Ask her the questions your customers ask, out loud, and watch whether the conversation ends in a booking. That is what a face on your website is for.",
       },
+      {
+        type: "p",
+        text: "See also: [what an unanswered call really costs you](/articles/call-a-competitor-if-business-doesnt-answer) — the 82% number, in plain math.",
+      },
     ],
     faq: [
       {
@@ -1363,6 +1407,103 @@ ARTICLES.push(
       {
         q: "How much does it cost to put a face on my website?",
         a: "AI Hidden Leads Premium is $99/mo with 400 voice minutes included. The live video avatar is an optional add-on at $79/mo, free for the first month for new customers this month, and the standard setup fee is waived this month. The free live demo shows her on a preview of your own website before you pay anything.",
+      },
+    ],
+  },
+);
+
+
+ARTICLES.push(
+  {
+    slug: "call-a-competitor-if-business-doesnt-answer",
+    path: "/articles/call-a-competitor-if-business-doesnt-answer",
+    headline: "82% of Consumers Would Call a Competitor If a Business Doesn't Answer — What That Costs You",
+    seoTitle: "82% of Consumers Would Call a Competitor If You Don't Answer | AI Hidden Leads",
+    description:
+      "82% of consumers say they would call a competitor if a business doesn't answer. What one missed call really costs — and how to stop losing them.",
+    excerpt:
+      "When a business doesn't answer, most callers don't wait — they call a competitor. The CallRail numbers, the plain-math cost per missed call, and the fixes that actually cover the phone.",
+    image: "/articles/call-a-competitor-if-business-doesnt-answer.webp",
+    imageAlt: "A customer walking out of a shop in cool shadow on the left, split by a seam of light from the same customer shaking hands with the smiling owner in warm sunlight on the right while the phone is answered",
+    targetKeyword: "consumers call a competitor if a business doesn't answer",
+    datePublished: "2026-12-02",
+    dateModified: "2026-12-02",
+    body: [
+      {
+        type: "lead",
+        text: "The caller doesn't wait — they call the next business on the list. In a CallRail survey of 1,000 U.S. consumers, published September 25, 2025, 82% of consumers say they would call a competitor if a business doesn't answer. The same survey found that 78% of customers have abandoned a business after an unanswered call. An unanswered phone is not a delayed sale; for most callers, it is the end of the relationship before it starts.",
+      },
+      { type: "h2", text: "What does the 82% number actually say?" },
+      {
+        type: "p",
+        text: "It says the first business to answer usually wins the conversation. The survey asked consumers what they do when a business doesn't pick up, and the large majority said they would move on to a competitor rather than wait, leave a message, and hope. That is not a comment on your prices, your reviews, or your work — the caller never got far enough to judge any of those. They judged the one thing they experienced: nobody answered. Every comparison on this site starts from that fact, from the [cost guide](/articles/ai-receptionist-cost) to the [buyer's checklist](/articles/best-ai-receptionist-for-small-business).",
+      },
+      { type: "stats" },
+      { type: "h2", text: "What does one unanswered call cost, in plain math?" },
+      {
+        type: "p",
+        text: "Do the math with your own numbers, because yours are the ones that matter. Take your average job or sale — say a $300 service call, a $500 repair, or a $1,500 project. Now count the calls your business misses in a typical week: the ones that ring during a job, at lunch, after hours, or while you are already on the phone with someone else. If three of those callers each week would have booked an average job, that is three average jobs a week walking to the next name on the list — roughly twelve a month. You do not need a study to feel that number; you only need your missed-call log and your average ticket.",
+      },
+      {
+        type: "p",
+        text: "That is also why the honest comparison is never software versus software first. It is answered versus unanswered. [AI receptionist vs hiring a receptionist](/articles/ai-receptionist-vs-hiring-a-receptionist) does the salary math, and [AI receptionist vs virtual receptionist](/articles/ai-receptionist-vs-virtual-receptionist) covers the human remote option — both are really asking the same question: who picks up when you can't?",
+      },
+      { type: "h2", text: "When do calls actually go unanswered?" },
+      {
+        type: "list",
+        items: [
+          "During the work itself — you are on a roof, under a sink, in a treatment room, or across a showroom floor from the phone.",
+          "At lunch, and in the hour before opening and after closing, when the phones are staffed by nobody.",
+          "Evenings, weekends, and holidays — which is exactly when homeowners and patients have time to call.",
+          "While you are already on a call, when the second caller gets a busy signal or voicemail instead of a person.",
+          "On your website, silently: a visitor who can't get a question answered leaves without ever dialing at all.",
+        ],
+      },
+      {
+        type: "p",
+        text: "That last one is the quiet leak. We wrote about it head-on in [do customers actually talk to a video avatar?](/articles/do-customers-talk-to-a-video-avatar) and in our explainer on an [AI receptionist that shows a face on your website](/articles/ai-receptionist-that-shows-a-face-on-your-website) — the website version of the unanswered call happens all day, and nobody ever hears it ring.",
+      },
+      { type: "h2", text: "Why don't callers just leave a voicemail and wait?" },
+      {
+        type: "p",
+        text: "Some do — and then they keep searching anyway, because their problem is still unsolved while they wait. The CallRail survey's second number is the sharper one: 78% of customers have abandoned a business after an unanswered call. Not complained, not negotiated — abandoned. A callback two hours later often reaches someone who has already booked the competitor who answered first. Speed is not a courtesy here; it is the whole contest, and it is why [AI receptionist vs answering service](/articles/ai-receptionist-vs-answering-service) is really a comparison about finishing the booking during the call, not just taking a message about it.",
+      },
+      { type: "h2", text: "What can a small business do about it?" },
+      {
+        type: "p",
+        text: "Four honest options, in rising order of coverage. Answer it yourself, every time — free, and impossible past a certain volume. Return calls within minutes — better than hours, but the competitor who answered live is already ahead of you. Hire cover — a person answers during business hours, one call at a time, at a salary or contract price. Or use an answering service or an AI receptionist, which answer around the clock. We concede the strong versions of the alternatives in our head-to-heads with [Smith.ai](/articles/aihiddenleads-vs-smith-ai), [Rosie](/articles/aihiddenleads-vs-rosie), and [Goodcall](/articles/aihiddenleads-vs-goodcall) — each of them beats an unanswered phone, and we would rather you picked any of them than picked nothing.",
+      },
+      { type: "h2", text: "How does an AI receptionist change the math?" },
+      {
+        type: "p",
+        text: "An AI receptionist answers on the first ring, at 2 p.m. and 2 a.m., and handles several calls at once — so the second caller never meets a busy signal. She answers questions from your own services and prices, books the appointment into your calendar during the call, and takes a proper message or transfers to you when a question needs a person. On the website, the same assistant appears as a live [video avatar](/articles/ai-receptionist-with-video-avatar), so the visitor who never dials gets answered too. That is the whole product: the call is answered, so the competitor conversation never happens.",
+      },
+      { type: "h2", text: "What does it cost to make sure every call gets answered?" },
+      {
+        type: "p",
+        text: "AI Hidden Leads Premium is $99/mo with 400 voice minutes included, and Professional is $199/mo with 1,200 minutes for busier phones. The live video avatar is an optional add-on at $79/mo whose first month is free for new customers this month, with the standard setup fee waived. Set that against the math above: for most businesses, one saved average job a month covers the plan several times over — and the callers you keep never learn your competitor's name.",
+      },
+      {
+        type: "p",
+        text: "The fastest way to see it is the [free live demo](/demo): Aspen answers on a preview of your own website in about 2 minutes, nothing installed. Try your own number problem the way your customers meet it — after hours, mid-job, second call at once — and watch what an answered call looks like from their side of the line.",
+      },
+    ],
+    faq: [
+      {
+        q: "What does the 82% statistic mean?",
+        a: "It comes from a CallRail survey of 1,000 U.S. consumers, published September 25, 2025: 82% of consumers say they would call a competitor if a business doesn't answer. In plain terms, most callers do not wait for a callback — they move to the next business on the list, so the first business to answer usually wins the job.",
+      },
+      {
+        q: "What does an unanswered call cost a small business?",
+        a: "Whatever your average job is worth, multiplied by the callers who would have booked. Count the calls you miss in a week, multiply by your average ticket, and that is the revenue walking to competitors. For a business with a $300 average job missing three bookable calls a week, the leak is roughly twelve average jobs a month.",
+      },
+      {
+        q: "Do customers really give up after one unanswered call?",
+        a: "Yes — the same CallRail survey found that 78% of customers have abandoned a business after an unanswered call. Some leave a message and keep searching anyway; a callback hours later often reaches someone who has already booked the competitor who answered first.",
+      },
+      {
+        q: "How much does it cost to make sure every call is answered?",
+        a: "AI Hidden Leads Premium is $99/mo with 400 voice minutes included; Professional is $199/mo with 1,200 minutes. Aspen answers 24/7, books into your calendar during the call, and the free live demo shows her working on a preview of your own website before you pay anything.",
       },
     ],
   },
