@@ -1,5 +1,5 @@
-import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
-import { useCallback, useEffect, useState, useRef } from "react";
+import { useLocation, useNavigate, useParams, useSearchParams } from "react-router-dom";
+import { useCallback, useEffect, useMemo, useState, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { ArrowLeft, Phone, ExternalLink, ShieldAlert } from "lucide-react";
 import type { DemoLeadData } from "@/components/landing/demo-results/demoResultsUtils";
@@ -18,6 +18,7 @@ import { preloadVoiceIdentity } from "@/lib/voicePreload";
 import { linkCampaignLead } from "@/lib/campaignTracking";
 import { canPresentRawIframe, isCapturedCopyPreview, resolveConsentCoveredRoute, resolveForcedCoveredView, shouldHoldLoadingOverlay, shouldStartLiveView, shouldWaitForFreshLeadData, SCREENSHOT_LOAD_TIMEOUT_MS, LIVE_VIEW_LOAD_TIMEOUT_MS, PINNED_REVEAL_DEADLINE_MS } from "@/lib/demoStartup";
 import { pinnedExampleSeedForLeadId } from "@/lib/pinnedExampleSeed";
+import { clientDemoForSlug } from "@/lib/clientDemoRoutes";
 import { explicitUiLocale, normalizeUiLocale } from "@/lib/uiLocale";
 import DemoVerificationGate from "@/components/landing/demo-results/DemoVerificationGate";
 import { useTenantBrand } from "@/components/TenantBrandProvider";
@@ -276,7 +277,24 @@ const mergeLeadRecordIntoDemoData = (record: DemoLeadRecord, current: DemoLeadDa
 const DemoSite = () => {
   const location = useLocation();
   const navigate = useNavigate();
-  const [searchParams] = useSearchParams();
+  const [rawSearchParams] = useSearchParams();
+  // Client demo routes (/clients/:clientSlug, 2026-12-02): a known slug
+  // binds this page to its stored lead exactly as if the leadId + url
+  // had ridden in on the query string, so the address bar stays clean
+  // for a prospect-facing demo. Every other entry keeps the raw query
+  // params, byte-identical to before.
+  const { clientSlug } = useParams<{ clientSlug?: string }>();
+  const clientDemo = clientDemoForSlug(clientSlug);
+  const searchParams = useMemo(
+    () =>
+      clientDemo
+        ? new URLSearchParams({
+            leadId: clientDemo.leadId,
+            url: clientDemo.websiteUrl,
+          })
+        : rawSearchParams,
+    [clientDemo, rawSearchParams],
+  );
   const { t, i18n } = useTranslation();
   const tenant = useTenantBrand();
   const [isScanning, setIsScanning] = useState(false);
