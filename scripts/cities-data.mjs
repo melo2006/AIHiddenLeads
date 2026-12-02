@@ -20,7 +20,7 @@
 //  - Every page is written for its own city — real local industries,
 //    areas and caller patterns. A name-swapped duplicate is a failed
 //    page; the two launch pages share structure, never sentences.
-//  - Only the program's two approved statistics (85% / 78%) and the
+//  - Only the program's two approved statistics (82% / 78%, CallRail) and the
 //    site's verified plan facts ($99/mo Premium with 400 minutes,
 //    $199/mo Professional with 1,200 minutes, $79/mo avatar add-on with
 //    its first month free for new customers this month, setup waived).
@@ -82,7 +82,7 @@ export const CITIES = [
     body: [
       {
         type: "lead",
-        text: "In Broward County, business happens out on the water, on a job site, or on the road between appointments — rarely at a desk next to a ringing phone. Aspen is the AI receptionist from AI Hidden Leads, based up the coast in Pompano Beach: she answers your Fort Lauderdale business line on the first ring, 24/7, books the appointment while the caller is still on the phone, and sends you the summary and transcript. 85% of callers who hit voicemail never call back — and in a county where the next marina, clinic, or law firm is one search away, an unanswered phone hands that customer to a competitor.",
+        text: "In Broward County, business happens out on the water, on a job site, or on the road between appointments — rarely at a desk next to a ringing phone. Aspen is the AI receptionist from AI Hidden Leads, based up the coast in Pompano Beach: she answers your Fort Lauderdale business line on the first ring, 24/7, books the appointment while the caller is still on the phone, and sends you the summary and transcript. 82% of consumers say they would call a competitor if a business doesn't answer — and in a county where the next marina, clinic, or law firm is one search away, an unanswered phone hands that customer to a competitor.",
       },
       { type: "h2", text: "Built for how Broward County does business" },
       {
@@ -175,7 +175,7 @@ CITIES.push({
   body: [
     {
       type: "lead",
-      text: "Dallas–Fort Worth is big, spread out, and always moving — your customers call from job sites, from the truck, from three area codes away, and when nobody picks up they call the next name on the list. Aspen is an AI receptionist who answers your Dallas business line on the first ring, 24/7 on Central Time, books the job or the appointment while the caller is still on the phone, and sends you the summary. 78% of customers abandoned a business after just one unanswered call — in the Metroplex, that caller doesn't wait; they dial a competitor across town.",
+      text: "Dallas–Fort Worth is big, spread out, and always moving — your customers call from job sites, from the truck, from three area codes away, and when nobody picks up they call the next name on the list. Aspen is an AI receptionist who answers your Dallas business line on the first ring, 24/7 on Central Time, books the job or the appointment while the caller is still on the phone, and sends you the summary. 78% of customers have abandoned a business after an unanswered call — in the Metroplex, that caller doesn't wait; they dial a competitor across town.",
     },
     { type: "h2", text: "When the Texas heat does your marketing for you" },
     {
