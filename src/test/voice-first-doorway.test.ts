@@ -296,17 +296,24 @@ describe('7 — script guardrails (prompt pins)', () => {
     expect(DEMO_INVITE_OPENING).not.toContain('let me get your feedback');
     expect(DEMO_INVITE_OPENING).not.toContain('my two cents on waiting');
   });
-  test("Sara's doorway opening keeps the passed beats (confirm → no-disclaimer rule → introduction) and bans the AiHiddenLeads/Maxdream pitch", () => {
+  test("Sara's doorway opening keeps the passed beats (plain greeting alone → no-disclaimer rule → introduction) and bans the AiHiddenLeads/Maxdream pitch", () => {
     const opening = swapOpeningInstruction({ to: 'sara', boundary: 'doorway' }, null);
-    const confirmAt = opening.indexOf('confirm in ONE line that the site on their screen is the business');
+    // Owner fix (2026-12-02): the old website-confirmation beat —
+    // Sara confirming "the site on their screen is the business's
+    // own website" — made her open with a confusing line about an
+    // "official website". Abolished: the plain receptionist greeting
+    // (her name, the business's full name, "How can I help you?")
+    // is her whole first turn.
+    const greetingAt = opening.indexOf('that greeting is your whole first turn');
     const disclaimerAt = opening.indexOf('NEVER repeat it in role');
     // Obey-requests pass (2026-11-23): the 30–45s overview beat is
     // now the short company introduction (2–3 sentences ending on a
     // question) — same slot in the sequence, after the disclaimer rule.
     const overviewAt = opening.indexOf('company introduction');
-    expect(confirmAt).toBeGreaterThanOrEqual(0);
-    expect(disclaimerAt).toBeGreaterThan(confirmAt);
+    expect(greetingAt).toBeGreaterThanOrEqual(0);
+    expect(disclaimerAt).toBeGreaterThan(greetingAt);
     expect(overviewAt).toBeGreaterThan(disclaimerAt);
+    expect(opening).not.toContain('confirm in ONE line that the site on their screen');
     expect(opening).toContain('ROLE LOCK');
     expect(opening).toContain('never pitch AI Hidden Leads or Maxdream');
     expect(opening).toContain('sales machine');
