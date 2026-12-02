@@ -12,7 +12,7 @@ export type ServiceDetail = {
 export const SERVICE_DETAILS: ServiceDetail[] = [
   {
     id: "voice", name: "AI Phone Receptionist — No Website Needed", status: "available",
-    problem: "85% of callers who hit voicemail don't call back — most move on to the next name on the list.",
+    problem: "82% of consumers say they would call a competitor if a business doesn't answer.",
     today: "Most small and mid-sized teams can't pick up every call while they're serving customers — and after hours, nobody picks up at all.",
     solution: "Aspen answers every call 24/7, books the appointment and takes the message properly — even if you have no website at all.",
     details: [

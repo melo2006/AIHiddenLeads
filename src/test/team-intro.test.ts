@@ -150,9 +150,9 @@ describe('demo-site opening (revised delta a, owner 2026-11-09 20:58–21:00; di
     }
     expect(DEMO_SITE_FOLLOW_UP_BEATS).toContain('deliver exactly ONE of these three versions');
     expect(DEMO_SITE_FOLLOW_UP_BEATS).toContain('use no other statistic anywhere in the opening');
-    expect(DEMO_SITE_STAT_LINES[0]).toContain("85% of callers who hit a business's voicemail don't call back");
+    expect(DEMO_SITE_STAT_LINES[0]).toContain("82% of consumers say they would call a competitor if a business doesn't answer");
     expect(DEMO_SITE_STAT_LINES[1]).toContain('78% of 1,000 U.S. consumers said they had abandoned a business');
-    expect(DEMO_SITE_STAT_LINES[2]).toContain("67% of callers hang up the moment they can't reach a real person");
+    expect(DEMO_SITE_STAT_LINES[2]).toContain("78% of customers have abandoned a business after an unanswered call");
   });
   test('the standard greeting: welcome → disclaimer ONCE → inviting question; pitch → comfort → Sara intro run as follow-up beats (owner 2026-11-15; Publish #67)', () => {
     for (const greeting of DEMO_SITE_GREETING_VARIANTS) {

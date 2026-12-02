@@ -275,9 +275,9 @@ describe('PHONE_GREETING (phone opening trim, polish batch)', () => {
     expect(PHONE_GREETING).toContain('{timeGreeting}');
     expect(PHONE_GREETING).toContain('thanks for calling {businessName}');
     expect(PHONE_GREETING).toContain("I'm {agentName}");
-    // The 85% voicemail-never-call-back stat hook.
-    expect(PHONE_GREETING).toContain('85%');
-    expect(PHONE_GREETING).toContain("don't call back");
+    // The 82% competitor stat hook (sourced CallRail line).
+    expect(PHONE_GREETING).toContain('82%');
+    expect(PHONE_GREETING).toContain('call a competitor');
     // Partner-not-vendor framing.
     expect(PHONE_GREETING).toContain('partner for finding the leads you\'re already losing');
     // Natural-voice line and the (shortened) live-video spokesperson line.

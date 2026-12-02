@@ -431,10 +431,10 @@ describe('Publish #79 — prompt-level half: the sales layer now times capture t
     expect(HOMEPAGE_SALES_LAYER).toContain('a goodbye from a visitor who never showed interest gets the warm goodbye alone');
   });
 
-  it('the approved sales content is untouched: silence ladder, $99 disarm, 85% line, price framing', () => {
+  it('the approved sales content is untouched: silence ladder, $99 disarm, 82% line, price framing', () => {
     expect(HOMEPAGE_SALES_LAYER).toContain('Are you still there?');
     expect(HOMEPAGE_SALES_LAYER).toContain('never ask it a second time');
-    expect(HOMEPAGE_SALES_LAYER).toContain("Surveys of businesses like yours tell us that 85% of callers who reach a business's voicemail don't call back");
+    expect(HOMEPAGE_SALES_LAYER).toContain("Surveys of businesses like yours tell us that 82% of consumers say they would call a competitor if a business doesn't answer");
     expect(HOMEPAGE_SALES_LAYER).toContain('$99 a month — 400 voice minutes');
     expect(HOMEPAGE_SALES_LAYER).toContain('never present the plan as "$99 plus $79"');
   });

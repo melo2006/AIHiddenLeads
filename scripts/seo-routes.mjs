@@ -162,7 +162,7 @@ export const SEO_ROUTES = [
       },
       {
         q: "Does an AI receptionist answer calls 24/7 and book appointments?",
-        a: "Yes. Aspen answers 24/7 — nights, weekends, and holidays — so callers never land in voicemail; 85% of callers who hit voicemail don't call back. She books appointments straight into your calendar, sends confirmations and reminders, and can transfer a caller straight to you when a human is needed.",
+        a: "Yes. Aspen answers 24/7 — nights, weekends, and holidays — so callers never land in voicemail; 82% of consumers say they would call a competitor if a business doesn't answer. She books appointments straight into your calendar, sends confirmations and reminders, and can transfer a caller straight to you when a human is needed.",
       },
       {
         q: "How is an AI receptionist different from an answering service?",

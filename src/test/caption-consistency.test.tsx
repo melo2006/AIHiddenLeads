@@ -99,14 +99,14 @@ describe('caption display consistency', () => {
 
     // Her greeting: text + 1s of audio at t=0. Paired caption window is the
     // local schedule [0.12, 1.12] shifted by the paired-path delay -> [0.52, 1.52].
-    act(() => socket.emit({ type: 'aspen_transcript', text: 'Eighty-five percent of callers never call back.' }));
+    act(() => socket.emit({ type: 'aspen_transcript', text: 'Eighty-two percent of consumers say they would call a competitor.' }));
     act(() => socket.emit({ type: 'audio', data: pcmBase64(1) }));
     Context.now = 0.3; await flushFrames();
     // The heard (Simli) voice has not started yet, so neither has the caption.
     expect(view.queryByLabelText('Live playback captions')).toBeNull();
     Context.now = 0.8; await flushFrames();
     const greetingCaption = view.getByLabelText('Live playback captions');
-    expect(greetingCaption.textContent).toContain('85%');
+    expect(greetingCaption.textContent).toContain('82%');
     expect(view.getByLabelText('Conversation transcript').classList.contains('hidden')).toBe(true);
 
     // Greeting ends; the local queue drains.
@@ -142,7 +142,7 @@ describe('caption display consistency', () => {
     const socket = await startCall();
 
     // Local playback is heard on the local clock: window [0.12, 0.62], no shift.
-    act(() => socket.emit({ type: 'aspen_transcript', text: 'Eighty-five percent never call back.' }));
+    act(() => socket.emit({ type: 'aspen_transcript', text: 'Eighty-two percent would call a competitor.' }));
     act(() => socket.emit({ type: 'audio', data: pcmBase64(0.5) }));
     Context.now = 0.3; await flushFrames();
     expect(view.getByLabelText('Live playback captions')).toBeTruthy();

@@ -8,16 +8,16 @@ export interface HeadlineSegment {
 // set for the visitor's language (homepageSalesCopy's heroHeadlines —
 // en / es / pt-BR / fr-CA) via the lines prop. Order (2026-11-22, owner
 // direction): the white-haired machine-shop owner's line opens — he is
-// the hero slide's star — the plumber's voicemail line runs second, and
+// the hero slide's star — the plumber's missed-call line runs second, and
 // the remaining lines follow in their previous relative order. Every
 // locale's set carries the same order, and HeroSceneSlider's
 // SCENE_FOR_LINE map follows it.
 export const HERO_HEADLINE_LINES: ReadonlyArray<ReadonlyArray<HeadlineSegment>> = [
   [{ text: "One unanswered call can cost you 78% of customers." }],
   [
-    { text: "85% of " },
-    { text: "voicemail", accent: true },
-    { text: " callers never call back. They call your competitor." },
+    { text: "78% of customers have abandoned a business after an " },
+    { text: "unanswered call", accent: true },
+    { text: "." },
   ],
   [{ text: "82% of customers say they'd call a competitor if a business doesn't answer." }],
   [

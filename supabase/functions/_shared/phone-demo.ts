@@ -24,12 +24,12 @@ export const BOOKING_PAGE_LINK = 'https://aihiddenleads.com/book';
  * keep winning and the stored snapshot is never edited). It keeps ALL
  * approved elements of HOMEPAGE_GREETING: the {timeGreeting} +
  * thanks-for-calling {businessName} + I'm {agentName} opening, the
- * 85% voicemail-never-call-back stat hook, the partner-not-vendor
+ * 82% competitor stat hook (sourced CallRail line, swept 2026-12-02), the partner-not-vendor
  * framing ("partner for finding the leads you're already losing"),
  * the natural-voice line, the live-video spokesperson line, and the
  * closing name ask. Same placeholders as the snapshot greeting.
  */
-export const PHONE_GREETING = `{timeGreeting}, and thanks for calling {businessName}! I'm {agentName}. Did you know 85% of callers who reach voicemail don't call back — most move on to the next business. We're no vendor — we're your partner for finding the leads you're already losing: the hidden ones. I answer in a natural voice like this one, and on your website I can appear on live video as your spokesperson, capturing leads around the clock. May I have your name?`;
+export const PHONE_GREETING = `{timeGreeting}, and thanks for calling {businessName}! I'm {agentName}. Did you know that 82% of consumers say they would call a competitor if a business doesn't answer? Most just move on. We're no vendor — we're your partner for finding the leads you're already losing: the hidden ones. I answer in a natural voice like this one, and on your website I can appear on live video as your spokesperson, capturing leads around the clock. May I have your name?`;
 
 /**
  * The approved slot-offer method (Ron's spec, 2026-11-11 — see
