@@ -175,6 +175,54 @@ export function resolveInstalledTransferTarget(leadId: unknown, agentDraft: unkn
   return transferTargetFromAgentDraft(agentDraft) ?? transferTargetForLead(leadId);
 }
 
+// ---------------------------------------------------------------------------
+// ADMIN LIVE-TRANSFER OVERRIDE (2026-12-03 — Ron's direction): while
+// presenting a demo, Ron (signed in as a platform admin) can type a
+// prospect's number into the on-page "Admin — live transfer" panel
+// ("give me your number, I'll show you the demo as if you were the
+// owner") and have THAT session's Talk-to-manager handoff ring it.
+// The trust pattern is the mirror image of the settings above: the
+// number DOES arrive from the client — but gemini-session honors it
+// ONLY when the request's own bearer token resolves, server-side,
+// to a voice_platform_roles row with role 'admin' (the same role
+// record the function already loads for its other gates). An
+// anonymous visitor, a signed-in non-admin, or a malformed payload
+// resolves to null and the session composes exactly as it would
+// have without the field — the panel is not rendered for them
+// either, but the server check is the one that counts. When it
+// resolves, the override wins over every other target source for
+// that one session (agent draft, per-lead map, published snapshot)
+// and the session config carries the adminTransferOverride stamp.
+// ---------------------------------------------------------------------------
+
+/**
+ * Validate a client-sent transfer override payload: an object whose
+ * phone is a well-formed E.164 number (the same shape
+ * transferDestination accepts); the name is optional and rides
+ * along only when non-empty (generic-name rule). Anything else —
+ * non-object, missing/non-string phone, a number that is not E.164
+ * — resolves to null.
+ */
+export function transferTargetFromOverride(override: unknown): LeadTransferTarget | null {
+  if (!override || typeof override !== 'object') return null;
+  const record = override as Record<string, unknown>;
+  const transferPhone = typeof record.phone === 'string' ? record.phone.trim() : '';
+  const transferManagerName = typeof record.name === 'string' ? record.name.trim() : '';
+  if (!/^\+[1-9]\d{7,14}$/.test(transferPhone)) return null;
+  return transferManagerName ? { transferPhone, transferManagerName } : { transferPhone };
+}
+
+/**
+ * The admin gate on the override: ONLY a platform admin's payload
+ * resolves to a target. `role` is the caller's voice_platform_roles
+ * role as loaded server-side by gemini-session from the request's
+ * bearer token — never a client-supplied claim.
+ */
+export function resolveAdminTransferOverride(role: unknown, override: unknown): LeadTransferTarget | null {
+  if (role !== 'admin') return null;
+  return transferTargetFromOverride(override);
+}
+
 /**
  * Validate a session config's `languageOffer` stamp (written by
  * gemini-session from languageOfferForLead). Stored values are never
