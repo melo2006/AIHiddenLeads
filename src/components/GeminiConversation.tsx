@@ -37,7 +37,7 @@ import { currentPageContext, type PageContext } from '@/lib/pageContext';
 import { samePageContext, sanitizePageContext } from '../../supabase/functions/_shared/page-context';
 import { salesPlans, type SalesPlan } from '@/lib/salesActions';
 import SimliAvatar, { SOUND_BLOCKED, isVideoStartFailure, type SimliAvatarHandle } from '@/components/SimliAvatar';
-import { BOUNDARY_TARGET, boundaryTargetFor, boundedSettle, boundaryForAssistantLine, buildSwapRecap, chainIsMidSegment, chainStashTarget, cutoverAudioSync, cutoverMode, cutoverReady, dequeueSwapExecution, dropApologyVariant, enqueueSwapExecution, faceLivenessOnLive, faceLivenessOnNotLive, faceLivenessOnStartSettled, gateWaitContinues, INITIAL_SWAP_STATE, introYieldOnVisitorLine, lineAnnouncesDoorway, micAudioPasses, noteAlexIntent, noteAspenIntent, noteDoorwayEngagement, noteOfferIntent, noteSaraIntent, noteSegmentFailure, otherFaceSlot, pendingExecutionBoundary, pendingRetryBoundary, PHASE_AFTER_BOUNDARY, PHASE_ENTRY, PRESTAGE_START_TIMEOUT_MS, prestageWatchDecision, reconnectTarget, recordSwapDiag, revivalHoldContinues, runFaceRevivalStart, retryArmStamp, segmentAttemptsFor, segmentConnectRetryAllowed, segmentTokenStale, SEGMENT_TOKEN_TTL_MS, swapBridgeDue, swapDiagPersistPayload, swapFallbackLine, swapWatchdogAction, SWAP_CROSSFADE_MS, SWAP_GATE_POLL_MS, SWAP_GATE_WAIT_MS, swapRecapFacts, SWAP_DIAG_PERSIST_EVENTS, visitorSignalsStepOut, type ChainStash, type FaceSlot, type PersonaBoundary, type PersonaId, type StagedFaceLiveness, type SwapDiagEntry, type SwapPhase, type SwapState } from '@/lib/personaSwap';
+import { BOUNDARY_TARGET, boundaryTargetFor, boundedSettle, boundaryForAssistantLine, buildSwapRecap, chainIsMidSegment, chainStashTarget, cutoverAudioSync, cutoverMode, cutoverReady, dequeueSwapExecution, dropApologyVariant, enqueueSwapExecution, faceLivenessOnLive, faceLivenessOnNotLive, faceLivenessOnStartSettled, gateWaitContinues, INITIAL_SWAP_STATE, introYieldOnVisitorLine, isHandbackBoundary, lineAnnouncesDoorway, micAudioPasses, noteAlexIntent, noteAspenIntent, noteDoorwayEngagement, noteOfferIntent, noteSaraIntent, noteSegmentFailure, otherFaceSlot, pendingExecutionBoundary, pendingRetryBoundary, PHASE_AFTER_BOUNDARY, PHASE_ENTRY, PRESTAGE_START_TIMEOUT_MS, prestageWatchDecision, reconnectTarget, recordSwapDiag, revivalHoldContinues, runFaceRevivalStart, retryArmStamp, segmentAttemptsFor, segmentConnectRetryAllowed, segmentTokenStale, SEGMENT_TOKEN_TTL_MS, swapBridgeDue, swapDiagPersistPayload, swapFallbackLine, swapWatchdogAction, SWAP_CROSSFADE_MS, SWAP_GATE_POLL_MS, SWAP_GATE_WAIT_MS, swapRecapFacts, SWAP_DIAG_PERSIST_EVENTS, visitorSignalsStepOut, type ChainStash, type FaceSlot, type PersonaBoundary, type PersonaId, type StagedFaceLiveness, type SwapDiagEntry, type SwapPhase, type SwapState } from '@/lib/personaSwap';
 import { PERSONAS, SARA_FACE_ID } from '../../supabase/functions/_shared/personas';
 import { presenterForExampleLeadId } from '@/data/realtorExamplePinnedLeads';
 import { ALEX_FACE_ID } from '../../supabase/functions/_shared/alex-guide';
@@ -59,7 +59,7 @@ import { shouldShowMicHint } from '@/lib/micAudibility';
 import { createMicFlowState, MIC_MUTED_START_GRACE_MS, MIC_SILENT_MIN_LOUD_FRAMES, micDiagPayload, micDiagSignature, micDiagStamp, micInputSeconds, micTrackStartVerdict, micWarningGreetingGraceActive, noteMicFrame, noteMicSessionLive, noteMicWatchdogFired, shouldShowMicWatchdog, shouldShowSilentMicNotice, type MicDiagEvent, type MicTrackState } from '@/lib/micWatchdog';
 import { createPlayoutStartupWatch, heardEngineWhy, STARTUP_BLOCKED_AFTER_MS, STARTUP_CHECK_AFTER_MS, startupDiagPayload, startupDiagSignature, type PlayoutProbe, type StartupDiagEvent, type StartupVerdict } from '@/lib/playoutStartup';
 import { classifyStartupError, STARTUP_READY_TIMEOUT_MS, STARTUP_RETRY_DELAY_MS, STARTUP_TIMEOUT_MS, startupRetryAllowed, tagStartupError, type StartupFailureKind } from '@/lib/startupRetry';
-import { clearRetainedHandoffMic, fitHandoffRecap, handoffDiagPayload, handoffDiagSignature, handoffFaceResetDiag, handoffFaceRevivalDiag, handoffVisitFact, isHandoffAnnouncement, micRequestPromise, micStreamIsLive, retainHandoffMic, reusableMicStream, runHandoffFaceReset, runHandoffFaceRevivalProbe, stripHandoffAnnouncement, takeRetainedHandoffMic, type HandoffDiagEvent, type HandoffDiagMic, type HandoffDiagOutcome } from '@/lib/handoffRecovery';
+import { clearRetainedHandoffMic, fitHandoffRecap, handoffDiagPayload, handoffDiagSignature, handoffFaceResetDiag, handoffFaceRevivalDiag, handoffVisitFact, isHandoffAnnouncement, micRequestPromise, micStreamIsLive, retainHandoffMic, reusableMicStream, runHandoffFaceReset, runHandoffFaceRevivalProbe, stripHandoffAnnouncement, takeRetainedHandoffMic, type HandoffDiagEvent, type HandoffDiagMic, type HandoffDiagOutcome, type HandoffFaceResetOutcome } from '@/lib/handoffRecovery';
 import { consumeEndConversationSignal, endSignalVisibleChunk, END_SIGNAL_DRAIN_POLL_MS, END_SIGNAL_MAX_WAIT_MS } from '@/lib/endConversation';
 import { windowRecapLines } from '../../supabase/functions/_shared/recap-builder';
 import { createMediaSink, mediaPlaybackNode, type MediaSink } from '@/lib/mediaSink';
@@ -2413,6 +2413,12 @@ const GeminiConversation = ({ agentId, leadId, prospectId, draft = false, compac
    *  executeSwap's post-connect re-sample. */
   const runFaceTakeoverRef = useRef<(slot: FaceSlot) => Promise<void>>(async () => {});
   const kickFaceRevivalRef = useRef<(slot: FaceSlot) => void>(() => {});
+  /** Hand-back face reset (2026-12-03): executeSwap delegates the
+   *  incoming host face's session recreation to this ref — assigned
+   *  beside kickFaceRevivalRef below — so the cut-over body's
+   *  pinned no-restart invariant stays absolute. The caller passes
+   *  its cut-over audio sync as the reset's activation step. */
+  const runSwapHandbackResetRef = useRef<(handle: SimliAvatarHandle, applySync: () => Promise<void>) => Promise<HandoffFaceResetOutcome>>(async () => ({ succeeded: false, timedOut: false, aborted: false }));
   const dropRecoverRef = useRef<() => void>(() => {});
   /** Segment-socket builder, defined with the swap machinery below; the
    * manual-stop resume path (defined earlier, inside startConversation's
@@ -4995,6 +5001,28 @@ const GeminiConversation = ({ agentId, leadId, prospectId, draft = false, compac
       stampHandoffDiag("face-revival", handoffFaceProbeOutcomeRef.current, handoffMicState(), handoffFaceRevivalDiag(outcome));
     })();
   };
+  /* FACE RESET ON HAND-BACK (2026-12-03): the swap-path twin of the
+   * handoff-return reset (handoffRecovery §5). Lives OUTSIDE
+   * executeSwap for the same reason the revival kick does: the
+   * cut-over body's pinned invariant forbids a restart call inside
+   * it. The sequencing, cap and verdict are the shared
+   * runHandoffFaceReset orchestration; the caller's cut-over audio
+   * sync runs as the activation step, so a reset that lands reveals
+   * a face that is live AND unmuted, and one that cannot land is
+   * reported to the caller, which demotes to voice-first. The cap
+   * is tighter than the handoff leg's: a Simli start typically
+   * lands in ~2–4 s, and a hand-back should not hold the return
+   * line hostage longer than that tail. */
+  runSwapHandbackResetRef.current = async (handle: SimliAvatarHandle, applySync: () => Promise<void>) => runHandoffFaceReset({
+    stop: () => { try { handle.stop(); } catch { /* already down */ } },
+    start: async () => {
+      try { return (await handle.start({ silent: true, maxAttempts: 1 })) === true; }
+      catch { return false; }
+    },
+    activate: async () => { await applySync(); },
+    isSessionLive: () => liveRef.current,
+    capMs: 6_000,
+  });
   runFaceTakeoverRef.current = async (slot: FaceSlot) => {
     const pending = segmentFacePendingRef.current;
     if (!pending || pending.slot !== slot || faceTakeoverBusyRef.current) return;
@@ -5271,16 +5299,48 @@ const GeminiConversation = ({ agentId, leadId, prospectId, draft = false, compac
           // proceed behavior, and a SOUND_BLOCKED refusal still does
           // not fail the swap.
           let incomingFaceLive = true;
-          if (incomingHandle?.cutoverAudioSync) {
-            try { incomingFaceLive = (await incomingHandle.cutoverAudioSync(sync)) !== false; }
-            catch (e) { if (e instanceof Error && e.message === SOUND_BLOCKED) setAudioNeedsTap(true); }
-          } else if (incomingHandle) {
-            incomingHandle.setPlaybackMuted(sync.muted);
-            if (sync.deviceId) void incomingHandle.setOutputDevice?.(sync.deviceId);
-            try { incomingFaceLive = (await incomingHandle.activate()) !== false; }
-            catch (e) { if (e instanceof Error && e.message === SOUND_BLOCKED) setAudioNeedsTap(true); }
+          const applyCutoverSync = async (): Promise<void> => {
+            if (incomingHandle?.cutoverAudioSync) {
+              try { incomingFaceLive = (await incomingHandle.cutoverAudioSync(sync)) !== false; }
+              catch (e) { if (e instanceof Error && e.message === SOUND_BLOCKED) setAudioNeedsTap(true); }
+            } else if (incomingHandle) {
+              incomingHandle.setPlaybackMuted(sync.muted);
+              if (sync.deviceId) void incomingHandle.setOutputDevice?.(sync.deviceId);
+              try { incomingFaceLive = (await incomingHandle.activate()) !== false; }
+              catch (e) { if (e instanceof Error && e.message === SOUND_BLOCKED) setAudioNeedsTap(true); }
+            } else {
+              incomingFaceLive = false;
+            }
+          };
+          // FACE RESET ON HAND-BACK (2026-12-03 — Ron: after Sara or
+          // Alex hands back, Aspen's voice resumes but her lips stop
+          // or lag while the face just blinks, "every time or most of
+          // the time"): the incoming host face sat silent and
+          // concealed from pre-stage to cut-over — the same silent
+          // interval that kills the Simli signaling socket on the
+          // phone-handoff leg (handoffRecovery §5: her picture rides
+          // the LiveKit room and keeps blinking/swaying while the
+          // lip-audio channel is dead, and the batched sends report
+          // success into the dead socket, so nothing degrades,
+          // revives or stamps). Recreate the incoming face's Simli
+          // session BEFORE the reveal, with the cut-over audio sync
+          // above as the reset's activation step, so the return
+          // line's first chunk meets a fresh signaling socket. The
+          // reset itself is delegated to runSwapHandbackResetRef —
+          // the pinned no-restart-inside-executeSwap invariant stays
+          // absolute, exactly as the revival kick is delegated. A
+          // reset that cannot land demotes the cut-over to
+          // voice-first below instead of revealing a mid-reset face.
+          // Forward swaps (Aspen → Sara/Alex) keep the plain sync —
+          // their faces carry no silent-leg history.
+          const handback = isHandbackBoundary(boundary) && incoming !== state.persona;
+          if (handback && incomingHandle) {
+            const outcome = await runSwapHandbackResetRef.current(incomingHandle, applyCutoverSync);
+            recordSwapDiag({ event: 'face-reset', boundary, persona: incoming, attempt: segmentAttemptsFor(swapStateRef.current, boundary) + 1, detail: handoffFaceResetDiag(outcome) });
+            persistSwapDiagRef.current({ event: 'face-reset', boundary, persona: incoming, attempt: segmentAttemptsFor(swapStateRef.current, boundary) + 1, reason: handoffFaceResetDiag(outcome) });
+            if (!outcome.succeeded) incomingFaceLive = false;
           } else {
-            incomingFaceLive = false;
+            await applyCutoverSync();
           }
           if (!incomingFaceLive) {
             // DEMOTED (voice-first batch, 2026-11-10): a face whose

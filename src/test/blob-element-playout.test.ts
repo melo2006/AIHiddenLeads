@@ -623,6 +623,66 @@ describe("BlobElementPlayout — rate witness (Publish #54)", () => {
     engine.dispose();
   });
 
+  it("an encoder emitting 20 ms frames for larger input chunks still seals true-duration segments (lip-sync fix, 2026-12-03)", async () => {
+    // Real WebCodecs Opus encoders emit fixed 20 ms frames no
+    // matter how large the input chunk is (a 100 ms Gemini chunk
+    // returns five outputs). The pre-fix engine shifted one INPUT
+    // duration per OUTPUT, so the first 20 ms frame of a 0.4 s
+    // chunk "sealed" a segment claiming the whole 0.4 s — segment
+    // durations, the heard position and this witness all read the
+    // input/output ratio (≈2.00 on ordinary sessions) instead of
+    // the media's real rate, and the local voice's timing against
+    // the Simli lip feed drifted with it.
+    const splitEncoder: BlobElementPlayoutDeps["createEncoder"] = (output) => ({
+      state: "configured",
+      encode: (data) => {
+        const init = data as { timestamp: number; numberOfFrames: number; sampleRate: number };
+        const totalUs = Math.round((init.numberOfFrames * 1_000_000) / init.sampleRate);
+        const frames = Math.max(1, Math.round(totalUs / 20000));
+        for (let k = 0; k < frames; k++) {
+          const chunk: EncodedChunkLike = {
+            timestamp: init.timestamp + k * 20000,
+            duration: 20000,
+            byteLength: 3,
+            copyTo: (dest: ArrayBuffer) => { new Uint8Array(dest).set(FRAME); },
+          };
+          queueMicrotask(() => output(chunk));
+        }
+      },
+      flush: async () => {},
+      close: () => {},
+    });
+    const h = makeDeps({ createEncoder: splitEncoder });
+    const engine = new BlobElementPlayout(h.deps);
+    await engine.start();
+    const settleDeep = async () => { for (let i = 0; i < 80; i++) await Promise.resolve(); };
+    await settleDeep();
+    // ONE 0.7 s input chunk → thirty-five 20 ms outputs.
+    engine.enqueuePcm16(pcm(0.7), 4);
+    await settleDeep();
+    // The first segment seals at the 0.3 s first-segment target
+    // of REAL media — not after the first 20 ms frame.
+    expect(h.createdUrls.length).toBe(1);
+    // The element plays that file for exactly its real 0.3 s:
+    // the witness must read ≈1.00 (the pre-fix engine claimed
+    // 0.4 s for it and read ≈1.33 here, ≈2.00 in the field).
+    h.setPlayhead(0.3);
+    h.element.dispatchEvent(new Event("ended"));
+    expect(engine.rateWitness().count).toBe(1);
+    expect(engine.rateWitness().last).toBeCloseTo(1, 5);
+    // The 0.4 s tail idle-seals once the pump ticks with no new
+    // arrivals, and it too is true-duration.
+    await vi.advanceTimersByTimeAsync(400);
+    await settleDeep();
+    expect(h.createdUrls.length).toBe(2);
+    h.setPlayhead(0.4);
+    h.element.dispatchEvent(new Event("ended"));
+    const w = engine.rateWitness();
+    expect(w.count).toBe(2);
+    expect(w.max).toBeCloseTo(1, 5);
+    engine.dispose();
+  });
+
   it("a skipped file never enters the aggregate (its speech was lost, not mis-rated)", async () => {
     const h = makeDeps();
     const engine = await startWithFirstSegment(h);
