@@ -413,4 +413,19 @@ describe('client wiring — the reset gates the come-back send', () => {
   it('a session that died during the reset gets no come-back', () => {
     expect(ret).toContain('if (!liveRef.current) return;');
   });
+
+  it('the reset verdict is stamped BEFORE the dead-session gate (2026-12-03)', () => {
+    // Session ceea423b closed seconds after its leg with no
+    // face-revival stamp at all: the stamp sat behind the
+    // liveness gate, so a session that died mid-reset left the
+    // record unable to say whether the reset even ran. The
+    // stamp is an HTTP post — it does not ride the voice
+    // socket — so it now fires before the gate; only the
+    // come-back delivery stays gated.
+    const branch = ret.slice(ret.indexOf('if (socketOpen && avatarRequestedRef.current && avatarRef.current) {'));
+    const stamp = branch.indexOf('stampHandoffDiag("face-revival", endedOutcome');
+    const gate = branch.indexOf('if (!liveRef.current) return;');
+    expect(stamp).toBeGreaterThan(-1);
+    expect(gate).toBeGreaterThan(stamp);
+  });
 });

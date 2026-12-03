@@ -115,7 +115,12 @@ export interface PlayoutStartupWatch {
    *  - 'frozen': delivered but not advancing at ≥1.5 s with the
    *    terminal NOT gesture-fixable (element playing, context
    *    running, clock still) — a wedged decoder is the engines'
-   *    own stall ladder's problem, not a tap's; stamped, no pill.
+   *    own stall ladder's problem, not a tap's; stamped, and
+   *    (2026-12-03) the component surfaces the same Tap-for-sound
+   *    pill as 'blocked': the ladder works invisibly for seconds
+   *    while the visitor sits in a dead-quiet session, and row
+   *    9de9c9c7's visitor killed the session at 9 s with no
+   *    signal anything was wrong or being worked on.
    */
   evaluate(probe: PlayoutProbe, atMs: number): StartupVerdict;
 }
