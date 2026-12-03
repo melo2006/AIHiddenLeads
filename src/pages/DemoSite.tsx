@@ -1,7 +1,7 @@
 import { useLocation, useNavigate, useParams, useSearchParams } from "react-router-dom";
-import { useCallback, useEffect, useMemo, useState, useRef } from "react";
+import { Fragment, useCallback, useEffect, useMemo, useState, useRef } from "react";
 import { useTranslation } from "react-i18next";
-import { ArrowLeft, Phone, ExternalLink, ShieldAlert } from "lucide-react";
+import { ArrowLeft, Phone, ExternalLink, ShieldAlert, ShieldCheck } from "lucide-react";
 import type { DemoLeadData } from "@/components/landing/demo-results/demoResultsUtils";
 import { getImageSrc, getResponsiveScreenshotSrc, getSiteName, withCacheKey } from "@/components/landing/demo-results/demoResultsUtils";
 import AspenDemoWidget from "@/components/landing/demo-results/AspenDemoWidget";
@@ -414,6 +414,18 @@ const DemoSite = () => {
   const [authUser, setAuthUser] = useState<User | null>(null);
   const [isPlatformAdmin, setIsPlatformAdmin] = useState(false);
   const [transferOverride, setTransferOverride] = useState<TransferOverride | undefined>(undefined);
+  // UX rework (Ron's live phone test, 2026-12-03): the panel is NOT
+  // shown at page load — a small admin-only pill at the top-left
+  // invokes it, and the panel's "Apply & restart" bumps the restart
+  // epoch, remounting the widget (keyed Fragment below) so the fresh
+  // conversation mints with the just-applied override.
+  const [transferPanelOpen, setTransferPanelOpen] = useState(false);
+  const [transferRestartEpoch, setTransferRestartEpoch] = useState(0);
+  const applyTransferOverride = useCallback((override: TransferOverride | undefined) => {
+    setTransferOverride(override);
+    setTransferPanelOpen(false);
+    setTransferRestartEpoch((epoch) => epoch + 1);
+  }, []);
   useEffect(() => {
     // Partial client shapes (unit-test mocks) carry no auth surface:
     // no auth → not an admin → no panel, exactly the visitor path.
@@ -1609,16 +1621,35 @@ const DemoSite = () => {
         )}
 
         {/* ADMIN — LIVE TRANSFER (2026-12-03): platform admins only.
-            The panel floats over the preview's top-left corner; it
-            is never rendered for visitors or clients, and the clean
-            client-demo presentation is untouched for everyone else. */}
+            A small amber pill fixed at the viewport's top-left — the
+            corner the always-on panel used to occupy — invokes the
+            panel, which opens directly under it; neither renders for
+            visitors or clients, and the clean client-demo
+            presentation is untouched for everyone else. */}
         {hasAnyPreview && isPlatformAdmin && (
-          <div className="pointer-events-none absolute left-3 top-3 z-40 sm:left-4 sm:top-4">
-            <AdminTransferOverridePanel onOverrideChange={setTransferOverride} />
+          <div className="fixed left-3 top-3 z-50 flex flex-col items-start gap-2 sm:left-4 sm:top-4">
+            <button
+              type="button"
+              onClick={() => setTransferPanelOpen((open) => !open)}
+              aria-expanded={transferPanelOpen}
+              className="pointer-events-auto inline-flex items-center gap-1.5 rounded-full border-2 border-amber-400 bg-amber-50/95 px-3 py-1.5 text-xs font-bold text-amber-900 shadow-lg backdrop-blur transition-colors hover:bg-amber-100"
+            >
+              <ShieldCheck className="h-3.5 w-3.5 shrink-0" aria-hidden />
+              Admin — live transfer
+            </button>
+            {transferPanelOpen && (
+              <AdminTransferOverridePanel
+                appliedOverride={transferOverride}
+                onApply={applyTransferOverride}
+                onCancel={() => setTransferPanelOpen(false)}
+              />
+            )}
           </div>
         )}
 
-        {hasAnyPreview && <AspenDemoWidget
+        {hasAnyPreview && (
+        <Fragment key={`admin-transfer-restart-${transferRestartEpoch}`}>
+        <AspenDemoWidget
           // Keyed on the NORMALIZED homepage URL, not the raw stored
           // websiteUrl: a record merge that only changed the URL's
           // spelling (trailing slash, tracking params) used to remount
@@ -1647,7 +1678,9 @@ const DemoSite = () => {
           onUserTranscript={gateRequested ? handleGateTranscript : undefined}
           gateWaiting={gateWaiting}
           detectedSiteLanguage={detectedSiteLocale ?? undefined}
-        />}
+        />
+        </Fragment>
+        )}
 
         {/* Verified Demo Gate — the reveal-moment code card, bright over the blurred site */}
         {gatePhase === "waiting" && hasAnyPreview && leadData.leadId && (

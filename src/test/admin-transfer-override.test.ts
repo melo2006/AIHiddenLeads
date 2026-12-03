@@ -257,19 +257,43 @@ describe("wiring — client (panel → DemoSite → widget → conversation → 
   const widget = read("../components/landing/demo-results/AspenDemoWidget.tsx");
   const conversation = read("../components/GeminiConversation.tsx");
 
-  it("the panel carries the label, Ron's prefilled number and the next-connect note", () => {
+  it("the panel carries the label, seeds its fields from the applied override (or Ron's number) and the Apply-restarts note", () => {
     expect(panel).toContain("Admin — live transfer");
-    expect(panel).toContain('useState("+19547706622")');
-    expect(panel).toContain("Applies when the conversation starts — changes take effect on the next connect");
-    expect(panel).toContain("buildTransferOverride(phone, name)");
+    expect(panel).toContain('useState(appliedOverride?.phone ?? "+19547706622")');
+    expect(panel).toContain('useState(appliedOverride?.name ?? "")');
+    expect(panel).toContain("Applies on the next conversation start — Apply restarts Aspen now.");
   });
 
-  it("DemoSite gates the panel on the protected platform role and forwards the value", () => {
+  it("the panel commits ONLY through Apply & restart, and Cancel just closes it", () => {
+    expect(panel).toContain("onApply(buildTransferOverride(phone, name))");
+    expect(panel).toContain("Apply &amp; restart");
+    expect(panel).toContain("onClick={onCancel}");
+    // No live-push of edits anymore: nothing leaves the panel until Apply.
+    expect(panel).not.toContain("onOverrideChange");
+    expect(panel).not.toContain("useEffect");
+  });
+
+  it("DemoSite gates the pill on the protected platform role and forwards the value", () => {
     expect(demoSite).toContain('supabase.from("voice_platform_roles").select("role").eq("user_id", authUser.id)');
     expect(demoSite).toContain('r.role === "admin"');
     expect(demoSite).toContain("{hasAnyPreview && isPlatformAdmin && (");
-    expect(demoSite).toContain("<AdminTransferOverridePanel onOverrideChange={setTransferOverride} />");
     expect(demoSite).toContain("transferOverride={transferOverride}");
+  });
+
+  it("the pill sits fixed at the viewport top-left and the panel stays closed until invoked", () => {
+    expect(demoSite).toContain("fixed left-3 top-3 z-50");
+    expect(demoSite).toContain("setTransferPanelOpen((open) => !open)");
+    expect(demoSite).toContain("const [transferPanelOpen, setTransferPanelOpen] = useState(false);");
+    expect(demoSite).toContain("{transferPanelOpen && (");
+    expect(demoSite).toContain("appliedOverride={transferOverride}");
+    expect(demoSite).toContain("onApply={applyTransferOverride}");
+    expect(demoSite).toContain("onCancel={() => setTransferPanelOpen(false)}");
+  });
+
+  it("Apply commits the value, closes the panel and bumps the restart epoch that remounts the widget", () => {
+    expect(demoSite).toContain("setTransferOverride(override);");
+    expect(demoSite).toContain("setTransferRestartEpoch((epoch) => epoch + 1);");
+    expect(demoSite).toContain("key={`admin-transfer-restart-${transferRestartEpoch}`}");
   });
 
   it("the widget forwards the override into the conversation", () => {
