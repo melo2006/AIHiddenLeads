@@ -633,6 +633,33 @@ export function businessLeanDemoConfig(businessName: string, knowledge: string, 
     systemPrompt: `You are ${agentName}, the virtual assistant for ${businessName}. You are showing a visitor how an AI receptionist answers for this business, using only the facts below.\nBUSINESS FACTS: ${businessName}.${voiceSection ? `\n${voiceSection}` : ''}\nYOUR OPENING: your first line is the greeting served to you as this session's opening — say it exactly as given, once, and then help the visitor.\n${TRANSFER_ANNOUNCEMENT_RULE}\n${LEAN_BASIC_BEHAVIOR}`,
   };
 }
+
+/** ADMIN LIVE-TRANSFER OVERRIDE (2026-12-03): stamp a resolved
+ *  admin override target (resolveAdminTransferOverride in
+ *  language-offer.ts — platform admins only, verified server-side
+ *  by gemini-session) onto an already-composed SALES-mode demo
+ *  config. Returns a NEW config: the real transfer phone, the
+ *  manager name ('' when the override names nobody — the
+ *  generic-name rule then governs the prompt and the whisper
+ *  briefing), the adminTransferOverride audit stamp, and the
+ *  Talk-to-manager honesty rule appended to the system prompt, so
+ *  Aspen directs the visitor to the on-screen control and never
+ *  claims a connection the widget has not confirmed. The sales
+ *  composition itself is untouched apart from those fields; a
+ *  session with no override never passes through here and stays
+ *  byte-identical. (Installed-mode sessions take the override
+ *  through businessInstalledConfig's transferTarget parameter
+ *  instead, and published-agent sessions are stamped field-only by
+ *  gemini-session — neither appends the rule twice.) */
+export function applyAdminTransferOverride(config: Record<string, unknown>, target: LeadTransferTarget): Record<string, unknown> {
+  return {
+    ...config,
+    transferPhone: target.transferPhone,
+    transferManagerName: target.transferManagerName ?? '',
+    adminTransferOverride: true,
+    systemPrompt: `${String(config.systemPrompt || '')}\n${installedTransferRule(target.transferManagerName)}`,
+  };
+}
 export function timeGreeting(hour?: number) {
   return hour === undefined ? 'Hello' : hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening';
 }

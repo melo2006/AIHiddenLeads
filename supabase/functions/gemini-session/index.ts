@@ -1,7 +1,8 @@
 import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { z } from 'npm:zod@3';
-import { DEFAULT_AGENT, VOICES, openingFor, renderOpeningTemplate, businessDemoConfig, businessDemoConfigSwapParent, businessInstalledConfig, businessLeanDemoConfig, businessLeanInstalledConfig, storedReceptionistGreeting, SIMULATION_GREETING_LEGACY_SLIM, hourInTimeZone, sanitizeVisitorName, segmentTimeZone } from '../_shared/voice-config.ts';
+import { DEFAULT_AGENT, VOICES, openingFor, renderOpeningTemplate, businessDemoConfig, businessDemoConfigSwapParent, businessInstalledConfig, businessLeanDemoConfig, businessLeanInstalledConfig, applyAdminTransferOverride, storedReceptionistGreeting, SIMULATION_GREETING_LEGACY_SLIM, hourInTimeZone, sanitizeVisitorName, segmentTimeZone } from '../_shared/voice-config.ts';
+
 import { DEFAULT_LIVE_MODEL, officialLivePricing } from '../_shared/live-models.ts';
 import { voiceQuotaClass, voiceLimitResponse } from '../_shared/voice-session-limit.ts';
 import { normalizeLimits, sessionGate, featureEnabled, subtreeOrgIds } from '../_shared/tenancy.ts';
@@ -22,7 +23,7 @@ import { examplePracticeLayerForType, examplePracticeTypeForSiteUrl, stampExampl
 import { PUBLIC_PATHS } from '../_shared/report-context.ts';
 import { sanitizePageContext } from '../_shared/page-context.ts';
 import { normalizeUiLocale, resolveDemoStartLocale, startingLanguageForUiLocale, type UiLocale } from '../_shared/conversation-language.ts';
-import { languageOfferForLead, languageOfferProtocol, resolveInstalledTransferTarget, transferTargetForLead } from '../_shared/language-offer.ts';
+import { languageOfferForLead, languageOfferProtocol, resolveAdminTransferOverride, resolveInstalledTransferTarget, transferTargetForLead } from '../_shared/language-offer.ts';
 import { voiceForLocaleSession } from '../_shared/locale-voices.ts';
 import { buildTranscriptRecap } from '../_shared/recap-builder.ts';
 import { capturedContactFromConfig, type CapturedContact } from '../_shared/captured-contact.ts';
@@ -74,7 +75,8 @@ const startupDiagSchema=z.object({sessionId:z.string().uuid(),detail:z.string().
 // 264-char stub where the designed first-6 + last-30 recap belonged)
 // is identifiable from the session record instead of guesswork.
 const memoryDiagSchema=z.object({sessionId:z.string().uuid(),detail:z.string().max(400),at:z.number().optional()});
-const schema=z.object({ visitorKey:z.string().min(16).max(100), model:z.string().max(100).optional(), agentId:z.string().uuid().optional(), leadId:z.string().uuid().optional(), prospectId:z.string().uuid().optional(), draft:z.boolean().default(false), preview:z.boolean().default(false), voice:z.enum(VOICES as [string,...string[]]).optional(), hour:z.number().int().min(0).max(23).optional(), visitorName:z.string().max(100).default(''), timeZone:z.string().max(100).default('UTC'), locale:z.string().max(10).optional(), campaign:z.object({visitId:z.string().uuid(),source:z.string().max(100),campaign:z.string().max(100),entryPath:z.enum(PUBLIC_PATHS).optional()}).nullable().optional(), page:z.object({path:z.string().max(100),section:z.string().max(40).optional(),title:z.string().max(160).optional()}).nullable().optional(), consent:z.boolean().default(false), verification:z.enum(['pending','verified']).optional(), invite:z.boolean().optional(), sample:z.boolean().optional(), clientDemo:z.boolean().optional(), lean:z.boolean().optional(), guide:z.enum(['alex']).optional(), guideSurface:z.enum(['help','setup']).optional(), share:z.string().max(100).optional(), resumeContext:z.string().max(16000).optional(), reconnect:z.boolean().default(false), prewarm:z.boolean().default(false), personaSegment:personaSegmentSchema.optional(), swapDiag:swapDiagSchema.optional(), playoutDiag:playoutDiagSchema.optional(), micDiag:micDiagSchema.optional(), handoffDiag:handoffDiagSchema.optional(), startupDiag:startupDiagSchema.optional(), memoryDiag:memoryDiagSchema.optional() });
+const schema=z.object({ visitorKey:z.string().min(16).max(100), model:z.string().max(100).optional(), agentId:z.string().uuid().optional(), leadId:z.string().uuid().optional(), prospectId:z.string().uuid().optional(), draft:z.boolean().default(false), preview:z.boolean().default(false), voice:z.enum(VOICES as [string,...string[]]).optional(), hour:z.number().int().min(0).max(23).optional(), visitorName:z.string().max(100).default(''), timeZone:z.string().max(100).default('UTC'), locale:z.string().max(10).optional(), campaign:z.object({visitId:z.string().uuid(),source:z.string().max(100),campaign:z.string().max(100),entryPath:z.enum(PUBLIC_PATHS).optional()}).nullable().optional(), page:z.object({path:z.string().max(100),section:z.string().max(40).optional(),title:z.string().max(160).optional()}).nullable().optional(), consent:z.boolean().default(false), verification:z.enum(['pending','verified']).optional(), invite:z.boolean().optional(), sample:z.boolean().optional(), clientDemo:z.boolean().optional(), lean:z.boolean().optional(), transferOverride:z.object({phone:z.string().max(32),name:z.string().max(100).optional()}).optional(), guide:z.enum(['alex']).optional(), guideSurface:z.enum(['help','setup']).optional(), share:z.string().max(100).optional(), resumeContext:z.string().max(16000).optional(), reconnect:z.boolean().default(false), prewarm:z.boolean().default(false), personaSegment:personaSegmentSchema.optional(), swapDiag:swapDiagSchema.optional(), playoutDiag:playoutDiagSchema.optional(), micDiag:micDiagSchema.optional(), handoffDiag:handoffDiagSchema.optional(), startupDiag:startupDiagSchema.optional(), memoryDiag:memoryDiagSchema.optional() });
+
 const json=(data:unknown,status=200)=>new Response(JSON.stringify(data),{status,headers:{...corsHeaders,'Content-Type':'application/json'}});
 export async function hash(value:string) { return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(value)))).map(b=>b.toString(16).padStart(2,'0')).join(''); }
 /** Append one entry to a session row's config diag array, with
@@ -220,6 +222,16 @@ Deno.serve(async req=>{
   const bearer=req.headers.get('Authorization')?.replace(/^Bearer\s+/i,'') || '';
   const {data:{user}}=await db.auth.getUser(bearer);
   const {data:role}=user ? await db.from('voice_platform_roles').select('role').eq('user_id',user.id).maybeSingle() : {data:null};
+  // ADMIN LIVE-TRANSFER OVERRIDE (2026-12-03): the demo pages'
+  // admin-only panel may send a transferOverride payload; it
+  // resolves to a target ONLY when the role record just loaded for
+  // THIS request's bearer token says 'admin' (see
+  // resolveAdminTransferOverride in _shared/language-offer.ts).
+  // Everyone else — anonymous visitors, signed-in non-admins —
+  // resolves null here and composes exactly as if the field had
+  // never been sent. The branch applications below are the only
+  // places this value is consumed.
+  const adminTransferOverride=resolveAdminTransferOverride(role?.role, b.transferOverride);
   let config:Record<string,unknown>, agentId=null, orgId=null;
   // ELEVENLABS LIVE VOICE stamp (2026-11-17): when the agent row holds a
   // READY cloned voice (voice_agents.cloned_voice_id — created in the
@@ -628,8 +640,26 @@ Deno.serve(async req=>{
       const {data:demoAgent}=await db.from('voice_agents').select('draft').eq('id',leadDemoAgentId).maybeSingle();
       if(demoAgent) installedTransferTarget=resolveInstalledTransferTarget(b.leadId, demoAgent.draft);
     }
+    // ADMIN LIVE-TRANSFER OVERRIDE (2026-12-03): a resolved admin
+    // override (platform admins only — resolved once, above) wins
+    // over BOTH installed-mode sources: it replaces the resolved
+    // target BEFORE composition, so the installed config stamps the
+    // override's number and the prompt gains its honesty rule for
+    // the override's name (or the generic-name rule when it names
+    // nobody), exactly as if the business's own settings carried it.
+    if(installedMode && adminTransferOverride) installedTransferTarget=adminTransferOverride;
     config={...(installedMode ? (leanMode ? businessLeanInstalledConfig(businessName,kbSlim.sessionKnowledge,demoIdentity,storedReceptionistGreeting(knowledge),installedTransferTarget) : businessInstalledConfig(businessName,kbSlim.sessionKnowledge,demoIdentity,storedReceptionistGreeting(knowledge),installedTransferTarget)) : presenter ? businessDemoConfig(businessName,kbSlim.sessionKnowledge,{...demoIdentity,name:presenter.displayName,voice:presenterVoice ?? presenter.voiceName,simulationPrompt:presenterSimulationPrompt(presenter, seededVisitorName)}) : leanMode ? businessLeanDemoConfig(businessName,kbSlim.sessionKnowledge,demoIdentity) : swapEnabled ? businessDemoConfigSwapParent(businessName,kbSlim.sessionKnowledge,demoIdentity) : businessDemoConfig(businessName,kbSlim.sessionKnowledge,demoIdentity)), visitorContact, platformFollowup:true};
+
     if(installedMode) { config.visitorContact={}; config.platformFollowup=false; }
+    // ADMIN LIVE-TRANSFER OVERRIDE, post-composition: the installed
+    // session carries the audit stamp (its target already rode in
+    // through the composition above); a SALES-mode composition is
+    // stamped by applyAdminTransferOverride — real number, name or
+    // '', the stamp, and the Talk-to-manager honesty rule appended
+    // to the sales prompt. No override → neither line runs and the
+    // composition stays byte-identical.
+    if(installedMode && adminTransferOverride) config.adminTransferOverride=true;
+    if(!installedMode && adminTransferOverride) config=applyAdminTransferOverride(config, adminTransferOverride);
     const installedGreeting=installedMode ? String(config.greeting || '') : '';
     const installedPrompt=installedMode ? String(config.systemPrompt || '') : '';
     // KB SLIM (Publish #85b): only a distilled session carries the
@@ -851,6 +881,15 @@ Deno.serve(async req=>{
       const pageContext = sanitizePageContext(b.page) ?? (b.campaign?.entryPath ? sanitizePageContext({ path: b.campaign.entryPath }) : null);
       if(pageContext) config.pageContext = pageContext;
     }
+    // ADMIN LIVE-TRANSFER OVERRIDE (2026-12-03): field-only stamp —
+    // a resolved admin override replaces the published snapshot's
+    // transfer destination for this one session (number, name or
+    // '' under the generic-name rule, plus the audit stamp), and
+    // the final assembly's existing handoff gate issues the token
+    // for it. The snapshot's prompt is NOT appended to: the
+    // homepage sales prompt already carries its own handoff honesty
+    // wording. No override → this block never runs.
+    if(adminTransferOverride) { config.transferPhone=adminTransferOverride.transferPhone; config.transferManagerName=adminTransferOverride.transferManagerName ?? ''; config.adminTransferOverride=true; }
   }
   // ELEVENLABS LIVE VOICE strip (2026-11-17): persona segments inherit
   // the parent config by spread — a parent's stamped ElevenLabs voice

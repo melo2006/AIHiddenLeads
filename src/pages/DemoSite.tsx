@@ -5,6 +5,9 @@ import { ArrowLeft, Phone, ExternalLink, ShieldAlert } from "lucide-react";
 import type { DemoLeadData } from "@/components/landing/demo-results/demoResultsUtils";
 import { getImageSrc, getResponsiveScreenshotSrc, getSiteName, withCacheKey } from "@/components/landing/demo-results/demoResultsUtils";
 import AspenDemoWidget from "@/components/landing/demo-results/AspenDemoWidget";
+import AdminTransferOverridePanel from "@/components/landing/demo-results/AdminTransferOverridePanel";
+import type { TransferOverride } from "@/lib/adminTransferOverride";
+import type { User } from "@supabase/supabase-js";
 import WebsiteShowcase from "@/components/landing/demo-results/WebsiteShowcase";
 import GeoGridWidget from "@/components/landing/demo-results/GeoGridWidget";
 import RankAuditPanel from "@/components/landing/demo-results/RankAuditPanel";
@@ -402,6 +405,31 @@ const DemoSite = () => {
   const [testPhoneOverride, setTestPhoneOverride] = useState(() => {
     try { return localStorage.getItem("demo_test_phone_override") || ""; } catch { return ""; }
   });
+  // ADMIN LIVE-TRANSFER OVERRIDE (2026-12-03): the panel below is
+  // rendered ONLY for a platform admin — the same protected-role
+  // signal AccountMenu uses (voice_platform_roles, never client
+  // state) — and gemini-session re-verifies the role server-side
+  // before honoring the payload. The override value is read by the
+  // widget at session mint: it applies when a conversation starts.
+  const [authUser, setAuthUser] = useState<User | null>(null);
+  const [isPlatformAdmin, setIsPlatformAdmin] = useState(false);
+  const [transferOverride, setTransferOverride] = useState<TransferOverride | undefined>(undefined);
+  useEffect(() => {
+    // Partial client shapes (unit-test mocks) carry no auth surface:
+    // no auth → not an admin → no panel, exactly the visitor path.
+    if (!supabase.auth) return;
+    void supabase.auth.getUser().then(({ data }) => setAuthUser(data.user));
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((_e, s) => setAuthUser(s?.user ?? null));
+    return () => subscription.unsubscribe();
+  }, []);
+  useEffect(() => {
+    if (!authUser) { setIsPlatformAdmin(false); return; }
+    let active = true;
+    void supabase.from("voice_platform_roles").select("role").eq("user_id", authUser.id).then(({ data }) => {
+      if (active) setIsPlatformAdmin(Boolean(data?.some((r) => r.role === "admin")));
+    });
+    return () => { active = false; };
+  }, [authUser?.id]);
   const [viewportWidth, setViewportWidth] = useState(() => (typeof window !== "undefined" ? window.innerWidth : 1024));
   const previewBarRef = useRef<HTMLDivElement>(null);
   const [previewBarHeight, setPreviewBarHeight] = useState(80);
@@ -1580,6 +1608,16 @@ const DemoSite = () => {
           />
         )}
 
+        {/* ADMIN — LIVE TRANSFER (2026-12-03): platform admins only.
+            The panel floats over the preview's top-left corner; it
+            is never rendered for visitors or clients, and the clean
+            client-demo presentation is untouched for everyone else. */}
+        {hasAnyPreview && isPlatformAdmin && (
+          <div className="pointer-events-none absolute left-3 top-3 z-40 sm:left-4 sm:top-4">
+            <AdminTransferOverridePanel onOverrideChange={setTransferOverride} />
+          </div>
+        )}
+
         {hasAnyPreview && <AspenDemoWidget
           // Keyed on the NORMALIZED homepage URL, not the raw stored
           // websiteUrl: a record merge that only changed the URL's
@@ -1605,6 +1643,7 @@ const DemoSite = () => {
           sample={sampleRequested}
           clientDemo={isClientDemo}
           lean={leanRequested}
+          transferOverride={transferOverride}
           onUserTranscript={gateRequested ? handleGateTranscript : undefined}
           gateWaiting={gateWaiting}
           detectedSiteLanguage={detectedSiteLocale ?? undefined}
