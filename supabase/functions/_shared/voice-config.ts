@@ -1,4 +1,5 @@
 import { sanitizeVoiceIdentity, isEmptyVoiceIdentity, voiceIdentitySection } from './voice-identity.ts';
+import type { LeadTransferTarget } from './language-offer.ts';
 
 export const VOICES = ['Zephyr','Puck','Charon','Kore','Fenrir','Leda','Orus','Aoede','Callirrhoe','Autonoe','Enceladus','Iapetus','Umbriel','Algieba','Despina','Erinome','Algenib','Rasalgethi','Laomedeia','Achernar','Alnilam','Schedar','Gacrux','Pulcherrima','Achird','Zubenelgenubi','Vindemiatrix','Sadachbia','Sadaltager','Sulafat'];
 export const DEMO_NOT_TOUCHED_REASSURANCE = 'Before we start: this is a mock-up layered over a copy of your site — we haven\'t touched your website or your server.';
@@ -377,13 +378,24 @@ export const INSTALLED_RECEPTIONIST_HEAD = `YOU ARE LIVE AS {businessName}'S OWN
  *       same in-role booking motion and business-confirms framing.
  *    9. The goodbyes beat's "honesty line" cross-reference — now
  *       points at the in-role transfer handling above.
+ *   10. The LIVE TRANSFER rule (appended at the very end, ONLY when
+ *       the caller passes a transfer target): when the business has
+ *       a real transfer number on file, a person-ask goes to the
+ *       on-screen "Talk to manager" control — the homepage honesty
+ *       wording (homepage-knowledge.ts) carried into installed
+ *       mode: she directs the visitor to the control and never
+ *       claims a transfer succeeded or that anyone answered until
+ *       the widget itself confirms; the callback fallback from
+ *       rewrite 7 stays for when the handoff is unavailable or
+ *       unanswered. With NO target the prompt is byte-identical to
+ *       the no-number composition.
  *  Everything else — the company introduction, the name ask and open
  *  question, capture-the-caller, the in-role selling/booking motion,
  *  the transfer/booking honesty line, goodbyes, the language mirror
  *  and the out-of-area rule — is the shared receptionist material,
  *  verbatim. */
-export function installedReceptionistPrompt(): string {
-  return SIMULATION_RECEPTIONIST_SEGMENT
+export function installedReceptionistPrompt(transferTarget?: LeadTransferTarget | null): string {
+  const segment = SIMULATION_RECEPTIONIST_SEGMENT
     .replace(
       `4) THE IN-ROLE GREETING (the host is gone; you are now the business's own assistant): your FIRST line in this role is the greeting, in this shape, with the matching visitor-local time-of-day word (Good morning / Good afternoon / Good evening — the same one this session opened with): "Good morning — I'm {agentName}, thanks for calling {businessName}. How can I help you?"`,
       `4) YOUR GREETING — YOUR FIRST LINE, SERVED TO YOU VERBATIM: your first line in this conversation is the greeting served to you as this session's opening (the business's own greeting, stated in your opening instruction above): say it exactly as given, once, before anything else, and then help the visitor. There is no host before you and nobody else speaks in this conversation.`,
@@ -420,6 +432,24 @@ export function installedReceptionistPrompt(): string {
       `go through the transfer motion in role, with its one honesty line, and never answer a transfer request with a farewell.`,
       `run the transfer handling above — attempt the warm transfer, and if you cannot complete it, take their name and number so the named person can call them back — and never answer a transfer request with a farewell.`,
     );
+  if (!transferTarget?.transferPhone) return segment;
+  return `${segment}\n${installedTransferRule(transferTarget.transferManagerName)}`;
+}
+
+/** The installed-mode live-transfer rule, appended to the installed
+ *  prompt ONLY when the composition carries a real transfer number
+ *  (a server-side per-lead target — LEAD_TRANSFER_TARGETS in
+ *  language-offer.ts). It mirrors the homepage handoff honesty
+ *  wording (homepage-knowledge.ts HOMEPAGE_SALES_PROMPT: "direct
+ *  callers to the widget's Talk to manager control when available;
+ *  do not claim a transfer succeeded until the widget confirms it"):
+ *  the control places the call, the widget confirms the connection,
+ *  and the receptionist never announces a success she cannot know.
+ *  The callback fallback in the transfers paragraph above stays the
+ *  path for a handoff that is unavailable or goes unanswered. */
+export function installedTransferRule(transferManagerName: string): string {
+  const name = String(transferManagerName || '').trim() || 'the manager';
+  return `LIVE TRANSFER — THE ON-SCREEN "TALK TO MANAGER" CONTROL: this business has a real transfer line on file, so a visitor who wants a person can be connected for real. When a visitor asks to speak to a person — ${name}, the owner, the manager, a named staff member — tell them to tap the on-screen "Talk to manager" control: it places a live call to ${name}. Explain that the control makes the connection; never claim a transfer has succeeded, that the call is ringing, or that anyone has answered until the widget itself confirms the connection. If the control is not showing, or the handoff goes unanswered, fall back to the callback handling above: take their name, the best callback number and what they need, and tell them ${name} will call them back shortly.`;
 }
 
 /** The installed-mode session config for a lead/prospect business:
@@ -430,11 +460,18 @@ export function installedReceptionistPrompt(): string {
  *  simulation stamp — the config a real installed widget session
  *  carries. `storedGreeting` is the greeting extracted from the
  *  business's full stored knowledge (storedReceptionistGreeting);
- *  '' falls back to the plain receptionist template. No transfer
- *  phone is set: a manager ask runs the in-role warm-transfer
- *  presentation from the segment, exactly as the receptionist
- *  simulation presents it — no real dial is wired on this surface. */
-export function businessInstalledConfig(businessName: string, knowledge: string, identity?: Record<string, unknown>, storedGreeting?: string) {
+ *  '' falls back to the plain receptionist template. By default NO
+ *  transfer phone is set: a manager ask runs the in-role
+ *  warm-transfer presentation from the segment with its callback
+ *  fallback — no real dial. When gemini-session resolves a
+ *  server-side per-lead transfer target (LEAD_TRANSFER_TARGETS in
+ *  language-offer.ts, from the lead id IT fetched — never a
+ *  client-supplied number) and passes it as `transferTarget`, the
+ *  config instead carries that real number + manager name:
+ *  gemini-session's existing handoff gate then issues the browser
+ *  handoff token for the session, and the prompt gains the
+ *  Talk-to-manager honesty rule (installedTransferRule). */
+export function businessInstalledConfig(businessName: string, knowledge: string, identity?: Record<string, unknown>, storedGreeting?: string, transferTarget?: LeadTransferTarget | null) {
   const voiceIdentity = sanitizeVoiceIdentity(identity?.voiceIdentity);
   const voiceSection = voiceIdentitySection(voiceIdentity, businessName);
   const greetingTemplate = String(storedGreeting || '').trim() || RECEPTIONIST_GREETING_TEMPLATE;
@@ -444,6 +481,7 @@ export function businessInstalledConfig(businessName: string, knowledge: string,
     voice: String(identity?.voice || DEFAULT_AGENT.voice),
     avatarPath: String(identity?.avatarPath || ''),
     ...(identity?.videoAvatar ? { videoAvatar: identity.videoAvatar } : {}),
+    ...(transferTarget ? { transferPhone: transferTarget.transferPhone, transferManagerName: transferTarget.transferManagerName } : {}),
     businessName,
     greeting: greetingTemplate,
     // No greeting rotation: an installed receptionist opens with the
@@ -454,7 +492,7 @@ export function businessInstalledConfig(businessName: string, knowledge: string,
     simulationPrompt: '',
     sourceKnowledge: knowledge.slice(0, 160000),
     ...(isEmptyVoiceIdentity(voiceIdentity) ? {} : { voiceIdentity }),
-    systemPrompt: `You are the virtual customer-service assistant for ${businessName}. Use only facts supported by the supplied website and documents. Prefer original page evidence over generated summaries; questions are not evidence of answers. Never invent rates, policies or financial advice. If an answer is missing, say so. Keep replies natural and concise. ${SOUND_COMPLAINT_RULE}\n${voiceSection ? `${voiceSection}\n` : ''}${INSTALLED_RECEPTIONIST_HEAD}\nYOUR GREETING — YOUR EXACT FIRST LINE, SERVED AS THIS SESSION'S OPENING: "${greetingTemplate}"\n${installedReceptionistPrompt()}`,
+    systemPrompt: `You are the virtual customer-service assistant for ${businessName}. Use only facts supported by the supplied website and documents. Prefer original page evidence over generated summaries; questions are not evidence of answers. Never invent rates, policies or financial advice. If an answer is missing, say so. Keep replies natural and concise. ${SOUND_COMPLAINT_RULE}\n${voiceSection ? `${voiceSection}\n` : ''}${INSTALLED_RECEPTIONIST_HEAD}\nYOUR GREETING — YOUR EXACT FIRST LINE, SERVED AS THIS SESSION'S OPENING: "${greetingTemplate}"\n${installedReceptionistPrompt(transferTarget)}`,
   };
 }
 export function timeGreeting(hour?: number) {
