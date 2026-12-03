@@ -77,6 +77,33 @@ const memoryDiagSchema=z.object({sessionId:z.string().uuid(),detail:z.string().m
 const schema=z.object({ visitorKey:z.string().min(16).max(100), model:z.string().max(100).optional(), agentId:z.string().uuid().optional(), leadId:z.string().uuid().optional(), prospectId:z.string().uuid().optional(), draft:z.boolean().default(false), preview:z.boolean().default(false), voice:z.enum(VOICES as [string,...string[]]).optional(), hour:z.number().int().min(0).max(23).optional(), visitorName:z.string().max(100).default(''), timeZone:z.string().max(100).default('UTC'), locale:z.string().max(10).optional(), campaign:z.object({visitId:z.string().uuid(),source:z.string().max(100),campaign:z.string().max(100),entryPath:z.enum(PUBLIC_PATHS).optional()}).nullable().optional(), page:z.object({path:z.string().max(100),section:z.string().max(40).optional(),title:z.string().max(160).optional()}).nullable().optional(), consent:z.boolean().default(false), verification:z.enum(['pending','verified']).optional(), invite:z.boolean().optional(), sample:z.boolean().optional(), clientDemo:z.boolean().optional(), guide:z.enum(['alex']).optional(), guideSurface:z.enum(['help','setup']).optional(), share:z.string().max(100).optional(), resumeContext:z.string().max(16000).optional(), reconnect:z.boolean().default(false), prewarm:z.boolean().default(false), personaSegment:personaSegmentSchema.optional(), swapDiag:swapDiagSchema.optional(), playoutDiag:playoutDiagSchema.optional(), micDiag:micDiagSchema.optional(), handoffDiag:handoffDiagSchema.optional(), startupDiag:startupDiagSchema.optional(), memoryDiag:memoryDiagSchema.optional() });
 const json=(data:unknown,status=200)=>new Response(JSON.stringify(data),{status,headers:{...corsHeaders,'Content-Type':'application/json'}});
 export async function hash(value:string) { return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(value)))).map(b=>b.toString(16).padStart(2,'0')).join(''); }
+/** Append one entry to a session row's config diag array, with
+ *  lost-update repair (2026-12-03). Every diag channel below
+ *  appends by read-modify-write of the WHOLE config, and the
+ *  client fires several channels in the same seconds — at session
+ *  start and again at a handoff return — so two interleaved
+ *  appends silently drop one entry: session ceea423b lost its
+ *  handoff 'ended' stamp to the mic watchdog's write in the same
+ *  second, and session 9e28f320 lost its startup 'first' stamp
+ *  the same way. The append now verifies its own entry landed
+ *  and, when a sibling write clobbered it, re-reads and
+ *  re-appends (bounded at 3 attempts). Still best-effort: a
+ *  stamp that never lands loses only the trace, never the call. */
+export async function appendDiagEntry(db:ReturnType<typeof createClient>, sessionId:string, key:string, entry:Record<string,unknown>, initialConfig:Record<string,unknown>):Promise<void> {
+  const landed=(config:Record<string,unknown>):boolean=>{
+    const arr=Array.isArray(config[key]) ? config[key] as Record<string,unknown>[] : [];
+    return arr.some((e)=>!!e && typeof e==='object' && Object.keys(entry).every((k)=>e[k]===entry[k]));
+  };
+  let config=initialConfig;
+  for(let attempt=0; attempt<3; attempt++) {
+    if(landed(config)) return;
+    const prior=Array.isArray(config[key]) ? config[key] as unknown[] : [];
+    await db.from('gemini_voice_sessions').update({config:{...config,[key]:[...prior,entry].slice(-30)}}).eq('id',sessionId);
+    const {data:check}=await db.from('gemini_voice_sessions').select('config').eq('id',sessionId).maybeSingle();
+    config=((check?.config ?? {}) as Record<string,unknown>);
+    if(landed(config)) return;
+  }
+}
 Deno.serve(async req=>{
  if(req.method==='OPTIONS') return new Response('ok',{headers:corsHeaders});
  // Warm-up only: wakes this function on page load without issuing any session or capability.
@@ -102,9 +129,8 @@ Deno.serve(async req=>{
     const {data:diagRow}=await db.from('gemini_voice_sessions').select('id,config,visitor_hash,started_at,last_error').eq('id',b.swapDiag.sessionId).maybeSingle();
     if(!diagRow || diagRow.visitor_hash!==diagVisitor) return json({error:'Session not found'},404);
     const diagConfig=(diagRow.config ?? {}) as Record<string,unknown>;
-    const priorDiag=Array.isArray(diagConfig.personaSwapDiag) ? diagConfig.personaSwapDiag : [];
     const diagEntry={event:b.swapDiag.event,boundary:b.swapDiag.boundary,...(b.swapDiag.persona?{persona:b.swapDiag.persona}:{}),...(b.swapDiag.attempt!==undefined?{attempt:b.swapDiag.attempt}:{}),...(b.swapDiag.reason?{reason:b.swapDiag.reason}:{}),...(b.swapDiag.faceState?{faceState:b.swapDiag.faceState}:{}),at:b.swapDiag.at ?? Date.now()};
-    await db.from('gemini_voice_sessions').update({config:{...diagConfig,personaSwapDiag:[...priorDiag,diagEntry].slice(-30)}}).eq('id',diagRow.id);
+    await appendDiagEntry(db, diagRow.id, 'personaSwapDiag', diagEntry, diagConfig);
     if(SWAP_DIAG_FAILURE_EVENTS.has(b.swapDiag.event) && !diagRow.started_at && !diagRow.last_error) {
       await db.from('gemini_voice_sessions').update({last_error:{reason:'client_swap_failure',detail:`${b.swapDiag.event}${b.swapDiag.reason?`: ${b.swapDiag.reason}`:''} (attempt ${b.swapDiag.attempt ?? '?'})`}}).eq('id',diagRow.id).is('last_error',null);
     }
@@ -123,9 +149,8 @@ Deno.serve(async req=>{
     const {data:playoutRow}=await db.from('gemini_voice_sessions').select('id,config,visitor_hash').eq('id',b.playoutDiag.sessionId).maybeSingle();
     if(!playoutRow || playoutRow.visitor_hash!==playoutVisitor) return json({error:'Session not found'},404);
     const playoutConfig=(playoutRow.config ?? {}) as Record<string,unknown>;
-    const priorPlayout=Array.isArray(playoutConfig.playoutDiag) ? playoutConfig.playoutDiag : [];
     const playoutEntry={path:b.playoutDiag.path,detail:b.playoutDiag.detail,at:b.playoutDiag.at ?? Date.now()};
-    await db.from('gemini_voice_sessions').update({config:{...playoutConfig,playoutDiag:[...priorPlayout,playoutEntry].slice(-30)}}).eq('id',playoutRow.id);
+    await appendDiagEntry(db, playoutRow.id, 'playoutDiag', playoutEntry, playoutConfig);
     return json({ok:true});
   }
   // Mic telemetry (mic zero-input guard, 2026-11-14): appended to
@@ -137,9 +162,8 @@ Deno.serve(async req=>{
     const {data:micRow}=await db.from('gemini_voice_sessions').select('id,config,visitor_hash').eq('id',b.micDiag.sessionId).maybeSingle();
     if(!micRow || micRow.visitor_hash!==micVisitor) return json({error:'Session not found'},404);
     const micConfig=(micRow.config ?? {}) as Record<string,unknown>;
-    const priorMic=Array.isArray(micConfig.micDiag) ? micConfig.micDiag : [];
     const micEntry={detail:b.micDiag.detail,at:b.micDiag.at ?? Date.now()};
-    await db.from('gemini_voice_sessions').update({config:{...micConfig,micDiag:[...priorMic,micEntry].slice(-30)}}).eq('id',micRow.id);
+    await appendDiagEntry(db, micRow.id, 'micDiag', micEntry, micConfig);
     return json({ok:true});
   }
   // Handoff telemetry (handoff-leg recovery, 2026-11-14): appended
@@ -151,9 +175,8 @@ Deno.serve(async req=>{
     const {data:handoffRow}=await db.from('gemini_voice_sessions').select('id,config,visitor_hash').eq('id',b.handoffDiag.sessionId).maybeSingle();
     if(!handoffRow || handoffRow.visitor_hash!==handoffVisitor) return json({error:'Session not found'},404);
     const handoffConfig=(handoffRow.config ?? {}) as Record<string,unknown>;
-    const priorHandoff=Array.isArray(handoffConfig.handoffDiag) ? handoffConfig.handoffDiag : [];
     const handoffEntry={detail:b.handoffDiag.detail,at:b.handoffDiag.at ?? Date.now()};
-    await db.from('gemini_voice_sessions').update({config:{...handoffConfig,handoffDiag:[...priorHandoff,handoffEntry].slice(-30)}}).eq('id',handoffRow.id);
+    await appendDiagEntry(db, handoffRow.id, 'handoffDiag', handoffEntry, handoffConfig);
     return json({ok:true});
   }
   // Playout startup telemetry (chat-fix3, 2026-11-16): appended to
@@ -165,9 +188,8 @@ Deno.serve(async req=>{
     const {data:startupRow}=await db.from('gemini_voice_sessions').select('id,config,visitor_hash').eq('id',b.startupDiag.sessionId).maybeSingle();
     if(!startupRow || startupRow.visitor_hash!==startupVisitor) return json({error:'Session not found'},404);
     const startupConfig=(startupRow.config ?? {}) as Record<string,unknown>;
-    const priorStartup=Array.isArray(startupConfig.startupDiag) ? startupConfig.startupDiag : [];
     const startupEntry={detail:b.startupDiag.detail,at:b.startupDiag.at ?? Date.now()};
-    await db.from('gemini_voice_sessions').update({config:{...startupConfig,startupDiag:[...priorStartup,startupEntry].slice(-30)}}).eq('id',startupRow.id);
+    await appendDiagEntry(db, startupRow.id, 'startupDiag', startupEntry, startupConfig);
     return json({ok:true});
   }
   // Memory telemetry (fix batch 2026-11-24): appended to the session
@@ -179,9 +201,8 @@ Deno.serve(async req=>{
     const {data:memoryRow}=await db.from('gemini_voice_sessions').select('id,config,visitor_hash').eq('id',b.memoryDiag.sessionId).maybeSingle();
     if(!memoryRow || memoryRow.visitor_hash!==memoryVisitor) return json({error:'Session not found'},404);
     const memoryConfig=(memoryRow.config ?? {}) as Record<string,unknown>;
-    const priorMemory=Array.isArray(memoryConfig.memoryDiag) ? memoryConfig.memoryDiag : [];
     const memoryEntry={detail:b.memoryDiag.detail,at:b.memoryDiag.at ?? Date.now()};
-    await db.from('gemini_voice_sessions').update({config:{...memoryConfig,memoryDiag:[...priorMemory,memoryEntry].slice(-30)}}).eq('id',memoryRow.id);
+    await appendDiagEntry(db, memoryRow.id, 'memoryDiag', memoryEntry, memoryConfig);
     return json({ok:true});
   }
   const bearer=req.headers.get('Authorization')?.replace(/^Bearer\s+/i,'') || '';

@@ -158,6 +158,13 @@ describe("startup guard wiring — conversation + session function", () => {
   it("gemini-session accepts and appends startupDiag at config.startupDiag, bounded like micDiag", () => {
     expect(sessionFn).toContain("startupDiag:startupDiagSchema.optional()");
     expect(sessionFn).toContain("if(b.startupDiag)");
-    expect(sessionFn).toContain("startupDiag:[...priorStartup,startupEntry].slice(-30)");
+    expect(sessionFn).toContain("await appendDiagEntry(db, startupRow.id, 'startupDiag', startupEntry, startupConfig);");
+  });
+
+  it("a frozen startup verdict surfaces the Tap-for-sound pill too (2026-12-03)", () => {
+    // Row 9de9c9c7: frozen at the 2 s check, nothing on screen,
+    // visitor ended the dead session at 9 s. The check now feeds
+    // frozen into the same pill decision as blocked.
+    expect(conversation).toContain("if ((verdict === 'blocked' || verdict === 'frozen') && !captureRef.current.paused) setSoundBlocked(true);");
   });
 });

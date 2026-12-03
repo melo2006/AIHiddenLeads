@@ -301,7 +301,19 @@ describe('server wiring — gemini-session accepts the handoffDiag stamp onto co
 
   it('the handler appends to config.handoffDiag under the same visitor-hash ownership, bounded to the last 30', () => {
     expect(src).toContain('if(b.handoffDiag) {');
-    expect(src).toContain('handoffDiag:[...priorHandoff,handoffEntry].slice(-30)');
+    expect(src).toContain("await appendDiagEntry(db, handoffRow.id, 'handoffDiag', handoffEntry, handoffConfig);");
     expect(src).toContain('handoffRow.visitor_hash!==handoffVisitor');
+  });
+
+  it('the shared diag append verifies its entry landed and repairs a clobbered write (2026-12-03 lost-update fix)', () => {
+    // Every diag channel appends through appendDiagEntry: the
+    // bounded append expression lives there exactly once, and a
+    // verify pass re-reads the row so an interleaved sibling
+    // write (micDiag vs handoffDiag in the same second) cannot
+    // silently drop the entry — session ceea423b lost its
+    // handoff 'ended' stamp to exactly that race.
+    expect(src).toContain('export async function appendDiagEntry(');
+    expect(src).toContain('[...prior,entry].slice(-30)');
+    expect(src).toContain('attempt<3');
   });
 });

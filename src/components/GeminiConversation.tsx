@@ -2134,7 +2134,16 @@ const GeminiConversation = ({ agentId, leadId, prospectId, draft = false, compac
       const probe = startupProbe();
       const verdict = watch.evaluate(probe, Date.now());
       stampStartupDiag('check', verdict, watch.advanced(probe));
-      if (verdict === 'blocked' && !captureRef.current.paused) setSoundBlocked(true);
+      // Frozen earns the pill too (2026-12-03): the verdict used
+      // to be stamped and left — the engines' stall ladder owns
+      // the recovery, but it works invisibly for seconds while
+      // the visitor sits in a dead-quiet session and kills it
+      // (row 9de9c9c7: frozen at this 2 s check, ended by the
+      // visitor at 9 s). The pill gives frozen the same gesture
+      // re-prime blocked gets; the ladder keeps working
+      // underneath, and primeSound's poll stamps the heal if
+      // the terminal clock starts moving.
+      if ((verdict === 'blocked' || verdict === 'frozen') && !captureRef.current.paused) setSoundBlocked(true);
     }, STARTUP_CHECK_AFTER_MS);
     startupTimersRef.current = [blockedTimer, checkTimer];
   }, [stampStartupDiag, startupProbe]);
@@ -5948,11 +5957,18 @@ const GeminiConversation = ({ agentId, leadId, prospectId, draft = false, compac
             },
             isSessionLive: () => liveRef.current,
           });
+          // Stamp the reset's verdict BEFORE the liveness gate
+          // below: the stamp is an HTTP post that does not ride
+          // the voice socket, so a session that died during the
+          // reset still leaves its face verdict on the record.
+          // Session ceea423b (2026-12-03) closed seconds after
+          // its leg with no face-revival stamp at all — the
+          // record could not even say whether the reset ran.
+          stampHandoffDiag("face-revival", endedOutcome, handoffMicState(), handoffFaceResetDiag(outcome));
           // The session ended while the face was resetting —
           // no come-back is delivered into a dead session.
           if (!liveRef.current) return;
           avatarLiveRef.current = outcome.succeeded;
-          stampHandoffDiag("face-revival", endedOutcome, handoffMicState(), handoffFaceResetDiag(outcome));
           completeReturn();
         })();
       } else {
