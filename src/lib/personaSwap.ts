@@ -298,6 +298,25 @@ export function boundaryTargetFor(state: SwapState, boundary: PersonaBoundary): 
   return BOUNDARY_TARGET[boundary];
 }
 
+/** Boundaries whose incoming persona is the HOST coming back after
+ *  another persona's segment — Sara/Alex handing back to Aspen in
+ *  every chain shape (the main demo 'return', the mid-segment
+ *  'stepout', the wizard 'summon-aspen', the intro chain's two
+ *  returns and the offer chain's return). A hand-back is the
+ *  swap-path twin of the phone-handoff return: the incoming face
+ *  sat silent and concealed from pre-stage to cut-over, exactly
+ *  the kind of interval that can kill its Simli signaling socket
+ *  while its LiveKit picture lives on (see runHandoffFaceReset in
+ *  lib/handoffRecovery) — so hand-back cut-overs recreate the
+ *  incoming face's session before its first line, and forward
+ *  swaps (host → Sara/Alex) do not. */
+export const HANDBACK_BOUNDARIES: readonly PersonaBoundary[] = [
+  'stepout', 'return', 'summon-aspen', 'intro-return-1', 'intro-return-2', 'offer-return',
+];
+export function isHandbackBoundary(boundary: PersonaBoundary): boolean {
+  return HANDBACK_BOUNDARIES.includes(boundary);
+}
+
 const normalize = (text: string) => text.toLowerCase().replace(/[’‘]/g, "'").replace(/\s+/g, ' ');
 
 /**
@@ -1550,6 +1569,14 @@ export interface SwapDiagEntry {
     // Alex spoke two segments behind Frank's face and no record
     // anywhere said why).
     | 'face-attach-failed'
+    // Hand-back face reset (2026-12-03): a hand-back cut-over
+    // (Sara/Alex → Aspen) recreated the incoming face's Simli
+    // session before its first line — the swap-path twin of the
+    // handoff-return reset — and the entry's detail carries the
+    // reset verdict (reset-ok / reset-failed / reset-timeout /
+    // reset-aborted). Persisted, so a post-mortem can tell a
+    // hand-back that reset cleanly from one that demoted.
+    | 'face-reset'
     // Scalone batch (2026-11-12): the no-dead-air bridging line was
     // requested on the outgoing session while a swap hold outlasted
     // SWAP_BRIDGE_AFTER_MS (client-trace only — never persisted).
@@ -1592,6 +1619,7 @@ export const SWAP_DIAG_PERSIST_EVENTS: readonly SwapDiagEntry['event'][] = [
   'gate-abort', 'fallback', 'retry-scheduled', 'token-stale',
   'stage-watchdog', 'forced-execute',
   'cutover', 'voice-first-cutover', 'face-takeover', 'face-attach-failed',
+  'face-reset',
 ];
 /** The failure-class resolutions: gemini-session stamps the failed
  *  row's last_error for these when the row was never consumed. */
