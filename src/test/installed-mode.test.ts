@@ -188,6 +188,13 @@ describe('businessInstalledConfig', () => {
 // the real number, the handoff gate accepts it, and the prompt
 // gains the Talk-to-manager honesty rule. Every other lead composes
 // exactly as before.
+//
+// GENERIC-NAME RULE (2026-12-03, Ron's direction): the map stores
+// NO name for Pro Car — whoever answers that number (Ron in the
+// demo, Tiago or office staff on a real install) is not Aspen's to
+// name. A target's name is used only when one is stored; otherwise
+// the prompt speaks generically ("a member of our team", or the
+// role the conversation gives her — "our towing specialist").
 describe('installed-mode per-lead transfer target', () => {
   const PRO_CAR_LEAD_ID = '488bae46-10ef-48db-85b0-60fa0dd80449';
   const ESSIG_LEAD_ID = '720da556-14df-44d6-83f8-f3e6b778176e';
@@ -196,15 +203,15 @@ describe('installed-mode per-lead transfer target', () => {
   it('the map carries the demo target for Pro Car and nothing for other leads', () => {
     expect(LEAD_TRANSFER_TARGETS[PRO_CAR_LEAD_ID]).toEqual({
       transferPhone: '+19547706622',
-      transferManagerName: 'Ron',
     });
-    expect(target).toEqual({ transferPhone: '+19547706622', transferManagerName: 'Ron' });
+    expect(target).toEqual({ transferPhone: '+19547706622' });
+    expect(target?.transferManagerName).toBeUndefined();
     expect(transferTargetForLead(ESSIG_LEAD_ID)).toBeNull();
     expect(transferTargetForLead(undefined)).toBeNull();
     expect(transferTargetForLead('')).toBeNull();
   });
 
-  it('Pro Car installed config carries the number, and the handoff gate accepts it', () => {
+  it('Pro Car installed config carries the number and NO name, and the handoff gate accepts it', () => {
     const withTarget = businessInstalledConfig(
       'Pro Car Auto Body Shop',
       PRO_CAR_KNOWLEDGE,
@@ -213,7 +220,7 @@ describe('installed-mode per-lead transfer target', () => {
       target,
     );
     expect(withTarget.transferPhone).toBe('+19547706622');
-    expect(withTarget.transferManagerName).toBe('Ron');
+    expect(withTarget.transferManagerName).toBe('');
     expect(transferDestination(withTarget)).toBe('+19547706622');
   });
 
@@ -229,7 +236,17 @@ describe('installed-mode per-lead transfer target', () => {
     expect(withTarget.systemPrompt).toContain('Talk to manager');
     expect(withTarget.systemPrompt).toContain('never claim a transfer has succeeded');
     expect(withTarget.systemPrompt).toContain('until the widget itself confirms the connection');
-    expect(withTarget.systemPrompt).toContain('Ron will call them back shortly');
+    // Generic-name rule: no stored name → generic references only,
+    // never a personal name for the transfer target.
+    expect(withTarget.systemPrompt).toContain('never use or invent a personal name for the transfer target');
+    expect(withTarget.systemPrompt).toContain('a member of our team');
+    expect(withTarget.systemPrompt).toContain('our towing specialist');
+    expect(withTarget.systemPrompt).toContain('a member of our team will call them back shortly');
+    // Ron is never the transfer target. (The shared segment carries
+    // "Ron's … test" author attributions — those are not naming.)
+    expect(withTarget.systemPrompt).not.toContain('call to Ron');
+    expect(withTarget.systemPrompt).not.toContain('Ron will call');
+    expect(withTarget.systemPrompt).not.toContain('transfer you to Ron');
     // The callback fallback from the base transfers paragraph stays.
     expect(withTarget.systemPrompt).toContain('best callback number');
     expect(withTarget.systemPrompt).toContain('will call them back shortly');
@@ -242,9 +259,27 @@ describe('installed-mode per-lead transfer target', () => {
     ]) {
       expect(withTarget.systemPrompt).not.toContain(banned);
     }
-    expect(installedReceptionistPrompt(target)).toContain(installedTransferRule('Ron'));
+    expect(installedReceptionistPrompt(target)).toContain(installedTransferRule());
+    expect(installedReceptionistPrompt(target)).toBe(installedReceptionistPrompt({ transferPhone: '+19547706622' }));
     expect(installedReceptionistPrompt()).not.toContain('Talk to manager');
     expect(installedReceptionistPrompt(null)).toBe(installedReceptionistPrompt());
+  });
+
+  it('a target WITH a stored name keeps the named rule and stamps the name (unchanged)', () => {
+    const named = { transferPhone: '+15551234567', transferManagerName: 'Tiago' };
+    const withNamed = businessInstalledConfig(
+      'Pro Car Auto Body Shop',
+      PRO_CAR_KNOWLEDGE,
+      { name: 'Aspen', voice: 'Kore' },
+      storedReceptionistGreeting(PRO_CAR_KNOWLEDGE),
+      named,
+    );
+    expect(withNamed.transferPhone).toBe('+15551234567');
+    expect(withNamed.transferManagerName).toBe('Tiago');
+    expect(withNamed.systemPrompt).toContain(installedTransferRule('Tiago'));
+    expect(withNamed.systemPrompt).toContain('it places a live call to Tiago');
+    expect(withNamed.systemPrompt).toContain('Tiago will call them back shortly');
+    expect(withNamed.systemPrompt).not.toContain('never use or invent a personal name');
   });
 
   it("another lead's installed config has no number and an unchanged prompt", () => {

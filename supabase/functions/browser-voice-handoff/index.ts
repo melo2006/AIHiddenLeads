@@ -41,6 +41,28 @@ Deno.serve(async req=>{
    return briefingLanguageFrom({startLanguage:cfg.startLanguage,uiLocale:cfg.uiLocale});
   }catch{return 'en';}
  }
+ async function sessionBusinessName(h:{session_id?:string|null}): Promise<string>{
+  // The business a nameless handoff answers for — from the voice
+  // session's own config, the same read that resolves the briefing
+  // language. '' on any miss: the briefing falls back to "the shop".
+  try{
+   if(!h?.session_id)return '';
+   const {data}=await db.from('gemini_voice_sessions').select('config').eq('id',h.session_id).maybeSingle();
+   const cfg=(data?.config??{}) as Record<string,unknown>;
+   return typeof cfg.businessName==='string'?cfg.businessName.trim():'';
+  }catch{return '';}
+ }
+ async function briefingTextFor(handoff:{session_id?:string|null;manager_name?:unknown;summary?:unknown},language:BriefingLanguage){
+  // Generic-name briefings (2026-12-03): a handoff row with NO
+  // manager name stored greets whoever answers as Aspen, the
+  // business's virtual receptionist — so the business name rides
+  // along from the session config. A named row takes the plain
+  // shared text, untouched.
+  const name=typeof handoff.manager_name==='string'?handoff.manager_name.trim():'';
+  if(name)return managerBriefingText(handoff,language);
+  const businessName=await sessionBusinessName(handoff);
+  return managerBriefingText(businessName?{...handoff,business_name:businessName}:handoff,language);
+ }
  async function ensureComposedHandoffSummary(h:{id:string;session_id?:string|null;summary?:unknown}){
   // Real briefing summary (fix batch 2026-11-24): the Live proxy
   // composes the summary when the visitor asks by voice; a transfer
@@ -87,7 +109,7 @@ Deno.serve(async req=>{
  async function armBriefingVoice(handoff:{id:string;session_id?:string|null;manager_name?:unknown;summary?:unknown},source:string){
   try{
    const apiKey=Deno.env.get('GOOGLE_API_KEY')||'';
-   const briefingText=managerBriefingText(handoff,await sessionBriefingLanguage(handoff));
+   const briefingText=await briefingTextFor(handoff,await sessionBriefingLanguage(handoff));
    const language=await sessionBriefingLanguage(handoff);
    const lines=[
     {line:'briefing',path:handoffBriefingPath(handoff.id),text:briefingText},
@@ -174,7 +196,7 @@ Deno.serve(async req=>{
     await db.from('browser_voice_handoffs').update({owner_call_sid:params.CallSid}).eq('id',handoff.id);
     await advance(handoff.id,['dialing_owner'],'awaiting_owner');
     const briefingLang=await sessionBriefingLanguage(handoff);
-    const briefing=managerBriefingText(handoff,briefingLang);
+    const briefing=await briefingTextFor(handoff,briefingLang);
     // Aspen-voice briefing (Handoff improvement batch, 2026-11-12;
     // Item 11 fix, 2026-11-21): the briefing was synthesized at
     // arm time, so the manager hears Aspen's own voice inside the
