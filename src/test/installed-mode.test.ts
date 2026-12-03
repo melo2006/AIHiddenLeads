@@ -17,8 +17,11 @@ import {
   businessDemoConfig,
   businessInstalledConfig,
   installedReceptionistPrompt,
+  installedTransferRule,
   storedReceptionistGreeting,
 } from '../../supabase/functions/_shared/voice-config';
+import { LEAD_TRANSFER_TARGETS, transferTargetForLead } from '../../supabase/functions/_shared/language-offer';
+import { transferDestination } from '../../supabase/functions/_shared/browser-handoff';
 
 // The Pro Car lead's stored knowledge shape (CLIENT SETUP section,
 // 2026-12-02) — the greeting line is quoted verbatim from the live
@@ -173,6 +176,97 @@ describe('businessInstalledConfig', () => {
     const fallback = businessInstalledConfig('Example Biz', 'knowledge', { name: 'Aspen', voice: 'Kore' }, '');
     expect(fallback.greeting).toBe(RECEPTIONIST_GREETING_TEMPLATE);
     expect(fallback.simulation).toBe(false);
+  });
+});
+
+// PER-LEAD TRANSFER TARGET (installed mode, 2026-12-02): Pro Car's
+// client-demo route is Ron's own sales demo — he plays the shop's
+// person in the meeting, so the server-side map points the demo
+// transfer at Ron's own mobile. gemini-session resolves the target
+// from the lead id it fetched (never a client-supplied number) and
+// passes it into businessInstalledConfig; the config then carries
+// the real number, the handoff gate accepts it, and the prompt
+// gains the Talk-to-manager honesty rule. Every other lead composes
+// exactly as before.
+describe('installed-mode per-lead transfer target', () => {
+  const PRO_CAR_LEAD_ID = '488bae46-10ef-48db-85b0-60fa0dd80449';
+  const ESSIG_LEAD_ID = '720da556-14df-44d6-83f8-f3e6b778176e';
+  const target = transferTargetForLead(PRO_CAR_LEAD_ID);
+
+  it('the map carries the demo target for Pro Car and nothing for other leads', () => {
+    expect(LEAD_TRANSFER_TARGETS[PRO_CAR_LEAD_ID]).toEqual({
+      transferPhone: '+19547706622',
+      transferManagerName: 'Ron',
+    });
+    expect(target).toEqual({ transferPhone: '+19547706622', transferManagerName: 'Ron' });
+    expect(transferTargetForLead(ESSIG_LEAD_ID)).toBeNull();
+    expect(transferTargetForLead(undefined)).toBeNull();
+    expect(transferTargetForLead('')).toBeNull();
+  });
+
+  it('Pro Car installed config carries the number, and the handoff gate accepts it', () => {
+    const withTarget = businessInstalledConfig(
+      'Pro Car Auto Body Shop',
+      PRO_CAR_KNOWLEDGE,
+      { name: 'Aspen', voice: 'Kore' },
+      storedReceptionistGreeting(PRO_CAR_KNOWLEDGE),
+      target,
+    );
+    expect(withTarget.transferPhone).toBe('+19547706622');
+    expect(withTarget.transferManagerName).toBe('Ron');
+    expect(transferDestination(withTarget)).toBe('+19547706622');
+  });
+
+  it('the honesty rule rides only with a number, and the callback fallback stays', () => {
+    const withTarget = businessInstalledConfig(
+      'Pro Car Auto Body Shop',
+      PRO_CAR_KNOWLEDGE,
+      { name: 'Aspen', voice: 'Kore' },
+      storedReceptionistGreeting(PRO_CAR_KNOWLEDGE),
+      target,
+    );
+    expect(withTarget.systemPrompt).toContain('LIVE TRANSFER — THE ON-SCREEN "TALK TO MANAGER" CONTROL');
+    expect(withTarget.systemPrompt).toContain('Talk to manager');
+    expect(withTarget.systemPrompt).toContain('never claim a transfer has succeeded');
+    expect(withTarget.systemPrompt).toContain('until the widget itself confirms the connection');
+    expect(withTarget.systemPrompt).toContain('Ron will call them back shortly');
+    // The callback fallback from the base transfers paragraph stays.
+    expect(withTarget.systemPrompt).toContain('best callback number');
+    expect(withTarget.systemPrompt).toContain('will call them back shortly');
+    for (const banned of [
+      'live setup',
+      'in this demo',
+      'demonstration',
+      'would go straight into the real calendar',
+      'simulation',
+    ]) {
+      expect(withTarget.systemPrompt).not.toContain(banned);
+    }
+    expect(installedReceptionistPrompt(target)).toContain(installedTransferRule('Ron'));
+    expect(installedReceptionistPrompt()).not.toContain('Talk to manager');
+    expect(installedReceptionistPrompt(null)).toBe(installedReceptionistPrompt());
+  });
+
+  it("another lead's installed config has no number and an unchanged prompt", () => {
+    const essig = businessInstalledConfig(
+      'Essig Pools',
+      'Essig Pools knowledge.',
+      { name: 'Aspen', voice: 'Kore' },
+      '',
+      transferTargetForLead(ESSIG_LEAD_ID),
+    );
+    expect(essig.transferPhone).toBe('');
+    expect(essig.transferManagerName).toBe('');
+    expect(transferDestination(essig)).toBeNull();
+    const plain = businessInstalledConfig('Essig Pools', 'Essig Pools knowledge.', { name: 'Aspen', voice: 'Kore' }, '');
+    expect(essig.systemPrompt).toBe(plain.systemPrompt);
+    expect(essig.systemPrompt).not.toContain('Talk to manager');
+  });
+
+  it('regular /demo composition gains neither the number nor the rule', () => {
+    const demo = businessDemoConfig('Pro Car Auto Body Shop', PRO_CAR_KNOWLEDGE, { name: 'Aspen', voice: 'Kore' });
+    expect(demo.transferPhone).toBe('');
+    expect(demo.systemPrompt).not.toContain('LIVE TRANSFER — THE ON-SCREEN');
   });
 });
 

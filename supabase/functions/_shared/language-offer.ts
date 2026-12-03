@@ -66,6 +66,63 @@ export function languageOfferForLead(leadId: unknown): LanguageOfferSetting | nu
   return languages.length ? { languages } : null;
 }
 
+// ---------------------------------------------------------------------------
+// PER-LEAD TRANSFER TARGETS (installed mode, 2026-12-02) — a second
+// server-side per-lead setting living next to LEAD_LANGUAGE_OFFERS,
+// resolved with the same trust pattern: gemini-session looks the
+// target up from the lead id IT fetched server-side, never from
+// anything the client sent (repo rule: browser handoffs are
+// authorized from server-issued session capabilities and saved
+// destinations — a client-supplied telephone target is never
+// accepted). When an installed-mode (clientDemo) composition
+// resolves a target, businessInstalledConfig stamps the real number
+// + manager name onto the session config, gemini-session's existing
+// handoff gate (transferDestination in browser-handoff.ts) issues
+// the browser-handoff token, and the installed prompt gains the
+// Talk-to-manager honesty rule. A lead with NO entry composes
+// byte-identically to before: no number, no token, the in-role
+// warm-transfer presentation with its callback fallback.
+// ---------------------------------------------------------------------------
+
+export interface LeadTransferTarget {
+  /** E.164 destination the browser handoff dials. */
+  transferPhone: string;
+  /** The person the handoff names — the prompt's transfer target
+   *  and the whisper briefing's manager name. */
+  transferManagerName: string;
+}
+
+/**
+ * Per-lead transfer targets, keyed by lead id.
+ *
+ * Pro Car Auto Body Shop (488bae46…): the /clients/ page is Ron's
+ * own sales demo for the Dec 3, 2026 meeting with Tiago and Bruno —
+ * Ron plays the shop's person live in the room, so the demo target
+ * is Ron's own mobile. A real install re-points this entry at the
+ * business's own transfer number (Tiago's cell, already recorded in
+ * the lead's CLIENT SETUP knowledge) at go-live.
+ */
+export const LEAD_TRANSFER_TARGETS: Record<string, LeadTransferTarget> = {
+  '488bae46-10ef-48db-85b0-60fa0dd80449': { transferPhone: '+19547706622', transferManagerName: 'Ron' },
+};
+
+/**
+ * The transfer target for a lead, or null when the lead has none.
+ * Stored values are never trusted blindly: the phone must be a
+ * well-formed E.164 number (the same shape transferDestination
+ * accepts) and the name non-empty, else the lead resolves to null
+ * and composes exactly as a lead with no entry.
+ */
+export function transferTargetForLead(leadId: unknown): LeadTransferTarget | null {
+  if (typeof leadId !== 'string') return null;
+  const target = LEAD_TRANSFER_TARGETS[leadId];
+  if (!target) return null;
+  const transferPhone = typeof target.transferPhone === 'string' ? target.transferPhone.trim() : '';
+  const transferManagerName = typeof target.transferManagerName === 'string' ? target.transferManagerName.trim() : '';
+  if (!/^\+[1-9]\d{7,14}$/.test(transferPhone) || !transferManagerName) return null;
+  return { transferPhone, transferManagerName };
+}
+
 /**
  * Validate a session config's `languageOffer` stamp (written by
  * gemini-session from languageOfferForLead). Stored values are never

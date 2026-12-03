@@ -22,7 +22,7 @@ import { examplePracticeLayerForType, examplePracticeTypeForSiteUrl, stampExampl
 import { PUBLIC_PATHS } from '../_shared/report-context.ts';
 import { sanitizePageContext } from '../_shared/page-context.ts';
 import { normalizeUiLocale, resolveDemoStartLocale, startingLanguageForUiLocale, type UiLocale } from '../_shared/conversation-language.ts';
-import { languageOfferForLead, languageOfferProtocol } from '../_shared/language-offer.ts';
+import { languageOfferForLead, languageOfferProtocol, transferTargetForLead } from '../_shared/language-offer.ts';
 import { voiceForLocaleSession } from '../_shared/locale-voices.ts';
 import { buildTranscriptRecap } from '../_shared/recap-builder.ts';
 import { capturedContactFromConfig, type CapturedContact } from '../_shared/captured-contact.ts';
@@ -561,7 +561,19 @@ Deno.serve(async req=>{
     // per-lead language offer-and-confirm stamp still apply, exactly
     // as they do for a real website session.
     const installedMode=b.clientDemo===true;
-    config={...(installedMode ? businessInstalledConfig(businessName,kbSlim.sessionKnowledge,demoIdentity,storedReceptionistGreeting(knowledge)) : presenter ? businessDemoConfig(businessName,kbSlim.sessionKnowledge,{...demoIdentity,name:presenter.displayName,voice:presenterVoice ?? presenter.voiceName,simulationPrompt:presenterSimulationPrompt(presenter, seededVisitorName)}) : swapEnabled ? businessDemoConfigSwapParent(businessName,kbSlim.sessionKnowledge,demoIdentity) : businessDemoConfig(businessName,kbSlim.sessionKnowledge,demoIdentity)), visitorContact, platformFollowup:true};
+    // INSTALLED-MODE TRANSFER TARGET (2026-12-02): a per-lead
+    // server-side setting (LEAD_TRANSFER_TARGETS in
+    // _shared/language-offer.ts), resolved from the lead id THIS
+    // function fetched — never from a client-supplied number (repo
+    // rule: handoffs are authorized from saved destinations only).
+    // When the lead carries one, the installed composition stamps
+    // the real transfer phone + manager name onto the config, the
+    // prompt gains the Talk-to-manager honesty rule, and the
+    // existing handoff gate in the final assembly issues the
+    // browser handoff token. A lead with no entry (and every
+    // non-installed composition) stays byte-identical to before.
+    const installedTransferTarget=installedMode ? transferTargetForLead(b.leadId) : null;
+    config={...(installedMode ? businessInstalledConfig(businessName,kbSlim.sessionKnowledge,demoIdentity,storedReceptionistGreeting(knowledge),installedTransferTarget) : presenter ? businessDemoConfig(businessName,kbSlim.sessionKnowledge,{...demoIdentity,name:presenter.displayName,voice:presenterVoice ?? presenter.voiceName,simulationPrompt:presenterSimulationPrompt(presenter, seededVisitorName)}) : swapEnabled ? businessDemoConfigSwapParent(businessName,kbSlim.sessionKnowledge,demoIdentity) : businessDemoConfig(businessName,kbSlim.sessionKnowledge,demoIdentity)), visitorContact, platformFollowup:true};
     if(installedMode) { config.visitorContact={}; config.platformFollowup=false; }
     const installedGreeting=installedMode ? String(config.greeting || '') : '';
     const installedPrompt=installedMode ? String(config.systemPrompt || '') : '';
