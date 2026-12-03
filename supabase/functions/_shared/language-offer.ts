@@ -76,7 +76,8 @@ export function languageOfferForLead(leadId: unknown): LanguageOfferSetting | nu
 // destinations — a client-supplied telephone target is never
 // accepted). When an installed-mode (clientDemo) composition
 // resolves a target, businessInstalledConfig stamps the real number
-// + manager name onto the session config, gemini-session's existing
+// (and the manager name, when one is stored) onto the session
+// config, gemini-session's existing
 // handoff gate (transferDestination in browser-handoff.ts) issues
 // the browser-handoff token, and the installed prompt gains the
 // Talk-to-manager honesty rule. A lead with NO entry composes
@@ -87,9 +88,13 @@ export function languageOfferForLead(leadId: unknown): LanguageOfferSetting | nu
 export interface LeadTransferTarget {
   /** E.164 destination the browser handoff dials. */
   transferPhone: string;
-  /** The person the handoff names — the prompt's transfer target
-   *  and the whisper briefing's manager name. */
-  transferManagerName: string;
+  /** OPTIONAL: the person the handoff names — the prompt's
+   *  transfer target and the whisper briefing's manager name.
+   *  Absent/empty is a VALID target (generic-name rule, 2026-12-03):
+   *  Aspen then refers to whoever answers generically — "a member
+   *  of our team", or by role when the conversation gives one —
+   *  and never uses or invents a personal name for them. */
+  transferManagerName?: string;
 }
 
 /**
@@ -101,17 +106,24 @@ export interface LeadTransferTarget {
  * is Ron's own mobile. A real install re-points this entry at the
  * business's own transfer number (Tiago's cell, already recorded in
  * the lead's CLIENT SETUP knowledge) at go-live.
+ *
+ * NO NAME is stored for this target on purpose (Ron's direction,
+ * 2026-12-03): whoever answers that number — Ron in the demo,
+ * Tiago, or office staff on a real install — is not Aspen's to
+ * name, so the prompt and the whisper briefing speak generically.
  */
 export const LEAD_TRANSFER_TARGETS: Record<string, LeadTransferTarget> = {
-  '488bae46-10ef-48db-85b0-60fa0dd80449': { transferPhone: '+19547706622', transferManagerName: 'Ron' },
+  '488bae46-10ef-48db-85b0-60fa0dd80449': { transferPhone: '+19547706622' },
 };
 
 /**
  * The transfer target for a lead, or null when the lead has none.
  * Stored values are never trusted blindly: the phone must be a
  * well-formed E.164 number (the same shape transferDestination
- * accepts) and the name non-empty, else the lead resolves to null
- * and composes exactly as a lead with no entry.
+ * accepts), else the lead resolves to null and composes exactly as
+ * a lead with no entry. The NAME is optional: a non-empty stored
+ * name rides along; an absent/empty name is a valid generic-name
+ * target, NOT a rejection.
  */
 export function transferTargetForLead(leadId: unknown): LeadTransferTarget | null {
   if (typeof leadId !== 'string') return null;
@@ -119,8 +131,8 @@ export function transferTargetForLead(leadId: unknown): LeadTransferTarget | nul
   if (!target) return null;
   const transferPhone = typeof target.transferPhone === 'string' ? target.transferPhone.trim() : '';
   const transferManagerName = typeof target.transferManagerName === 'string' ? target.transferManagerName.trim() : '';
-  if (!/^\+[1-9]\d{7,14}$/.test(transferPhone) || !transferManagerName) return null;
-  return { transferPhone, transferManagerName };
+  if (!/^\+[1-9]\d{7,14}$/.test(transferPhone)) return null;
+  return transferManagerName ? { transferPhone, transferManagerName } : { transferPhone };
 }
 
 /**

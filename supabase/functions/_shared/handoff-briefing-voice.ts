@@ -100,9 +100,25 @@ export function briefingSayLanguage(language: BriefingLanguage): string {
  *  is treated as NO summary, and the briefing falls back to the
  *  clean templated line below. Raw caller ASR is never spoken to
  *  the manager. */
-export function managerBriefingText(handoff: { manager_name?: unknown; summary?: unknown }, language: BriefingLanguage = 'en'): string {
-  const name = typeof handoff.manager_name === 'string' && handoff.manager_name.trim() ? handoff.manager_name : 'the manager';
+export function managerBriefingText(handoff: { manager_name?: unknown; summary?: unknown; business_name?: unknown }, language: BriefingLanguage = 'en'): string {
+  const name = typeof handoff.manager_name === 'string' ? handoff.manager_name.trim() : '';
   const summary = isComposedHandoffSummary(handoff.summary) ? (handoff.summary as string).trim() : null;
+  if (!name) {
+    // GENERIC-NAME GREETING (2026-12-03): no person's name is
+    // stored for the transfer target, so the briefing never
+    // invents one — Aspen introduces herself as the business's
+    // virtual receptionist (the business name rides in from the
+    // session config via browser-voice-handoff; "the shop" when
+    // even that is missing) and lets whoever answers be whoever
+    // they are. A row carrying a real name — including legacy
+    // rows stamped 'the manager' — takes the named path below,
+    // byte-identical to before.
+    const business = typeof handoff.business_name === 'string' && handoff.business_name.trim() ? handoff.business_name.trim() : null;
+    if (language === 'pt') return `Olá, esta é a Aspen, a recepcionista virtual da ${business ?? 'loja'}. Um visitante do site está esperando para falar com você. Esta é uma transferência automática. ${summary ?? 'O visitante pediu para falar com a sua equipe.'} Pressione 1 para aceitar e conectar. Pressione qualquer outra tecla para recusar.`;
+    if (language === 'es') return `Hola, soy Aspen, la recepcionista virtual de ${business ?? 'la tienda'}. Un visitante del sitio web está esperando para hablar con usted. Esta es una transferencia automática. ${summary ?? 'El visitante ha pedido hablar con su equipo.'} Presione 1 para aceptar y conectar. Presione cualquier otra tecla para rechazar.`;
+    if (language === 'fr') return `Bonjour, c'est Aspen, la réceptionniste virtuelle de ${business ?? 'la boutique'}. Un visiteur du site Web attend pour vous parler. Il s'agit d'un transfert automatique. ${summary ?? 'Le visiteur a demandé à parler à votre équipe.'} Appuyez sur 1 pour accepter et vous connecter. Appuyez sur n'importe quelle autre touche pour refuser.`;
+    return `Hello, this is Aspen, the virtual receptionist for ${business ?? 'the shop'}. A website visitor is waiting to speak with you. ${summary ?? 'The visitor has requested to speak with your team.'} Press 1 to accept and connect. Press any other key to decline.`;
+  }
   if (language === 'pt') return `Olá ${name}. Um visitante do site está esperando. Esta é uma transferência automática. ${summary ?? 'O visitante pediu para falar com a sua equipe.'} Pressione 1 para aceitar e conectar. Pressione qualquer outra tecla para recusar.`;
   if (language === 'es') return `Hola ${name}. Un visitante del sitio web está esperando. Esta es una transferencia automática. ${summary ?? 'El visitante ha pedido hablar con su equipo.'} Presione 1 para aceptar y conectar. Presione cualquier otra tecla para rechazar.`;
   if (language === 'fr') return `Bonjour ${name}. Un visiteur du site Web attend. Il s'agit d'un transfert automatique. ${summary ?? 'Le visiteur a demandé à parler à votre équipe.'} Appuyez sur 1 pour accepter et vous connecter. Appuyez sur n'importe quelle autre touche pour refuser.`;

@@ -50,11 +50,23 @@ describe('managerBriefingText — the one briefing, shared by <Play> and <Say>',
       .toBe(`Hello Ron. A website visitor is waiting. This is an automated handoff. ${summary} Press 1 to accept and connect. Press any other key to decline.`);
   });
 
-  it('falls back for a missing name and an empty summary', () => {
+  it('greets generically when no name is stored (2026-12-03) — never an invented name', () => {
+    // Empty name → Aspen introduces herself as the business's
+    // virtual receptionist; "the shop" when no business name rides
+    // along either.
     expect(managerBriefingText({ manager_name: '', summary: '' }))
-      .toBe('Hello the manager. A website visitor is waiting. This is an automated handoff. The visitor has requested to speak with your team. Press 1 to accept and connect. Press any other key to decline.');
+      .toBe('Hello, this is Aspen, the virtual receptionist for the shop. A website visitor is waiting to speak with you. The visitor has requested to speak with your team. Press 1 to accept and connect. Press any other key to decline.');
     expect(managerBriefingText({}))
       .toContain('The visitor has requested to speak with your team.');
+    // The business name from the session config names the shop.
+    const summary = composeHandoffSummary({ topics: ['pricing'] })!;
+    expect(managerBriefingText({ manager_name: '', summary, business_name: 'Pro Car Auto Body Shop' }))
+      .toBe(`Hello, this is Aspen, the virtual receptionist for Pro Car Auto Body Shop. A website visitor is waiting to speak with you. ${summary} Press 1 to accept and connect. Press any other key to decline.`);
+    // A legacy row stamped with the old placeholder keeps the old
+    // wording byte-identically — only a truly empty name goes
+    // generic.
+    expect(managerBriefingText({ manager_name: 'the manager', summary: '' }))
+      .toBe('Hello the manager. A website visitor is waiting. This is an automated handoff. The visitor has requested to speak with your team. Press 1 to accept and connect. Press any other key to decline.');
   });
 });
 
@@ -308,7 +320,7 @@ describe('browser-voice-handoff wiring — arm-time synthesis, backup, poll, fal
   });
 
   it('the Twilio <Say> briefing remains the fallback, from the same shared text builder', () => {
-    expect(src).toContain('const briefing=managerBriefingText(handoff,briefingLang);');
+    expect(src).toContain('const briefing=await briefingTextFor(handoff,briefingLang);');
     expect(src).toContain('`<Say language="${briefingSayLanguage(briefingLang)}">${escapeXml(briefing)}</Say>`');
   });
 

@@ -446,9 +446,21 @@ export function installedReceptionistPrompt(transferTarget?: LeadTransferTarget 
  *  the control places the call, the widget confirms the connection,
  *  and the receptionist never announces a success she cannot know.
  *  The callback fallback in the transfers paragraph above stays the
- *  path for a handoff that is unavailable or goes unanswered. */
-export function installedTransferRule(transferManagerName: string): string {
-  const name = String(transferManagerName || '').trim() || 'the manager';
+ *  path for a handoff that is unavailable or goes unanswered.
+ *  A target WITH a stored name keeps the named rule below; a target
+ *  with a number but NO name gets the generic-name variant — the
+ *  person is "a member of our team" (or their role), never a name
+ *  Aspen invented (2026-12-03). */
+export function installedTransferRule(transferManagerName?: string | null): string {
+  const name = String(transferManagerName || '').trim();
+  if (!name) {
+    // GENERIC-NAME RULE (2026-12-03, Ron's direction): a transfer
+    // target's name is used ONLY when one is stored. With a number
+    // but no name, whoever answers is not Aspen's to name — she
+    // speaks generically ("a member of our team", or the role the
+    // conversation gives her) and never invents a personal name.
+    return `LIVE TRANSFER — THE ON-SCREEN "TALK TO MANAGER" CONTROL: this business has a real transfer line on file, so a visitor who wants a person can be connected for real. No personal name is stored for the person who answers that line: never use or invent a personal name for the transfer target. Refer to them generically — "a member of our team" — or by their role when the conversation gives you one (for a tow or a stranded motorist, "our towing specialist"). When a visitor asks to speak to a person — the owner, the manager, a member of the team, a named staff member — tell them to tap the on-screen "Talk to manager" control: it places a live call to a member of our team. Explain that the control makes the connection; never claim a transfer has succeeded, that the call is ringing, or that anyone has answered until the widget itself confirms the connection. If the control is not showing, or the handoff goes unanswered, fall back to the callback handling above: take their name, the best callback number and what they need, and tell them a member of our team will call them back shortly.`;
+  }
   return `LIVE TRANSFER — THE ON-SCREEN "TALK TO MANAGER" CONTROL: this business has a real transfer line on file, so a visitor who wants a person can be connected for real. When a visitor asks to speak to a person — ${name}, the owner, the manager, a named staff member — tell them to tap the on-screen "Talk to manager" control: it places a live call to ${name}. Explain that the control makes the connection; never claim a transfer has succeeded, that the call is ringing, or that anyone has answered until the widget itself confirms the connection. If the control is not showing, or the handoff goes unanswered, fall back to the callback handling above: take their name, the best callback number and what they need, and tell them ${name} will call them back shortly.`;
 }
 
@@ -467,7 +479,10 @@ export function installedTransferRule(transferManagerName: string): string {
  *  server-side per-lead transfer target (LEAD_TRANSFER_TARGETS in
  *  language-offer.ts, from the lead id IT fetched — never a
  *  client-supplied number) and passes it as `transferTarget`, the
- *  config instead carries that real number + manager name:
+ *  config instead carries that real number — plus the manager name
+ *  ONLY when the target stores one (a nameless target leaves the
+ *  field empty, so the handoff row and every downstream greeting
+ *  stay generic):
  *  gemini-session's existing handoff gate then issues the browser
  *  handoff token for the session, and the prompt gains the
  *  Talk-to-manager honesty rule (installedTransferRule). */
@@ -481,7 +496,7 @@ export function businessInstalledConfig(businessName: string, knowledge: string,
     voice: String(identity?.voice || DEFAULT_AGENT.voice),
     avatarPath: String(identity?.avatarPath || ''),
     ...(identity?.videoAvatar ? { videoAvatar: identity.videoAvatar } : {}),
-    ...(transferTarget ? { transferPhone: transferTarget.transferPhone, transferManagerName: transferTarget.transferManagerName } : {}),
+    ...(transferTarget ? { transferPhone: transferTarget.transferPhone, ...(transferTarget.transferManagerName ? { transferManagerName: transferTarget.transferManagerName } : {}) } : {}),
     businessName,
     greeting: greetingTemplate,
     // No greeting rotation: an installed receptionist opens with the

@@ -49,8 +49,11 @@ describe('handoff whisper language (2026-11-16) — our words, session language'
   it('the handoff function wires the session language into every spoken line', () => {
     const fn = readFileSync(new URL('../../supabase/functions/browser-voice-handoff/index.ts', import.meta.url), 'utf8');
     expect(fn).toContain('sessionBriefingLanguage(handoff)');
-    expect(fn).toContain('managerBriefingText(handoff,await sessionBriefingLanguage(handoff))');
-    expect(fn).toContain('managerBriefingText(handoff,briefingLang)');
+    expect(fn).toContain('briefingTextFor(handoff,await sessionBriefingLanguage(handoff))');
+    expect(fn).toContain('briefingTextFor(handoff,briefingLang)');
+    // The generic-name greeting gets its business name from the
+    // session config, through the same per-session read pattern.
+    expect(fn).toContain('sessionBusinessName(handoff)');
     expect(fn).toContain('handoffStayLine(stayLang)');
     expect(fn).toContain('handoffConnectingLine(acceptLang)');
   });

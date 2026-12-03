@@ -1266,7 +1266,12 @@ Deno.serve(async req=>{
     if(historyError)throw historyError;
     if(history){
       const capability=crypto.randomUUID()+crypto.randomUUID();
-      const {error:handoffError}=await db.from('browser_voice_handoffs').insert({session_id:id,call_history_id:history.id,organization_id:orgId,token_hash:await hash(capability),target_phone:destination,manager_name:String(config.transferManagerName||'the manager'),expires_at:new Date(Date.now()+((s?.max_seconds||300)+600)*1000).toISOString()});
+      // The row's manager_name is the name ACTUALLY stored for the
+      // transfer target — '' when none is (generic-name rule,
+      // 2026-12-03): browser-voice-handoff greets an empty-name row
+      // generically instead of addressing whoever answers by a
+      // placeholder name nobody chose.
+      const {error:handoffError}=await db.from('browser_voice_handoffs').insert({session_id:id,call_history_id:history.id,organization_id:orgId,token_hash:await hash(capability),target_phone:destination,manager_name:String(config.transferManagerName||''),expires_at:new Date(Date.now()+((s?.max_seconds||300)+600)*1000).toISOString()});
       if(handoffError)throw handoffError;
       handoffToken=capability;
     }
