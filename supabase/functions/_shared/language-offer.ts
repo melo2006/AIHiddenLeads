@@ -135,6 +135,46 @@ export function transferTargetForLead(leadId: unknown): LeadTransferTarget | nul
   return transferManagerName ? { transferPhone, transferManagerName } : { transferPhone };
 }
 
+// ---------------------------------------------------------------------------
+// AGENT-DRAFT TRANSFER TARGETS (installed mode, 2026-12-03 — Ron's
+// direction): the business's OWN saved settings win over the map.
+// A lead linked to a demo agent (leads.demo_agent_id) carries its
+// transfer number in that agent's draft — the same transferPhone /
+// transferManagerName pair the wizard and the /account Conversation
+// settings edit — so changing the number in the business's own
+// screens changes where the installed demo rings, with no code
+// change. gemini-session fetches that draft server-side (the lead
+// row it already fetched names the agent; the client never supplies
+// either), and resolution is: agent draft first, the per-lead map
+// above as fallback, null when neither carries a usable number —
+// a lead with neither composes byte-identically to before.
+// ---------------------------------------------------------------------------
+
+/**
+ * The transfer target stored on a voice agent's DRAFT, or null when
+ * the draft carries no usable number. Same validation discipline as
+ * transferTargetForLead: the phone must be a well-formed E.164
+ * number, else null; the manager name is optional and rides along
+ * only when non-empty (generic-name rule).
+ */
+export function transferTargetFromAgentDraft(draft: unknown): LeadTransferTarget | null {
+  if (!draft || typeof draft !== 'object') return null;
+  const record = draft as Record<string, unknown>;
+  const transferPhone = typeof record.transferPhone === 'string' ? record.transferPhone.trim() : '';
+  const transferManagerName = typeof record.transferManagerName === 'string' ? record.transferManagerName.trim() : '';
+  if (!/^\+[1-9]\d{7,14}$/.test(transferPhone)) return null;
+  return transferManagerName ? { transferPhone, transferManagerName } : { transferPhone };
+}
+
+/**
+ * Installed-mode transfer-target resolution: the lead's linked
+ * agent draft (the business's own saved settings) wins; the
+ * per-lead map entry is the fallback; neither → null.
+ */
+export function resolveInstalledTransferTarget(leadId: unknown, agentDraft: unknown): LeadTransferTarget | null {
+  return transferTargetFromAgentDraft(agentDraft) ?? transferTargetForLead(leadId);
+}
+
 /**
  * Validate a session config's `languageOffer` stamp (written by
  * gemini-session from languageOfferForLead). Stored values are never
