@@ -55,15 +55,46 @@ describe('installedReceptionistPrompt', () => {
     expect(prompt).toContain('NO DEMO FRAMING, EVER');
   });
 
-  it('keeps the receptionist material: intro, name ask, capture, transfer honesty, goodbyes', () => {
+  it('keeps the receptionist material: intro, name ask, capture, transfer handling, goodbyes', () => {
     expect(prompt).toContain('THE COMPANY INTRODUCTION');
     expect(prompt).toContain('May I have your name, so I can greet you properly?');
     expect(prompt).toContain('CAPTURE THE CALLER');
-    // The simulation's warm-transfer presentation, verbatim — the
-    // brief's required behavior for a manager/owner ask.
-    expect(prompt).toContain('In your live setup I would make a warm transfer to the owner right here');
     expect(prompt).toContain('GOODBYES — YOU CAN ALWAYS END THE CALL');
     expect(prompt).toContain('OUT-OF-AREA LEADS');
+  });
+
+  // Ron's live test, 2026-12-02 evening: the installed prompt still
+  // carried the demo's transfer honesty line — "In your live setup I
+  // would make a warm transfer… in this demo I cannot complete the
+  // transfer" — plus the booking demonstration framing. An installed
+  // receptionist never explains a setup: she attempts the transfer
+  // in role and, if she cannot complete it, takes the caller's name,
+  // callback number and details and says the named person (for a
+  // towing need, the towing specialist) will call them back shortly.
+  it('carries NO demo/setup framing anywhere (banned strings)', () => {
+    for (const banned of [
+      'live setup',
+      'in this demo',
+      'demonstration',
+      'would go straight into the real calendar',
+      'simulation',
+    ]) {
+      expect(prompt).not.toContain(banned);
+    }
+  });
+
+  it('transfer fallback is purely in-role: callback details, no meta explanation', () => {
+    expect(prompt).toContain('TRANSFERS AND BOOKINGS — HOW YOU HANDLE THEM');
+    expect(prompt).toContain('best callback number');
+    expect(prompt).toContain('will call them back shortly');
+    expect(prompt).toContain('towing specialist');
+    expect(prompt).not.toContain('HONESTY LINE');
+    expect(prompt).not.toContain('I cannot complete the transfer');
+  });
+
+  it('keeps a record of the conversation instead of offering a transcript', () => {
+    expect(prompt).toContain('The shop keeps a full record of this conversation');
+    expect(prompt).toContain('never offer to send the caller a transcript or a copy of the conversation');
   });
 
   it('carries none of the demo-framing beats', () => {
@@ -125,6 +156,19 @@ describe('businessInstalledConfig', () => {
     expect(stored).not.toContain('Can I transfer you to Sara now');
   });
 
+  it('the full stored systemPrompt is free of demo/setup framing too', () => {
+    for (const banned of [
+      'live setup',
+      'in this demo',
+      'demonstration',
+      'would go straight into the real calendar',
+      'simulation',
+    ]) {
+      expect(config.systemPrompt).not.toContain(banned);
+    }
+    expect(config.systemPrompt).toContain('will call them back shortly');
+  });
+
   it('falls back to the plain receptionist greeting template', () => {
     const fallback = businessInstalledConfig('Example Biz', 'knowledge', { name: 'Aspen', voice: 'Kore' }, '');
     expect(fallback.greeting).toBe(RECEPTIONIST_GREETING_TEMPLATE);
@@ -138,5 +182,19 @@ describe('regular /demo composition is untouched', () => {
     expect(demo.simulation).toBe(true);
     expect(demo.systemPrompt).toContain('BRING ASPEN BACK');
     expect(demo.greetings.length).toBeGreaterThan(0);
+  });
+
+  it('the shared receptionist segment keeps its demo honesty line for /demo', () => {
+    // The installed rewrites are needle replacements on the shared
+    // segment — the segment itself, and every demo composition built
+    // from it, must stay byte-identical.
+    expect(SIMULATION_RECEPTIONIST_SEGMENT).toContain(
+      'In your live setup I would make a warm transfer to the owner right here',
+    );
+    expect(SIMULATION_RECEPTIONIST_SEGMENT).toContain(
+      'that appointment would go straight into the real calendar',
+    );
+    const demo = businessDemoConfig('Pro Car Auto Body Shop', PRO_CAR_KNOWLEDGE, { name: 'Aspen', voice: 'Kore' });
+    expect(demo.systemPrompt).toContain('In your live setup I would make a warm transfer to the owner right here');
   });
 });
