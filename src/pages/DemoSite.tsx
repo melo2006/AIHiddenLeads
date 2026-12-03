@@ -344,6 +344,12 @@ const DemoSite = () => {
   // host phase (greeting + explanation + continue) before the simulation.
   const inviteRequested = searchParams.get("invite") === "1";
   const sampleRequested = searchParams.get("sample") === "1";
+  // Lean Aspen A/B (2026-12-03): lean=1 in the page URL asks
+  // gemini-session for the minimal-prompt Aspen variant. Read from
+  // the RAW params: on client routes `searchParams` is a synthetic
+  // leadId/url pair, so a lean flag riding the real address bar
+  // (?lean=1 on /clients/<slug>) only exists on rawSearchParams.
+  const leanRequested = rawSearchParams.get("lean") === "1";
   // Invite arrivals carry the lead this tab belongs to: persist it next to
   // the campaign visit so this demo's milestones attribute to the invited
   // lead in the outreach report. Only invite arrivals do this — ordinary
@@ -1598,6 +1604,7 @@ const DemoSite = () => {
           invite={inviteRequested}
           sample={sampleRequested}
           clientDemo={isClientDemo}
+          lean={leanRequested}
           onUserTranscript={gateRequested ? handleGateTranscript : undefined}
           gateWaiting={gateWaiting}
           detectedSiteLanguage={detectedSiteLocale ?? undefined}

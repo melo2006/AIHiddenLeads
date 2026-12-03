@@ -1,7 +1,7 @@
 import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { z } from 'npm:zod@3';
-import { DEFAULT_AGENT, VOICES, openingFor, renderOpeningTemplate, businessDemoConfig, businessDemoConfigSwapParent, businessInstalledConfig, storedReceptionistGreeting, SIMULATION_GREETING_LEGACY_SLIM, hourInTimeZone, sanitizeVisitorName, segmentTimeZone } from '../_shared/voice-config.ts';
+import { DEFAULT_AGENT, VOICES, openingFor, renderOpeningTemplate, businessDemoConfig, businessDemoConfigSwapParent, businessInstalledConfig, businessLeanDemoConfig, businessLeanInstalledConfig, storedReceptionistGreeting, SIMULATION_GREETING_LEGACY_SLIM, hourInTimeZone, sanitizeVisitorName, segmentTimeZone } from '../_shared/voice-config.ts';
 import { DEFAULT_LIVE_MODEL, officialLivePricing } from '../_shared/live-models.ts';
 import { voiceQuotaClass, voiceLimitResponse } from '../_shared/voice-session-limit.ts';
 import { normalizeLimits, sessionGate, featureEnabled, subtreeOrgIds } from '../_shared/tenancy.ts';
@@ -74,7 +74,7 @@ const startupDiagSchema=z.object({sessionId:z.string().uuid(),detail:z.string().
 // 264-char stub where the designed first-6 + last-30 recap belonged)
 // is identifiable from the session record instead of guesswork.
 const memoryDiagSchema=z.object({sessionId:z.string().uuid(),detail:z.string().max(400),at:z.number().optional()});
-const schema=z.object({ visitorKey:z.string().min(16).max(100), model:z.string().max(100).optional(), agentId:z.string().uuid().optional(), leadId:z.string().uuid().optional(), prospectId:z.string().uuid().optional(), draft:z.boolean().default(false), preview:z.boolean().default(false), voice:z.enum(VOICES as [string,...string[]]).optional(), hour:z.number().int().min(0).max(23).optional(), visitorName:z.string().max(100).default(''), timeZone:z.string().max(100).default('UTC'), locale:z.string().max(10).optional(), campaign:z.object({visitId:z.string().uuid(),source:z.string().max(100),campaign:z.string().max(100),entryPath:z.enum(PUBLIC_PATHS).optional()}).nullable().optional(), page:z.object({path:z.string().max(100),section:z.string().max(40).optional(),title:z.string().max(160).optional()}).nullable().optional(), consent:z.boolean().default(false), verification:z.enum(['pending','verified']).optional(), invite:z.boolean().optional(), sample:z.boolean().optional(), clientDemo:z.boolean().optional(), guide:z.enum(['alex']).optional(), guideSurface:z.enum(['help','setup']).optional(), share:z.string().max(100).optional(), resumeContext:z.string().max(16000).optional(), reconnect:z.boolean().default(false), prewarm:z.boolean().default(false), personaSegment:personaSegmentSchema.optional(), swapDiag:swapDiagSchema.optional(), playoutDiag:playoutDiagSchema.optional(), micDiag:micDiagSchema.optional(), handoffDiag:handoffDiagSchema.optional(), startupDiag:startupDiagSchema.optional(), memoryDiag:memoryDiagSchema.optional() });
+const schema=z.object({ visitorKey:z.string().min(16).max(100), model:z.string().max(100).optional(), agentId:z.string().uuid().optional(), leadId:z.string().uuid().optional(), prospectId:z.string().uuid().optional(), draft:z.boolean().default(false), preview:z.boolean().default(false), voice:z.enum(VOICES as [string,...string[]]).optional(), hour:z.number().int().min(0).max(23).optional(), visitorName:z.string().max(100).default(''), timeZone:z.string().max(100).default('UTC'), locale:z.string().max(10).optional(), campaign:z.object({visitId:z.string().uuid(),source:z.string().max(100),campaign:z.string().max(100),entryPath:z.enum(PUBLIC_PATHS).optional()}).nullable().optional(), page:z.object({path:z.string().max(100),section:z.string().max(40).optional(),title:z.string().max(160).optional()}).nullable().optional(), consent:z.boolean().default(false), verification:z.enum(['pending','verified']).optional(), invite:z.boolean().optional(), sample:z.boolean().optional(), clientDemo:z.boolean().optional(), lean:z.boolean().optional(), guide:z.enum(['alex']).optional(), guideSurface:z.enum(['help','setup']).optional(), share:z.string().max(100).optional(), resumeContext:z.string().max(16000).optional(), reconnect:z.boolean().default(false), prewarm:z.boolean().default(false), personaSegment:personaSegmentSchema.optional(), swapDiag:swapDiagSchema.optional(), playoutDiag:playoutDiagSchema.optional(), micDiag:micDiagSchema.optional(), handoffDiag:handoffDiagSchema.optional(), startupDiag:startupDiagSchema.optional(), memoryDiag:memoryDiagSchema.optional() });
 const json=(data:unknown,status=200)=>new Response(JSON.stringify(data),{status,headers:{...corsHeaders,'Content-Type':'application/json'}});
 export async function hash(value:string) { return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(value)))).map(b=>b.toString(16).padStart(2,'0')).join(''); }
 /** Append one entry to a session row's config diag array, with
@@ -594,6 +594,18 @@ Deno.serve(async req=>{
     // per-lead language offer-and-confirm stamp still apply, exactly
     // as they do for a real website session.
     const installedMode=b.clientDemo===true;
+    // LEAN ASPEN (A/B experiment, 2026-12-03): the demo pages pass
+    // lean ONLY when the page URL carries lean=1. The composition
+    // then swaps to the minimal-prompt variant (identity, stored
+    // greeting, knowledge essentials, transfer rule, basic behavior
+    // — see businessLeanInstalledConfig / businessLeanDemoConfig in
+    // voice-config.ts) so Ron can A/B Aspen's instruction weight
+    // against the production composition on the same business. The
+    // flag changes NOTHING else: same identity record, same voice
+    // and avatar, same transfer target resolution, same downstream
+    // stamps. Absent/false → the ternary below is byte-identical to
+    // before. Presenters (a different persona's demo) never go lean.
+    const leanMode=b.lean===true;
     // INSTALLED-MODE TRANSFER TARGET (2026-12-02): a per-lead
     // server-side setting (LEAD_TRANSFER_TARGETS in
     // _shared/language-offer.ts), resolved from the lead id THIS
@@ -616,7 +628,7 @@ Deno.serve(async req=>{
       const {data:demoAgent}=await db.from('voice_agents').select('draft').eq('id',leadDemoAgentId).maybeSingle();
       if(demoAgent) installedTransferTarget=resolveInstalledTransferTarget(b.leadId, demoAgent.draft);
     }
-    config={...(installedMode ? businessInstalledConfig(businessName,kbSlim.sessionKnowledge,demoIdentity,storedReceptionistGreeting(knowledge),installedTransferTarget) : presenter ? businessDemoConfig(businessName,kbSlim.sessionKnowledge,{...demoIdentity,name:presenter.displayName,voice:presenterVoice ?? presenter.voiceName,simulationPrompt:presenterSimulationPrompt(presenter, seededVisitorName)}) : swapEnabled ? businessDemoConfigSwapParent(businessName,kbSlim.sessionKnowledge,demoIdentity) : businessDemoConfig(businessName,kbSlim.sessionKnowledge,demoIdentity)), visitorContact, platformFollowup:true};
+    config={...(installedMode ? (leanMode ? businessLeanInstalledConfig(businessName,kbSlim.sessionKnowledge,demoIdentity,storedReceptionistGreeting(knowledge),installedTransferTarget) : businessInstalledConfig(businessName,kbSlim.sessionKnowledge,demoIdentity,storedReceptionistGreeting(knowledge),installedTransferTarget)) : presenter ? businessDemoConfig(businessName,kbSlim.sessionKnowledge,{...demoIdentity,name:presenter.displayName,voice:presenterVoice ?? presenter.voiceName,simulationPrompt:presenterSimulationPrompt(presenter, seededVisitorName)}) : leanMode ? businessLeanDemoConfig(businessName,kbSlim.sessionKnowledge,demoIdentity) : swapEnabled ? businessDemoConfigSwapParent(businessName,kbSlim.sessionKnowledge,demoIdentity) : businessDemoConfig(businessName,kbSlim.sessionKnowledge,demoIdentity)), visitorContact, platformFollowup:true};
     if(installedMode) { config.visitorContact={}; config.platformFollowup=false; }
     const installedGreeting=installedMode ? String(config.greeting || '') : '';
     const installedPrompt=installedMode ? String(config.systemPrompt || '') : '';
@@ -625,7 +637,7 @@ Deno.serve(async req=>{
     // in sourceKnowledge) so the proxy can answer
     // lookup_business_detail from it. Persona segments inherit both
     // keys from this parent config via their ...parent spread.
-    if(kbSlim.kbLookup && kbSlim.kbFullText) { config.kbFullText=kbSlim.kbFullText; config.kbLookup=true; }
+    if(kbSlim.kbLookup && kbSlim.kbFullText && !leanMode) { config.kbFullText=kbSlim.kbFullText; config.kbLookup=true; }
     if(presenter) config.demoPresenter=presenter.id;
     // ADMIN VOICE OVERRIDE (2026-11-14): the non-presenter demo parent
     // IS Aspen — her composed voice otherwise comes from the published

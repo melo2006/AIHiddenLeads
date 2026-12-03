@@ -510,6 +510,129 @@ export function businessInstalledConfig(businessName: string, knowledge: string,
     systemPrompt: `You are the virtual customer-service assistant for ${businessName}. Use only facts supported by the supplied website and documents. Prefer original page evidence over generated summaries; questions are not evidence of answers. Never invent rates, policies or financial advice. If an answer is missing, say so. Keep replies natural and concise. ${SOUND_COMPLAINT_RULE}\n${voiceSection ? `${voiceSection}\n` : ''}${INSTALLED_RECEPTIONIST_HEAD}\nYOUR GREETING — YOUR EXACT FIRST LINE, SERVED AS THIS SESSION'S OPENING: "${greetingTemplate}"\n${installedReceptionistPrompt(transferTarget)}`,
   };
 }
+
+// ---------------------------------------------------------------------------
+// LEAN ASPEN (A/B experiment, 2026-12-03 — Ron's hypothesis): Aspen's
+// production instruction set is very large (the installed system
+// prompt alone measured ~17.7k characters, ahead of a source
+// knowledge payload of up to 160k), and Ron suspects the weight is
+// part of the lip-sync / restart problem — every restart re-feeds
+// the whole set before she can speak. The lean variant composes a
+// MINIMAL prompt instead: identity, the stored greeting, the
+// business knowledge essentials, the transfer announcement rule and
+// a short basic-behavior block — NONE of the layered sales policy,
+// pacing ladders or demo choreography, and the source knowledge is
+// cut to the same essentials. It is selected ONLY by the explicit
+// lean flag the demo pages pass when the URL carries lean=1
+// (gemini-session reads it; no flag → every composition below stays
+// unused and the production compositions stay byte-identical). The
+// config carries a `lean: true` stamp so stored session rows show
+// which arm of the A/B they belong to; voice and avatar come from
+// the same identity record as the production composition, so the
+// ONLY difference between the arms is the instruction weight.
+// ---------------------------------------------------------------------------
+
+/** The basic-behavior block shared by both lean compositions:
+ *  answer from the given facts, capture the caller, run the booking
+ *  motion, never invent. Deliberately short — it is the whole of the
+ *  lean "policy". */
+export const LEAN_BASIC_BEHAVIOR = `HOW YOU WORK: answer the visitor's questions directly and briefly, in a warm, natural tone, using only the business facts given here. If a question needs a fact you do not have, say so plainly and offer to take the visitor's name and number so the business can follow up. Ask for the visitor's name early and use it. If the visitor wants an appointment, take the day, time, name and number, read them back, and confirm the business will confirm the appointment from those details. Never invent prices, policies, availability or facts.`;
+
+/** The business knowledge ESSENTIALS for a lean installed session:
+ *  the lead's CLIENT SETUP section (the configured facts block the
+ *  business's setup appended to its stored knowledge) plus the
+ *  GUARDRAILS block, extracted from the full stored knowledge — the
+ *  knowledge text itself is never edited. Section ends are the next
+ *  banner line (=== … ===), the next known appended section
+ *  (INSURERS / TOWING INTAKE / SUPPLEMENTAL FAQ / SITE FACTS), the
+ *  GUARDRAILS block (extracted separately, so it is never doubled),
+ *  or a hard cap. Returns '' when the knowledge carries neither
+ *  section (a plain scan with no configured setup). */
+export function leanKnowledgeEssentials(knowledge: string): string {
+  const lines = String(knowledge || '').split('\n');
+  const isBanner = (line: string) => /^={3,}.*={3,}\s*$/.test(line.trim());
+  const isKnownSectionStart = (line: string) =>
+    /^(INSURERS|TOWING INTAKE|SUPPLEMENTAL FAQ|SITE FACTS)\b/.test(line.trim());
+  const takeSection = (startIdx: number, stopAtGuardrails: boolean): string => {
+    const out: string[] = [];
+    for (let i = startIdx; i < lines.length; i++) {
+      const line = lines[i];
+      if (i > startIdx && (isBanner(line) || isKnownSectionStart(line))) break;
+      if (stopAtGuardrails && i > startIdx && /^GUARDRAILS\b/.test(line.trim())) break;
+      out.push(line);
+      if (out.join('\n').length > 6000) break;
+    }
+    return out.join('\n').trim().slice(0, 6000);
+  };
+  const setupIdx = lines.findIndex(line => line.includes('CLIENT SETUP'));
+  const guardIdx = lines.findIndex(line => /^GUARDRAILS\b/.test(line.trim()));
+  const setup = setupIdx >= 0 ? takeSection(setupIdx, true) : '';
+  const guardrails = guardIdx >= 0 ? takeSection(guardIdx, false) : '';
+  return [setup, guardrails].filter(Boolean).join('\n');
+}
+
+/** The lean INSTALLED composition: businessInstalledConfig's
+ *  identity handling (the platform snapshot's Aspen name / voice /
+ *  avatar, the stored receptionist greeting, the transfer target
+ *  stamping, simulation OFF) with the minimal prompt — identity,
+ *  the stored greeting verbatim, the knowledge essentials, the
+ *  transfer rules and the basic-behavior block. The essentials ride
+ *  BOTH in the prompt and as the (only) source knowledge, so no
+ *  downstream layer re-adds the full knowledge base. */
+export function businessLeanInstalledConfig(businessName: string, knowledge: string, identity?: Record<string, unknown>, storedGreeting?: string, transferTarget?: LeadTransferTarget | null) {
+  const essentials = leanKnowledgeEssentials(knowledge);
+  const greetingTemplate = String(storedGreeting || '').trim() || RECEPTIONIST_GREETING_TEMPLATE;
+  const agentName = String(identity?.name || DEFAULT_AGENT.name);
+  return {
+    ...DEFAULT_AGENT,
+    name: agentName,
+    voice: String(identity?.voice || DEFAULT_AGENT.voice),
+    avatarPath: String(identity?.avatarPath || ''),
+    ...(identity?.videoAvatar ? { videoAvatar: identity.videoAvatar } : {}),
+    ...(transferTarget ? { transferPhone: transferTarget.transferPhone, ...(transferTarget.transferManagerName ? { transferManagerName: transferTarget.transferManagerName } : {}) } : {}),
+    businessName,
+    greeting: greetingTemplate,
+    greetings: [] as string[],
+    simulation: false,
+    simulationGreeting: greetingTemplate,
+    simulationPrompt: '',
+    sourceKnowledge: essentials,
+    lean: true,
+    systemPrompt: `You are ${agentName}, the receptionist for ${businessName}. You are live on ${businessName}'s own website as its assistant, answering visitors and callers for the business.\nYOUR GREETING — YOUR EXACT FIRST LINE, SERVED AS THIS SESSION'S OPENING: "${greetingTemplate}"\nBUSINESS FACTS:\n${essentials || `${businessName}.`}\n${TRANSFER_ANNOUNCEMENT_RULE}${transferTarget?.transferPhone ? `\n${installedTransferRule(transferTarget.transferManagerName)}` : ''}\n${LEAN_BASIC_BEHAVIOR}`,
+  };
+}
+
+/** The lean SALES-DEMO composition: businessDemoConfig's identity
+ *  handling (name / voice / avatar, the greeting rotation, the
+ *  per-business voice identity section) with the minimal prompt —
+ *  identity, the served greeting, the business's name and its own
+ *  site facts (the voice identity section, when the site stated
+ *  any), the transfer announcement rule and the basic-behavior
+ *  block. NO simulation prompt, NO sales layer, and NO source
+ *  knowledge payload: the site facts in the prompt are all she
+ *  carries. Simulation stays ON so the demo machinery (persona
+ *  swaps, handoffs) behaves exactly as in the production arm — the
+ *  instruction weight is the only variable. */
+export function businessLeanDemoConfig(businessName: string, knowledge: string, identity?: Record<string, unknown>) {
+  const voiceIdentity = sanitizeVoiceIdentity(identity?.voiceIdentity);
+  const voiceSection = voiceIdentitySection(voiceIdentity, businessName);
+  const agentName = String(identity?.name || DEFAULT_AGENT.name);
+  return {
+    ...DEFAULT_AGENT,
+    name: agentName,
+    voice: String(identity?.voice || DEFAULT_AGENT.voice),
+    avatarPath: String(identity?.avatarPath || ''),
+    businessName,
+    greeting: String(identity?.simulationGreeting || SIMULATION_GREETING),
+    greetings: (Array.isArray(identity?.simulationGreetings) && identity.simulationGreetings.length ? identity.simulationGreetings.map(g => String(g || '')).filter(Boolean) : DEMO_SITE_GREETING_VARIANTS),
+    simulation: true,
+    simulationPrompt: '',
+    sourceKnowledge: '',
+    ...(isEmptyVoiceIdentity(voiceIdentity) ? {} : { voiceIdentity }),
+    lean: true,
+    systemPrompt: `You are ${agentName}, the virtual assistant for ${businessName}. You are showing a visitor how an AI receptionist answers for this business, using only the facts below.\nBUSINESS FACTS: ${businessName}.${voiceSection ? `\n${voiceSection}` : ''}\nYOUR OPENING: your first line is the greeting served to you as this session's opening — say it exactly as given, once, and then help the visitor.\n${TRANSFER_ANNOUNCEMENT_RULE}\n${LEAN_BASIC_BEHAVIOR}`,
+  };
+}
 export function timeGreeting(hour?: number) {
   return hour === undefined ? 'Hello' : hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening';
 }
