@@ -59,7 +59,7 @@ import { shouldShowMicHint } from '@/lib/micAudibility';
 import { createMicFlowState, MIC_MUTED_START_GRACE_MS, MIC_SILENT_MIN_LOUD_FRAMES, micDiagPayload, micDiagSignature, micDiagStamp, micInputSeconds, micTrackStartVerdict, noteMicFrame, noteMicSessionLive, noteMicWatchdogFired, shouldShowMicWatchdog, shouldShowSilentMicNotice, type MicDiagEvent, type MicTrackState } from '@/lib/micWatchdog';
 import { createPlayoutStartupWatch, heardEngineWhy, STARTUP_BLOCKED_AFTER_MS, STARTUP_CHECK_AFTER_MS, startupDiagPayload, startupDiagSignature, type PlayoutProbe, type StartupDiagEvent, type StartupVerdict } from '@/lib/playoutStartup';
 import { classifyStartupError, STARTUP_READY_TIMEOUT_MS, STARTUP_RETRY_DELAY_MS, STARTUP_TIMEOUT_MS, startupRetryAllowed, tagStartupError, type StartupFailureKind } from '@/lib/startupRetry';
-import { clearRetainedHandoffMic, fitHandoffRecap, handoffDiagPayload, handoffDiagSignature, handoffFaceRevivalDiag, handoffVisitFact, isHandoffAnnouncement, micRequestPromise, micStreamIsLive, retainHandoffMic, reusableMicStream, runHandoffFaceRevivalProbe, stripHandoffAnnouncement, takeRetainedHandoffMic, type HandoffDiagEvent, type HandoffDiagMic, type HandoffDiagOutcome } from '@/lib/handoffRecovery';
+import { clearRetainedHandoffMic, fitHandoffRecap, handoffDiagPayload, handoffDiagSignature, handoffFaceResetDiag, handoffFaceRevivalDiag, handoffVisitFact, isHandoffAnnouncement, micRequestPromise, micStreamIsLive, retainHandoffMic, reusableMicStream, runHandoffFaceReset, runHandoffFaceRevivalProbe, stripHandoffAnnouncement, takeRetainedHandoffMic, type HandoffDiagEvent, type HandoffDiagMic, type HandoffDiagOutcome } from '@/lib/handoffRecovery';
 import { consumeEndConversationSignal, endSignalVisibleChunk, END_SIGNAL_DRAIN_POLL_MS, END_SIGNAL_MAX_WAIT_MS } from '@/lib/endConversation';
 import { windowRecapLines } from '../../supabase/functions/_shared/recap-builder';
 import { createMediaSink, mediaPlaybackNode, type MediaSink } from '@/lib/mediaSink';
@@ -5869,8 +5869,6 @@ const GeminiConversation = ({ agentId, leadId, prospectId, draft = false, compac
       captureRef.current.paused = true; setPaused(true);
       void playCtxRef.current?.suspend();
     } else {
-      captureRef.current.paused = false; setPaused(false);
-      void playCtxRef.current?.resume();
       // Handoff-leg recovery (2026-11-14): record the leg's end
       // and its outcome BEFORE the come-back send below reads it.
       // Whether the return is still owed after this handler
@@ -5882,30 +5880,83 @@ const GeminiConversation = ({ agentId, leadId, prospectId, draft = false, compac
       const endedOutcome = handoffOutcomeRef.current ?? 'unavailable';
       handoffReturnRef.current = { outcome: endedOutcome };
       stampHandoffDiag("ended", endedOutcome, handoffMicState());
-      // Come-back after handoff (Handoff improvement batch,
-      // 2026-11-12): report ONLY the terminal outcome; the proxy
-      // authors the return instruction server-side (welcome-back,
-      // what-did-you-arrange, and on sales sessions the demo /
-      // workflow beats + wizard close). This replaces the old
-      // outcome-blind client-authored text line, which claimed
-      // nothing and asked nothing the same way after every ending.
-      if (wsRef.current?.readyState === WebSocket.OPEN) wsRef.current.send(JSON.stringify({type:'handoff_ended',outcome:handoffOutcomeRef.current ?? 'unavailable'}));
-      handoffOutcomeRef.current = null;
-      // Handoff-leg recovery: a delivered outcome report completes
-      // the come-back in-session — no new-session return is owed.
-      if (socketOpen) handoffReturnRef.current = null;
-      // FACE REVIVAL ON HANDOFF RETURN (2026-11-24): arm the face
-      // probe for the come-back this send is about to produce —
-      // playPcmChunk fires it at the first post-return chunk. Only
-      // an in-session come-back on a session that requested the
-      // face has a preserved frame to check: a dead socket's return
-      // is a fresh session whose face starts fresh with it, and a
-      // voice-only session has no face to revive. The face itself
-      // is untouched here — its last frame stays up through the
-      // leg and the return, exactly as before.
-      if (socketOpen && avatarRequestedRef.current) {
-        handoffFaceProbeOutcomeRef.current = endedOutcome;
-        handoffFaceProbePendingRef.current = true;
+      // The return delivery itself — unpause capture, resume the
+      // playback context, deliver the outcome, arm the face
+      // probe — is one tail with two callers: the plain path
+      // below runs it at once; the face-reset path runs it only
+      // once the recreated face has settled, so the come-back is
+      // never authored into a mid-reset face.
+      const completeReturn = () => {
+        captureRef.current.paused = false; setPaused(false);
+        void playCtxRef.current?.resume();
+        // Come-back after handoff (Handoff improvement batch,
+        // 2026-11-12): report ONLY the terminal outcome; the proxy
+        // authors the return instruction server-side (welcome-back,
+        // what-did-you-arrange, and on sales sessions the demo /
+        // workflow beats + wizard close). This replaces the old
+        // outcome-blind client-authored text line, which claimed
+        // nothing and asked nothing the same way after every ending.
+        if (wsRef.current?.readyState === WebSocket.OPEN) wsRef.current.send(JSON.stringify({type:'handoff_ended',outcome:handoffOutcomeRef.current ?? 'unavailable'}));
+        handoffOutcomeRef.current = null;
+        // Handoff-leg recovery: a delivered outcome report completes
+        // the come-back in-session — no new-session return is owed.
+        if (socketOpen) handoffReturnRef.current = null;
+        // FACE REVIVAL ON HANDOFF RETURN (2026-11-24): arm the face
+        // probe for the come-back this send is about to produce —
+        // playPcmChunk fires it at the first post-return chunk. Only
+        // an in-session come-back on a session that requested the
+        // face has a preserved frame to check: a dead socket's return
+        // is a fresh session whose face starts fresh with it, and a
+        // voice-only session has no face to revive.
+        if (socketOpen && avatarRequestedRef.current) {
+          handoffFaceProbeOutcomeRef.current = endedOutcome;
+          handoffFaceProbePendingRef.current = true;
+        }
+      };
+      // FACE RESET ON HANDOFF RETURN (2026-12-03 — Ron's Pro Car
+      // test and his standing report across demos: the voice
+      // resumed, her head and eyes kept moving, her lips never
+      // moved again): the face's lips are driven ONLY by the
+      // audio bytes sendPcm24k pushes over the Simli client's
+      // signaling WebSocket, while her picture rides the separate
+      // LiveKit room — and the leg (phone audio focus, a
+      // backgrounded tab, a network-path change) can kill or
+      // half-open that socket while the room lives on, invisibly:
+      // the batched flush swallows the send errors, so nothing
+      // degrades, revives or stamps (see runHandoffFaceReset in
+      // lib/handoffRecovery for the full forensics). Recreate
+      // the avatar session BEFORE the come-back is authored: a
+      // fresh client is a fresh signaling socket and a fresh
+      // room, curing every variant of the class. Capture stays
+      // paused and handoff_ended stays unsent until the reset
+      // settles (bounded by the reset cap), so the first
+      // post-return chunk meets the face freshly live or
+      // honestly not-live — never mid-reset. A session with no
+      // face, or a dead socket (whose return is a fresh session
+      // with a fresh face), takes the plain path unchanged.
+      if (socketOpen && avatarRequestedRef.current && avatarRef.current) {
+        void (async () => {
+          const outcome = await runHandoffFaceReset({
+            stop: () => avatarRef.current?.stop(),
+            start: async () => {
+              try { return (await avatarRef.current?.start({ silent: true, maxAttempts: 1 })) === true; }
+              catch { return false; }
+            },
+            activate: async () => {
+              try { await avatarRef.current?.activate(); }
+              catch (e) { if (e instanceof Error && e.message === SOUND_BLOCKED) setAudioNeedsTap(true); throw e; }
+            },
+            isSessionLive: () => liveRef.current,
+          });
+          // The session ended while the face was resetting —
+          // no come-back is delivered into a dead session.
+          if (!liveRef.current) return;
+          avatarLiveRef.current = outcome.succeeded;
+          stampHandoffDiag("face-revival", endedOutcome, handoffMicState(), handoffFaceResetDiag(outcome));
+          completeReturn();
+        })();
+      } else {
+        completeReturn();
       }
     }
   };

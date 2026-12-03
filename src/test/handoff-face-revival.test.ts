@@ -15,9 +15,12 @@ import path from 'node:path';
 import { describe, expect, it, vi } from 'vitest';
 import {
   HANDOFF_FACE_PROBE_MS,
+  HANDOFF_FACE_RESET_CAP_MS,
   handoffDiagDetail,
   handoffDiagPayload,
+  handoffFaceResetDiag,
   handoffFaceRevivalDiag,
+  runHandoffFaceReset,
   runHandoffFaceRevivalProbe,
   type HandoffFaceProbeDeps,
 } from '@/lib/handoffRecovery';
@@ -241,10 +244,19 @@ describe('client wiring — GeminiConversation', () => {
     expect(kick).not.toContain('handle.start({ silent: true, maxAttempts: 1 })');
   });
 
-  it('by design preserved: the leg start still keeps the last frame — nothing on the handoff path stops or blanks the face', () => {
+  it('by design preserved: the LEG START still keeps the last frame — the leg itself never stops or blanks the face', () => {
     const ret = src.slice(src.indexOf('const onHandoffActive'), src.indexOf('const liftContactDraft'));
     expect(ret).toContain('pauseCapture(); clearPlayback();');
-    expect(ret).not.toContain('avatarRef.current?.stop');
+    // The invariant is scoped to the leg-start branch (active=true):
+    // while the visitor is on the phone call the preserved frame is
+    // all they come back to, so that branch must not touch the face.
+    // (The RETURN branch now deliberately resets the face — see the
+    // face-reset suite below, Ron's 2026-12-03 report — which is why
+    // this pin no longer covers the whole handler.)
+    const legStart = ret.slice(ret.indexOf('if (active) {'), ret.indexOf('} else {'));
+    expect(legStart).toContain('pauseCapture(); clearPlayback();');
+    expect(legStart).not.toContain('avatarRef.current?.stop');
+    expect(legStart).not.toContain('runHandoffFaceReset');
     expect(ret).not.toContain('engageVideoFallback');
     expect(ret).not.toContain('setFaceLive(false)');
     // Teardown disarms an un-fired probe so a later session's first chunk is not mistaken for a return.
@@ -256,5 +268,149 @@ describe('client wiring — GeminiConversation', () => {
     expect(simli).toContain('frameCounter?: () => number | null;');
     expect(simli).toContain('frameCounter: () => {');
     expect(simli).toContain('totalVideoFrames');
+  });
+});
+
+/* ------------------------------------------------------------------ */
+/* Face RESET on handoff return (2026-12-03 — Ron's Pro Car test:      */
+/* the voice resumed and her head/eyes kept moving, but her lips       */
+/* never moved again). The probe above is blind to that failure:       */
+/* the lips are driven only by audio bytes pushed over the Simli       */
+/* client's signaling WebSocket, her picture rides the separate        */
+/* LiveKit room, and the leg can kill/half-open the socket while       */
+/* the room lives on — with the batched send flush swallowing the      */
+/* errors, so sends report success into a dead socket and the          */
+/* frame counter keeps ADVANCING on idle sway ('advanced', no          */
+/* revival). The reset recreates the avatar session on return,         */
+/* BEFORE the come-back is authored: a fresh client is a fresh         */
+/* signaling socket and a fresh room.                                  */
+/* ------------------------------------------------------------------ */
+
+describe('return reset — the avatar session is recreated before the come-back', () => {
+  /** A reset rig: order-recording stop/start/activate fakes and a
+   *  sleep that never fires (the start always wins the race) unless
+   *  the rig is built with `capFirst`. */
+  function resetRig(opts: {
+    startResult?: boolean | Error | 'never';
+    activateError?: Error;
+    live?: boolean;
+  } = {}) {
+    const order: string[] = [];
+    let live = opts.live ?? true;
+    const deps = {
+      stop: () => { order.push('stop'); },
+      start: async () => {
+        order.push('start');
+        if (opts.startResult === 'never') return new Promise<boolean>(() => {});
+        if (opts.startResult instanceof Error) throw opts.startResult;
+        return opts.startResult ?? true;
+      },
+      activate: async () => {
+        order.push('activate');
+        if (opts.activateError) throw opts.activateError;
+      },
+      isSessionLive: () => live,
+      capMs: 50,
+      sleep: async () => { if (opts.startResult !== 'never') await new Promise<void>((r) => setTimeout(r, 5)); },
+    };
+    return { deps, order, setLive: (v: boolean) => { live = v; } };
+  }
+
+  it('the reset cap is 10 s', () => {
+    expect(HANDOFF_FACE_RESET_CAP_MS).toBe(10_000);
+  });
+
+  it('stop runs before start, and a live fresh face is activated before the verdict', async () => {
+    const { deps, order } = resetRig();
+    const outcome = await runHandoffFaceReset(deps);
+    expect(outcome).toEqual({ succeeded: true, timedOut: false, aborted: false });
+    expect(order).toEqual(['stop', 'start', 'activate']);
+    expect(handoffFaceResetDiag(outcome)).toBe('reset-ok');
+  });
+
+  it('a start that resolves false or throws is a failed reset — activate never runs', async () => {
+    const a = resetRig({ startResult: false });
+    await expect(runHandoffFaceReset(a.deps)).resolves.toEqual({ succeeded: false, timedOut: false, aborted: false });
+    expect(a.order).toEqual(['stop', 'start']);
+    const b = resetRig({ startResult: new Error('token refused') });
+    const outcome = await runHandoffFaceReset(b.deps);
+    expect(outcome.succeeded).toBe(false);
+    expect(handoffFaceResetDiag(outcome)).toBe('reset-failed');
+    expect(b.order).toEqual(['stop', 'start']);
+  });
+
+  it('a refused activation does NOT fail the reset — the lips are what it restores', async () => {
+    const { deps, order } = resetRig({ activateError: new Error('blocked') });
+    const outcome = await runHandoffFaceReset(deps);
+    expect(outcome.succeeded).toBe(true);
+    expect(order).toEqual(['stop', 'start', 'activate']);
+  });
+
+  it('a start still in flight at the cap is a timeout — the come-back is never held hostage', async () => {
+    const { deps, order } = resetRig({ startResult: 'never' });
+    deps.sleep = async () => {};
+    const outcome = await runHandoffFaceReset(deps);
+    expect(outcome).toEqual({ succeeded: false, timedOut: true, aborted: false });
+    expect(handoffFaceResetDiag(outcome)).toBe('reset-timeout');
+    expect(order).toEqual(['stop', 'start']);
+  });
+
+  it('a session already over never even stops the face', async () => {
+    const { deps, order } = resetRig({ live: false });
+    const outcome = await runHandoffFaceReset(deps);
+    expect(outcome).toEqual({ succeeded: false, timedOut: false, aborted: true });
+    expect(order).toEqual([]);
+    expect(handoffFaceResetDiag(outcome)).toBe('reset-aborted');
+  });
+
+  it('a session that dies mid-reset aborts — no activation, no success', async () => {
+    const rig = resetRig();
+    rig.deps.start = async () => { rig.order.push('start'); rig.setLive(false); return true; };
+    const outcome = await runHandoffFaceReset(rig.deps);
+    expect(outcome.aborted).toBe(true);
+    expect(rig.order).toEqual(['stop', 'start']);
+    expect(handoffFaceResetDiag(outcome)).toBe('reset-aborted');
+  });
+
+  it('the reset outcome rides the same face-revival stamp as the probe tokens', () => {
+    expect(handoffDiagDetail({ event: 'face-revival', outcome: 'completed', mic: 'live', face: 'reset-ok' }))
+      .toBe('ev=face-revival;out=completed;mic=live;face=reset-ok');
+    expect(handoffDiagDetail({ event: 'face-revival', outcome: 'unavailable', mic: 'live', face: 'reset-timeout' }))
+      .toBe('ev=face-revival;out=unavailable;mic=live;face=reset-timeout');
+  });
+});
+
+describe('client wiring — the reset gates the come-back send', () => {
+  const src = read('src/components/GeminiConversation.tsx');
+  const ret = src.slice(src.indexOf('const onHandoffActive'), src.indexOf('const liftContactDraft'));
+
+  it('the reset runs only for an in-session come-back on a session with a face handle', () => {
+    expect(ret).toContain('if (socketOpen && avatarRequestedRef.current && avatarRef.current) {');
+    expect(ret).toContain('runHandoffFaceReset({');
+    expect(ret).toContain('isSessionLive: () => liveRef.current,');
+  });
+
+  it('the reset recreates the SAME instance: stop, one silent single-attempt start, then activate', () => {
+    expect(ret).toContain('stop: () => avatarRef.current?.stop(),');
+    expect(ret).toContain('avatarRef.current?.start({ silent: true, maxAttempts: 1 })');
+    expect(ret).toContain('await avatarRef.current?.activate();');
+  });
+
+  it('the come-back tail is shared: the reset path delivers it only after the reset settles', () => {
+    expect(ret).toContain('const completeReturn = () => {');
+    // completeReturn is defined before the branch, called at the end
+    // of BOTH paths, and the handoff_ended send lives inside it —
+    // so on the reset path the send cannot precede the reset.
+    const branch = ret.indexOf('if (socketOpen && avatarRequestedRef.current && avatarRef.current) {');
+    const send = ret.indexOf("type:'handoff_ended'");
+    expect(send).toBeGreaterThan(ret.indexOf('const completeReturn = () => {'));
+    expect(send).toBeLessThan(branch);
+    expect(ret.slice(branch)).toContain('completeReturn();');
+    expect(ret).toContain('stampHandoffDiag("face-revival", endedOutcome, handoffMicState(), handoffFaceResetDiag(outcome));');
+    expect(ret).toContain('avatarLiveRef.current = outcome.succeeded;');
+  });
+
+  it('a session that died during the reset gets no come-back', () => {
+    expect(ret).toContain('if (!liveRef.current) return;');
   });
 });
