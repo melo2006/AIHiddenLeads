@@ -1,36 +1,40 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { ShieldCheck } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { buildTransferOverride, type TransferOverride } from "@/lib/adminTransferOverride";
 
 /**
- * ADMIN — LIVE TRANSFER (2026-12-03, Ron's direction): the demo
- * pages' admin-only override panel. DemoSite renders it ONLY when
- * the signed-in user's voice_platform_roles row says 'admin' —
- * visitors and clients never see it — and gemini-session
- * re-verifies that role server-side from the request's bearer
- * token before honoring the payload, so this panel is a
- * convenience, never the gate. Ron's presenting flow: ask the
- * prospect for their number, type it here, and this session's
- * Talk-to-manager handoff rings THAT phone — "the demo as if you
- * were the owner". The number is read at session mint: it applies
- * when the conversation starts, and a change typed mid-conversation
- * takes effect on the next connect.
+ * ADMIN — LIVE TRANSFER (2026-12-03, Ron's direction; UX rework
+ * same day after his live phone test): the demo pages' admin-only
+ * override panel. DemoSite renders the invoke pill ONLY when the
+ * signed-in user's voice_platform_roles row says 'admin' — visitors
+ * and clients never see any of this — and this panel only mounts
+ * when Ron taps that pill; it is NOT on screen at page load.
+ * gemini-session re-verifies the role server-side from the
+ * request's bearer token before honoring the payload, so this panel
+ * is a convenience, never the gate. Ron's presenting flow: ask the
+ * prospect for their number, type it here, tap "Apply & restart" —
+ * the fresh conversation's Talk-to-manager handoff rings THAT phone
+ * — "the demo as if you were the owner". Edits are LOCAL until
+ * Apply: the number is read at session mint, so Apply commits the
+ * value AND restarts Aspen so the very next conversation starts on
+ * it; Cancel closes the panel and changes nothing.
  */
 export default function AdminTransferOverridePanel({
-  onOverrideChange,
+  appliedOverride,
+  onApply,
+  onCancel,
 }: {
-  onOverrideChange: (override: TransferOverride | undefined) => void;
+  appliedOverride?: TransferOverride;
+  onApply: (override: TransferOverride | undefined) => void;
+  onCancel: () => void;
 }) {
-  // Prefilled with Ron's own mobile: untouched, the panel restates
-  // the presenter default the demo used before this feature.
-  const [phone, setPhone] = useState("+19547706622");
-  const [name, setName] = useState("");
-
-  useEffect(() => {
-    onOverrideChange(buildTransferOverride(phone, name));
-  }, [phone, name, onOverrideChange]);
+  // Local edit state, seeded from the currently applied override —
+  // or, before the first Apply, Ron's own mobile: the presenter
+  // default the demo used before this feature.
+  const [phone, setPhone] = useState(appliedOverride?.phone ?? "+19547706622");
+  const [name, setName] = useState(appliedOverride?.name ?? "");
 
   return (
     <section
@@ -72,8 +76,24 @@ export default function AdminTransferOverridePanel({
           />
         </div>
       </div>
+      <div className="mt-3 flex items-center gap-2">
+        <button
+          type="button"
+          onClick={() => onApply(buildTransferOverride(phone, name))}
+          className="inline-flex h-9 items-center justify-center rounded-lg bg-amber-500 px-3 text-sm font-bold text-white shadow-sm transition-colors hover:bg-amber-600"
+        >
+          Apply &amp; restart
+        </button>
+        <button
+          type="button"
+          onClick={onCancel}
+          className="inline-flex h-9 items-center justify-center rounded-lg border border-amber-300 bg-white px-3 text-sm font-semibold text-amber-900 transition-colors hover:bg-amber-100"
+        >
+          Cancel
+        </button>
+      </div>
       <p className="mt-2 text-[11px] leading-snug text-amber-800">
-        Applies when the conversation starts — changes take effect on the next connect.
+        Applies on the next conversation start — Apply restarts Aspen now.
       </p>
     </section>
   );
