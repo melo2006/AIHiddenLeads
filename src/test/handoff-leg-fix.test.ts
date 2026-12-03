@@ -314,6 +314,6 @@ describe('server wiring — gemini-session accepts the handoffDiag stamp onto co
     // handoff 'ended' stamp to exactly that race.
     expect(src).toContain('export async function appendDiagEntry(');
     expect(src).toContain('[...prior,entry].slice(-30)');
-    expect(src).toContain('attempt<3');
+    expect(src).toContain('attempt<4');
   });
 });

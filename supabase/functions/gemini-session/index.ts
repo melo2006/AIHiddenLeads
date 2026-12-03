@@ -85,22 +85,34 @@ export async function hash(value:string) { return Array.from(new Uint8Array(awai
  *  appends silently drop one entry: session ceea423b lost its
  *  handoff 'ended' stamp to the mic watchdog's write in the same
  *  second, and session 9e28f320 lost its startup 'first' stamp
- *  the same way. The append now verifies its own entry landed
- *  and, when a sibling write clobbered it, re-reads and
- *  re-appends (bounded at 3 attempts). Still best-effort: a
- *  stamp that never lands loses only the trace, never the call. */
+ *  the same way. The append verifies its own entry landed and,
+ *  when a sibling write clobbered it, re-reads and re-appends.
+ *  It also verifies AGAIN after a short settle delay: a sibling
+ *  whose read predates this write can land its stale config
+ *  after a first verify already passed — proven live 2026-12-03,
+ *  when of three concurrent stamps the one whose writer finished
+ *  first was erased by a slower sibling. Bounded at 4 attempts.
+ *  Still best-effort: a stamp that never lands loses only the
+ *  trace, never the call. */
 export async function appendDiagEntry(db:ReturnType<typeof createClient>, sessionId:string, key:string, entry:Record<string,unknown>, initialConfig:Record<string,unknown>):Promise<void> {
   const landed=(config:Record<string,unknown>):boolean=>{
     const arr=Array.isArray(config[key]) ? config[key] as Record<string,unknown>[] : [];
     return arr.some((e)=>!!e && typeof e==='object' && Object.keys(entry).every((k)=>e[k]===entry[k]));
   };
-  let config=initialConfig;
-  for(let attempt=0; attempt<3; attempt++) {
-    if(landed(config)) return;
-    const prior=Array.isArray(config[key]) ? config[key] as unknown[] : [];
-    await db.from('gemini_voice_sessions').update({config:{...config,[key]:[...prior,entry].slice(-30)}}).eq('id',sessionId);
+  const reread=async():Promise<Record<string,unknown>>=>{
     const {data:check}=await db.from('gemini_voice_sessions').select('config').eq('id',sessionId).maybeSingle();
-    config=((check?.config ?? {}) as Record<string,unknown>);
+    return ((check?.config ?? {}) as Record<string,unknown>);
+  };
+  let config=initialConfig;
+  for(let attempt=0; attempt<4; attempt++) {
+    if(!landed(config)) {
+      const prior=Array.isArray(config[key]) ? config[key] as unknown[] : [];
+      await db.from('gemini_voice_sessions').update({config:{...config,[key]:[...prior,entry].slice(-30)}}).eq('id',sessionId);
+      config=await reread();
+      if(!landed(config)) continue;
+    }
+    await new Promise((resolve)=>setTimeout(resolve,500));
+    config=await reread();
     if(landed(config)) return;
   }
 }
