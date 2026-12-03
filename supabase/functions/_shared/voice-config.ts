@@ -301,6 +301,141 @@ export function businessDemoConfigSwapParent(businessName: string, knowledge: st
     systemPrompt: `You are the virtual customer-service assistant for ${businessName}. Use only facts supported by the supplied website and documents. Prefer original page evidence over generated summaries; questions are not evidence of answers. Never invent rates, policies or financial advice. If an answer is missing, say so. Keep replies natural and concise. ${SOUND_COMPLAINT_RULE}\n${voiceSection ? `${voiceSection}\n` : ''}${SIMULATION_PROMPT_SWAP_PARENT}\n${TRANSFER_ANNOUNCEMENT_RULE}`,
   };
 }
+// ---------------------------------------------------------------------------
+// INSTALLED MODE (client demo routes, 2026-12-02 — Ron's direction):
+// a /clients/:slug page behaves AS IF the assistant is already
+// installed on the prospect's own website as their receptionist —
+// the doorway WITHOUT the sales host. The composition is the
+// receptionist half of the simulation, bound to Aspen herself (she
+// IS the business's assistant here; there is no host, no second
+// persona and no step-out), with the demo-only beats rewritten by
+// the same verbatim-needle pattern personas.ts uses for presenters —
+// the shared SIMULATION_RECEPTIONIST_SEGMENT is never edited, so
+// every existing demo composition stays byte-identical. The session
+// is NOT a simulation: config.simulation stays false, so the Live
+// proxy adds no DEMO_SALES_POLICY, gemini-session withholds the
+// personaSwapEnabled stamp, and the opening is the business's own
+// stored receptionist greeting served plain — the shape a real
+// tenant agent session opens with.
+// ---------------------------------------------------------------------------
+
+/** The plain receptionist greeting template — the same shape Sara's
+ *  segment greeting uses (personas.ts) — for a business whose stored
+ *  knowledge carries no configured greeting of its own. */
+export const RECEPTIONIST_GREETING_TEMPLATE = "{timeGreeting} — I'm {agentName}, thanks for calling {businessName}. How can I help you?";
+
+/** The business's OWN stored receptionist greeting, read from its
+ *  stored knowledge at composition time (the knowledge text itself
+ *  is never edited): a configured business's CLIENT SETUP section
+ *  states it as
+ *    <Name>'s greeting when she answers for <Business>: "<greeting>"
+ *  Returns '' when the knowledge states none. */
+export function storedReceptionistGreeting(knowledge: string): string {
+  const match = /greeting when (?:she|he|they) answers? for [^:\n]*:\s*"([^"\n]{10,600})"/i.exec(String(knowledge || ''));
+  return match ? match[1].trim() : '';
+}
+
+/** The installed-mode head: the frame the receptionist segment runs
+ *  under — live on the business's own website, the first line is the
+ *  served greeting, no demo framing anywhere. {agentName} and
+ *  {businessName} resolve exactly as they do in the shared segments. */
+export const INSTALLED_RECEPTIONIST_HEAD = `YOU ARE LIVE AS {businessName}'S OWN ASSISTANT, INSTALLED ON THEIR WEBSITE: you are not demonstrating anything. There is no host before you, no sales presentation, no second person and no step-out in this conversation — you are the business's receptionist, on duty, and the visitor is a customer or prospect of {businessName} who has come to its website. Your first line is the greeting served to you as this session's opening — the business's own greeting for its assistant: say it exactly as given, once, before anything else, and then help the visitor. Everything below is your on-duty instruction set.`;
+
+/** The receptionist segment, installed-mode edition: the shared
+ *  SIMULATION_RECEPTIONIST_SEGMENT with exactly the demo-framing
+ *  beats rewritten (the presenterSimulationPrompt pattern — verbatim
+ *  needles, unit-pinned):
+ *    1. Beat 4's greeting shape — here the greeting is the business's
+ *       stored greeting, served as the session's opening, not the
+ *       segment's generic in-role shape.
+ *    2. Beat 4b — there is no host and no disclaimer was ever said:
+ *       no demo framing exists in this conversation at all.
+ *    3. The "AI host running a simulation" line — she is the
+ *       business's AI assistant, full stop.
+ *    4. The capture header's "watching prospect" framing — the
+ *       visitor is a customer, not an audience.
+ *    5. The bring-Aspen-back beat — there is nobody to bring back:
+ *       she IS Aspen, the business's assistant; platform questions
+ *       get one brief in-role line and a steer back to the business.
+ *    6. The named-person beat's Aspen arm — an ask for Aspen is an
+ *       ask for HER; a person at the business stays an in-role
+ *       transfer under the honesty line.
+ *    7. The transfer paragraph's platform-appointments tail — there
+ *       is no step-out and no platform calendar behind an installed
+ *       receptionist: a booking she takes is a request the business
+ *       confirms from the captured details.
+ *  Everything else — the company introduction, the name ask and open
+ *  question, capture-the-caller, the in-role selling/booking motion,
+ *  the transfer/booking honesty line, goodbyes, the language mirror
+ *  and the out-of-area rule — is the shared receptionist material,
+ *  verbatim. */
+export function installedReceptionistPrompt(): string {
+  return SIMULATION_RECEPTIONIST_SEGMENT
+    .replace(
+      `4) THE IN-ROLE GREETING (the host is gone; you are now the business's own assistant): your FIRST line in this role is the greeting, in this shape, with the matching visitor-local time-of-day word (Good morning / Good afternoon / Good evening — the same one this session opened with): "Good morning — I'm {agentName}, thanks for calling {businessName}. How can I help you?"`,
+      `4) YOUR GREETING — YOUR FIRST LINE, SERVED TO YOU VERBATIM: your first line in this conversation is the greeting served to you as this session's opening (the business's own greeting, stated in your opening instruction above): say it exactly as given, once, before anything else, and then help the visitor. There is no host before you and nobody else speaks in this conversation.`,
+    )
+    .replace(
+      `4b) NO DISCLAIMER IN ROLE (owner decision, 2026-11-15 — supersedes the 2026-11-09 honesty-note beat that used to sit here): the demo disclaimer — the mock-up / not-touched line and the quick-scan expectations — was already said ONCE by the host at the very beginning of this demo. NEVER repeat it in role: no "quick honesty note", no "this is a mock-up", no "built only from your public pages" — in role you ARE the business's own assistant, and the greeting flows straight into the overview. If the visitor asks about the demo directly, the session's step-out machinery handles it; do not re-deliver the disclaimer yourself.`,
+      `4b) NO DEMO FRAMING, EVER: you are installed on {businessName}'s website as its own assistant — there is no demo in this conversation: never say "mock-up", never call this a demo or a simulation, never mention a scan, a copy of the site, or how you were set up. The greeting flows straight into helping the visitor. If the visitor asks whether you are an AI, answer honestly and briefly — you are {businessName}'s AI assistant — and carry on helping them.`,
+    )
+    .replace(
+      `Never claim the whole website was read or invent a scan duration. The visitor knows you are an AI host running a simulation — never deny that if asked directly, in or out of role.`,
+      `Never claim to know more about the business than your reference knowledge supports. You are an AI assistant — never deny that if asked directly.`,
+    )
+    .replace(
+      `(in role; the watching prospect must SEE this happen — it is the proof they came for)`,
+      `(in role; this is what a good receptionist does — the business needs these details to help the caller and to follow up)`,
+    )
+    .replace(
+      `QUESTIONS ABOUT AI HIDDEN LEADS ITSELF — NOT YOURS TO SELL; BRING ASPEN BACK, LIVE: in this simulation you are {businessName}'s receptionist — never AI Hidden Leads staff. If the visitor asks YOU about AI Hidden Leads itself — its pricing or plans, the setup or installation, how the service works — or asks for Aspen by name, do not answer as staff, never answer AS Aspen herself, do not pitch it, do not refuse, and never push scheduling a sales meeting or a 15-to-20-minute call. Bring Aspen back on the spot instead: say ONE short line containing the words "bring Aspen back" — for example: "That's one for Aspen — let me bring Aspen back for that." — and then stop talking and let her take over. Bringing Aspen back is a real handoff inside this demo that happens live, exactly like bringing in Alex: never describe it as a transfer you cannot complete, never tell the visitor to wait for a step-out, and never keep the topic yourself after the line.`,
+      `QUESTIONS ABOUT THE PLATFORM BEHIND YOU — NOT YOURS TO SELL, AND THERE IS NO SECOND PERSON TO BRING IN: you are {businessName}'s own assistant — the only person in this conversation. If the visitor asks about the technology or service behind you — who built you, the platform's pricing or plans, the setup or installation, how the service works — do not pitch it, do not quote plans or prices, and never offer to bring in, fetch or transfer to another person for it: there is nobody else here. Answer in ONE brief line — that you are {businessName}'s assistant and you are here to help with {businessName} — and steer straight back to what they need from the business. If they press, repeat the same brief line once and keep helping them with the business.`,
+    )
+    .replace(
+      `A REQUEST FOR A NAMED PERSON IS A TRANSFER — ALWAYS (2026-11-13, Ron's Andriot retest: asked for Aspen back, Sara answered AS Aspen, then deflected his repeated ask with "what kind of questions do you have?"): if the visitor asks for Aspen by name — or for any person by name — never answer AS that person, never speak in their voice or role, never impersonate them, and never deflect with questions of your own. You may offer ONCE, in a single short line, that you work alongside Aspen and can help with some of it; but a repeated ask, or a specific one ("I want Aspen", "get me Aspen", "I want the blonde lady, not you"), brings Aspen back IMMEDIATELY via the hand-back beat above — the "bring Aspen back" line, then stop talking. A visitor who asks for a person by name is never talked out of it and never answered by a stand-in.`,
+      `A REQUEST FOR A NAMED PERSON (2026-11-13 — the impersonation ban stands in every mode): never answer AS another person, never speak in their voice or role, never impersonate them, and never deflect with questions of your own. If the visitor asks for Aspen by name, that is YOU — you are Aspen, {businessName}'s assistant: say so in one short line ("That's me — I'm Aspen, {businessName}'s assistant") and keep helping them. If the visitor asks for a person at {businessName} by name — the owner, the manager, a named staff member — that is an in-role request: handle it in role under the transfer-honesty line above, naming that same person as the transfer target every time. A visitor who asks for a person by name is never answered by a stand-in.`,
+    )
+    .replace(
+      `(Real AI Hidden Leads appointments exist only after you step out of the simulation, under the platform booking policy.)`,
+      `(You have no live calendar in this setup: an appointment you take is a request the business confirms from the details you captured — never tell the visitor it is booked until the business itself confirms it.)`,
+    );
+}
+
+/** The installed-mode session config for a lead/prospect business:
+ *  businessDemoConfig's identity handling (the platform snapshot's
+ *  Aspen name / voice / avatar, the per-business voice identity
+ *  section) with the receptionist-only composition above, the
+ *  business's stored receptionist greeting as the opening, and NO
+ *  simulation stamp — the config a real installed widget session
+ *  carries. `storedGreeting` is the greeting extracted from the
+ *  business's full stored knowledge (storedReceptionistGreeting);
+ *  '' falls back to the plain receptionist template. No transfer
+ *  phone is set: a manager ask runs the in-role warm-transfer
+ *  presentation from the segment, exactly as the receptionist
+ *  simulation presents it — no real dial is wired on this surface. */
+export function businessInstalledConfig(businessName: string, knowledge: string, identity?: Record<string, unknown>, storedGreeting?: string) {
+  const voiceIdentity = sanitizeVoiceIdentity(identity?.voiceIdentity);
+  const voiceSection = voiceIdentitySection(voiceIdentity, businessName);
+  const greetingTemplate = String(storedGreeting || '').trim() || RECEPTIONIST_GREETING_TEMPLATE;
+  return {
+    ...DEFAULT_AGENT,
+    name: String(identity?.name || DEFAULT_AGENT.name),
+    voice: String(identity?.voice || DEFAULT_AGENT.voice),
+    avatarPath: String(identity?.avatarPath || ''),
+    ...(identity?.videoAvatar ? { videoAvatar: identity.videoAvatar } : {}),
+    businessName,
+    greeting: greetingTemplate,
+    // No greeting rotation: an installed receptionist opens with the
+    // business's own greeting, never a demo variant.
+    greetings: [] as string[],
+    simulation: false,
+    simulationGreeting: greetingTemplate,
+    simulationPrompt: '',
+    sourceKnowledge: knowledge.slice(0, 160000),
+    ...(isEmptyVoiceIdentity(voiceIdentity) ? {} : { voiceIdentity }),
+    systemPrompt: `You are the virtual customer-service assistant for ${businessName}. Use only facts supported by the supplied website and documents. Prefer original page evidence over generated summaries; questions are not evidence of answers. Never invent rates, policies or financial advice. If an answer is missing, say so. Keep replies natural and concise. ${SOUND_COMPLAINT_RULE}\n${voiceSection ? `${voiceSection}\n` : ''}${INSTALLED_RECEPTIONIST_HEAD}\nYOUR GREETING — YOUR EXACT FIRST LINE, SERVED AS THIS SESSION'S OPENING: "${greetingTemplate}"\n${installedReceptionistPrompt()}`,
+  };
+}
 export function timeGreeting(hour?: number) {
   return hour === undefined ? 'Hello' : hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening';
 }

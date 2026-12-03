@@ -1585,9 +1585,9 @@ const DemoSite = () => {
           websiteUrl={homepageUrl}
           businessInfo={leadData.websiteContent || leadData.description || ""}
           ownerName={followUpName}
-          callerName={knownCallerName}
-          callerEmail={knownCallerEmail}
-          callerPhone={knownCallerPhone}
+          callerName={isClientDemo ? undefined : knownCallerName}
+          callerEmail={isClientDemo ? undefined : knownCallerEmail}
+          callerPhone={isClientDemo ? undefined : knownCallerPhone}
           leadId={leadData.leadId || leadIdParam || undefined}
           prospectId={leadData.prospectId || prospectIdParam || undefined}
           framePosition={clientDemoPosition(clientDemo)}
@@ -1597,6 +1597,7 @@ const DemoSite = () => {
           verification={gatePhase === "waiting" ? "pending" : gatePhase === "verified" ? "verified" : undefined}
           invite={inviteRequested}
           sample={sampleRequested}
+          clientDemo={isClientDemo}
           onUserTranscript={gateRequested ? handleGateTranscript : undefined}
           gateWaiting={gateWaiting}
           detectedSiteLanguage={detectedSiteLocale ?? undefined}
