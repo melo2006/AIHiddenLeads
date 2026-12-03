@@ -703,7 +703,9 @@
     "salesBookTitle": "Agendar uma apresentação de 30 minutos em uma nova aba",
     "salesPlanTitle": "Escolher seu plano em uma nova aba",
     "errorRestartBody": "A janela da Aspen precisa reiniciar. Sua página continua disponível.",
-    "errorRestartButton": "Reiniciar a Aspen"
+    "errorRestartButton": "Reiniciar a Aspen",
+    "errorStillBody": "A Aspen ainda não está respondendo. Você pode continuar usando esta página — tente novamente mais tarde.",
+    "errorDismissButton": "Dispensar"
   },
   "scan": {
     "greetingWithName": "Oi {{name}}, obrigado por testar nossa IA!",

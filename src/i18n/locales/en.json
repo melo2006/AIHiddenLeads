@@ -675,7 +675,9 @@
     "salesBookTitle": "Book a 30-minute introduction in a new tab",
     "salesPlanTitle": "Choose your plan in a new tab",
     "errorRestartBody": "Aspen’s window needs to restart. Your page is still available.",
-    "errorRestartButton": "Restart Aspen"
+    "errorRestartButton": "Restart Aspen",
+    "errorStillBody": "Aspen is still not responding. You can keep using this page — please try again later.",
+    "errorDismissButton": "Dismiss"
   },
   "scan": {
     "greetingWithName": "Hi {{name}}, thanks for trying our AI!",
