@@ -56,7 +56,7 @@ import PlaybackCaption from '@/components/PlaybackCaption';
 import { voiceSessionHeaders } from '@/lib/voiceSessionAuth';
 import { clearAllVisitMemory, memoryDiagPayload, memoryDiagSignature, type MemoryDiagStats, visitMemoryAppend, visitMemoryDelete, visitMemoryGet, visitMemorySet, type VisitTurn } from '@/lib/visitMemory';
 import { shouldShowMicHint } from '@/lib/micAudibility';
-import { createMicFlowState, MIC_MUTED_START_GRACE_MS, MIC_SILENT_MIN_LOUD_FRAMES, micDiagPayload, micDiagSignature, micDiagStamp, micInputSeconds, micTrackStartVerdict, noteMicFrame, noteMicSessionLive, noteMicWatchdogFired, shouldShowMicWatchdog, shouldShowSilentMicNotice, type MicDiagEvent, type MicTrackState } from '@/lib/micWatchdog';
+import { createMicFlowState, MIC_MUTED_START_GRACE_MS, MIC_SILENT_MIN_LOUD_FRAMES, micDiagPayload, micDiagSignature, micDiagStamp, micInputSeconds, micTrackStartVerdict, micWarningGreetingGraceActive, noteMicFrame, noteMicSessionLive, noteMicWatchdogFired, shouldShowMicWatchdog, shouldShowSilentMicNotice, type MicDiagEvent, type MicTrackState } from '@/lib/micWatchdog';
 import { createPlayoutStartupWatch, heardEngineWhy, STARTUP_BLOCKED_AFTER_MS, STARTUP_CHECK_AFTER_MS, startupDiagPayload, startupDiagSignature, type PlayoutProbe, type StartupDiagEvent, type StartupVerdict } from '@/lib/playoutStartup';
 import { classifyStartupError, STARTUP_READY_TIMEOUT_MS, STARTUP_RETRY_DELAY_MS, STARTUP_TIMEOUT_MS, startupRetryAllowed, tagStartupError, type StartupFailureKind } from '@/lib/startupRetry';
 import { clearRetainedHandoffMic, fitHandoffRecap, handoffDiagPayload, handoffDiagSignature, handoffFaceResetDiag, handoffFaceRevivalDiag, handoffVisitFact, isHandoffAnnouncement, micRequestPromise, micStreamIsLive, retainHandoffMic, reusableMicStream, runHandoffFaceReset, runHandoffFaceRevivalProbe, stripHandoffAnnouncement, takeRetainedHandoffMic, type HandoffDiagEvent, type HandoffDiagMic, type HandoffDiagOutcome } from '@/lib/handoffRecovery';
@@ -1593,6 +1593,19 @@ const GeminiConversation = ({ agentId, leadId, prospectId, draft = false, compac
     }
   }, [cantHearNoticeShown]);
 
+  // Greeting grace (2026-12-03, lib/micWatchdog.ts): no mic
+  // warning surfaces while her opening greeting is the
+  // conversation — the first 45s after go-live, and until her
+  // opening turn completes, whichever is later. The opening gate
+  // is this component's own opening-turn signal (armed at
+  // go-live, lifted by her first turn_complete); its 60s
+  // failsafe caps how long a stuck gate can stretch the window.
+  const greetingGraceActive = useCallback(() => micWarningGreetingGraceActive(
+    Date.now(),
+    micFlowRef.current.liveSince,
+    openingGateRef.current && performance.now() - openingGateSinceRef.current < OPENING_GATE_FAILSAFE_MS,
+  ), []);
+
   // Zero-input guard evaluator: twice a second, ask the pure helper
   // whether the mic path is dead (startup window, or a mid-session
   // stall after having flowed). Gate passes and input transcriptions
@@ -1622,6 +1635,7 @@ const GeminiConversation = ({ agentId, leadId, prospectId, draft = false, compac
       // reports muted/ended is a dead path whatever the levels say.
       const micTrack = micStreamRef.current?.getAudioTracks()[0];
       const trackDead = !!micTrack && (micTrack.readyState === "ended" || micTrack.muted);
+      const greetingGrace = greetingGraceActive();
       const watchdogDue = shouldShowMicWatchdog({
         now: Date.now(),
         live: liveRef.current && !isPreviewRef.current,
@@ -1636,6 +1650,7 @@ const GeminiConversation = ({ agentId, leadId, prospectId, draft = false, compac
         lastAliveAt: flow.lastAliveAt,
         trackDead,
         firedForStretch: flow.firedForStretch,
+        greetingGrace,
       });
       // Silent-stream guard (chat-fix6): frames flow and the track
       // is live, but the level never rises off zero — Ron's wired
@@ -1675,6 +1690,7 @@ const GeminiConversation = ({ agentId, leadId, prospectId, draft = false, compac
         trackDead,
         watchdogActive: watchdogDue,
         silentStage: silentStageRef.current,
+        greetingGrace,
       })) {
         silentMicRef.current = true;
         silentStageRef.current += 1;
@@ -2199,12 +2215,18 @@ const GeminiConversation = ({ agentId, leadId, prospectId, draft = false, compac
   }, []);
   const surfaceDeadMicStart = useCallback(() => {
     if (!liveRef.current) { micStartDeadPendingRef.current = true; return; }
+    // Greeting grace: a dead-start verdict inside the opening
+    // window is held, not surfaced — and NOT marked fired, so
+    // the watchdog interval (which re-reads the track's own
+    // testimony every tick) raises the notice itself the moment
+    // the window closes if the path is still dead.
+    if (greetingGraceActive()) { micStartDeadPendingRef.current = true; return; }
     noteMicWatchdogFired(micFlowRef.current);
     micWatchdogRef.current = true;
     micWatchdogShownAtRef.current = Date.now();
     setShowMicWatchdog(true);
     stampMicDiagRef.current("watchdog");
-  }, []);
+  }, [greetingGraceActive]);
   const watchAcquiredMicStream = useCallback((stream: MediaStream | null) => {
     clearMicStartWatch();
     const track = stream?.getAudioTracks()[0];
@@ -2231,6 +2253,11 @@ const GeminiConversation = ({ agentId, leadId, prospectId, draft = false, compac
   // that the session is live (and stamps, like any watchdog fire).
   const surfacePendingDeadMicStart = useCallback(() => {
     if (!micStartDeadPendingRef.current) return;
+    // Greeting grace: the held verdict stays held through the
+    // opening window (the flag is left set); the watchdog
+    // interval surfaces the notice after the window if the
+    // track is still dead.
+    if (greetingGraceActive()) return;
     micStartDeadPendingRef.current = false;
     // Re-verify against the track that actually went live.
     if (micTrackStartVerdict(micStreamRef.current?.getAudioTracks()[0]) === "ok") return;
@@ -2239,7 +2266,7 @@ const GeminiConversation = ({ agentId, leadId, prospectId, draft = false, compac
     micWatchdogShownAtRef.current = Date.now();
     setShowMicWatchdog(true);
     stampMicDiagRef.current("watchdog");
-  }, []);
+  }, [greetingGraceActive]);
   // Handoff-leg recovery (2026-11-14): the handoffDiag stamp —
   // micDiag's sibling through the same gemini-session diag channel,
   // landing on the session row at config.handoffDiag. It records
