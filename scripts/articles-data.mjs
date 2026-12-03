@@ -47,7 +47,7 @@ export const ARTICLES = [
       { type: "h2", text: "The three ways to pay for answered calls" },
       {
         type: "p",
-        text: "Every option for covering your phone has three shapes. You can employ a person, which buys a set number of hours at a fixed salary. You can rent people by the minute from an answering service — flexible, but metered. Or you can subscribe to an AI receptionist: a flat monthly plan with a block of minutes included. The stickers aren't comparable until you look at what each shape covers — hours, call volume, and whether the work finishes during the call or comes back to you as a message.",
+        text: "Every option for covering your phone has three shapes. You can employ a person, which buys a set number of hours at a fixed salary. You can rent people by the minute from an answering service — flexible, but metered. Or you can subscribe to an AI receptionist: a flat monthly plan with a block of minutes included. The stickers aren't comparable until you look at what each shape covers — hours, call volume, and whether the work finishes during the call or comes to you as a message.",
       },
       { type: "h2", text: "What a human receptionist costs" },
       {
@@ -61,11 +61,11 @@ export const ARTICLES = [
       { type: "h2", text: "What an answering service costs" },
       {
         type: "p",
-        text: "A traditional answering service usually combines a monthly base fee with a meter: often around $1–$2 per minute of operator talk time, or a charge per call or per message, with after-hours and holiday surcharges on some plans. A quiet month is cheap; a busy month is not, and you can't know the bill in advance because it scales with volume and talkativeness.",
+        text: "A traditional answering service combines a monthly base fee with a meter: often around $1–$2 per minute, or a charge per call or per message, with after-hours and holiday surcharges on some plans. A quiet month is cheap; a busy month is not, and you can't know the bill because it scales with volume and talkativeness.",
       },
       {
         type: "p",
-        text: "What the meter buys is message-taking: the operator follows a script, writes down the caller's name, number and reason, and passes it to you. The actual work — answering the real question, booking the appointment — still lands back on you as a callback. Some services can book into a shared calendar, but usually the deliverable is the message slip.",
+        text: "What the meter buys is message-taking: the operator follows a script, writes down the caller's name, number and reason, and passes it to you. The work — answering the real question, booking the appointment — still lands back on you as a callback. Some services can book into a shared calendar, but the deliverable is the message slip.",
       },
       { type: "h2", text: "What an AI receptionist costs" },
       {
@@ -87,7 +87,7 @@ export const ARTICLES = [
       },
       {
         type: "p",
-        text: "The shape matters as much as the number: per-minute plans punish a busy month, per-customer pricing is hard to compare until you know your caller count, and included minutes only help if the plan also does the work you need — booking and answering real questions.",
+        text: "The shape matters as much as the number: per-minute plans punish a busy month, per-customer pricing is hard to compare until you know your caller count, and included minutes only help if the plan also does the work you need — booking and answering questions.",
       },
       { type: "stats" },
       { type: "h2", text: "Do the per-minute math before you compare stickers" },
@@ -106,17 +106,17 @@ export const ARTICLES = [
       },
       {
         type: "p",
-        text: "On raw per-minute math alone, some high-tier plans run lower than ours. What differs is the bundle: whether the plan also answers on your website by voice and chat, appears as a video avatar, books into your calendar, and includes prospect generation. Compare the whole bundle, at your real call volume — not the cheapest line in the table.",
+        text: "On per-minute math alone, some high-tier plans run lower than ours. What differs is the bundle: whether the plan also answers on your website by voice and chat, appears as a video avatar, books into your calendar, and includes prospect generation. Compare the whole bundle, at your real call volume — not the cheapest line in the table.",
       },
       { type: "h2", text: "What AI Hidden Leads charges — exactly" },
       {
         type: "p",
-        text: "Premium is $99/mo — the permanent price — with 400 voice minutes, website chat, and up to 50 B2B prospects per month included (no specific count is guaranteed). Professional is $199/mo with 1,200 minutes and up to 100 prospects. Aspen's [live video avatar](/articles/ai-receptionist-with-video-avatar) is an optional add-on at $79/mo on any plan, and its first month is free; the voice receptionist works fully without it. The standard $199 setup fee is waived this month. There are no per-message fees, and Aspen answers 24/7 — nights, weekends and holidays — for the same flat price.",
+        text: "Premium is $99/mo — the permanent price — with 400 voice minutes, website chat, and up to 50 B2B prospects included (no specific count is guaranteed). Professional is $199/mo with 1,200 minutes and up to 100 prospects. Aspen's [live video avatar](/articles/ai-receptionist-with-video-avatar) is an optional add-on at $79/mo on any plan, and its first month is free; the voice receptionist works fully without it. The standard $199 setup fee is waived this month. There are no per-message fees, and Aspen answers 24/7 — nights, weekends and holidays — for the same flat price.",
       },
       { type: "h2", text: "Which option fits your business?" },
       {
         type: "p",
-        text: "If you get a handful of simple calls a week, a basic answering service can be the cheapest honest option. If calls are your lifeline and need to end in a booked appointment, the flat AI plan usually wins on math and coverage — it answers instantly and finishes the booking during the call. And if you need a physical presence greeting walk-ins, that's a human's job; no software replaces it.",
+        text: "If you get a handful of calls a week, a basic answering service can be the cheapest honest option. If calls are your lifeline and need to end in a booked appointment, the flat AI plan usually wins on math and coverage — it answers instantly and finishes the booking during the call. And if you need a physical presence greeting walk-ins, that's a human's job; no software replaces it.",
       },
       {
         type: "p",
@@ -137,6 +137,10 @@ export const ARTICLES = [
       {
         type: "p",
         text: "See also: [what an unanswered call really costs you](/articles/call-a-competitor-if-business-doesnt-answer) — the 82% number, in plain math.",
+      },
+      {
+        type: "p",
+        text: "See also: [what happens when a customer calls after hours](/articles/what-happens-when-a-customer-calls-after-hours) — the ring-out, minute by minute.",
       },
     ],
     faq: [
@@ -182,17 +186,17 @@ ARTICLES.push(
     body: [
       {
         type: "lead",
-        text: "An answering service employs people who take your calls and pass you messages. An AI receptionist is software that answers instantly, follows your script the same way on every call, and does the work during the call — answering questions, booking the appointment, and sending you a summary. Neither is better in the abstract; the right choice depends on the calls you get. Here is the honest side-by-side.",
+        text: "An answering service employs people who take your calls and pass you messages. An AI receptionist is software that answers instantly, follows your script on every call, and does the work during the call — answering questions, booking the appointment, and sending you a summary. Neither is better in the abstract; the right choice depends on the calls you get. Here is the honest side-by-side.",
       },
       { type: "h2", text: "What an answering service actually does" },
       {
         type: "p",
-        text: "You forward your line to a call center, where trained operators follow a script in your business's name. They greet the caller, write down the name, number and reason, and deliver the message by text, email or an app. Some services can also patch a caller through to you, and some can book into a shared calendar — but in most engagements, the deliverable is the message slip, and the real work still waits for your callback. Quality is human: a good operator brings judgment to an odd request, and a tired one, at a busy center, may not. You are billed a base fee plus a meter — per minute, per call or per message.",
+        text: "You forward your line to a call center, where trained operators follow a script in your business's name. They greet the caller, write down the name, number and reason, and deliver it by text, email or an app. Some services can patch a caller through to you, and some can book into a shared calendar — but usually, the deliverable is the message slip, and the work still waits for your callback. Quality is human: a good operator brings judgment to an odd request, and a tired one, at a center, may not. You are billed a base fee plus a meter — per minute, per call or per message.",
       },
       { type: "h2", text: "What an AI receptionist actually does" },
       {
         type: "p",
-        text: "An AI receptionist answers on the first ring, at any hour, and is trained on your business — your website, services, prices and way of working. It holds a real conversation: answering questions, qualifying the caller, booking the appointment into your calendar, and sending confirmations and reminders. When a call needs you, it can transfer the caller straight to your phone. After every call you get a summary and the full transcript. It performs the same way on the first call of the day and the fiftieth, and it can handle several callers at once — no queue, no hold music, no voicemail. At AI Hidden Leads the price is one flat monthly plan with minutes included, not a meter on every message.",
+        text: "An AI receptionist answers on the first ring, at any hour, and is trained on your business — your website, services, prices and way of working. It holds a conversation: answering questions, qualifying the caller, booking the appointment into your calendar, and sending confirmations and reminders. When a call needs you, it can transfer the caller straight to your phone. After every call you get a summary and the full transcript. It performs the same way on the first call of the day and the fiftieth, and it can handle several callers at once — no queue, no hold music, no voicemail. At AI Hidden Leads the price is one flat monthly plan with minutes included, not a meter on every message.",
       },
       { type: "h2", text: "Side by side" },
       {
@@ -235,8 +239,8 @@ ARTICLES.push(
         type: "list",
         items: [
           "Nobody reaches voicemail. 82% of consumers say they would call a competitor if a business doesn't answer — an AI answers every call, instantly, including nights and weekends.",
-          "The work finishes in the call. The appointment is booked and confirmed before the caller hangs up, instead of starting a callback chain that decays by the hour.",
-          "The cost is predictable. One flat plan with minutes included, instead of a meter that makes your busiest month your most expensive.",
+          "The work finishes in the call. The appointment is booked and confirmed before the caller hangs up, instead of starting a callback chain.",
+          "The cost is predictable. One flat plan with minutes included, instead of a meter that makes your busiest month the priciest.",
           "It never has a bad day. The greeting, the questions and the follow-through are identical on every call.",
           "It scales for free. A sudden rush — an ad working, a storm, a seasonal spike — is just more simultaneous calls, not a staffing problem.",
         ],
@@ -270,6 +274,10 @@ ARTICLES.push(
       {
         type: "p",
         text: "See also: [what an unanswered call really costs you](/articles/call-a-competitor-if-business-doesnt-answer) — the 82% number, in plain math.",
+      },
+      {
+        type: "p",
+        text: "See also: [what happens when a customer calls after hours](/articles/what-happens-when-a-customer-calls-after-hours) — the ring-out, minute by minute.",
       },
     ],
     faq: [
@@ -390,6 +398,10 @@ ARTICLES.push(
       {
         type: "p",
         text: "See also: [what an unanswered call really costs you](/articles/call-a-competitor-if-business-doesnt-answer) — the 82% number, in plain math.",
+      },
+      {
+        type: "p",
+        text: "See also: [what happens when a customer calls after hours](/articles/what-happens-when-a-customer-calls-after-hours) — the ring-out, minute by minute.",
       },
     ],
     faq: [
@@ -522,6 +534,10 @@ ARTICLES.push(
         type: "p",
         text: "See also: [what an unanswered call really costs you](/articles/call-a-competitor-if-business-doesnt-answer) — the 82% number, in plain math.",
       },
+      {
+        type: "p",
+        text: "See also: [what happens when a customer calls after hours](/articles/what-happens-when-a-customer-calls-after-hours) — the ring-out, minute by minute.",
+      },
     ],
     faq: [
       {
@@ -638,6 +654,10 @@ ARTICLES.push(
         type: "p",
         text: "See also: [what an unanswered call really costs you](/articles/call-a-competitor-if-business-doesnt-answer) — the 82% number, in plain math.",
       },
+      {
+        type: "p",
+        text: "See also: [what happens when a customer calls after hours](/articles/what-happens-when-a-customer-calls-after-hours) — the ring-out, minute by minute.",
+      },
     ],
     faq: [
       {
@@ -745,6 +765,10 @@ ARTICLES.push(
       {
         type: "p",
         text: "See also: [what an unanswered call really costs you](/articles/call-a-competitor-if-business-doesnt-answer) — the 82% number, in plain math.",
+      },
+      {
+        type: "p",
+        text: "See also: [what happens when a customer calls after hours](/articles/what-happens-when-a-customer-calls-after-hours) — the ring-out, minute by minute.",
       },
     ],
     faq: [
@@ -884,6 +908,10 @@ ARTICLES.push(
       {
         type: "p",
         text: "See also: [what an unanswered call really costs you](/articles/call-a-competitor-if-business-doesnt-answer) — the 82% number, in plain math.",
+      },
+      {
+        type: "p",
+        text: "See also: [what happens when a customer calls after hours](/articles/what-happens-when-a-customer-calls-after-hours) — the ring-out, minute by minute.",
       },
     ],
     faq: [
@@ -1025,6 +1053,10 @@ ARTICLES.push(
         type: "p",
         text: "See also: [what an unanswered call really costs you](/articles/call-a-competitor-if-business-doesnt-answer) — the 82% number, in plain math.",
       },
+      {
+        type: "p",
+        text: "See also: [what happens when a customer calls after hours](/articles/what-happens-when-a-customer-calls-after-hours) — the ring-out, minute by minute.",
+      },
     ],
     faq: [
       {
@@ -1141,6 +1173,10 @@ ARTICLES.push(
         type: "p",
         text: "See also: [what an unanswered call really costs you](/articles/call-a-competitor-if-business-doesnt-answer) — the 82% number, in plain math.",
       },
+      {
+        type: "p",
+        text: "See also: [what happens when a customer calls after hours](/articles/what-happens-when-a-customer-calls-after-hours) — the ring-out, minute by minute.",
+      },
     ],
     faq: [
       {
@@ -1192,7 +1228,7 @@ ARTICLES.push(
       { type: "h2", text: "Do customers actually talk to a video avatar?" },
       {
         type: "p",
-        text: "They do, for the same reason they talk to a person behind a counter: somebody greeted them and offered help with the thing they came for. Most website visitors arrive with one question — do you serve my area, what does this cost, can I get in this week — and most websites make them hunt for the answer through pages, menus and a contact form. A face that says hello and asks what they need turns that hunt into a conversation. The visitors who were never going to fill out a form are exactly the ones who talk: asking out loud is easier than typing into a box and waiting for a reply.",
+        text: "They do, for the same reason they talk to a person behind a counter: somebody greeted them and offered help. Most website visitors arrive with one question — do you serve my area, what does this cost, can I get in this week — and most websites make them hunt through pages, menus and a contact form. A face that says hello and asks what they need turns that hunt into a conversation. The visitors who were never going to fill out a form are exactly the ones who talk: asking out loud is easier than typing into a box and waiting for a reply.",
       },
       { type: "h2", text: "What do visitors actually ask her?" },
       {
@@ -1211,7 +1247,7 @@ ARTICLES.push(
       },
       {
         type: "p",
-        text: "Notice what is missing: nobody asks about the technology. Visitors do not care that she is an avatar; they care that their question got answered and their appointment got booked. She is trained on your business — your services, prices, hours and service area — so the answers are yours, not generic filler. When a question needs you, she says so and takes the visitor's details or transfers the call, instead of guessing.",
+        text: "Notice what is missing: nobody asks about the technology. Visitors do not care that she is an avatar; they care that their question got answered and their appointment got booked. She is trained on your business — your services, prices, hours and service area — so the answers are yours, not filler. When a question needs you, she says so and takes the visitor's details or transfers the call, instead of guessing.",
       },
       { type: "h2", text: "What makes visitors stop talking?" },
       {
@@ -1228,18 +1264,18 @@ ARTICLES.push(
       },
       {
         type: "p",
-        text: "The standard we hold Aspen to is the counter standard: greet, answer the actual question, offer the booking, and get out of the way. It is the same discipline we describe in [what an AI receptionist with a video avatar is](/articles/ai-receptionist-with-video-avatar): the face earns the first ten seconds; the answers earn the rest.",
+        text: "The standard we hold Aspen to is the counter standard: greet, answer the question, offer the booking, and get out of the way. It is the same discipline we describe in [what an AI receptionist with a video avatar is](/articles/ai-receptionist-with-video-avatar): the face earns the first ten seconds; the answers earn the rest.",
       },
       { type: "stats" },
       { type: "h2", text: "Is it a real conversation, or a video with buttons?" },
       {
         type: "p",
-        text: "A real one. A recorded video cannot hear a follow-up question, and a chatbot decision tree cannot handle 'actually, I meant Thursday, and do you also do the bigger job?' Aspen's conversations are live: visitors can interrupt, change direction, ask the same thing a different way, and speak or type — both run in the browser, on a phone or a computer, with nothing to install. She is presented as your AI assistant, never as a human employee, and that honesty costs nothing in practice: visitors judge the conversation by whether it helped, the same way they judge a phone call with our [AI receptionist](/articles/ai-receptionist-vs-answering-service) — who is also Aspen, answering your business line by voice.",
+        text: "A real one. A recorded video cannot hear a follow-up question, and a chatbot decision tree cannot handle 'actually, I meant Thursday, and do you also do the bigger job?' Aspen's conversations are live: visitors can interrupt, change direction, and speak or type — both run in the browser, on a phone or a computer, with nothing to install. She is presented as your AI assistant, never as a human employee, and that honesty costs nothing in practice: visitors judge the conversation by whether it helped, the same way they judge a phone call with our [AI receptionist](/articles/ai-receptionist-vs-answering-service) — who is also Aspen, answering your business line by voice.",
       },
       { type: "h2", text: "What about visitors who would rather call, or just read?" },
       {
         type: "p",
-        text: "Talking to a face is an offer, not a toll booth: your pages, your prices and your phone number stay exactly where they were. Some visitors type instead of speaking; some read and call; some book in ninety seconds. The avatar exists for the large middle group who would otherwise have left silently — the website version of the caller who reaches voicemail and never tries again. 82% of consumers say they would call a competitor if a business doesn't answer, and 78% of customers have abandoned a business after an unanswered attempt to reach it; a silent website exit is the same loss, just uncounted. Covering it removes no other door — Aspen also answers the phone, which is why the [cost guide](/articles/ai-receptionist-cost) prices her as one receptionist, not two.",
+        text: "Talking to a face is an offer, not a toll booth: your pages, your prices and your phone number stay where they were. Some visitors type instead of speaking; some read and call; some book in ninety seconds. The avatar exists for the large middle group who would otherwise have left silently — the website version of the caller who reaches voicemail and never tries again. 82% of consumers say they would call a competitor if a business doesn't answer, and 78% of customers have abandoned a business after an unanswered attempt to reach it; a silent website exit is the same loss, just uncounted. Covering it removes no other door — Aspen also answers the phone, which is why the [cost guide](/articles/ai-receptionist-cost) prices her as one receptionist, not two.",
       },
       { type: "h2", text: "How can you tell whether it will work on your website?" },
       {
@@ -1275,6 +1311,10 @@ ARTICLES.push(
       {
         type: "p",
         text: "See also: [what an unanswered call really costs you](/articles/call-a-competitor-if-business-doesnt-answer) — the 82% number, in plain math.",
+      },
+      {
+        type: "p",
+        text: "See also: [what happens when a customer calls after hours](/articles/what-happens-when-a-customer-calls-after-hours) — the ring-out, minute by minute.",
       },
     ],
     faq: [
@@ -1390,6 +1430,10 @@ ARTICLES.push(
         type: "p",
         text: "See also: [what an unanswered call really costs you](/articles/call-a-competitor-if-business-doesnt-answer) — the 82% number, in plain math.",
       },
+      {
+        type: "p",
+        text: "See also: [what happens when a customer calls after hours](/articles/what-happens-when-a-customer-calls-after-hours) — the ring-out, minute by minute.",
+      },
     ],
     faq: [
       {
@@ -1487,6 +1531,10 @@ ARTICLES.push(
         type: "p",
         text: "The fastest way to see it is the [free live demo](/demo): Aspen answers on a preview of your own website in about 2 minutes, nothing installed. Try your own number problem the way your customers meet it — after hours, mid-job, second call at once — and watch what an answered call looks like from their side of the line.",
       },
+      {
+        type: "p",
+        text: "See also: [what happens when a customer calls after hours](/articles/what-happens-when-a-customer-calls-after-hours) — the ring-out, minute by minute.",
+      },
     ],
     faq: [
       {
@@ -1504,6 +1552,98 @@ ARTICLES.push(
       {
         q: "How much does it cost to make sure every call is answered?",
         a: "AI Hidden Leads Premium is $99/mo with 400 voice minutes included; Professional is $199/mo with 1,200 minutes. Aspen answers 24/7, books into your calendar during the call, and the free live demo shows her working on a preview of your own website before you pay anything.",
+      },
+    ],
+  },
+);
+
+
+// Batch 8 (2026-12-03): article 13 of the 24-article program — the
+// after-hours question from the program report ("What Happens When a
+// Customer Calls After Hours?"). Same discipline: Q&A-led H2 questions,
+// the site's verified plan facts, the two approved CallRail statistics,
+// a 4-question FAQ, and links to every live guide + demo.
+ARTICLES.push(
+  {
+    slug: "what-happens-when-a-customer-calls-after-hours",
+    path: "/articles/what-happens-when-a-customer-calls-after-hours",
+    headline: "What Happens When a Customer Calls After Hours?",
+    seoTitle: "What Happens When a Customer Calls After Hours? | AI Hidden Leads",
+    description:
+      "Your phone rings at 8:40 PM and nobody is there. What the caller does in the next ninety seconds — and what actually covers after-hours calls.",
+    excerpt:
+      "The shop is closed, the phone is ringing, and the caller is deciding. The after-hours call, minute by minute — and the coverage options that actually work.",
+    image: "/articles/what-happens-when-a-customer-calls-after-hours.webp",
+    imageAlt: "A quiet office after closing, dark except for a rotary desk phone lit by a warm lamp, a wall clock showing evening",
+    targetKeyword: "customer calls after hours",
+    datePublished: "2026-12-03",
+    dateModified: "2026-12-03",
+    body: [
+      {
+        type: "lead",
+        text: "It is 8:40 on a Tuesday night. Your shop closed at six, your crew is home, and your phone is ringing on an empty desk. The caller found you on Google and needs help tonight or first thing tomorrow. Nobody answers. What happens in the next ninety seconds decides whether that customer is yours or your competitor's — and it follows a pattern researchers have measured: in a CallRail survey of 1,000 U.S. consumers, published September 25, 2025, 82% of consumers say they would call a competitor if a business doesn't answer, and 78% of customers have abandoned a business after an unanswered call. Here is the after-hours call, minute by minute — and what actually fixes it.",
+      },
+      { type: "h2", text: "What happens in the first ninety seconds?" },
+      {
+        type: "p",
+        text: "The phone rings four, five, six times. Then your voicemail greeting — the one that says you'll call back during business hours. The caller does a quick piece of math: leave a message and hope, or tap the next listing and talk to someone now. Most tap. Their problem is still unsolved, the next business on the list is one thumb-press away, and the moment costs more than it looks — we priced it in [what an unanswered call really costs you](/articles/call-a-competitor-if-business-doesnt-answer). Nothing about your work, your prices, or your reviews entered the decision. The only thing the caller ever experienced was silence.",
+      },
+      { type: "h2", text: "Do callers leave a voicemail and wait?" },
+      {
+        type: "p",
+        text: "Some do — and then they keep searching anyway, because the leak, the toothache, or the empty calendar slot is still there while they wait. The CallRail survey's second number is the one that should worry you: 78% of customers have abandoned a business after an unanswered call. Not complained about it — abandoned it. Your callback at 9 the next morning reaches a person who has already booked the business that answered at 8:40 the night before. Voicemail is not a queue; for most callers, it is the end of the conversation, and the booking went to whoever picked up.",
+      },
+      { type: "stats" },
+      { type: "h2", text: "Why do customers call after hours at all?" },
+      {
+        type: "list",
+        items: [
+          "Because that is when they are free — people research and book around their own jobs, which means evenings and weekends, not your office hours.",
+          "Because the problem happened then — a leak, a lockout, a breakdown, a pet that swallowed something. Emergencies do not keep office hours.",
+          "Because tomorrow is already too late — the guests arrive Saturday, the flight leaves Friday, the listing closes this week. The caller is booking whoever can confirm tonight.",
+          "Because your listing said you were open — search profiles and websites often show hours the phone doesn't keep, so the caller expected an answer.",
+        ],
+      },
+      {
+        type: "p",
+        text: "After-hours calls are not edge-case traffic. For many trades and clinics they are the highest-intent calls of the day: the caller has a problem, a deadline, and a short list of businesses to try — in that order.",
+      },
+      { type: "h2", text: "What are the honest options for covering after-hours calls?" },
+      {
+        type: "p",
+        text: "Five, in rising order of coverage. Voicemail plus fast callbacks: free, and it leaks every caller who won't wait. Forwarding the line to your own cell: works at very small volume — some owners do it for years — but the cost is your evenings, and a second simultaneous call still lands in voicemail. An answering service: real humans take a message around the clock, and the booking usually still waits for your callback; [AI receptionist vs answering service](/articles/ai-receptionist-vs-answering-service) is the honest side-by-side. Hiring: a receptionist covers business hours at a salary — [AI receptionist vs hiring a receptionist](/articles/ai-receptionist-vs-hiring-a-receptionist) does that math — and a remote human service, covered in [AI receptionist vs virtual receptionist](/articles/ai-receptionist-vs-virtual-receptionist), still answers one call at a time. And an AI receptionist: answers on the first ring at any hour, several callers at once, and finishes the booking during the call. Our head-to-heads with [Smith.ai](/articles/aihiddenleads-vs-smith-ai), [Rosie](/articles/aihiddenleads-vs-rosie), and [Goodcall](/articles/aihiddenleads-vs-goodcall) concede where each rival is stronger — every one of them beats an empty desk and a ringing phone.",
+      },
+      { type: "h2", text: "What should happen instead?" },
+      {
+        type: "p",
+        text: "The call is answered on the first ring, by an assistant trained on your business. She answers the price and service questions from your own information, books the appointment into your calendar, sends the confirmation, and — for the genuinely urgent case — transfers the call to your phone under rules you set. You wake up to a booked job and a summary instead of a voicemail and a lost caller. The same coverage extends to your website, where the 10 PM visitor never dials at all: she meets a live [video avatar](/articles/ai-receptionist-with-video-avatar) instead of a silent page. [Do customers actually talk to a video avatar?](/articles/do-customers-talk-to-a-video-avatar) — yes, when she can answer and book — and an [AI receptionist that shows a face on your website](/articles/ai-receptionist-that-shows-a-face-on-your-website) covers the exit nobody hears ring.",
+      },
+      { type: "h2", text: "How much does after-hours coverage cost?" },
+      {
+        type: "p",
+        text: "AI Hidden Leads Premium is $99/mo with 400 voice minutes included; Professional is $199/mo with 1,200 minutes for busier phones. The live video avatar is an optional add-on at $79/mo, free for the first month for new customers this month, with the standard setup fee waived. The [cost guide](/articles/ai-receptionist-cost) breaks down how that compares with answering services and salaries, and the [buyer's checklist](/articles/best-ai-receptionist-for-small-business) lists the tests any provider — us included — should pass before you pay for after-hours cover.",
+      },
+      {
+        type: "p",
+        text: "Hear it from the caller's side: the [free live demo](/demo) puts Aspen on a preview of your own website in about 2 minutes, nothing installed. Or run the honest audit yourself tonight — call your own number after closing and listen to what your customers hear. That greeting is what stands between you and the next listing on Google.",
+      },
+    ],
+    faq: [
+      {
+        q: "What happens when a customer calls my business after hours?",
+        a: "In most small businesses, the phone rings out to voicemail. The caller then decides in seconds: leave a message and wait, or call the next business. In a CallRail survey of 1,000 U.S. consumers (September 25, 2025), 82% of consumers say they would call a competitor if a business doesn't answer — so the typical after-hours call ends with your competitor's phone ringing.",
+      },
+      {
+        q: "Do callers really give up instead of waiting for a callback?",
+        a: "Yes. The same CallRail survey found that 78% of customers have abandoned a business after an unanswered call. Some leave a message and keep searching anyway; by the time the callback comes, many have already booked the business that answered first.",
+      },
+      {
+        q: "Can an AI receptionist really answer at 2 AM?",
+        a: "Yes. Aspen answers on the first ring at any hour, including several callers at once. She answers questions from your services and prices, books into your calendar, and transfers genuinely urgent calls to your phone under rules you set. In the morning you get the summary and transcript of every call.",
+      },
+      {
+        q: "How much does after-hours call coverage cost?",
+        a: "AI Hidden Leads Premium is $99/mo with 400 voice minutes included, and Professional is $199/mo with 1,200 minutes. The free live demo shows Aspen working on a preview of your own website before you pay anything, and the video avatar add-on is free for the first month for new customers this month.",
       },
     ],
   },

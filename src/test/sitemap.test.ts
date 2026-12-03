@@ -36,6 +36,7 @@ describe("public sitemap.xml", () => {
       "https://aihiddenleads.com/articles/do-customers-talk-to-a-video-avatar",
       "https://aihiddenleads.com/articles/ai-receptionist-that-shows-a-face-on-your-website",
       "https://aihiddenleads.com/articles/call-a-competitor-if-business-doesnt-answer",
+      "https://aihiddenleads.com/articles/what-happens-when-a-customer-calls-after-hours",
       // City landing pages (2026-11-27): Fort Lauderdale, then Dallas.
       "https://aihiddenleads.com/ai-receptionist/fort-lauderdale",
       "https://aihiddenleads.com/ai-receptionist/dallas",
