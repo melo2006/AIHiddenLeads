@@ -143,6 +143,22 @@ describe("fix6 item 1 — silent-mic detection: the 3b30cc34 fixture", () => {
     expect(micDiagDetail(micDiagStamp(base))).not.toContain("silent=");
   });
 
+  it("never surfaces during the greeting grace window — and fires on schedule once it closes (2026-12-03)", () => {
+    // ceea423b: the notice fired at +4.9s, mid-greeting, while the
+    // visitor was silent BY DESIGN (she was speaking). Inside the
+    // grace window the decision stands down at every stage…
+    expect(shouldShowSilentMicNotice(silentSnapshot({ greetingGrace: true }))).toBe(false);
+    expect(shouldShowSilentMicNotice(silentSnapshot({ greetingGrace: true, now: T0 + MIC_SILENT_RECHECK_MS, silentStage: 1 }))).toBe(false);
+    // …and the identical snapshots fire the moment the window closes.
+    expect(shouldShowSilentMicNotice(silentSnapshot({ greetingGrace: false }))).toBe(true);
+    expect(shouldShowSilentMicNotice(silentSnapshot({ now: T0 + MIC_SILENT_RECHECK_MS, silentStage: 1 }))).toBe(true);
+    // The component feeds the grace into both mic decisions and
+    // holds the dead-start surfacing while the window is open.
+    expect(conversation).toContain("micWarningGreetingGraceActive(");
+    expect(conversation).toContain("greetingGrace,");
+    expect(conversation).toContain("if (greetingGraceActive()) { micStartDeadPendingRef.current = true; return; }");
+  });
+
   it("the component wires the guard: evaluator, stamp, both panel render sites, localized string", () => {
     expect(conversation).toContain("shouldShowSilentMicNotice({");
     expect(conversation).toContain("silentMic: silentMicFiredRef.current");

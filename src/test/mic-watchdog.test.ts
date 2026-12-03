@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   MIC_ENERGY_EPSILON,
   MIC_MUTED_START_GRACE_MS,
+  MIC_WARNING_GREETING_GRACE_MS,
   MIC_WATCHDOG_STALL_MS,
   MIC_WATCHDOG_STARTUP_MS,
   createMicFlowState,
@@ -12,6 +13,7 @@ import {
   micDiagStamp,
   micInputSeconds,
   micTrackStartVerdict,
+  micWarningGreetingGraceActive,
   noteMicFrame,
   noteMicSessionLive,
   noteMicWatchdogFired,
@@ -243,6 +245,38 @@ describe("mic watchdog recalibration (Publish #56 — quiet speech must not trip
     expect(shouldShowMicWatchdog(snapshot({ ...dead, paused: true }))).toBe(false);
     expect(shouldShowMicWatchdog(snapshot({ ...dead, handoff: true }))).toBe(false);
     expect(shouldShowMicWatchdog(snapshot({ ...dead, live: false }))).toBe(false);
+  });
+});
+
+describe("greeting grace (2026-12-03 — no mic warning during her opening)", () => {
+  it("the window is 45 seconds", () => {
+    expect(MIC_WARNING_GREETING_GRACE_MS).toBe(45_000);
+  });
+
+  it("is active through the first 45s, even once the opening turn has completed", () => {
+    expect(micWarningGreetingGraceActive(T0 + 1_000, T0, false)).toBe(true);
+    expect(micWarningGreetingGraceActive(T0 + MIC_WARNING_GREETING_GRACE_MS - 1, T0, false)).toBe(true);
+  });
+
+  it("closes at 45s when the opening turn has completed", () => {
+    expect(micWarningGreetingGraceActive(T0 + MIC_WARNING_GREETING_GRACE_MS, T0, false)).toBe(false);
+    expect(micWarningGreetingGraceActive(T0 + 120_000, T0, false)).toBe(false);
+  });
+
+  it("stays open past 45s while the opening turn is still playing — whichever ends later governs", () => {
+    expect(micWarningGreetingGraceActive(T0 + 120_000, T0, true)).toBe(true);
+  });
+
+  it("is never active before go-live", () => {
+    expect(micWarningGreetingGraceActive(T0 + 1_000, 0, true)).toBe(false);
+    expect(micWarningGreetingGraceActive(T0 + 1_000, 0, false)).toBe(false);
+  });
+
+  it("suppresses the dead-path watchdog inside the window — even on direct track evidence — and not after", () => {
+    expect(shouldShowMicWatchdog(snapshot({ greetingGrace: true }))).toBe(false);
+    expect(shouldShowMicWatchdog(snapshot({ greetingGrace: true, trackDead: true }))).toBe(false);
+    expect(shouldShowMicWatchdog(snapshot())).toBe(true);
+    expect(shouldShowMicWatchdog(snapshot({ trackDead: true }))).toBe(true);
   });
 });
 

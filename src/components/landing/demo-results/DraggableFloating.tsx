@@ -82,6 +82,17 @@ const DraggableFloating = ({
     });
   }, [viewport]);
 
+  /** The seat the current anchors dictate for a shell of `size` —
+   *  the ONE computation every no-drag positioning path derives
+   *  from, so content growth/shrinkage moves the shell WITH its
+   *  anchor instead of leaving a clamped offset behind. */
+  const anchoredPositionFor = useCallback((size: { width: number; height: number }) => {
+    if (anchorRight && anchorBottom) return floatingCornerPosition(size, viewport, initialX);
+    if (anchorRight) return fitFloatingPosition({ x: viewport.left + viewport.width - size.width - initialX, y: initialY }, size, viewport, VIEWPORT_PADDING);
+    if (anchorBottom) return fitFloatingPosition({ x: initialX, y: viewport.top + viewport.height - size.height - initialY }, size, viewport, VIEWPORT_PADDING);
+    return fitFloatingPosition({ x: initialX, y: initialY }, size, viewport, VIEWPORT_PADDING);
+  }, [anchorRight, anchorBottom, initialX, initialY, viewport]);
+
   useEffect(() => {
     if (resetKey === undefined) return;
     setHasMoved(false);
@@ -115,12 +126,24 @@ const DraggableFloating = ({
           setPos((prev) => fitFloatingPosition({ x: viewport.left + viewport.width - size.width - initialX, y: prev.y }, size, viewport, VIEWPORT_PADDING));
         }
         setHasInitialized(true);
+      } else if (!hasMoved) {
+        // Content changed size without a user drag — a notice
+        // banner opening inside the panel is the common case
+        // (2026-12-03: the mic warning grew the panel, the shell
+        // clamped up to stay on screen, and when the banner
+        // dismissed the shrunken panel "fit" at the raised offset,
+        // stranding the widget mid-screen until it was dragged
+        // home by hand). Re-derive the anchored seat from the
+        // CURRENT size instead of clamping: growth moves the
+        // shell with its anchor, shrinkage returns it.
+        const size = { width: el.offsetWidth, height: el.offsetHeight };
+        setPos(anchoredPositionFor(size));
       } else {
         clampPosition();
       }
     });
     return () => window.cancelAnimationFrame(frame);
-  }, [children, clampPosition, anchorRight, anchorBottom, initialX, hasInitialized, viewport]);
+  }, [children, clampPosition, anchorRight, anchorBottom, initialX, hasInitialized, viewport, hasMoved, anchoredPositionFor]);
 
   useEffect(() => {
     const handleResize = () => {
@@ -223,8 +246,15 @@ const DraggableFloating = ({
     };
   }, [isDragging, stopDragging]);
 
-  const visiblePosition = anchorRight && anchorBottom && !hasMoved
-    ? floatingCornerPosition(dimensions, viewport, initialX)
+  // Until the visitor drags the shell themselves, its position is
+  // derived from the anchors and the CURRENT size on every render
+  // (this generalizes the old corner-only derivation): a banner
+  // growing the panel lifts a bottom-anchored shell, and the
+  // banner dismissing seats it back in its corner — no permanent
+  // offset. After a drag, the visitor's own spot governs (clamped
+  // on screen), as before.
+  const visiblePosition = !hasMoved
+    ? anchoredPositionFor(dimensions)
     : fitFloatingPosition(pos, dimensions, viewport);
   return createPortal(
     <>

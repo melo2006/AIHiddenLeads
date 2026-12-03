@@ -112,6 +112,27 @@ export const MIC_SILENT_FIRST_CHECK_MS = 5000;
 /** Re-check: if the first notice was dismissed and the stream is
  *  still silent this long after go-live, surface it once more. */
 export const MIC_SILENT_RECHECK_MS = 15000;
+/** Greeting grace (2026-12-03): NO microphone warning — neither
+ *  the dead-path watchdog nor the silent-stream notice — may
+ *  surface while the presenter's opening greeting is still the
+ *  conversation. The visitor is silent then BY DESIGN: she is
+ *  speaking, and he is listening (session ceea423b's micDiag
+ *  showed the silent-stream notice firing at +4.9s, mid-greeting,
+ *  on the Pro Car demo). The suppression lasts until BOTH this
+ *  long after go-live AND the opening turn completing, whichever
+ *  is later (see micWarningGreetingGraceActive); after the window
+ *  both detectors behave exactly as before — no threshold moves. */
+export const MIC_WARNING_GREETING_GRACE_MS = 45000;
+
+/** True while the greeting grace window is open: the first
+ *  MIC_WARNING_GREETING_GRACE_MS after go-live, and for as long
+ *  as the opening turn is still playing after that. A session
+ *  that has not gone live (liveSince 0) is never in the window. */
+export function micWarningGreetingGraceActive(now: number, liveSince: number, openingPending: boolean): boolean {
+  if (liveSince <= 0) return false;
+  if (openingPending) return true;
+  return now - liveSince < MIC_WARNING_GREETING_GRACE_MS;
+}
 
 export interface MicFlowState {
   /** When the current voice session went live (ms epoch, 0 = not live). */
@@ -247,10 +268,16 @@ export interface MicWatchdogSnapshot {
   trackDead?: boolean;
   /** Already fired for this silent stretch. */
   firedForStretch: boolean;
+  /** Greeting grace window open (micWarningGreetingGraceActive):
+   *  the opening greeting is still the conversation, so no mic
+   *  warning surfaces. Optional for older callers; absent reads
+   *  as false. */
+  greetingGrace?: boolean;
 }
 
 export function shouldShowMicWatchdog(s: MicWatchdogSnapshot): boolean {
   if (!s.live || !s.handsFree || s.muted || s.paused || s.handoff || s.recoveryActive) return false;
+  if (s.greetingGrace) return false;
   if (s.liveSince <= 0 || s.firedForStretch) return false;
   // Direct track evidence outranks level inference: a track the
   // browser reports muted/ended is dead even if a stray non-zero
@@ -312,10 +339,17 @@ export interface MicSilentSnapshot {
   /** How many times this notice has already been surfaced this
    *  session (0 = never, 1 = once, 2 = re-check already used). */
   silentStage: number;
+  /** Greeting grace window open (micWarningGreetingGraceActive):
+   *  the opening greeting is still the conversation, so the
+   *  notice never surfaces — the visitor's silence is the design
+   *  while she speaks. Optional for older callers; absent reads
+   *  as false. */
+  greetingGrace?: boolean;
 }
 
 export function shouldShowSilentMicNotice(s: MicSilentSnapshot): boolean {
   if (!s.live || !s.handsFree || s.muted || s.paused || s.handoff || s.recoveryActive) return false;
+  if (s.greetingGrace) return false;
   if (s.liveSince <= 0) return false;
   if (s.frames <= 0) return false;
   if (s.trackDead || s.watchdogActive) return false;

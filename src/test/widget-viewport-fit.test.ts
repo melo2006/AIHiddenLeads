@@ -230,7 +230,12 @@ describe("widget viewport fit — POSITION chain derives from the one tracked vi
   it("corner, clamp, reseat, reset and drag all derive from the tracked rect", () => {
     // Corner (rendered position for the anchored, un-moved shell) and
     // the render-time re-fit that runs on every stage/size change.
-    expect(draggable).toContain("? floatingCornerPosition(dimensions, viewport, initialX)");
+    // Since 2026-12-03 the un-moved shell's seat is derived for EVERY
+    // anchor mode through anchoredPositionFor (generalizing the old
+    // corner-only ternary), whose corner branch is the same
+    // floatingCornerPosition over the tracked rect.
+    expect(draggable).toContain("? anchoredPositionFor(dimensions)");
+    expect(draggable).toContain("if (anchorRight && anchorBottom) return floatingCornerPosition(size, viewport, initialX);");
     expect(draggable).toContain(": fitFloatingPosition(pos, dimensions, viewport);");
     // clampPosition fits against the tracked rect, not layout maxima.
     expect(draggable).toContain("fitFloatingPosition(nextPosition ?? prev, size, viewport, VIEWPORT_PADDING)");
