@@ -1,0 +1,142 @@
+// INSTALLED MODE (client demo routes, 2026-12-02 — Ron's direction):
+// a /clients/:slug session must behave AS IF the assistant is already
+// installed on the prospect's website as their receptionist. These
+// tests pin the composition gemini-session builds for a client-route
+// (clientDemo) authorization: the business's stored receptionist
+// greeting + knowledge + guardrails, the shared receptionist
+// material, and NONE of the sales-demo layer — no mock-up disclaimer,
+// no partner pitch, no Sara/Alex choreography, no step-out close.
+import { describe, expect, it } from 'vitest';
+import {
+  DEMO_NOT_TOUCHED_REASSURANCE,
+  DEMO_SITE_COMFORT_LINE,
+  DEMO_SITE_SARA_INTRO,
+  DEMO_SITE_STAT_LINES,
+  RECEPTIONIST_GREETING_TEMPLATE,
+  SIMULATION_RECEPTIONIST_SEGMENT,
+  businessDemoConfig,
+  businessInstalledConfig,
+  installedReceptionistPrompt,
+  storedReceptionistGreeting,
+} from '../../supabase/functions/_shared/voice-config';
+
+// The Pro Car lead's stored knowledge shape (CLIENT SETUP section,
+// 2026-12-02) — the greeting line is quoted verbatim from the live
+// lead row for 488bae46-10ef-48db-85b0-60fa0dd80449.
+const PRO_CAR_GREETING =
+  'Thanks for calling Pro Car Auto Body Shop — this is Aspen. We handle collision repair and insurance claims, and every paint job is backed by our lifetime warranty on paint and labor. How can I help you today?';
+const PRO_CAR_KNOWLEDGE = [
+  'Pro Car Auto Body Shop — collision repair in Pompano Beach, FL.',
+  '=== CLIENT SETUP (configured by Ai Hidden Leads, 2026-12-02) ===',
+  'Business: Pro Car Auto Body Shop — collision repair and auto body shop at 1705 N Dixie Hwy, Pompano Beach, FL 33060.',
+  'Owner: Tiago. When a caller asks for the owner or asks to be transferred to a person, the transfer target is Tiago, the owner of Pro Car Auto Body Shop.',
+  "Transfer number for the live setup: Tiago's cell, (561) 809-0887.",
+  `Aspen's greeting when she answers for Pro Car Auto Body Shop: "${PRO_CAR_GREETING}"`,
+  'GUARDRAILS — WHAT NOT TO SAY: Never quote a firm repair price or a firm completion date.',
+].join('\n');
+
+describe('storedReceptionistGreeting', () => {
+  it('extracts the stored greeting from the CLIENT SETUP section', () => {
+    expect(storedReceptionistGreeting(PRO_CAR_KNOWLEDGE)).toBe(PRO_CAR_GREETING);
+  });
+
+  it('returns empty when the knowledge states no greeting', () => {
+    expect(storedReceptionistGreeting('A business with a plain scan and no setup section.')).toBe('');
+    expect(storedReceptionistGreeting('')).toBe('');
+  });
+});
+
+describe('installedReceptionistPrompt', () => {
+  const prompt = installedReceptionistPrompt();
+
+  it('rewrites the shared receptionist segment (needles landed)', () => {
+    expect(prompt).not.toBe(SIMULATION_RECEPTIONIST_SEGMENT);
+    expect(prompt).toContain('YOUR GREETING — YOUR FIRST LINE, SERVED TO YOU VERBATIM');
+    expect(prompt).toContain('NO DEMO FRAMING, EVER');
+  });
+
+  it('keeps the receptionist material: intro, name ask, capture, transfer honesty, goodbyes', () => {
+    expect(prompt).toContain('THE COMPANY INTRODUCTION');
+    expect(prompt).toContain('May I have your name, so I can greet you properly?');
+    expect(prompt).toContain('CAPTURE THE CALLER');
+    // The simulation's warm-transfer presentation, verbatim — the
+    // brief's required behavior for a manager/owner ask.
+    expect(prompt).toContain('In your live setup I would make a warm transfer to the owner right here');
+    expect(prompt).toContain('GOODBYES — YOU CAN ALWAYS END THE CALL');
+    expect(prompt).toContain('OUT-OF-AREA LEADS');
+  });
+
+  it('carries none of the demo-framing beats', () => {
+    expect(prompt).not.toContain('BRING ASPEN BACK');
+    expect(prompt).not.toContain('bring Aspen back');
+    expect(prompt).not.toContain('the watching prospect');
+    expect(prompt).not.toContain('AI host running a simulation');
+    expect(prompt).not.toContain('THE IN-ROLE GREETING');
+    expect(prompt).not.toContain('NO DISCLAIMER IN ROLE');
+    expect(prompt).not.toContain('step-out machinery');
+  });
+});
+
+describe('businessInstalledConfig', () => {
+  const config = businessInstalledConfig(
+    'Pro Car Auto Body Shop',
+    PRO_CAR_KNOWLEDGE,
+    { name: 'Aspen', voice: 'Kore' },
+    storedReceptionistGreeting(PRO_CAR_KNOWLEDGE),
+  );
+
+  it('opens with the business stored receptionist greeting, no rotation', () => {
+    expect(config.greeting).toBe(PRO_CAR_GREETING);
+    expect(config.greetings).toEqual([]);
+  });
+
+  it('is NOT a simulation session and wires no real transfer dial', () => {
+    expect(config.simulation).toBe(false);
+    expect(config.transferPhone).toBe('');
+  });
+
+  it('carries the receptionist greeting and the business knowledge', () => {
+    expect(config.systemPrompt).toContain(PRO_CAR_GREETING);
+    expect(config.systemPrompt).toContain('INSTALLED ON THEIR WEBSITE');
+    expect(config.sourceKnowledge).toContain('Never quote a firm repair price');
+    expect(config.sourceKnowledge).toContain('transfer target is Tiago');
+  });
+
+  it('carries NONE of the sales-demo markers anywhere in the prompt', () => {
+    const prompt = config.systemPrompt;
+    expect(prompt).not.toContain(DEMO_NOT_TOUCHED_REASSURANCE);
+    expect(prompt).not.toContain('mock-up layered over a copy of your site');
+    expect(prompt).not.toContain('demo I built for');
+    expect(prompt).not.toContain(DEMO_SITE_SARA_INTRO);
+    expect(prompt).not.toContain('Can I transfer you to Sara now');
+    expect(prompt).not.toContain(DEMO_SITE_COMFORT_LINE);
+    for (const stat of DEMO_SITE_STAT_LINES) expect(prompt).not.toContain(stat);
+    expect(prompt).not.toContain('stepping out of simulation mode');
+    expect(prompt).not.toContain('This is Aspen from AI Hidden Leads again');
+    expect(prompt).not.toContain('bring Aspen back');
+    expect(prompt).not.toContain('AI Hidden Leads');
+    expect(prompt).not.toContain('AI HIDDEN LEADS ITSELF');
+  });
+
+  it('keeps the whole stored config free of the demo opening/close text', () => {
+    const stored = JSON.stringify(config);
+    expect(stored).not.toContain('mock-up layered over a copy of your site');
+    expect(stored).not.toContain('stepping out of simulation mode');
+    expect(stored).not.toContain('Can I transfer you to Sara now');
+  });
+
+  it('falls back to the plain receptionist greeting template', () => {
+    const fallback = businessInstalledConfig('Example Biz', 'knowledge', { name: 'Aspen', voice: 'Kore' }, '');
+    expect(fallback.greeting).toBe(RECEPTIONIST_GREETING_TEMPLATE);
+    expect(fallback.simulation).toBe(false);
+  });
+});
+
+describe('regular /demo composition is untouched', () => {
+  it('businessDemoConfig still composes the simulation parent', () => {
+    const demo = businessDemoConfig('Pro Car Auto Body Shop', PRO_CAR_KNOWLEDGE, { name: 'Aspen', voice: 'Kore' });
+    expect(demo.simulation).toBe(true);
+    expect(demo.systemPrompt).toContain('BRING ASPEN BACK');
+    expect(demo.greetings.length).toBeGreaterThan(0);
+  });
+});

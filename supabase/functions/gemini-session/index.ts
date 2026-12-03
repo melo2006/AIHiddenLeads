@@ -1,7 +1,7 @@
 import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { z } from 'npm:zod@3';
-import { DEFAULT_AGENT, VOICES, openingFor, renderOpeningTemplate, businessDemoConfig, businessDemoConfigSwapParent, SIMULATION_GREETING_LEGACY_SLIM, hourInTimeZone, sanitizeVisitorName, segmentTimeZone } from '../_shared/voice-config.ts';
+import { DEFAULT_AGENT, VOICES, openingFor, renderOpeningTemplate, businessDemoConfig, businessDemoConfigSwapParent, businessInstalledConfig, storedReceptionistGreeting, SIMULATION_GREETING_LEGACY_SLIM, hourInTimeZone, sanitizeVisitorName, segmentTimeZone } from '../_shared/voice-config.ts';
 import { DEFAULT_LIVE_MODEL, officialLivePricing } from '../_shared/live-models.ts';
 import { voiceQuotaClass, voiceLimitResponse } from '../_shared/voice-session-limit.ts';
 import { normalizeLimits, sessionGate, featureEnabled, subtreeOrgIds } from '../_shared/tenancy.ts';
@@ -74,7 +74,7 @@ const startupDiagSchema=z.object({sessionId:z.string().uuid(),detail:z.string().
 // 264-char stub where the designed first-6 + last-30 recap belonged)
 // is identifiable from the session record instead of guesswork.
 const memoryDiagSchema=z.object({sessionId:z.string().uuid(),detail:z.string().max(400),at:z.number().optional()});
-const schema=z.object({ visitorKey:z.string().min(16).max(100), model:z.string().max(100).optional(), agentId:z.string().uuid().optional(), leadId:z.string().uuid().optional(), prospectId:z.string().uuid().optional(), draft:z.boolean().default(false), preview:z.boolean().default(false), voice:z.enum(VOICES as [string,...string[]]).optional(), hour:z.number().int().min(0).max(23).optional(), visitorName:z.string().max(100).default(''), timeZone:z.string().max(100).default('UTC'), locale:z.string().max(10).optional(), campaign:z.object({visitId:z.string().uuid(),source:z.string().max(100),campaign:z.string().max(100),entryPath:z.enum(PUBLIC_PATHS).optional()}).nullable().optional(), page:z.object({path:z.string().max(100),section:z.string().max(40).optional(),title:z.string().max(160).optional()}).nullable().optional(), consent:z.boolean().default(false), verification:z.enum(['pending','verified']).optional(), invite:z.boolean().optional(), sample:z.boolean().optional(), guide:z.enum(['alex']).optional(), guideSurface:z.enum(['help','setup']).optional(), share:z.string().max(100).optional(), resumeContext:z.string().max(16000).optional(), reconnect:z.boolean().default(false), prewarm:z.boolean().default(false), personaSegment:personaSegmentSchema.optional(), swapDiag:swapDiagSchema.optional(), playoutDiag:playoutDiagSchema.optional(), micDiag:micDiagSchema.optional(), handoffDiag:handoffDiagSchema.optional(), startupDiag:startupDiagSchema.optional(), memoryDiag:memoryDiagSchema.optional() });
+const schema=z.object({ visitorKey:z.string().min(16).max(100), model:z.string().max(100).optional(), agentId:z.string().uuid().optional(), leadId:z.string().uuid().optional(), prospectId:z.string().uuid().optional(), draft:z.boolean().default(false), preview:z.boolean().default(false), voice:z.enum(VOICES as [string,...string[]]).optional(), hour:z.number().int().min(0).max(23).optional(), visitorName:z.string().max(100).default(''), timeZone:z.string().max(100).default('UTC'), locale:z.string().max(10).optional(), campaign:z.object({visitId:z.string().uuid(),source:z.string().max(100),campaign:z.string().max(100),entryPath:z.enum(PUBLIC_PATHS).optional()}).nullable().optional(), page:z.object({path:z.string().max(100),section:z.string().max(40).optional(),title:z.string().max(160).optional()}).nullable().optional(), consent:z.boolean().default(false), verification:z.enum(['pending','verified']).optional(), invite:z.boolean().optional(), sample:z.boolean().optional(), clientDemo:z.boolean().optional(), guide:z.enum(['alex']).optional(), guideSurface:z.enum(['help','setup']).optional(), share:z.string().max(100).optional(), resumeContext:z.string().max(16000).optional(), reconnect:z.boolean().default(false), prewarm:z.boolean().default(false), personaSegment:personaSegmentSchema.optional(), swapDiag:swapDiagSchema.optional(), playoutDiag:playoutDiagSchema.optional(), micDiag:micDiagSchema.optional(), handoffDiag:handoffDiagSchema.optional(), startupDiag:startupDiagSchema.optional(), memoryDiag:memoryDiagSchema.optional() });
 const json=(data:unknown,status=200)=>new Response(JSON.stringify(data),{status,headers:{...corsHeaders,'Content-Type':'application/json'}});
 export async function hash(value:string) { return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(value)))).map(b=>b.toString(16).padStart(2,'0')).join(''); }
 Deno.serve(async req=>{
@@ -540,7 +540,31 @@ Deno.serve(async req=>{
     // empty record and the composition stays exactly as before.
     const voiceIdentity=extractVoiceIdentity(knowledge,businessName);
     const demoIdentity={...(published ?? {}),voiceIdentity};
-    config={...(presenter ? businessDemoConfig(businessName,kbSlim.sessionKnowledge,{...demoIdentity,name:presenter.displayName,voice:presenterVoice ?? presenter.voiceName,simulationPrompt:presenterSimulationPrompt(presenter, seededVisitorName)}) : swapEnabled ? businessDemoConfigSwapParent(businessName,kbSlim.sessionKnowledge,demoIdentity) : businessDemoConfig(businessName,kbSlim.sessionKnowledge,demoIdentity)), visitorContact, platformFollowup:true};
+    // INSTALLED MODE (client demo routes, 2026-12-02 — Ron's
+    // direction): a /clients/:slug page behaves AS IF the assistant
+    // is already installed on the prospect's website as their
+    // receptionist. The client marks ONLY client-route sessions with
+    // clientDemo; the composition is then the receptionist-only
+    // installed config (businessInstalledConfig — the business's
+    // stored receptionist greeting, its knowledge and guardrails, no
+    // sales layer, simulation stamp OFF so the proxy adds no
+    // DEMO_SALES_POLICY), the visitor is ANONYMOUS (the lead row's
+    // contact name is the business owner's, never the visitor's —
+    // the Publish #74 rule taken to its conclusion for this
+    // surface), and no platform follow-up tools are stamped. The
+    // demo-phase branches below (verification gate, invite host
+    // phase, slim demo-greeting fallback) never reach an installed
+    // session from the client route — and the restore after them
+    // below re-asserts the installed greeting and prompt regardless,
+    // so no demo phase can leak into one. The persona-swap stamp is
+    // withheld in the final assembly. The demo-start locale and the
+    // per-lead language offer-and-confirm stamp still apply, exactly
+    // as they do for a real website session.
+    const installedMode=b.clientDemo===true;
+    config={...(installedMode ? businessInstalledConfig(businessName,kbSlim.sessionKnowledge,demoIdentity,storedReceptionistGreeting(knowledge)) : presenter ? businessDemoConfig(businessName,kbSlim.sessionKnowledge,{...demoIdentity,name:presenter.displayName,voice:presenterVoice ?? presenter.voiceName,simulationPrompt:presenterSimulationPrompt(presenter, seededVisitorName)}) : swapEnabled ? businessDemoConfigSwapParent(businessName,kbSlim.sessionKnowledge,demoIdentity) : businessDemoConfig(businessName,kbSlim.sessionKnowledge,demoIdentity)), visitorContact, platformFollowup:true};
+    if(installedMode) { config.visitorContact={}; config.platformFollowup=false; }
+    const installedGreeting=installedMode ? String(config.greeting || '') : '';
+    const installedPrompt=installedMode ? String(config.systemPrompt || '') : '';
     // KB SLIM (Publish #85b): only a distilled session carries the
     // lookup stamp — the full text rides OUTSIDE the prompt (never
     // in sourceKnowledge) so the proxy can answer
@@ -586,6 +610,15 @@ Deno.serve(async req=>{
       config.greetings=[];
       config.greeting=(b.invite===true && leadInviteArrivedAt) ? DEMO_INVITE_GREETING_LEGACY_SLIM : SIMULATION_GREETING_LEGACY_SLIM;
     }
+    // INSTALLED MODE restore: the demo-phase branches above (the
+    // verification gate, the invite host phase and the slim
+    // demo-greeting fallback) are demo-only shapes. An installed
+    // session leaves this branch exactly as it was composed — the
+    // business's stored receptionist greeting, no greeting rotation,
+    // the receptionist prompt, and neither demo-phase flag — so no
+    // demo phase can leak into a client-route session even if a
+    // request ever combined the flags.
+    if(installedMode) { config.greeting=installedGreeting; config.greetings=[]; config.systemPrompt=installedPrompt; delete config.verificationGate; delete config.inviteArrival; }
     // EXAMPLE LISTINGS STAMP (Batch 2, 2026-11-12): a session that the
     // client marked as a one-click EXAMPLE sample (the /agents/realtors
     // examples grid/dropdown sends sample=1 through /demo to /demo-site)
@@ -787,6 +820,10 @@ Deno.serve(async req=>{
   // parent still earns nothing: the client cannot name its presenter,
   // so it must stay inert rather than run the Aspen chain.
   if(!b.personaSegment && swapEnabled && (b.leadId || b.prospectId) && !b.draft && !b.preview && (!config.demoPresenter || b.leadId)) config.personaSwapEnabled=true;
+  // INSTALLED MODE (client demo routes): a client-route session never
+  // arms the persona swap — an installed receptionist has no host, no
+  // Sara and no Alex to swap to — whatever the global swap flag says.
+  if(b.clientDemo===true) config.personaSwapEnabled=false;
   // Website UI locale → authorized starting language (Ron, 2026-11-09).
   // The client sends ONLY the visitor's explicit site-language selection;
   // it is validated here against the supported set (en / es / pt-BR / fr-CA) and
@@ -817,6 +854,13 @@ Deno.serve(async req=>{
   // below can hand back the visitor's conversational name stamp, and
   // a returning visitor whose name is on file is greeted BY it.
   let greetingName=sanitizeVisitorName((b.sample === true ? '' : b.visitorName) || String((config.visitorContact as Record<string,unknown>|undefined)?.name || ''));
+  // INSTALLED MODE (client demo routes): the visitor is anonymous —
+  // no supplied or stored contact name seeds the greeting (the lead
+  // row's contact name is the business owner's, and the client route
+  // sends no caller name at all). A name the visitor themselves gives
+  // during the visit can still land via the recovered-facts path
+  // below, exactly as it does for a returning tenant visitor.
+  if(b.clientDemo===true) greetingName='';
   // SERVER-SIDE RECAP SYNTHESIS (Publish #63, 2026-11-15): the
   // client-side recap lives in the page's visit memory; a reload (or
   // a dropped call that reopens the demo) arrives with NO recap at
