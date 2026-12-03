@@ -12,6 +12,7 @@ import { matchingAspenVideo } from '@/lib/aspenFace';
 import { PersonPortrait } from '@/components/FloatingPersonFrame';
 import { PERSONAS } from '../../../../supabase/functions/_shared/personas';
 import type { ClientDemoPosition } from '@/lib/clientDemoRoutes';
+import type { TransferOverride } from '@/lib/adminTransferOverride';
 import { presenterForExampleLeadId } from '@/data/realtorExamplePinnedLeads';
 import { examplePackForSiteUrl } from '@/data/realtorExampleListings';
 import { presenterPortraitImage } from '@/lib/simliFaceCatalog';
@@ -61,12 +62,14 @@ type Props = React.ComponentProps<typeof ChatWidget> & {
   sample?: boolean;
   /** Client demo routes (/clients/:clientSlug): forwarded to gemini-session, which composes the session in INSTALLED MODE — the business's own receptionist, no sales layer. */
   clientDemo?: boolean;
+  /** Admin live-transfer override (2026-12-03): set only by DemoSite's admin-only panel; forwarded to gemini-session at mint, which honors it ONLY for a verified platform admin. Undefined for everyone else. */
+  transferOverride?: TransferOverride;
   /** Finalized visitor transcript lines (the gate listens for a spoken code). */
   onUserTranscript?: (text: string) => void;
   /** While the gate waits for the code, her live video pauses to the static portrait; the session stays mounted and alive underneath. */
   gateWaiting?: boolean;
 };
-function AspenDemoWidgetContent({ voiceRequested = false, framePosition = 'bottom-right', onClosed, onAssistantReady, verification, invite, sample, clientDemo, onUserTranscript, gateWaiting = false, ...chatProps }: Props) {
+function AspenDemoWidgetContent({ voiceRequested = false, framePosition = 'bottom-right', onClosed, onAssistantReady, verification, invite, sample, clientDemo, transferOverride, onUserTranscript, gateWaiting = false, ...chatProps }: Props) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const [minimized, setMinimized] = useState(false);
@@ -130,7 +133,7 @@ function AspenDemoWidgetContent({ voiceRequested = false, framePosition = 'botto
           <p className="text-[11px] leading-snug text-muted-foreground">{t("gate.waitingBody")}</p>
         </div>}
         <div className={gateWaiting ? 'hidden' : 'flex min-h-0 flex-1 flex-col'} aria-hidden={gateWaiting || undefined}>
-          <GeminiConversation compact faceFirst avatarInline autoStart={expanded} consentOnOpen={expanded} prewarm={prewarm} onPrewarmed={() => onAssistantReady?.()} leadId={chatProps.leadId} prospectId={chatProps.prospectId} name={presenterName} avatarUrl={presenterPortrait} visitorName={chatProps.callerName} onRecommendedPlan={setRecommendedPlan} videoAvatar={matchingAspenVideo(videoAvatar)} verification={verification} invite={invite} sample={sample} clientDemo={clientDemo} onUserTranscript={onUserTranscript} shellControlsRef={shellControlsRef} onShellState={setShellState} belowAvatar={<AspenModeToggle compact mode={mode} onMode={next => { setMode(next); if (next === 'chat') setChatVisited(true); }} />} windowControls={<AspenWindowControls onMinimize={minimize} onClose={close} />} />
+          <GeminiConversation compact faceFirst avatarInline autoStart={expanded} consentOnOpen={expanded} prewarm={prewarm} onPrewarmed={() => onAssistantReady?.()} leadId={chatProps.leadId} prospectId={chatProps.prospectId} name={presenterName} avatarUrl={presenterPortrait} visitorName={chatProps.callerName} onRecommendedPlan={setRecommendedPlan} videoAvatar={matchingAspenVideo(videoAvatar)} verification={verification} invite={invite} sample={sample} clientDemo={clientDemo} transferOverride={transferOverride} onUserTranscript={onUserTranscript} shellControlsRef={shellControlsRef} onShellState={setShellState} belowAvatar={<AspenModeToggle compact mode={mode} onMode={next => { setMode(next); if (next === 'chat') setChatVisited(true); }} />} windowControls={<AspenWindowControls onMinimize={minimize} onClose={close} />} />
         </div>
       </>}
       {chatVisited && <div className={mode === 'chat' ? 'aspen-panel min-h-80 overflow-hidden rounded-lg border border-border bg-card' : 'hidden'}><div className="aspen-chat-content"><ChatWidget {...chatProps} presenterName={presenterName} presenterKnowledge={presenterKnowledge} embedded active={expanded && mode === 'chat'} memoryKey="homepage" onVoiceMode={() => setMode('voice')} closeGuardRef={chatCloseGuardRef} onRequestClose={close} /></div></div>}
