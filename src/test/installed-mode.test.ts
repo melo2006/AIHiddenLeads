@@ -20,7 +20,12 @@ import {
   installedTransferRule,
   storedReceptionistGreeting,
 } from '../../supabase/functions/_shared/voice-config';
-import { LEAD_TRANSFER_TARGETS, transferTargetForLead } from '../../supabase/functions/_shared/language-offer';
+import {
+  LEAD_TRANSFER_TARGETS,
+  resolveInstalledTransferTarget,
+  transferTargetForLead,
+  transferTargetFromAgentDraft,
+} from '../../supabase/functions/_shared/language-offer';
 import { transferDestination } from '../../supabase/functions/_shared/browser-handoff';
 
 // The Pro Car lead's stored knowledge shape (CLIENT SETUP section,
@@ -325,5 +330,84 @@ describe('regular /demo composition is untouched', () => {
     );
     const demo = businessDemoConfig('Pro Car Auto Body Shop', PRO_CAR_KNOWLEDGE, { name: 'Aspen', voice: 'Kore' });
     expect(demo.systemPrompt).toContain('In your live setup I would make a warm transfer to the owner right here');
+  });
+});
+
+// AGENT-DRAFT RESOLUTION (2026-12-03, Ron's direction): a lead
+// linked to a demo agent (leads.demo_agent_id) takes its transfer
+// target from THAT agent's draft — the business's own wizard/account
+// Conversation settings (Tiago's cell + his name on the Pro Car demo
+// agent) — and the per-lead map (Ron's number, no name) is only the
+// fallback for a draft with no usable number. gemini-session fetches
+// the draft server-side and resolves through
+// resolveInstalledTransferTarget; these tests pin that resolution.
+describe('installed-mode transfer target resolution (agent draft first, map fallback)', () => {
+  const PRO_CAR_LEAD_ID = '488bae46-10ef-48db-85b0-60fa0dd80449';
+  const ESSIG_LEAD_ID = '720da556-14df-44d6-83f8-f3e6b778176e';
+  const TIAGO_DRAFT = { transferPhone: '+15618090887', transferManagerName: 'Tiago' };
+
+  it("the linked agent's draft target (Tiago) beats the map entry (Ron)", () => {
+    expect(transferTargetFromAgentDraft(TIAGO_DRAFT)).toEqual({
+      transferPhone: '+15618090887',
+      transferManagerName: 'Tiago',
+    });
+    expect(resolveInstalledTransferTarget(PRO_CAR_LEAD_ID, TIAGO_DRAFT)).toEqual({
+      transferPhone: '+15618090887',
+      transferManagerName: 'Tiago',
+    });
+  });
+
+  it('an empty or invalid agent phone falls back to the map (+19547706622, no name)', () => {
+    for (const draft of [
+      { transferPhone: '', transferManagerName: 'Tiago' },
+      { transferPhone: '   ' },
+      { transferPhone: '561-809-0887', transferManagerName: 'Tiago' },
+      { transferManagerName: 'Tiago' },
+      {},
+      null,
+      undefined,
+    ]) {
+      const resolved = resolveInstalledTransferTarget(PRO_CAR_LEAD_ID, draft);
+      expect(resolved).toEqual({ transferPhone: '+19547706622' });
+      expect(resolved?.transferManagerName).toBeUndefined();
+    }
+  });
+
+  it('an agent target without a stored name stays a generic-name target', () => {
+    expect(transferTargetFromAgentDraft({ transferPhone: '+15618090887' })).toEqual({
+      transferPhone: '+15618090887',
+    });
+    expect(transferTargetFromAgentDraft({ transferPhone: '+15618090887', transferManagerName: '  ' })).toEqual({
+      transferPhone: '+15618090887',
+    });
+    expect(transferTargetFromAgentDraft(null)).toBeNull();
+    expect(transferTargetFromAgentDraft('not a draft')).toBeNull();
+    expect(transferTargetFromAgentDraft({ transferPhone: 15618090887 })).toBeNull();
+  });
+
+  it('a lead with an empty draft and no map entry resolves to null', () => {
+    expect(resolveInstalledTransferTarget(ESSIG_LEAD_ID, {})).toBeNull();
+    expect(resolveInstalledTransferTarget(ESSIG_LEAD_ID, { transferPhone: '' })).toBeNull();
+    expect(resolveInstalledTransferTarget(ESSIG_LEAD_ID, null)).toBeNull();
+    expect(resolveInstalledTransferTarget(undefined, null)).toBeNull();
+  });
+
+  it('the resolved agent target composes the named installed config the handoff gate accepts', () => {
+    const resolved = resolveInstalledTransferTarget(PRO_CAR_LEAD_ID, TIAGO_DRAFT);
+    const cfg = businessInstalledConfig(
+      'Pro Car Auto Body Shop',
+      PRO_CAR_KNOWLEDGE,
+      { name: 'Aspen', voice: 'Kore' },
+      storedReceptionistGreeting(PRO_CAR_KNOWLEDGE),
+      resolved,
+    );
+    expect(cfg.transferPhone).toBe('+15618090887');
+    expect(cfg.transferManagerName).toBe('Tiago');
+    expect(transferDestination(cfg)).toBe('+15618090887');
+    expect(cfg.systemPrompt).toContain(installedTransferRule('Tiago'));
+    // And regular /demo composition is unchanged by the resolution.
+    const demo = businessDemoConfig('Pro Car Auto Body Shop', PRO_CAR_KNOWLEDGE, { name: 'Aspen', voice: 'Kore' });
+    expect(demo.transferPhone).toBe('');
+    expect(demo.systemPrompt).not.toContain('LIVE TRANSFER — THE ON-SCREEN');
   });
 });

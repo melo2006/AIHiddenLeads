@@ -22,7 +22,7 @@ import { examplePracticeLayerForType, examplePracticeTypeForSiteUrl, stampExampl
 import { PUBLIC_PATHS } from '../_shared/report-context.ts';
 import { sanitizePageContext } from '../_shared/page-context.ts';
 import { normalizeUiLocale, resolveDemoStartLocale, startingLanguageForUiLocale, type UiLocale } from '../_shared/conversation-language.ts';
-import { languageOfferForLead, languageOfferProtocol, transferTargetForLead } from '../_shared/language-offer.ts';
+import { languageOfferForLead, languageOfferProtocol, resolveInstalledTransferTarget, transferTargetForLead } from '../_shared/language-offer.ts';
 import { voiceForLocaleSession } from '../_shared/locale-voices.ts';
 import { buildTranscriptRecap } from '../_shared/recap-builder.ts';
 import { capturedContactFromConfig, type CapturedContact } from '../_shared/captured-contact.ts';
@@ -480,7 +480,7 @@ Deno.serve(async req=>{
     if(b.voice) config.voice=b.voice;
   } else if(b.leadId || b.prospectId) {
     if(b.leadId && b.prospectId) { const {data:p}=await db.from('prospects').select('website_url').eq('id',b.prospectId).maybeSingle(); const {data:l}=await db.from('leads').select('website_url').eq('id',b.leadId).maybeSingle(); if(!p || !l || p.website_url!==l.website_url) return json({error:'Prospect and demo website do not match'},400); }
-    let knowledge='', businessName=''; let visitorContact: Record<string,unknown> = {}; let leadInviteArrivedAt: unknown = null; let siteUrl=''; let leadWebsiteLanguage: unknown = null;
+    let knowledge='', businessName=''; let visitorContact: Record<string,unknown> = {}; let leadInviteArrivedAt: unknown = null; let siteUrl=''; let leadWebsiteLanguage: unknown = null; let leadDemoAgentId: unknown = null;
     // Publish #74: visitorContact carries the lead's NAME only. The
     // lead row's email/phone are the demo-form submitter's contact
     // (the lead owner's), NOT the current visitor's captured facts —
@@ -492,7 +492,7 @@ Deno.serve(async req=>{
     // because the greeting/invite personalization addresses the
     // person the demo was made for (and the invite flow asks them
     // to confirm it), never as an asserted captured fact.
-    if(b.leadId) { const {data:lead}=await db.from('leads').select('business_name,website_url,website_content,scan_status,full_name,email,phone,invite_arrived_at').eq('id',b.leadId).maybeSingle(); if(!lead || !lead.website_content || !['completed','enriched','scanning'].includes(lead.scan_status) || lead.website_content.length<200) return json({error:'This business demo has not finished learning its website. Please wait for the scan.'},409); knowledge=lead.website_content; businessName=lead.business_name; siteUrl=lead.website_url || ''; visitorContact={name:sanitizeVisitorName(lead.full_name)}; leadInviteArrivedAt=lead.invite_arrived_at; const {data:langRow}=await db.from('leads').select('website_language').eq('id',b.leadId).maybeSingle(); leadWebsiteLanguage=langRow?.website_language ?? null; }
+    if(b.leadId) { const {data:lead}=await db.from('leads').select('business_name,website_url,website_content,scan_status,full_name,email,phone,invite_arrived_at,demo_agent_id').eq('id',b.leadId).maybeSingle(); if(!lead || !lead.website_content || !['completed','enriched','scanning'].includes(lead.scan_status) || lead.website_content.length<200) return json({error:'This business demo has not finished learning its website. Please wait for the scan.'},409); knowledge=lead.website_content; businessName=lead.business_name; siteUrl=lead.website_url || ''; visitorContact={name:sanitizeVisitorName(lead.full_name)}; leadInviteArrivedAt=lead.invite_arrived_at; leadDemoAgentId=lead.demo_agent_id ?? null; const {data:langRow}=await db.from('leads').select('website_language').eq('id',b.leadId).maybeSingle(); leadWebsiteLanguage=langRow?.website_language ?? null; }
     else { const {data:p}=await db.from('prospects').select('business_name,business_data,ai_analysis,website_url').eq('id',b.prospectId).maybeSingle(); if(!p) return json({error:'Demo business not found'},404); knowledge=JSON.stringify(p.business_data || {}); businessName=p.business_name; siteUrl=p.website_url || ''; if(knowledge.length<20) return json({error:'Prepare this prospect website demo before starting a call.'},409); }
     // KB SLIM (Publish #85b): behind KB_SLIM_BRIEF_ENABLED, the
     // session prompt carries a distilled brief of the stored KB
@@ -593,7 +593,17 @@ Deno.serve(async req=>{
     // existing handoff gate in the final assembly issues the
     // browser handoff token. A lead with no entry (and every
     // non-installed composition) stays byte-identical to before.
-    const installedTransferTarget=installedMode ? transferTargetForLead(b.leadId) : null;
+    // AGENT-DRAFT FIRST (2026-12-03): when the lead row names a
+    // linked demo agent (leads.demo_agent_id), THAT agent's draft —
+    // the business's own wizard/account transfer settings, fetched
+    // server-side from the id on the lead row THIS function read —
+    // wins over the map; the map stays the fallback (see
+    // resolveInstalledTransferTarget in _shared/language-offer.ts).
+    let installedTransferTarget=installedMode ? transferTargetForLead(b.leadId) : null;
+    if(installedMode && leadDemoAgentId) {
+      const {data:demoAgent}=await db.from('voice_agents').select('draft').eq('id',leadDemoAgentId).maybeSingle();
+      if(demoAgent) installedTransferTarget=resolveInstalledTransferTarget(b.leadId, demoAgent.draft);
+    }
     config={...(installedMode ? businessInstalledConfig(businessName,kbSlim.sessionKnowledge,demoIdentity,storedReceptionistGreeting(knowledge),installedTransferTarget) : presenter ? businessDemoConfig(businessName,kbSlim.sessionKnowledge,{...demoIdentity,name:presenter.displayName,voice:presenterVoice ?? presenter.voiceName,simulationPrompt:presenterSimulationPrompt(presenter, seededVisitorName)}) : swapEnabled ? businessDemoConfigSwapParent(businessName,kbSlim.sessionKnowledge,demoIdentity) : businessDemoConfig(businessName,kbSlim.sessionKnowledge,demoIdentity)), visitorContact, platformFollowup:true};
     if(installedMode) { config.visitorContact={}; config.platformFollowup=false; }
     const installedGreeting=installedMode ? String(config.greeting || '') : '';
