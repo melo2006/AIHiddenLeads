@@ -331,7 +331,7 @@ export const RECEPTIONIST_GREETING_TEMPLATE = "{timeGreeting} — I'm {agentName
  *    <Name>'s greeting when she answers for <Business>: "<greeting>"
  *  Returns '' when the knowledge states none. */
 export function storedReceptionistGreeting(knowledge: string): string {
-  const match = /greeting when (?:she|he|they) answers? for [^:\n]*:\s*"([^"\n]{10,600})"/i.exec(String(knowledge || ''));
+  const match = /greeting when (?:she|he|they) answers? for [^:\n]*:\s*"([^"\n]{10,1200})"/i.exec(String(knowledge || ''));
   return match ? match[1].trim() : '';
 }
 
