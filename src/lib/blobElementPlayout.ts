@@ -258,13 +258,29 @@ export class BlobElementPlayout implements HeardElementEngine {
   /** Media-timeline seconds of audio handed to the encoder. */
   private fedEndSec = 0;
   private holdQueue: HeldChunk[] = [];
-  /** Media duration of each chunk handed to the encoder, in
-   *  encode order — onEncoded shifts one per output cluster, so
-   *  segment durations never depend on the encoder reporting
-   *  chunk durations. Cleared whenever the encoder is replaced
-   *  (a replaced encoder's outputs are discarded by the session
-   *  guard, so its entries must not misalign the next one's). */
-  private pendingDurations: number[] = [];
+  /** Timestamp (µs, media timeline) of the previous encoded
+   *  output — the fallback duration source in onEncoded when an
+   *  output carries no duration of its own (the delta to the
+   *  previous output's timestamp). Reset whenever the encoder
+   *  is replaced, because a replaced encoder's outputs are
+   *  discarded by the session guard and its timeline must not
+   *  leak into the next one's deltas.
+   *
+   *  HISTORY (lip-sync fix, 2026-12-03): segment durations used
+   *  to come from a queue of INPUT chunk durations, shifted once
+   *  per encoded OUTPUT — a 1-in/1-out assumption. Real WebCodecs
+   *  Opus encoders emit fixed 20 ms frames (a 100 ms Gemini chunk
+   *  comes back as five outputs), so the queue misaligned on the
+   *  second output of every chunk: segment durations overstated
+   *  the real media by the input/output size ratio (the rate
+   *  witness read ≈2.00 on ordinary sessions, up to 15–32 on
+   *  spikes, instead of ≈1.00), segments sealed after a fraction
+   *  of their intended audio, and heardSec()/trail bookkeeping
+   *  raced ahead of the element — the local voice's timing
+   *  against the Simli lip feed was governed by arithmetic that
+   *  did not describe the audio. Encoded outputs carry their own
+   *  true duration; use it. */
+  private lastEncodedTimestampUs: number | null = null;
   private segment: OpenSegment = freshSegment();
   /** The next seal uses the short first-segment target (start of
    *  the engine, and re-armed by every flush so a post-barge-in
@@ -390,6 +406,9 @@ export class BlobElementPlayout implements HeardElementEngine {
     );
     if (!encoder) return false;
     this.encoder = encoder;
+    // A fresh encoder's outputs start a fresh duration-delta
+    // chain (see lastEncodedTimestampUs).
+    this.lastEncodedTimestampUs = null;
     return true;
   }
 
@@ -506,7 +525,6 @@ export class BlobElementPlayout implements HeardElementEngine {
         this.fail("encode-exception");
         return;
       }
-      this.pendingDurations.push(next.samples.length / MEDIA_ELEMENT_INPUT_RATE);
       this.segment.pcm.push(next.samples);
       this.fedEndSec += next.samples.length / MEDIA_ELEMENT_INPUT_RATE;
     }
@@ -519,7 +537,21 @@ export class BlobElementPlayout implements HeardElementEngine {
         const bytes = new ArrayBuffer(chunk.byteLength);
         chunk.copyTo(bytes);
         if (this.disposed || this.failed) return;
-        const durationSec = this.pendingDurations.shift() ?? (chunk.duration ? chunk.duration / 1_000_000 : 0);
+        // The output's OWN duration (see lastEncodedTimestampUs):
+        // WebCodecs Opus emits fixed 20 ms frames regardless of
+        // the input chunk size, so any per-input accounting
+        // misaligns. Fallbacks, in order: the delta from the
+        // previous output's timestamp on this encoder's timeline,
+        // then one nominal 20 ms Opus frame.
+        let durationSec: number;
+        if (chunk.duration && chunk.duration > 0) {
+          durationSec = chunk.duration / 1_000_000;
+        } else if (this.lastEncodedTimestampUs !== null && chunk.timestamp > this.lastEncodedTimestampUs) {
+          durationSec = (chunk.timestamp - this.lastEncodedTimestampUs) / 1_000_000;
+        } else {
+          durationSec = 0.02;
+        }
+        this.lastEncodedTimestampUs = chunk.timestamp;
         const seg = this.segment;
         if (seg.parts.length === 0) {
           // A file opens with the same init segment the MSE
@@ -846,7 +878,7 @@ export class BlobElementPlayout implements HeardElementEngine {
     this.closeEpisode(false);
     this.frozenTicks = 0;
     this.holdQueue = [];
-    this.pendingDurations = [];
+    this.lastEncodedTimestampUs = null;
     this.segment = freshSegment();
     for (const sealed of this.playQueue) this.revoke(sealed.url);
     this.playQueue = [];
@@ -907,7 +939,7 @@ export class BlobElementPlayout implements HeardElementEngine {
       this.pumpTimer = null;
     }
     this.holdQueue = [];
-    this.pendingDurations = [];
+    this.lastEncodedTimestampUs = null;
     this.segment = freshSegment();
     this.pendingDrain = [];
     this.closeEpisode(false);
