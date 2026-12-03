@@ -398,3 +398,141 @@ export function handoffFaceRevivalDiag(outcome: HandoffFaceProbeOutcome): string
   if (!outcome.revivalAttempted) return "frozen-nokick";
   return outcome.revivalSucceeded ? "frozen-revived" : "frozen-failed";
 }
+
+/* ------------------------------------------------------------------ */
+/* 5 — face RESET on handoff return (2026-12-03).                      */
+/*                                                                     */
+/* Ron's Pro Car test (and his standing report across demos): after    */
+/* the manager leg, Aspen's voice resumed and her head/eyes kept       */
+/* moving — but her lips never moved again for the rest of the         */
+/* session. That is a DIFFERENT failure from the frozen frame          */
+/* section 4 probes for, and the probe is blind to it by              */
+/* construction:                                                 */
+/*                                                                     */
+/*   - the face's audio and video arrive over SEPARATE channels.       */
+/*     In the Simli client's livekit mode the returned video rides     */
+/*     the LiveKit room, while every sendAudioData byte (the ONLY      */
+/*     thing that moves her lips) rides the client's signaling         */
+/*     WebSocket (simli-client: connection.signalingConnection.        */
+/*     sendAudioData). One channel can die while the other lives.      */
+/*   - the leg is exactly the kind of interval that kills that         */
+/*     socket silently: the Twilio call takes the phone's audio        */
+/*     focus, the browser tab backgrounds behind the call UI, the      */
+/*     radio/network path changes. The signaling socket has NO         */
+/*     reconnect and NO heartbeat in the SDK, and the app disarms      */
+/*     the client's own start() retries (MAX_RETRY_ATTEMPTS = 0),     */
+/*     so a dead or half-open socket is never re-established.          */
+/*   - the client cannot even SEE the loss. sendPcm24k batches         */
+/*     small chunks behind an 80 ms timer whose flush swallows         */
+/*     send errors ("Session closed"), so sends keep reporting         */
+/*     success into a dead socket: no degrade, no fallback, no         */
+/*     stamp — the voice (played locally in local-first mode)          */
+/*     continues over an idle-animating face whose frame counter       */
+/*     ADVANCES (idle sway), so section 4's probe reads 'advanced'     */
+/*     and correctly does nothing.                                     */
+/*                                                                     */
+/* The cure is the one Ron named: on return, recreate the avatar       */
+/* session BEFORE the come-back is authored — a fresh SimliClient      */
+/* is a fresh signaling socket AND a fresh media room, which cures     */
+/* every variant of the class (dead socket, half-open socket, and      */
+/* a server-side audio ingestion that expired over the silent leg,     */
+/* none of which any client-side probe can distinguish). The           */
+/* caller holds the handoff_ended send (and the capture unpause)       */
+/* until the reset settles, so the first post-return chunk always      */
+/* meets the face either freshly live or honestly not-live — never     */
+/* a mid-reset face, whose first chunk would trip the paired-audio     */
+/* guard into the session-wide portrait fallback and abort the         */
+/* restart itself. The reset is raced against a cap: a reset that      */
+/* cannot land inside it is reported (reset-timeout) and the           */
+/* come-back proceeds anyway — the visitor is never held hostage       */
+/* to a video reconnect, and a genuinely dead face degrades           */
+/* through the existing sanctioned path on the first chunk.            */
+/* The frozen last frame stays painted through the reset on            */
+/* frame-keeping surfaces (stop()'s unboxed keepFrame); the           */
+/* section-4 probe still arms after the come-back as the backstop      */
+/* for a fresh face that freezes mid-line.                             */
+/* ------------------------------------------------------------------ */
+
+/** Upper bound on the return reset: the come-back waits at most
+ *  this long for the recreated face. A single-attempt Simli start
+ *  typically lands in ~2–4 s (token + connect + first frame); the
+ *  cap only trims the pathological tail (stalled token fetch,
+ *  dead network), where holding the visitor longer buys nothing —
+ *  the old face's audio channel was certainly dead too. */
+export const HANDOFF_FACE_RESET_CAP_MS = 10_000;
+
+export interface HandoffFaceResetDeps {
+  /** Tear the active face's Simli session down (SimliAvatar's
+   *  stop(): the last frame stays painted on frame-keeping
+   *  surfaces; the client and its signaling socket are closed). */
+  stop: () => void;
+  /** ONE bounded silent start on the SAME instance (the caller
+   *  binds start({ silent: true, maxAttempts: 1 })). Resolves
+   *  true only when the fresh face is live. */
+  start: () => Promise<boolean>;
+  /** Complete the fresh face's sound (SimliAvatar's activate():
+   *  records the sound request and arms the paired playout).
+   *  Best-effort — the caller swallows its refusals (a
+   *  SOUND_BLOCKED here is the tap-to-enable-sound prompt, not
+   *  a reset failure: the lips are what the reset restores). */
+  activate: () => Promise<unknown>;
+  /** False once the conversation is over: a reset that settles
+   *  after the session died reports 'aborted' and the caller
+   *  delivers no come-back into the dead session. */
+  isSessionLive?: () => boolean;
+  capMs?: number;
+  sleep?: (ms: number) => Promise<void>;
+}
+
+export interface HandoffFaceResetOutcome {
+  /** The recreated face reported live inside the cap. Only
+   *  then is activate() run and the routing latch set live. */
+  succeeded: boolean;
+  /** The start was still in flight when the cap fired. It is
+   *  NOT awaited further; its own lifecycle decides its fate
+   *  (a later chunk's degrade stops it, exactly as a slow
+   *  revival start has always been treated). */
+  timedOut: boolean;
+  /** The session ended before or during the reset. */
+  aborted: boolean;
+}
+
+/** Recreate the active face's Simli session on handoff return.
+ *  Pure orchestration over the injected handle calls — the
+ *  component owns the handle, this owns the sequencing, the
+ *  cap and the verdict (and the tests). */
+export async function runHandoffFaceReset(deps: HandoffFaceResetDeps): Promise<HandoffFaceResetOutcome> {
+  const capMs = deps.capMs ?? HANDOFF_FACE_RESET_CAP_MS;
+  const sleep = deps.sleep ?? ((ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms)));
+  if (deps.isSessionLive && !deps.isSessionLive()) return { succeeded: false, timedOut: false, aborted: true };
+  deps.stop();
+  const startPromise = (async () => {
+    try { return await deps.start(); }
+    catch { return false; }
+  })();
+  const verdict = await Promise.race([
+    startPromise.then((ok) => ({ kind: "start" as const, ok })),
+    sleep(capMs).then(() => ({ kind: "cap" as const, ok: false })),
+  ]);
+  if (deps.isSessionLive && !deps.isSessionLive()) return { succeeded: false, timedOut: verdict.kind === "cap", aborted: true };
+  if (verdict.kind === "cap") return { succeeded: false, timedOut: true, aborted: false };
+  if (!verdict.ok) return { succeeded: false, timedOut: false, aborted: false };
+  // The fresh face is live: complete its sound before the
+  // come-back is authored, so the first post-return line is
+  // audible AND lip-synced, not one or the other. A refused
+  // activation never fails the reset (see the deps contract).
+  try { await deps.activate(); } catch { /* sound refusal is the caller's tap prompt, not a reset failure */ }
+  if (deps.isSessionLive && !deps.isSessionLive()) return { succeeded: true, timedOut: false, aborted: true };
+  return { succeeded: true, timedOut: false, aborted: false };
+}
+
+/** The handoffDiag `face=` value for a reset outcome — stamped
+ *  under the same ev=face-revival event as the probe's tokens,
+ *  so the session record distinguishes a return that reset
+ *  cleanly (reset-ok) from one whose face could not be
+ *  recreated before the come-back had to proceed. */
+export function handoffFaceResetDiag(outcome: HandoffFaceResetOutcome): string {
+  if (outcome.aborted) return "reset-aborted";
+  if (outcome.timedOut) return "reset-timeout";
+  return outcome.succeeded ? "reset-ok" : "reset-failed";
+}
