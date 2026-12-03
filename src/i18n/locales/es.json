@@ -930,7 +930,9 @@
     "salesBookTitle": "Agendar una introducción de 30 minutos en una pestaña nueva",
     "salesPlanTitle": "Elegir tu plan en una pestaña nueva",
     "errorRestartBody": "La ventana de Aspen necesita reiniciarse. Tu página sigue disponible.",
-    "errorRestartButton": "Reiniciar Aspen"
+    "errorRestartButton": "Reiniciar Aspen",
+    "errorStillBody": "Aspen sigue sin responder. Puedes seguir usando esta página — inténtalo de nuevo más tarde.",
+    "errorDismissButton": "Descartar"
   },
   "voice": {
     "consentTitle": "Prueba una demo en vivo con {{name}}",

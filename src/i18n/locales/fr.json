@@ -675,7 +675,9 @@
     "salesBookTitle": "Réserver une présentation de 30 minutes dans un nouvel onglet",
     "salesPlanTitle": "Choisir votre forfait dans un nouvel onglet",
     "errorRestartBody": "La fenêtre d'Aspen doit redémarrer. Votre page reste disponible.",
-    "errorRestartButton": "Redémarrer Aspen"
+    "errorRestartButton": "Redémarrer Aspen",
+    "errorStillBody": "Aspen ne répond toujours pas. Vous pouvez continuer à utiliser cette page — veuillez réessayer plus tard.",
+    "errorDismissButton": "Ignorer"
   },
   "scan": {
     "greetingWithName": "Bonjour {{name}}, merci d'essayer notre IA!",
