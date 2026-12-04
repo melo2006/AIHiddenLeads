@@ -35,11 +35,11 @@ const chartConfig: ChartConfig = {
 const DeltaChip = ({ delta, days }: { delta: StatDelta; days: number }) => {
   if (delta.pct === null) {
     return delta.current > 0 ? (
-      <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-400">
+      <span className="inline-flex items-center gap-1 text-sm font-semibold text-emerald-400">
         <ArrowUpRight className="w-3 h-3" /> New this period
       </span>
     ) : (
-      <span className="inline-flex items-center gap-1 text-[11px] text-muted-foreground">
+      <span className="inline-flex items-center gap-1 text-sm text-muted-foreground">
         <Minus className="w-3 h-3" /> No change vs previous {days} days
       </span>
     );
@@ -47,7 +47,7 @@ const DeltaChip = ({ delta, days }: { delta: StatDelta; days: number }) => {
   const Icon = delta.direction === "up" ? ArrowUpRight : delta.direction === "down" ? ArrowDownRight : Minus;
   const cls = delta.direction === "up" ? "text-emerald-400" : delta.direction === "down" ? "text-red-400" : "text-muted-foreground";
   return (
-    <span className={`inline-flex items-center gap-1 text-[11px] font-semibold ${cls}`}>
+    <span className={`inline-flex items-center gap-1 text-sm font-semibold ${cls}`}>
       <Icon className="w-3 h-3" />
       {delta.pct > 0 ? "+" : ""}{delta.pct}% vs previous {days} days
     </span>
@@ -158,14 +158,14 @@ const CRMDashboard = () => {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-xl font-bold text-foreground">Dashboard</h1>
-          <p className="text-sm text-muted-foreground">Overview of your prospects and campaigns</p>
+          <h1 className="text-2xl sm:text-3xl font-bold text-foreground">Dashboard</h1>
+          <p className="text-base text-muted-foreground">Overview of your prospects and campaigns</p>
         </div>
         <div className="flex gap-2">
-          <Link to="/prospects" className="flex items-center gap-1.5 px-3 py-2 rounded-lg bg-secondary border border-border text-sm font-medium text-foreground hover:bg-secondary/80 transition-colors">
+          <Link to="/prospects" className="flex items-center gap-1.5 px-3 py-2 rounded-lg bg-secondary border border-border text-base font-medium text-foreground hover:bg-secondary/80 transition-colors">
             <Search className="w-4 h-4" /> Find Leads
           </Link>
-          <Link to="/campaigns" className="flex items-center gap-1.5 px-3 py-2 rounded-lg bg-primary text-primary-foreground text-sm font-medium hover:bg-primary/90 transition-colors">
+          <Link to="/campaigns" className="flex items-center gap-1.5 px-3 py-2 rounded-lg bg-primary text-primary-foreground text-base font-medium hover:bg-primary/90 transition-colors">
             <Plus className="w-4 h-4" /> New Campaign
           </Link>
         </div>
@@ -179,7 +179,7 @@ const CRMDashboard = () => {
               key={d}
               onClick={() => setDays(d)}
               aria-pressed={days === d}
-              className={`px-3 py-1.5 rounded-md text-sm font-medium transition-colors ${
+              className={`px-4 py-2.5 rounded-md text-base font-medium transition-colors ${
                 days === d ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground"
               }`}
             >
@@ -187,7 +187,7 @@ const CRMDashboard = () => {
             </button>
           ))}
         </div>
-        <p className="text-xs text-muted-foreground">
+        <p className="text-sm text-muted-foreground">
           Showing the last {days} days, compared with the {days} days before.
         </p>
       </div>
@@ -201,12 +201,12 @@ const CRMDashboard = () => {
             className="bg-card border border-border rounded-xl p-4 text-left hover:border-primary/40 hover:shadow-md transition-all cursor-pointer group"
           >
             <div className="flex items-center gap-2 mb-1.5">
-              <div className={`w-7 h-7 rounded-lg ${s.bg} flex items-center justify-center group-hover:scale-110 transition-transform`}>
+              <div className={`w-10 h-10 rounded-lg ${s.bg} flex items-center justify-center group-hover:scale-110 transition-transform`}>
                 <s.icon className={`w-4 h-4 ${s.color}`} />
               </div>
-              <p className="text-[11px] font-medium text-muted-foreground">{s.label}</p>
+              <p className="text-sm font-semibold text-muted-foreground">{s.label}</p>
             </div>
-            <p className="text-2xl font-bold text-foreground leading-none">{s.delta.current}</p>
+            <p className="text-4xl sm:text-5xl font-bold text-foreground leading-none">{s.delta.current}</p>
             <div className="mt-1.5">
               <DeltaChip delta={s.delta} days={days} />
             </div>
@@ -218,16 +218,16 @@ const CRMDashboard = () => {
         {/* New leads per day, stacked by temperature */}
         <div className="bg-card border border-border rounded-xl lg:col-span-2">
           <div className="px-4 py-3 border-b border-border">
-            <h2 className="text-sm font-semibold text-foreground">New leads per day</h2>
-            <p className="text-[11px] text-muted-foreground mt-0.5">Last {days} days, stacked by temperature</p>
+            <h2 className="text-lg sm:text-xl font-semibold text-foreground">New leads per day</h2>
+            <p className="text-sm text-muted-foreground mt-0.5">Last {days} days, stacked by temperature</p>
           </div>
           <div className="p-4">
-            <ChartContainer config={chartConfig} className="max-h-[280px] w-full">
+            <ChartContainer config={chartConfig} className="h-[320px] sm:h-[360px] aspect-auto w-full text-sm">
               <BarChart data={buckets} margin={{ left: 4, right: 4, top: 4 }}>
                 <CartesianGrid vertical={false} />
-                <XAxis dataKey="label" tickLine={false} axisLine={false} tickMargin={8} minTickGap={16} />
-                <YAxis tickLine={false} axisLine={false} width={32} allowDecimals={false} />
-                <ChartTooltip content={<ChartTooltipContent />} />
+                <XAxis dataKey="label" tickLine={false} axisLine={false} tickMargin={8} minTickGap={16} tick={{ fontSize: 14 }} />
+                <YAxis tickLine={false} axisLine={false} width={32} allowDecimals={false} tick={{ fontSize: 14 }} />
+                <ChartTooltip content={<ChartTooltipContent className="text-sm" />} />
                 <ChartLegend content={<ChartLegendContent />} />
                 <Bar dataKey="hot" stackId="1" fill="var(--color-hot)" />
                 <Bar dataKey="warm" stackId="1" fill="var(--color-warm)" />
@@ -239,12 +239,12 @@ const CRMDashboard = () => {
         </div>
 
         {/* Demos box */}
-        <div className="bg-card border border-border rounded-xl">
+        <div className="bg-card border border-border rounded-xl flex flex-col">
           <div className="px-4 py-3 border-b border-border">
-            <h2 className="text-sm font-semibold text-foreground">Demos &amp; calls</h2>
-            <p className="text-[11px] text-muted-foreground mt-0.5">Last {days} days</p>
+            <h2 className="text-lg sm:text-xl font-semibold text-foreground">Demos &amp; calls</h2>
+            <p className="text-sm text-muted-foreground mt-0.5">Last {days} days</p>
           </div>
-          <div className="p-4 space-y-3">
+          <div className="p-4 flex flex-1 flex-col justify-between gap-3">
             {[
               { label: "Website demo sessions", value: demos.websiteSessions, icon: MonitorSmartphone, link: "/dashboard/sessions" },
               { label: "Phone calls", value: demos.phoneCalls, icon: PhoneCall, link: "/dashboard/sessions?tab=calls" },
@@ -255,10 +255,10 @@ const CRMDashboard = () => {
                 onClick={() => navigate(row.link)}
                 className="w-full flex items-center justify-between p-3 rounded-lg bg-secondary/30 hover:bg-secondary/50 transition-colors text-left"
               >
-                <span className="flex items-center gap-2 text-sm text-foreground">
+                <span className="flex items-center gap-2 text-base text-foreground">
                   <row.icon className="w-4 h-4 text-primary" /> {row.label}
                 </span>
-                <span className="text-lg font-bold text-foreground">{row.value}</span>
+                <span className="text-2xl font-bold text-foreground">{row.value}</span>
               </button>
             ))}
             <p className="text-[11px] text-muted-foreground pt-1">
@@ -271,8 +271,8 @@ const CRMDashboard = () => {
       {/* Pipeline strip — window cohort by milestone reached */}
       <div className="bg-card border border-border rounded-xl">
         <div className="px-4 py-3 border-b border-border">
-          <h2 className="text-sm font-semibold text-foreground">Pipeline</h2>
-          <p className="text-[11px] text-muted-foreground mt-0.5">
+          <h2 className="text-lg sm:text-xl font-semibold text-foreground">Pipeline</h2>
+          <p className="text-sm text-muted-foreground mt-0.5">
             Leads created in the last {days} days, counted at each milestone they have reached
           </p>
         </div>
@@ -281,9 +281,9 @@ const CRMDashboard = () => {
             {funnel.map((s, i) => (
               <Fragment key={s.key}>
                 <div className="flex-1 rounded-lg bg-secondary/30 p-3 min-w-0" data-testid={`pipeline-stage-${s.key}`}>
-                  <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground truncate">{s.label}</p>
-                  <p className="text-xl font-bold text-foreground mt-1">{s.count}</p>
-                  <div className="h-1.5 rounded-full bg-secondary mt-2 overflow-hidden">
+                  <p className="text-xs sm:text-sm font-bold uppercase tracking-wider text-muted-foreground truncate">{s.label}</p>
+                  <p className="text-3xl font-bold text-foreground mt-1">{s.count}</p>
+                  <div className="h-2 rounded-full bg-secondary mt-2 overflow-hidden">
                     <div
                       className="h-full rounded-full bg-primary/70"
                       style={{ width: `${Math.round((s.count / funnelMax) * 100)}%` }}
@@ -296,7 +296,7 @@ const CRMDashboard = () => {
               </Fragment>
             ))}
           </div>
-          <p className="text-[11px] text-muted-foreground mt-3">
+          <p className="text-sm text-muted-foreground mt-3">
             Milestones come from fields the platform already records: the AI-analysis flag, a demo link or demo
             pipeline stage, the first email/SMS/contact timestamp, and the pipeline stage itself (qualified,
             interested, closed won = customer) — the same stage words as the Pipeline board.
@@ -310,9 +310,9 @@ const CRMDashboard = () => {
           <div className="flex items-center justify-between px-4 py-3 border-b border-border">
             <div className="flex items-center gap-2">
               <Megaphone className="w-4 h-4 text-primary" />
-              <h2 className="text-sm font-semibold text-foreground">Campaigns</h2>
+              <h2 className="text-lg sm:text-xl font-semibold text-foreground">Campaigns</h2>
             </div>
-            <Link to="/campaigns" className="text-[11px] text-primary hover:underline flex items-center gap-1">
+            <Link to="/campaigns" className="text-sm text-primary hover:underline flex items-center gap-1">
               View All <ArrowRight className="w-3 h-3" />
             </Link>
           </div>
@@ -334,13 +334,13 @@ const CRMDashboard = () => {
                       className="flex items-center justify-between p-3 rounded-lg bg-secondary/30 hover:bg-secondary/50 hover:border-primary/20 border border-transparent transition-all block"
                     >
                       <div className="min-w-0 flex-1">
-                        <p className="text-sm font-medium text-foreground truncate">{c.name}</p>
-                        <div className="flex items-center gap-3 mt-1 text-[10px] text-muted-foreground">
+                        <p className="text-base font-medium text-foreground truncate">{c.name}</p>
+                        <div className="flex items-center gap-3 mt-1 text-xs text-muted-foreground">
                           {c.niche && <span>{c.niche}</span>}
                           <span>{c.prospect_count} prospects</span>
                         </div>
                       </div>
-                      <span className={`text-[10px] font-semibold px-2 py-0.5 rounded-full ${st.cls}`}>{st.text}</span>
+                      <span className={`text-xs font-semibold px-2 py-0.5 rounded-full ${st.cls}`}>{st.text}</span>
                     </Link>
                   );
                 })}
@@ -354,9 +354,9 @@ const CRMDashboard = () => {
           <div className="flex items-center justify-between px-4 py-3 border-b border-border">
             <div className="flex items-center gap-2">
               <Building2 className="w-4 h-4 text-primary" />
-              <h2 className="text-sm font-semibold text-foreground">Recent Prospects</h2>
+              <h2 className="text-lg sm:text-xl font-semibold text-foreground">Recent Prospects</h2>
             </div>
-            <Link to="/prospects" className="text-[11px] text-primary hover:underline flex items-center gap-1">
+            <Link to="/prospects" className="text-sm text-primary hover:underline flex items-center gap-1">
               View All <ArrowRight className="w-3 h-3" />
             </Link>
           </div>
@@ -375,8 +375,8 @@ const CRMDashboard = () => {
                   className="flex items-center justify-between p-2.5 rounded-lg hover:bg-secondary/30 transition-colors block"
                 >
                   <div className="min-w-0 flex-1">
-                    <p className="text-sm font-medium text-foreground truncate">{p.business_name}</p>
-                    <p className="text-[10px] text-muted-foreground">{p.city}{p.state ? `, ${p.state}` : ""} · {p.niche || "—"}</p>
+                    <p className="text-base font-medium text-foreground truncate">{p.business_name}</p>
+                    <p className="text-xs text-muted-foreground">{p.city}{p.state ? `, ${p.state}` : ""} · {p.niche || "—"}</p>
                   </div>
                   <div className="flex items-center gap-2">
                     <span className="text-xs font-bold text-foreground">{p.lead_score}</span>
