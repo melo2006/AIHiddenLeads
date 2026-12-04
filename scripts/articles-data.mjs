@@ -136,11 +136,15 @@ export const ARTICLES = [
       },
       {
         type: "p",
-        text: "See also: [what an unanswered call really costs you](/articles/call-a-competitor-if-business-doesnt-answer) — the 82% number, in plain math.",
+        text: "See also: [what an unanswered call really costs you](/articles/call-a-competitor-if-business-doesnt-answer).",
       },
       {
         type: "p",
-        text: "See also: [what happens when a customer calls after hours](/articles/what-happens-when-a-customer-calls-after-hours) — the ring-out, minute by minute.",
+        text: "See also: [what happens when a customer calls after hours](/articles/what-happens-when-a-customer-calls-after-hours).",
+      },
+      {
+        type: "p",
+        text: "See also: [the real cost of one missed call](/articles/the-real-cost-of-one-missed-call).",
       },
     ],
     faq: [
@@ -273,11 +277,15 @@ ARTICLES.push(
       },
       {
         type: "p",
-        text: "See also: [what an unanswered call really costs you](/articles/call-a-competitor-if-business-doesnt-answer) — the 82% number, in plain math.",
+        text: "See also: [what an unanswered call really costs you](/articles/call-a-competitor-if-business-doesnt-answer).",
       },
       {
         type: "p",
-        text: "See also: [what happens when a customer calls after hours](/articles/what-happens-when-a-customer-calls-after-hours) — the ring-out, minute by minute.",
+        text: "See also: [what happens when a customer calls after hours](/articles/what-happens-when-a-customer-calls-after-hours).",
+      },
+      {
+        type: "p",
+        text: "See also: [the real cost of one missed call](/articles/the-real-cost-of-one-missed-call).",
       },
     ],
     faq: [
@@ -397,11 +405,15 @@ ARTICLES.push(
       },
       {
         type: "p",
-        text: "See also: [what an unanswered call really costs you](/articles/call-a-competitor-if-business-doesnt-answer) — the 82% number, in plain math.",
+        text: "See also: [what an unanswered call really costs you](/articles/call-a-competitor-if-business-doesnt-answer).",
       },
       {
         type: "p",
-        text: "See also: [what happens when a customer calls after hours](/articles/what-happens-when-a-customer-calls-after-hours) — the ring-out, minute by minute.",
+        text: "See also: [what happens when a customer calls after hours](/articles/what-happens-when-a-customer-calls-after-hours).",
+      },
+      {
+        type: "p",
+        text: "See also: [the real cost of one missed call](/articles/the-real-cost-of-one-missed-call).",
       },
     ],
     faq: [
@@ -532,11 +544,15 @@ ARTICLES.push(
       },
       {
         type: "p",
-        text: "See also: [what an unanswered call really costs you](/articles/call-a-competitor-if-business-doesnt-answer) — the 82% number, in plain math.",
+        text: "See also: [what an unanswered call really costs you](/articles/call-a-competitor-if-business-doesnt-answer).",
       },
       {
         type: "p",
-        text: "See also: [what happens when a customer calls after hours](/articles/what-happens-when-a-customer-calls-after-hours) — the ring-out, minute by minute.",
+        text: "See also: [what happens when a customer calls after hours](/articles/what-happens-when-a-customer-calls-after-hours).",
+      },
+      {
+        type: "p",
+        text: "See also: [the real cost of one missed call](/articles/the-real-cost-of-one-missed-call).",
       },
     ],
     faq: [
@@ -652,11 +668,15 @@ ARTICLES.push(
       },
       {
         type: "p",
-        text: "See also: [what an unanswered call really costs you](/articles/call-a-competitor-if-business-doesnt-answer) — the 82% number, in plain math.",
+        text: "See also: [what an unanswered call really costs you](/articles/call-a-competitor-if-business-doesnt-answer).",
       },
       {
         type: "p",
-        text: "See also: [what happens when a customer calls after hours](/articles/what-happens-when-a-customer-calls-after-hours) — the ring-out, minute by minute.",
+        text: "See also: [what happens when a customer calls after hours](/articles/what-happens-when-a-customer-calls-after-hours).",
+      },
+      {
+        type: "p",
+        text: "See also: [the real cost of one missed call](/articles/the-real-cost-of-one-missed-call).",
       },
     ],
     faq: [
@@ -764,11 +784,15 @@ ARTICLES.push(
       },
       {
         type: "p",
-        text: "See also: [what an unanswered call really costs you](/articles/call-a-competitor-if-business-doesnt-answer) — the 82% number, in plain math.",
+        text: "See also: [what an unanswered call really costs you](/articles/call-a-competitor-if-business-doesnt-answer).",
       },
       {
         type: "p",
-        text: "See also: [what happens when a customer calls after hours](/articles/what-happens-when-a-customer-calls-after-hours) — the ring-out, minute by minute.",
+        text: "See also: [what happens when a customer calls after hours](/articles/what-happens-when-a-customer-calls-after-hours).",
+      },
+      {
+        type: "p",
+        text: "See also: [the real cost of one missed call](/articles/the-real-cost-of-one-missed-call).",
       },
     ],
     faq: [
@@ -907,11 +931,15 @@ ARTICLES.push(
       },
       {
         type: "p",
-        text: "See also: [what an unanswered call really costs you](/articles/call-a-competitor-if-business-doesnt-answer) — the 82% number, in plain math.",
+        text: "See also: [what an unanswered call really costs you](/articles/call-a-competitor-if-business-doesnt-answer).",
       },
       {
         type: "p",
-        text: "See also: [what happens when a customer calls after hours](/articles/what-happens-when-a-customer-calls-after-hours) — the ring-out, minute by minute.",
+        text: "See also: [what happens when a customer calls after hours](/articles/what-happens-when-a-customer-calls-after-hours).",
+      },
+      {
+        type: "p",
+        text: "See also: [the real cost of one missed call](/articles/the-real-cost-of-one-missed-call).",
       },
     ],
     faq: [
@@ -1051,11 +1079,15 @@ ARTICLES.push(
       },
       {
         type: "p",
-        text: "See also: [what an unanswered call really costs you](/articles/call-a-competitor-if-business-doesnt-answer) — the 82% number, in plain math.",
+        text: "See also: [what an unanswered call really costs you](/articles/call-a-competitor-if-business-doesnt-answer).",
       },
       {
         type: "p",
-        text: "See also: [what happens when a customer calls after hours](/articles/what-happens-when-a-customer-calls-after-hours) — the ring-out, minute by minute.",
+        text: "See also: [what happens when a customer calls after hours](/articles/what-happens-when-a-customer-calls-after-hours).",
+      },
+      {
+        type: "p",
+        text: "See also: [the real cost of one missed call](/articles/the-real-cost-of-one-missed-call).",
       },
     ],
     faq: [
@@ -1171,11 +1203,15 @@ ARTICLES.push(
       },
       {
         type: "p",
-        text: "See also: [what an unanswered call really costs you](/articles/call-a-competitor-if-business-doesnt-answer) — the 82% number, in plain math.",
+        text: "See also: [what an unanswered call really costs you](/articles/call-a-competitor-if-business-doesnt-answer).",
       },
       {
         type: "p",
-        text: "See also: [what happens when a customer calls after hours](/articles/what-happens-when-a-customer-calls-after-hours) — the ring-out, minute by minute.",
+        text: "See also: [what happens when a customer calls after hours](/articles/what-happens-when-a-customer-calls-after-hours).",
+      },
+      {
+        type: "p",
+        text: "See also: [the real cost of one missed call](/articles/the-real-cost-of-one-missed-call).",
       },
     ],
     faq: [
@@ -1310,11 +1346,15 @@ ARTICLES.push(
       },
       {
         type: "p",
-        text: "See also: [what an unanswered call really costs you](/articles/call-a-competitor-if-business-doesnt-answer) — the 82% number, in plain math.",
+        text: "See also: [what an unanswered call really costs you](/articles/call-a-competitor-if-business-doesnt-answer).",
       },
       {
         type: "p",
-        text: "See also: [what happens when a customer calls after hours](/articles/what-happens-when-a-customer-calls-after-hours) — the ring-out, minute by minute.",
+        text: "See also: [what happens when a customer calls after hours](/articles/what-happens-when-a-customer-calls-after-hours).",
+      },
+      {
+        type: "p",
+        text: "See also: [the real cost of one missed call](/articles/the-real-cost-of-one-missed-call).",
       },
     ],
     faq: [
@@ -1428,11 +1468,15 @@ ARTICLES.push(
       },
       {
         type: "p",
-        text: "See also: [what an unanswered call really costs you](/articles/call-a-competitor-if-business-doesnt-answer) — the 82% number, in plain math.",
+        text: "See also: [what an unanswered call really costs you](/articles/call-a-competitor-if-business-doesnt-answer).",
       },
       {
         type: "p",
-        text: "See also: [what happens when a customer calls after hours](/articles/what-happens-when-a-customer-calls-after-hours) — the ring-out, minute by minute.",
+        text: "See also: [what happens when a customer calls after hours](/articles/what-happens-when-a-customer-calls-after-hours).",
+      },
+      {
+        type: "p",
+        text: "See also: [the real cost of one missed call](/articles/the-real-cost-of-one-missed-call).",
       },
     ],
     faq: [
@@ -1533,7 +1577,11 @@ ARTICLES.push(
       },
       {
         type: "p",
-        text: "See also: [what happens when a customer calls after hours](/articles/what-happens-when-a-customer-calls-after-hours) — the ring-out, minute by minute.",
+        text: "See also: [what happens when a customer calls after hours](/articles/what-happens-when-a-customer-calls-after-hours).",
+      },
+      {
+        type: "p",
+        text: "See also: [the real cost of one missed call](/articles/the-real-cost-of-one-missed-call).",
       },
     ],
     faq: [
@@ -1627,6 +1675,10 @@ ARTICLES.push(
         type: "p",
         text: "Hear it from the caller's side: the [free live demo](/demo) puts Aspen on a preview of your own website in about 2 minutes, nothing installed. Or run the honest audit yourself tonight — call your own number after closing and listen to what your customers hear. That greeting is what stands between you and the next listing on Google.",
       },
+      {
+        type: "p",
+        text: "See also: [the real cost of one missed call](/articles/the-real-cost-of-one-missed-call).",
+      },
     ],
     faq: [
       {
@@ -1644,6 +1696,88 @@ ARTICLES.push(
       {
         q: "How much does after-hours call coverage cost?",
         a: "AI Hidden Leads Premium is $99/mo with 400 voice minutes included, and Professional is $199/mo with 1,200 minutes. The free live demo shows Aspen working on a preview of your own website before you pay anything, and the video avatar add-on is free for the first month for new customers this month.",
+      },
+    ],
+  },
+  {
+    slug: "the-real-cost-of-one-missed-call",
+    path: "/articles/the-real-cost-of-one-missed-call",
+    headline: "The Real Cost of One Missed Call",
+    seoTitle: "The Real Cost of One Missed Call | AI Hidden Leads",
+    description:
+      "One missed call is not one lost ring. Do the worksheet math for your own business: job value, repeat work, referrals — and what stopping the leak costs.",
+    excerpt:
+      "A missed call costs more than the job you lost. The per-call economics, a three-number worksheet for your own business, and why callback speed decides the rest.",
+    image: "/articles/the-real-cost-of-one-missed-call.webp",
+    imageAlt: "An empty desk chair in cool shadow beside an invoice and calculator, while a desk phone rings in warm light on the other side of the desk",
+    targetKeyword: "cost of a missed call",
+    datePublished: "2026-12-04",
+    dateModified: "2026-12-04",
+    body: [
+      {
+        type: "lead",
+        text: "Ask an owner what a missed call costs and most will shrug: one job, maybe. The honest answer is bigger, and you can work it out for your own business with three numbers you already know — what an average job is worth, how often a happy customer comes back, and how many people they tell. This is not the competitor story again; we told that in [what an unanswered call really costs you](/articles/call-a-competitor-if-business-doesnt-answer), built on the CallRail survey of 1,000 U.S. consumers, published September 25, 2025, where 82% of consumers say they would call a competitor if a business doesn't answer. This article is the other half: the per-call economics, in your numbers, not anyone's averages.",
+      },
+      { type: "h2", text: "What is one missed call actually worth?" },
+      {
+        type: "p",
+        text: "Start with the obvious layer: the job itself. If your average booked job is worth $350, a missed call that would have booked is $350 gone — not someday, but that day, to the business that answered. But most missed calls are not average jobs. People who phone instead of filling in a form usually have something urgent, specific, or expensive in mind: the repair that can't wait, the appointment that has to happen this week. And a caller who reaches you live converts far more often than a name on a callback list, because the conversation happens while the need is still hot. Price a missed call at your average job value and you are already understating it.",
+      },
+      { type: "h2", text: "How do you work out your own number?" },
+      {
+        type: "list",
+        items: [
+          "Your average job value — the typical invoice or first purchase a new customer makes. Call it A.",
+          "Your repeat factor — how many times that customer buys again over the next few years if the first experience goes well. Call it R. Even a cautious 2 or 3 is common for services people need again.",
+          "Your referral factor — how many new customers one happy customer sends you over time. Call it F. For most local businesses, 1 is a modest guess.",
+        ],
+      },
+      {
+        type: "p",
+        text: "Now multiply: A × R × (1 + F). With an average job of $350, a repeat factor of 3, and one referral, one missed call is not $350 — it is $350 × 3 × 2, or $2,100 of lifetime work that walked to the next listing. Use your own figures; if yours are smaller, the point survives at almost any honest numbers. Then count how many calls a week ring out while you are on a job, with a customer, or closed — [what happens when a customer calls after hours](/articles/what-happens-when-a-customer-calls-after-hours) walks through when those calls arrive. Five missed calls a week at even the plain $350 job value is $1,750 a week of first jobs alone, before repeat work and referrals enter it.",
+      },
+      { type: "stats" },
+      { type: "h2", text: "Why does the cost multiply instead of stopping at one job?" },
+      {
+        type: "p",
+        text: "Because a customer is an annuity, not a transaction. The first job is the smallest part of what a good first answer buys you: the repeat visits, the family members added, the neighbor who asks who fixed your problem. A missed call loses all of that at once, and it loses it silently — there is no complaint, no bad review, no record in your system that the caller ever existed. The CallRail survey's quieter number belongs here: 78% of customers have abandoned a business after an unanswered call. Abandoned means the repeat factor and the referral factor went to zero together, and the business rarely finds out why its phone-driven work thinned out.",
+      },
+      { type: "h2", text: "Why does callback speed change the math?" },
+      {
+        type: "p",
+        text: "Because the caller's need does not pause while your voicemail sits unheard. In the first minutes after a missed call, a callback can still save the job — the caller is still holding the phone. An hour later they have spoken to someone else; by the next morning they have an appointment booked and your callback is an interruption, not a rescue. That is why the honest comparisons matter: [AI receptionist vs answering service](/articles/ai-receptionist-vs-answering-service) shows where a message-taking service still leaves the booking waiting on your callback, [AI receptionist vs hiring a receptionist](/articles/ai-receptionist-vs-hiring-a-receptionist) prices the human option honestly, and [AI receptionist vs virtual receptionist](/articles/ai-receptionist-vs-virtual-receptionist) covers the remote-human middle ground. Our head-to-heads with [Smith.ai](/articles/aihiddenleads-vs-smith-ai), [Rosie](/articles/aihiddenleads-vs-rosie), and [Goodcall](/articles/aihiddenleads-vs-goodcall) concede where each rival is stronger — any of them beats a callback race you keep losing.",
+      },
+      { type: "h2", text: "What about the calls that never reach your phone?" },
+      {
+        type: "p",
+        text: "The worksheet so far only counts callers who dialed. Your website has the same leak in silence: a visitor who lands at 10 PM, can't ask a question, and leaves has cost you exactly the same lifetime value — you just never heard a ring. A live [video avatar](/articles/ai-receptionist-with-video-avatar) on the page answers and books that visitor instead. [Do customers actually talk to a video avatar?](/articles/do-customers-talk-to-a-video-avatar) answers the skeptic's question head-on, and an [AI receptionist that shows a face on your website](/articles/ai-receptionist-that-shows-a-face-on-your-website) explains how the same assistant covers both doors — phone and page — with one knowledge base about your business.",
+      },
+      { type: "h2", text: "What does stopping the leak cost?" },
+      {
+        type: "p",
+        text: "Set the worksheet next to the fix. AI Hidden Leads Premium is $99/mo with 400 voice minutes included; Professional is $199/mo with 1,200 minutes for busier phones. The live video avatar is an optional add-on at $79/mo, free for the first month for new customers this month, with the standard setup fee waived. If one saved call a month is worth even the plain first-job value in your worksheet, the service has paid for itself several times over — and the [cost guide](/articles/ai-receptionist-cost) shows how that compares with salaries and answering services, while the [buyer's checklist](/articles/best-ai-receptionist-for-small-business) lists the tests any provider, us included, should pass before you spend anything.",
+      },
+      {
+        type: "p",
+        text: "Run your own three numbers before you decide anything. Then hear what your callers hear: the [free live demo](/demo) puts Aspen on a preview of your own website in about 2 minutes, nothing installed — and you can phone the demo line and test the callback race from the caller's side of it. One missed call is never just one missed call. Now you know what yours costs.",
+      },
+    ],
+    faq: [
+      {
+        q: "How much does one missed call cost a small business?",
+        a: "It depends on your own numbers: multiply your average job value by how often a customer returns, then by one plus how many referrals a happy customer sends. For an average job of $350, three repeat purchases and one referral, one missed call is about $2,100 of lifetime work — far more than the single job most owners picture.",
+      },
+      {
+        q: "Why is a missed call worth more than the first job?",
+        a: "Because a new customer is repeat work and referrals, not one transaction. When a call goes unanswered, all of that goes at once — and silently. In a CallRail survey of 1,000 U.S. consumers (September 25, 2025), 78% of customers have abandoned a business after an unanswered call.",
+      },
+      {
+        q: "Does calling back quickly fix a missed call?",
+        a: "Sometimes, in the first minutes — while the caller is still looking. But 82% of consumers say they would call a competitor if a business doesn't answer, so by the time most callbacks happen, the caller has usually booked whoever picked up first. Answering on the first ring removes the race entirely.",
+      },
+      {
+        q: "How much does it cost to stop missing calls?",
+        a: "AI Hidden Leads Premium is $99/mo with 400 voice minutes included, and Professional is $199/mo with 1,200 minutes. The video avatar add-on is $79/mo and free for the first month for new customers this month, with setup waived — so one saved job a month typically covers the plan on its own.",
       },
     ],
   },
