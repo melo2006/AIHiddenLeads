@@ -1,4 +1,4 @@
-import { contentFreeCallerTurn, homepagePacingAction, silenceLadderDue, silenceCheckinSuppressed, visitorFloorSeconds, freshSessionCeilingState, sessionCeilingAction, SESSION_ABSOLUTE_CAP_SECONDS, SILENCE_NUDGE_1, SILENCE_NUDGE_2, SILENCE_NUDGE_3, freshScriptedTurnState, noteGreetingScriptInjected, noteSilenceCheckinFired, noteScriptedModelTurnCompleted, silenceCheckinExcludedByGreeting, greetingScriptExcludedByCheckin, type SessionCeilingState } from '../_shared/homepage-pacing.ts'
+import { contentFreeCallerTurn, homepagePacingAction, silenceLadderDue, silenceCheckinSuppressed, visitorFloorSeconds, freshSessionCeilingState, sessionCeilingAction, SESSION_ABSOLUTE_CAP_SECONDS, SILENCE_NUDGE_1, SILENCE_NUDGE_2, SILENCE_NUDGE_3, freshScriptedTurnState, noteGreetingScriptInjected, noteSilenceCheckinFired, noteScriptedModelTurnCompleted, silenceCheckinExcludedByGreeting, greetingScriptExcludedByCheckin, freshSessionClockState, noteHumanLegConnected, noteHumanLegEnded, aiElapsedSeconds, humanLegCapDue, humanLegSeconds, HUMAN_LEG_CAP_SECONDS, type SessionCeilingState, type SessionClockState } from '../_shared/homepage-pacing.ts'
 import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors'
 import { createClient } from 'npm:@supabase/supabase-js@2'
 import { hourInTimeZone, INTERRUPTION_RESUME_POLICY, languagePolicyFor, NO_SPEAKER_LABEL_RULE, ONE_LINE_ONCE_POLICY, renderOpeningTemplate, sanitizeVisitorName, visitorLocalTimeLine, VOICE_DISCONNECT_PLAIN } from '../_shared/voice-config.ts'
@@ -34,7 +34,7 @@ import { languageOfferAffirmation, languageOfferFromConfig, offeredLanguageInMod
 import { transferDestination } from '../_shared/browser-handoff.ts'
 import { searchKnowledgeBase } from '../_shared/kb-distill.ts'
 import { MANAGER_HANDOFF_DELAY_MS, MANAGER_TRANSFER_POLICY, managerTransferAnnouncement } from '../_shared/manager-transfer.ts'
-import { handoffReturnInstruction, handoffReturnOutcome } from '../_shared/handoff-return.ts'
+import { handoffCapReturnInstruction, handoffReturnInstruction, handoffReturnOutcome } from '../_shared/handoff-return.ts'
 import { composeHandoffSummary } from '../_shared/handoff-summary.ts'
 import { BROWSER_MINUTES_OVERAGE_POLICY } from '../_shared/overage-facts.ts'
 import { guardedSearchPolicyFor, guardedSearchToolEntriesFor } from '../_shared/guarded-search.ts'
@@ -988,6 +988,7 @@ Deno.serve(async (req) => {
     if (mouthActive) mouthInterrupt()
     releaseSocket?.()
     clearTimeout(sessionTimer); clearTimeout(goAwayTimer); clearInterval(pacingTimer)
+    clearInterval(handoffClockTimer); clearTimeout(returnCloseTimer)
     clearTimeout(handoffStartTimer); cancelFarewellEnd(); clearTimeout(requestedEndTimer)
     clearInterval(heartbeat)
     const duration = Math.round((Date.now() - started) / 1000)
@@ -1044,6 +1045,21 @@ Deno.serve(async (req) => {
   // onopen remains as the absolute-cap backstop only.
   const ceilingSession = (config.homepageSales === true || config.simulation === true) && !preview
   let ceiling: SessionCeilingState | null = null
+  // SESSION CLOCK — HUMAN-LEG PAUSE (2026-12-05, Ron's decision —
+  // see SessionClockState in _shared/homepage-pacing.ts): while a
+  // browser-handoff leg is CONNECTED the AI clock pauses (only AI
+  // time counts against the session caps), and the leg itself is
+  // capped at HUMAN_LEG_CAP_SECONDS. The handoff clock tick below
+  // feeds this state from the handoff row's webhook-persisted
+  // transitions; legCapCloseArmed marks a cap-ended leg whose
+  // session must close right after Aspen's brief return line.
+  let sessionClock: SessionClockState = freshSessionClockState()
+  let handoffClockTimer: ReturnType<typeof setInterval> | undefined
+  let legCapCloseArmed = false
+  let legCapClientNotifiedAt = 0
+  let legCapServerEndTried = false
+  let returnCloseTimer: ReturnType<typeof setTimeout> | undefined
+  let returnCloseArmed = false
   // Silence ladder (2026-11-16; cadence corrected 2026-11-17;
   // floor-time corrected 2026-11-18): the current rung of this
   // silence episode (0 = none fired). The episode clock is the
@@ -1142,6 +1158,128 @@ Deno.serve(async (req) => {
           lastRealCallerTurnAt = Date.now()
           modelBusyMsSinceCallerTurn = 0
   }
+  // SESSION CLOCK machinery (2026-12-05): the AI elapsed the caps
+  // judge, the re-armable session-timer backstop, the client
+  // countdown re-sync, and the handoff clock tick that watches the
+  // handoff row. The row's transitions are persisted by the Twilio
+  // webhooks (browser-voice-handoff) — the authoritative record —
+  // so the pause and the leg cap never rest on client-reported
+  // timing.
+  const aiElapsedNow = () => aiElapsedSeconds(sessionClock, (Date.now() - openedAt) / 1000, Date.now())
+  const sessionLimitSeconds = () => ceilingSession ? Math.max(session.max_seconds, SESSION_ABSOLUTE_CAP_SECONDS) : session.max_seconds
+  const syncClientDeadline = () => {
+    if (clientSocket.readyState !== WebSocket.OPEN) return
+    const deadlineSeconds = ceiling ? ceiling.deadlineSeconds : session.max_seconds
+    const remaining = Math.max(0, Math.ceil(deadlineSeconds - aiElapsedNow()))
+    clientSocket.send(JSON.stringify({ type: 'session_extended', secondsRemaining: remaining, deadlineEpochMs: Date.now() + remaining * 1000 }))
+  }
+  const closeForTimeLimit = () => {
+    if (closed) return
+    endReason = 'time_limit'
+    if (clientSocket.readyState === WebSocket.OPEN) clientSocket.send(JSON.stringify({ type: 'closed', reason: 'Voice time limit reached' }))
+    closeAll()
+  }
+  const armSessionTimer = () => {
+    clearTimeout(sessionTimer)
+    if (closed) return
+    const now = Date.now()
+    let delayMs: number
+    if (preview) {
+      delayMs = Math.min(session.max_seconds, 30) * 1000
+    } else if (sessionClock.legConnectedAtMs > 0) {
+      // The AI clock is paused; the binding limit is the human
+      // leg's own cap, which the handoff clock tick enforces. This
+      // timer is only the backstop if the tick stalls: fire just
+      // past the cap and re-check rather than cutting the session
+      // out from under a live human call.
+      delayMs = Math.max(1000, sessionClock.legConnectedAtMs + HUMAN_LEG_CAP_SECONDS * 1000 + 5000 - now)
+    } else {
+      delayMs = Math.max(1000, (sessionLimitSeconds() - aiElapsedNow()) * 1000)
+    }
+    sessionTimer = setTimeout(() => {
+      if (closed) return
+      if (sessionClock.legConnectedAtMs > 0) {
+        if (humanLegCapDue(sessionClock, Date.now())) startLegCapEnforcement()
+        armSessionTimer()
+        return
+      }
+      closeForTimeLimit()
+    }, delayMs)
+  }
+  const startLegCapEnforcement = () => {
+    if (sessionClock.legCapEnforced) return
+    sessionClock = { ...sessionClock, legCapEnforced: true }
+    legCapCloseArmed = true
+    legCapClientNotifiedAt = Date.now()
+    console.log(JSON.stringify({ event: 'handoff_leg_cap', sessionId: session.id, legSeconds: Math.round(humanLegSeconds(sessionClock, Date.now())) }))
+    // The client ends the leg through its normal return path (the
+    // same cancel + finish its "Return to Aspen" tap runs); the
+    // tick force-ends the legs server-side if that does not land.
+    if (clientSocket.readyState === WebSocket.OPEN) clientSocket.send(JSON.stringify({ type: 'handoff_time_limit' }))
+  }
+  const endHandoffLegsServerSide = async () => {
+    try {
+      const { data: row } = await db.from('browser_voice_handoffs').select('id,status,browser_call_sid,owner_call_sid').eq('session_id', session.id).maybeSingle()
+      if (!row || row.status !== 'joined') return
+      const accountSid = Deno.env.get('TWILIO_ACCOUNT_SID'), authToken = Deno.env.get('TWILIO_AUTH_TOKEN')
+      if (accountSid && authToken) {
+        await Promise.all([row.browser_call_sid, row.owner_call_sid].filter((sid): sid is string => Boolean(sid)).map(async (sid) => {
+          try {
+            await fetch(`https://api.twilio.com/2010-04-01/Accounts/${accountSid}/Calls/${encodeURIComponent(sid)}.json`, { method: 'POST', headers: { Authorization: `Basic ${btoa(`${accountSid}:${authToken}`)}`, 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ Status: 'completed' }) })
+          } catch (e) { console.error('handoff leg cap end failed', e instanceof Error ? e.message : 'error') }
+        }))
+      }
+      // The conference callbacks normally land the terminal status
+      // themselves; advance directly too, so the row can never sit
+      // at 'joined' behind a dead conference.
+      await db.rpc('advance_browser_handoff', { _id: row.id, _expected: ['joined'], _next: 'completed', _error: 'Call time limit reached' })
+    } catch (e) { console.error('handoff leg cap end failed', e instanceof Error ? e.message : 'error') }
+  }
+  const HANDOFF_TERMINAL_STATUSES = ['failed', 'cancelled', 'completed']
+  const handoffClockTick = async () => {
+    if (closed || !begun) return
+    try {
+      const { data: row } = await db.from('browser_voice_handoffs').select('status,updated_at').eq('session_id', session.id).maybeSingle()
+      if (!row) return
+      const now = Date.now()
+      const status = String(row.status)
+      if (status === 'joined' && sessionClock.legConnectedAtMs <= 0) {
+        // The connect instant is the row's own transition stamp,
+        // written when the conference webhook advanced it to
+        // 'joined'; fall back to now if it is unusable — a leg is
+        // never backdated.
+        const stamped = Date.parse(String(row.updated_at))
+        const connectedAt = Number.isFinite(stamped) && stamped <= now && stamped >= openedAt - 60000 ? stamped : now
+        sessionClock = noteHumanLegConnected(sessionClock, connectedAt)
+        console.log(JSON.stringify({ event: 'session_clock_paused', sessionId: session.id }))
+        syncClientDeadline()
+        armSessionTimer()
+      } else if (status !== 'joined' && HANDOFF_TERMINAL_STATUSES.includes(status) && sessionClock.legConnectedAtMs > 0) {
+        sessionClock = noteHumanLegEnded(sessionClock, now)
+        console.log(JSON.stringify({ event: 'session_clock_resumed', sessionId: session.id, humanSecondsBanked: Math.round(sessionClock.humanSecondsBanked) }))
+        // The visitor was talking the whole leg — to the human.
+        // Re-anchor the engagement clocks at the return (the same
+        // treatment sendOpening gives a scripted opening) so the
+        // pacing close and the silence ladder read the return as
+        // the activity it is, never as ten minutes of silence.
+        lastCallerSpeech = now
+        lastModelTurnAt = now
+        lastRealCallerTurnAt = now
+        modelBusyMsSinceCallerTurn = 0
+        syncClientDeadline()
+        armSessionTimer()
+      }
+      if (humanLegCapDue(sessionClock, now)) startLegCapEnforcement()
+      // The client had its chance to end the leg through the
+      // return path; if the leg is still connected shortly after
+      // the cap notice, end it from here so no leg is left
+      // hanging open behind a dead or stuck tab.
+      if (legCapCloseArmed && sessionClock.legConnectedAtMs > 0 && !legCapServerEndTried && legCapClientNotifiedAt > 0 && now - legCapClientNotifiedAt >= 15000) {
+        legCapServerEndTried = true
+        await endHandoffLegsServerSide()
+      }
+    } catch (e) { console.error('handoff clock tick failed', e instanceof Error ? e.message : 'error') }
+  }
   let openedAt = Date.now()
   clientSocket.onopen = () => {
     openedAt = Date.now()
@@ -1152,13 +1290,25 @@ Deno.serve(async (req) => {
       // pacing injection and no ceiling action may talk over the
       // goodbye or revive the session.
       if (visitorRequestedEnd) return
+      // SESSION CLOCK (2026-12-05): while the visitor is talking to
+      // the human on a connected handoff leg, the whole pacing
+      // machine stands down — Aspen is paused, the AI clock is
+      // paused, and nothing here may inject into her return or
+      // close the session out from under the call. The handoff
+      // clock tick owns the leg while it runs.
+      if (sessionClock.legConnectedAtMs > 0) return
       // SESSION CEILING (2026-11-21, item 8): the soft-deadline
       // machine — see sessionCeilingAction in homepage-pacing.ts.
       // Stands down while another end already owns the close (a
       // farewell armed or delivered, a transfer connecting, an end
-      // reason already recorded).
-      if (ceiling && !farewellHandled && farewellTimer === undefined && !managerTransferRequested && endReason === 'connection_closed') {
-        const elapsed = (Date.now() - openedAt) / 1000
+      // reason already recorded). SESSION CLOCK (2026-12-05): the
+      // elapsed it judges is AI elapsed (connected human-leg time
+      // excluded), and once the visitor has come back from a
+      // handoff the machine resumes — before, a requested transfer
+      // stood it down for the rest of the session, so post-handoff
+      // AI time answered to nothing but the absolute backstop.
+      if (ceiling && !farewellHandled && farewellTimer === undefined && (!managerTransferRequested || handoffReturnHandled) && endReason === 'connection_closed') {
+        const elapsed = aiElapsedNow()
         const activityAgo = modelTurnInFlight ? 0 : (Date.now() - Math.max(lastCallerSpeech, lastModelTurnAt)) / 1000
         const ceilingStep = sessionCeilingAction(ceiling, elapsed, activityAgo)
         ceiling = ceilingStep.state
@@ -1168,10 +1318,10 @@ Deno.serve(async (req) => {
             : 'We are nearing the time limit for this session. At the next natural pause, begin wrapping up: finish your current thought, then offer ONE next step — booking a 15 to 20 minute setup call, trying the free live demo on their own website, or having a copy of this conversation emailed to them — and say a warm goodbye. Do not start a new topic.'
           geminiWs.send(JSON.stringify({ clientContent: { turns: [{ role: 'user', parts: [{ text: wrapupText }] }], turnComplete: true } }))
         } else if (ceilingStep.action === 'warn' && clientSocket.readyState === WebSocket.OPEN) {
-          clientSocket.send(JSON.stringify({ type: 'session_warning', secondsRemaining: Math.max(0, Math.ceil(ceiling.deadlineSeconds - elapsed)), deadlineEpochMs: openedAt + ceiling.deadlineSeconds * 1000 }))
+          clientSocket.send(JSON.stringify({ type: 'session_warning', secondsRemaining: Math.max(0, Math.ceil(ceiling.deadlineSeconds - elapsed)), deadlineEpochMs: Date.now() + Math.max(0, ceiling.deadlineSeconds - elapsed) * 1000 }))
         } else if (ceilingStep.action === 'extend') {
           console.log(JSON.stringify({ event: 'session_extended', sessionId: session.id, deadlineSeconds: ceiling.deadlineSeconds }))
-          if (clientSocket.readyState === WebSocket.OPEN) clientSocket.send(JSON.stringify({ type: 'session_extended', secondsRemaining: Math.max(0, Math.ceil(ceiling.deadlineSeconds - elapsed)), deadlineEpochMs: openedAt + ceiling.deadlineSeconds * 1000 }))
+          if (clientSocket.readyState === WebSocket.OPEN) clientSocket.send(JSON.stringify({ type: 'session_extended', secondsRemaining: Math.max(0, Math.ceil(ceiling.deadlineSeconds - elapsed)), deadlineEpochMs: Date.now() + Math.max(0, ceiling.deadlineSeconds - elapsed) * 1000 }))
         } else if (ceilingStep.action === 'close') {
           endReason = 'time_limit'
           if (clientSocket.readyState === WebSocket.OPEN) clientSocket.send(JSON.stringify({ type: 'closed', reason: 'Voice time limit reached' }))
@@ -1180,7 +1330,7 @@ Deno.serve(async (req) => {
         }
       }
       if (config.simulation === true) {
-        if (demoPacingAction((Date.now() - openedAt) / 1000, wrapupSent) && geminiWs?.readyState === WebSocket.OPEN) {
+        if (demoPacingAction(aiElapsedNow(), wrapupSent) && geminiWs?.readyState === WebSocket.OPEN) {
           wrapupSent = true;
           // DOUBLE-CLOSE GATE (2026-11-14): never elicit a new model
           // turn inside a presenter session's armed farewell window —
@@ -1231,7 +1381,7 @@ Deno.serve(async (req) => {
           }
         }
       }
-      const action = homepagePacingAction((Date.now() - openedAt) / 1000, (Date.now() - lastCallerSpeech) / 1000, wrapupSent)
+      const action = homepagePacingAction(aiElapsedNow(), (Date.now() - lastCallerSpeech) / 1000, wrapupSent)
       if (!action || geminiWs?.readyState !== WebSocket.OPEN) return
       if (action === 'wrapup') {
         wrapupSent = true
@@ -1248,7 +1398,15 @@ Deno.serve(async (req) => {
     // warning, extension while active), so this timer is only the
     // ABSOLUTE cap — the session can never run past it. Every other
     // session keeps the plain authorized-seconds timer, unchanged.
-    sessionTimer = setTimeout(() => { endReason='time_limit'; if (clientSocket.readyState === WebSocket.OPEN) clientSocket.send(JSON.stringify({ type: 'closed', reason: 'Voice time limit reached' })); closeAll() }, preview ? Math.min(session.max_seconds, 30) * 1000 : ceilingSession ? Math.max(session.max_seconds, SESSION_ABSOLUTE_CAP_SECONDS) * 1000 : session.max_seconds * 1000)
+    // SESSION CLOCK (2026-12-05): the timer is now re-armable and
+    // judges AI elapsed, not wall time — armSessionTimer re-arms
+    // it at every human-leg transition, so connected human time
+    // extends the wall-clock fire point instead of eating the
+    // cap. The handoff clock tick (transfer-capable sessions only)
+    // watches the handoff row for those transitions and enforces
+    // the human leg's own cap.
+    if (managerTransferAvailable) handoffClockTimer = setInterval(() => { void handoffClockTick() }, 5000)
+    armSessionTimer()
     // Provider connection management with session resumption. The first
     // connect presents no handle; a reconnect (goAway warning, or the
     // provider closing its socket, e.g. code 1007) presents the latest
@@ -1792,6 +1950,17 @@ Deno.serve(async (req) => {
             scriptedTurns = noteScriptedModelTurnCompleted(scriptedTurns, completedTurnStartedAt)
             lastModelTurnAt = Date.now()
             modelTurnInFlight = false
+            // SESSION CLOCK (2026-12-05): a cap-ended handoff's
+            // brief return line just completed — close behind it
+            // once the audio has had a beat to play out (the 45s
+            // timer armed at the return injection is the backstop
+            // if this hook never runs). One-shot: later turns can
+            // never defer the close.
+            if (returnCloseArmed) {
+              returnCloseArmed = false
+              clearTimeout(returnCloseTimer)
+              returnCloseTimer = setTimeout(() => { closeForTimeLimit() }, 10000)
+            }
             // Farewell hang-up (Fix 5): evaluate the visitor's
             // completed utterance BEFORE the reset below. Once per
             // session, never for previews or before the visitor's tap.
@@ -2703,7 +2872,22 @@ Deno.serve(async (req) => {
         handoffReturnHandled = true;
         const outcome = handoffReturnOutcome(msg.outcome);
         const sales = config.homepageSales === true && config.simulation !== true;
-        geminiWs.send(JSON.stringify({clientContent:{turns:[{role:'user',parts:[{text:handoffReturnInstruction(outcome,{sales})}]}],turnComplete:true}}));
+        // SESSION CLOCK (2026-12-05): a leg that ended at its own
+        // fifteen-minute cap gets the brief cap return — one
+        // welcome-back line and a goodbye — and the session closes
+        // right behind it (the turnComplete hook below fires the
+        // close once her line completes; the timer here is the
+        // backstop if no turn ever completes). A leg that ended on
+        // its own keeps the full come-back above.
+        if (legCapCloseArmed) {
+          legCapCloseArmed = false;
+          returnCloseArmed = true;
+          geminiWs.send(JSON.stringify({clientContent:{turns:[{role:'user',parts:[{text:handoffCapReturnInstruction()}]}],turnComplete:true}}));
+          clearTimeout(returnCloseTimer);
+          returnCloseTimer = setTimeout(() => { closeForTimeLimit() }, 45000);
+        } else {
+          geminiWs.send(JSON.stringify({clientContent:{turns:[{role:'user',parts:[{text:handoffReturnInstruction(outcome,{sales})}]}],turnComplete:true}}));
+        }
       } else if (msg.type === 'text' && typeof msg.text === 'string' && msg.text.length <= 4000) {
         callerLanguageRequest = requestedConversationLanguage(msg.text) || callerLanguageRequest
         // SALES PRE-ARM (Publish #84 — see _shared/sales-gate.ts):

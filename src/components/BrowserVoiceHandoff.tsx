@@ -10,7 +10,7 @@ async function request(action: string, handoffToken: string) {
   if(error){const detail=error instanceof FunctionsHttpError?await error.context.json().catch(()=>null):null;throw new Error(detail?.error||error.message);}
   return data;
 }
-export default function BrowserVoiceHandoff({token,onActive,onEnded,microphone,pill=false,startSignal=0}:{token:string;onActive:(active:boolean)=>void;onEnded?:(outcome:'completed'|'unavailable')=>void;microphone:string;pill?:boolean;startSignal?:number}){
+export default function BrowserVoiceHandoff({token,onActive,onEnded,microphone,pill=false,startSignal=0,endSignal=0}:{token:string;onActive:(active:boolean)=>void;onEnded?:(outcome:'completed'|'unavailable')=>void;microphone:string;pill?:boolean;startSignal?:number;endSignal?:number}){
  const [status,setStatus]=useState(''),[active,setActive]=useState(false),[used,setUsed]=useState(false);
  const device=useRef<Device|null>(null),call=useRef<Call|null>(null),timer=useRef<ReturnType<typeof setInterval>>(),generation=useRef(0),callback=useRef(onActive),polling=useRef(false),ended=useRef(onEnded),joined=useRef(false);
  callback.current=onActive;ended.current=onEnded;
@@ -73,6 +73,24 @@ export default function BrowserVoiceHandoff({token,onActive,onEnded,microphone,p
  // props; the signal change is the one trigger this effect answers to.
  // eslint-disable-next-line react-hooks/exhaustive-deps
  },[startSignal]);
+ // Human-leg cap (2026-12-05): the proxy sends
+ // {type:'handoff_time_limit'} when the CONNECTED manager call
+ // reaches its own fifteen-minute cap; GeminiConversation counts
+ // those into endSignal. A NEW positive value ends the leg through
+ // exactly the path the "Return to Aspen" tap runs — server cancel
+ // (which ends the manager's leg) plus finish() with the joined
+ // outcome rule — so the come-back, the outcome report and the
+ // session's brief cap return all follow the normal machinery.
+ // The mount-time value is latched the same way as startSignal.
+ const lastEndSignal=useRef(endSignal);
+ useEffect(()=>{
+  if(endSignal===lastEndSignal.current)return;
+  lastEndSignal.current=endSignal;
+  if(endSignal>0&&active){void request('cancel',token).catch(()=>{});finish('Manager call ended — back with Aspen.',joined.current?'completed':'unavailable');}
+ // finish()/request() read only refs, state setters and the current
+ // token; the signal change is the one trigger this effect answers to.
+ // eslint-disable-next-line react-hooks/exhaustive-deps
+ },[endSignal]);
  // Pill variant (caption-panel rearrangement, 2026-11-11; moved in
  // Batch 1, 2026-11-12): the transfer lives in the Voice/Type toggle row
  // as a compact phone-icon + "Manager" pill instead of its own full-width

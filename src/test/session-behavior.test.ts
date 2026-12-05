@@ -22,7 +22,11 @@ import { detectEndIntent } from '../../supabase/functions/_shared/farewell';
 import {
   freshSessionCeilingState, sessionCeilingAction,
   SESSION_ABSOLUTE_CAP_SECONDS, SESSION_EXTENSION_SECONDS,
+  freshSessionClockState, noteHumanLegConnected, noteHumanLegEnded,
+  aiElapsedSeconds, humanLegSeconds, humanLegCapDue,
+  HUMAN_LEG_CAP_SECONDS,
 } from '../../supabase/functions/_shared/homepage-pacing';
+import { handoffCapReturnInstruction, handoffReturnInstruction } from '../../supabase/functions/_shared/handoff-return';
 import { HOMEPAGE_SALES_LAYER } from '../../supabase/functions/_shared/homepage-knowledge';
 
 const read = (rel: string) => fs.readFileSync(path.join(__dirname, '..', '..', rel), 'utf8');
@@ -204,7 +208,12 @@ describe('proxy + client wiring — item 8 (ceiling)', () => {
   });
 
   it('the plain timer is only the absolute-cap backstop on ceiling sessions', () => {
-    expect(proxy).toContain('ceilingSession ? Math.max(session.max_seconds, SESSION_ABSOLUTE_CAP_SECONDS) * 1000 : session.max_seconds * 1000');
+    // Re-pinned 2026-12-05: the one-shot timer became the
+    // re-armable armSessionTimer (session clock), whose limit is
+    // the same expression — the absolute cap on ceiling sessions,
+    // the authorized seconds on every other session.
+    expect(proxy).toContain('ceilingSession ? Math.max(session.max_seconds, SESSION_ABSOLUTE_CAP_SECONDS) : session.max_seconds');
+    expect(proxy).toContain('armSessionTimer()');
   });
 
   it('the client shows a visible warning and adopts the server deadline', () => {
@@ -220,4 +229,143 @@ test('the silence ladder contents stay Ron\u2019s approved protocol', () => {
   const pacing = read('supabase/functions/_shared/homepage-pacing.ts');
   expect(pacing).toContain('SILENCE_RUNG_SECONDS = [15, 40, 75]');
   expect(pacing).toContain('Are you still there?');
+});
+
+describe('session clock — human-leg pause (2026-12-05, Ron\u2019s decision)', () => {
+  const T0 = 1_700_000_000_000;
+
+  it('the human leg cap is fifteen minutes', () => {
+    expect(HUMAN_LEG_CAP_SECONDS).toBe(900);
+  });
+
+  it('with no leg, AI elapsed is wall elapsed', () => {
+    const s = freshSessionClockState();
+    expect(s.humanSecondsBanked).toBe(0);
+    expect(s.legConnectedAtMs).toBe(0);
+    expect(aiElapsedSeconds(s, 300, T0 + 300_000)).toBe(300);
+    expect(humanLegSeconds(s, T0 + 300_000)).toBe(0);
+  });
+
+  it('AI elapsed freezes while a human leg is connected', () => {
+    let s = freshSessionClockState();
+    // 4 minutes of AI conversation, then the leg connects.
+    s = noteHumanLegConnected(s, T0 + 240_000);
+    // Ten wall minutes into the leg the AI clock still reads 4:00.
+    expect(aiElapsedSeconds(s, 840, T0 + 840_000)).toBe(240);
+    expect(humanLegSeconds(s, T0 + 840_000)).toBe(600);
+  });
+
+  it('ending the leg banks its seconds and the AI clock resumes where it paused', () => {
+    let s = freshSessionClockState();
+    s = noteHumanLegConnected(s, T0 + 240_000);
+    s = noteHumanLegEnded(s, T0 + 840_000); // a 10-minute human call
+    expect(s.humanSecondsBanked).toBe(600);
+    expect(s.legConnectedAtMs).toBe(0);
+    // Five more AI minutes after the return: 4 + 5 = 9 AI minutes
+    // out of 19 wall minutes — the cap judges the 9.
+    expect(aiElapsedSeconds(s, 1140, T0 + 1_140_000)).toBe(540);
+  });
+
+  it('a full-length leg plus surrounding AI time still respects the combined AI cap math', () => {
+    let s = freshSessionClockState();
+    s = noteHumanLegConnected(s, T0 + 600_000); // 10 AI minutes in
+    s = noteHumanLegEnded(s, T0 + 1_500_000); // the full 15-minute leg
+    // 14 AI minutes total (10 before + 4 after) inside 29 wall minutes.
+    expect(aiElapsedSeconds(s, 1740, T0 + 1_740_000)).toBe(840);
+  });
+
+  it('the leg cap comes due at fifteen connected minutes, once', () => {
+    let s = freshSessionClockState();
+    s = noteHumanLegConnected(s, T0);
+    expect(humanLegCapDue(s, T0 + 899_000)).toBe(false);
+    expect(humanLegCapDue(s, T0 + 900_000)).toBe(true);
+    // Latched enforcement suppresses a second firing.
+    s = { ...s, legCapEnforced: true };
+    expect(humanLegCapDue(s, T0 + 960_000)).toBe(false);
+    // Ending the leg clears the latch and the leg.
+    s = noteHumanLegEnded(s, T0 + 960_000);
+    expect(s.legCapEnforced).toBe(false);
+    expect(humanLegCapDue(s, T0 + 1_900_000)).toBe(false);
+  });
+
+  it('connect is idempotent and end without a leg is a no-op', () => {
+    let s = freshSessionClockState();
+    expect(noteHumanLegEnded(s, T0)).toBe(s);
+    s = noteHumanLegConnected(s, T0 + 1000);
+    // A second connect observation must not move the start.
+    expect(noteHumanLegConnected(s, T0 + 5000)).toBe(s);
+    expect(s.legConnectedAtMs).toBe(T0 + 1000);
+  });
+
+  it('clock skew never yields negative AI or human time', () => {
+    let s = freshSessionClockState();
+    s = noteHumanLegConnected(s, T0 + 5000);
+    s = noteHumanLegEnded(s, T0); // ends "before" it began
+    expect(s.humanSecondsBanked).toBe(0);
+    expect(aiElapsedSeconds(s, 10, T0)).toBe(10);
+  });
+});
+
+describe('proxy + client wiring — session clock (2026-12-05)', () => {
+  const handoffComponent = read('src/components/BrowserVoiceHandoff.tsx');
+
+  it('the proxy runs the handoff clock tick off the persisted handoff row', () => {
+    expect(proxy).toContain('freshSessionClockState()');
+    expect(proxy).toContain('const handoffClockTick = async () => {');
+    expect(proxy).toContain("from('browser_voice_handoffs').select('status,updated_at')");
+    expect(proxy).toContain('noteHumanLegConnected(sessionClock, connectedAt)');
+    expect(proxy).toContain('noteHumanLegEnded(sessionClock, now)');
+    expect(proxy).toContain("event: 'session_clock_paused'");
+    expect(proxy).toContain("event: 'session_clock_resumed'");
+    expect(proxy).toContain('if (managerTransferAvailable) handoffClockTimer = setInterval(');
+  });
+
+  it('the pacing machine stands down while a leg is connected and judges AI elapsed', () => {
+    expect(proxy).toContain('if (sessionClock.legConnectedAtMs > 0) return');
+    expect(proxy).toContain('const elapsed = aiElapsedNow()');
+    expect(proxy).toContain('homepagePacingAction(aiElapsedNow(),');
+    expect(proxy).toContain('demoPacingAction(aiElapsedNow(), wrapupSent)');
+    // The ceiling resumes after a completed come-back instead of
+    // standing down for the rest of the session.
+    expect(proxy).toContain('(!managerTransferRequested || handoffReturnHandled)');
+    // The leg's end re-anchors the engagement clocks: the visitor
+    // was talking to the human, not sitting in silence.
+    expect(proxy).toContain('lastRealCallerTurnAt = now');
+  });
+
+  it('the session timer is re-armable and pause-aware', () => {
+    expect(proxy).toContain('const armSessionTimer = () => {');
+    expect(proxy).toContain('sessionClock.legConnectedAtMs + HUMAN_LEG_CAP_SECONDS * 1000 + 5000 - now');
+    expect(proxy).toContain('(sessionLimitSeconds() - aiElapsedNow()) * 1000');
+  });
+
+  it('the leg cap ends the leg: client first, server force-end behind it', () => {
+    expect(proxy).toContain('const startLegCapEnforcement = () => {');
+    expect(proxy).toContain("type: 'handoff_time_limit'");
+    expect(proxy).toContain("event: 'handoff_leg_cap'");
+    expect(proxy).toContain('const endHandoffLegsServerSide = async () => {');
+    expect(proxy).toContain("_next: 'completed', _error: 'Call time limit reached'");
+    expect(proxy).toContain('now - legCapClientNotifiedAt >= 15000');
+  });
+
+  it('a cap-ended leg returns briefly and the session closes behind the return line', () => {
+    expect(proxy).toContain('handoffCapReturnInstruction()');
+    expect(proxy).toContain('returnCloseArmed = true');
+    expect(proxy).toContain('if (returnCloseArmed) {');
+    const instruction = handoffCapReturnInstruction();
+    expect(instruction).toContain('fifteen-minute limit');
+    expect(instruction).toContain('[[END_CONVERSATION]]');
+    // The ordinary come-back is untouched by the cap path.
+    expect(handoffReturnInstruction('completed', { sales: false })).toContain('Welcome them back warmly');
+  });
+
+  it('the client ends the leg on the cap signal through the normal return path', () => {
+    expect(client.match(/case "handoff_time_limit"/g)?.length).toBe(2);
+    expect(client).toContain('const [handoffEndSignal, setHandoffEndSignal] = useState(0);');
+    expect(client.match(/endSignal=\{handoffEndSignal\}/g)?.length).toBe(2);
+    expect(handoffComponent).toContain('endSignal?:number');
+    expect(handoffComponent).toContain('const lastEndSignal=useRef(endSignal);');
+    expect(handoffComponent).toContain("if(endSignal>0&&active){void request('cancel',token)");
+    expect(handoffComponent).toContain("joined.current?'completed':'unavailable'");
+  });
 });

@@ -47,3 +47,17 @@ export function handoffReturnInstruction(outcome: HandoffReturnOutcome, opts: { 
   }
   return 'The visitor\'s call with the manager has ended, and they are back with you. Welcome them back warmly and ask how the call went. Then ask what they arranged with the manager, and whether there is anything from it you can help with right here. Continue helping in your business role.';
 }
+
+/**
+ * The return instruction when the human leg ended because it hit
+ * its own fifteen-minute cap (2026-12-05): the visitor IS back and
+ * DID speak with the manager, so the line is honest — but the
+ * session itself is ending, so the come-back is deliberately
+ * brief: one welcome-back line, one thanks, a goodbye, and the
+ * end token the client closes on. No new topic, no question, no
+ * sales close — the full completed-call flow above belongs to
+ * calls that ended on their own.
+ */
+export function handoffCapReturnInstruction(): string {
+  return 'The visitor\'s call with the manager has reached its fifteen-minute limit and has ended; they are back with you, and this session is now ending. In ONE short turn: welcome them back, thank them warmly for their time, and say goodbye. Append the exact token [[END_CONVERSATION]] at the very end of that turn. Do not ask a question, do not offer anything new, and do not start another topic.';
+}

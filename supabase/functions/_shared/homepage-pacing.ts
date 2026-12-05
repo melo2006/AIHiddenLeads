@@ -97,6 +97,77 @@ export function sessionCeilingAction(
   return { action: null, state };
 }
 
+// SESSION CLOCK — HUMAN-LEG PAUSE (2026-12-05, Ron's decision):
+// the session caps above measure the AI conversation, but a
+// browser-handoff leg used to bill against them wall-clock: a
+// visitor who spent ten minutes talking to the human manager came
+// back to a session already at (or past) its limit. The clock now
+// PAUSES while a human leg is CONNECTED — only AI time counts
+// against the session cap — and the human leg carries its OWN cap
+// (HUMAN_LEG_CAP_SECONDS): a call that reaches it is ended through
+// the normal return path, so no leg and no session is ever left
+// hanging open. The proxy feeds this machine the handoff row's
+// transitions (server-persisted by the Twilio webhooks — never
+// client-reported timing) and reads AI elapsed from it; the
+// ceiling machine above consumes that AI elapsed unchanged.
+export const HUMAN_LEG_CAP_SECONDS = 900;
+
+export interface SessionClockState {
+  /** Connected seconds banked from human legs that already ended. */
+  humanSecondsBanked: number;
+  /** ms epoch the current human leg connected; 0 = no leg connected. */
+  legConnectedAtMs: number;
+  /** Latched when the current leg's cap enforcement has fired. */
+  legCapEnforced: boolean;
+}
+
+export function freshSessionClockState(): SessionClockState {
+  return { humanSecondsBanked: 0, legConnectedAtMs: 0, legCapEnforced: false };
+}
+
+/** A human leg connected (the handoff row reached 'joined').
+ * Idempotent while a leg is already tracked as connected — the
+ * first observed connect time stands. */
+export function noteHumanLegConnected(state: SessionClockState, nowMs: number): SessionClockState {
+  if (state.legConnectedAtMs > 0) return state;
+  return { ...state, legConnectedAtMs: nowMs, legCapEnforced: false };
+}
+
+/** The connected human leg ended (the handoff row reached a
+ * terminal status): bank its connected seconds so they stay out
+ * of the AI clock forever, and clear the leg. */
+export function noteHumanLegEnded(state: SessionClockState, nowMs: number): SessionClockState {
+  if (state.legConnectedAtMs <= 0) return state;
+  const legSeconds = Math.max(0, (nowMs - state.legConnectedAtMs) / 1000);
+  return {
+    humanSecondsBanked: state.humanSecondsBanked + legSeconds,
+    legConnectedAtMs: 0,
+    legCapEnforced: false,
+  };
+}
+
+/** Total connected human-leg seconds: banked legs plus the live
+ * leg's running time. */
+export function humanLegSeconds(state: SessionClockState, nowMs: number): number {
+  const live = state.legConnectedAtMs > 0 ? Math.max(0, (nowMs - state.legConnectedAtMs) / 1000) : 0;
+  return state.humanSecondsBanked + live;
+}
+
+/** The AI clock: wall-clock elapsed minus every connected
+ * human-leg second. This is the elapsed the session caps judge —
+ * time talking to the human never counts against them. Clamped
+ * at zero; bookkeeping skew never yields negative AI time. */
+export function aiElapsedSeconds(state: SessionClockState, wallElapsedSeconds: number, nowMs: number): number {
+  return Math.max(0, wallElapsedSeconds - humanLegSeconds(state, nowMs));
+}
+
+/** The current human leg has reached its own cap and must be
+ * ended (once — the caller latches legCapEnforced when it acts). */
+export function humanLegCapDue(state: SessionClockState, nowMs: number): boolean {
+  if (state.legConnectedAtMs <= 0 || state.legCapEnforced) return false;
+  return (nowMs - state.legConnectedAtMs) / 1000 >= HUMAN_LEG_CAP_SECONDS;
+}
+
 // SILENCE LADDER (Ron's spec, 2026-11-16): the Publish #60 silence
 // ladder existed only as prompt prose and never fired on the voice
 // path. This is the mechanical version, driven by the proxy's pacing

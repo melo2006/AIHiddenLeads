@@ -78,7 +78,9 @@ describe('proxy wiring — the handoff_ended handler', () => {
   it('the outcome is sanitized server-side and the instruction is server-authored', () => {
     expect(src).toContain('const outcome = handoffReturnOutcome(msg.outcome);');
     expect(src).toContain('handoffReturnInstruction(outcome,{sales})');
-    expect(src).toContain("import { handoffReturnInstruction, handoffReturnOutcome } from '../_shared/handoff-return.ts'");
+    // Import re-pinned 2026-12-05: the cap return instruction
+    // (session clock) joined the same shared module's import.
+    expect(src).toContain("import { handoffCapReturnInstruction, handoffReturnInstruction, handoffReturnOutcome } from '../_shared/handoff-return.ts'");
   });
 
   it('the sales variant is limited to homepage-sales sessions that are not simulations', () => {

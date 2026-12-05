@@ -692,6 +692,15 @@ const GeminiConversation = ({ agentId, leadId, prospectId, draft = false, compac
   // manager transfer; each message bumps this counter and
   // BrowserVoiceHandoff auto-starts its dial when the value changes.
   const [handoffStartSignal, setHandoffStartSignal] = useState(0);
+  // Human-leg cap (2026-12-05): the proxy sends
+  // {type:'handoff_time_limit'} when the CONNECTED manager call
+  // reaches its own fifteen-minute cap (the AI session clock was
+  // paused for the whole leg). Each message bumps this counter and
+  // BrowserVoiceHandoff ends the leg through its normal return
+  // path — the same cancel + finish its "Return to Aspen" tap
+  // runs — after which the proxy gives Aspen a brief return line
+  // and closes the session.
+  const [handoffEndSignal, setHandoffEndSignal] = useState(0);
   const [handoffActive, setHandoffActive] = useState(false);
   const handoffRef = useRef(false);
   // Come-back after handoff (Handoff improvement batch, 2026-11-12):
@@ -4178,6 +4187,13 @@ const GeminiConversation = ({ agentId, leadId, prospectId, draft = false, compac
             stampHandoffDiag("announced", "-", handoffMicState());
             setHandoffStartSignal(value => value + 1);
             break;
+          case "handoff_time_limit":
+            // Server contract (2026-12-05): the connected manager
+            // call reached its fifteen-minute cap. Bump the counter
+            // BrowserVoiceHandoff watches to end the leg through
+            // its normal return path.
+            setHandoffEndSignal(value => value + 1);
+            break;
           case "recommended_plan": {
             const plan = salesPlans.find(value => value === msg.plan);
             if (plan) onRecommendedPlan?.(plan);
@@ -4715,6 +4731,12 @@ const GeminiConversation = ({ agentId, leadId, prospectId, draft = false, compac
           handoffReturnRef.current = { outcome: 'unknown' };
           stampHandoffDiag("announced", "-", handoffMicState());
           setHandoffStartSignal(value => value + 1);
+          break;
+        case "handoff_time_limit":
+          // Same server contract as the main socket (2026-12-05):
+          // the connected manager call reached its fifteen-minute
+          // cap — bump the end counter BrowserVoiceHandoff watches.
+          setHandoffEndSignal(value => value + 1);
           break;
         case "recommended_plan": {
           const plan = salesPlans.find(value => value === msg.plan);
@@ -6120,14 +6142,14 @@ const GeminiConversation = ({ agentId, leadId, prospectId, draft = false, compac
       {t("panel.formWaiting")}
     </button>
   ) : null;
-  const transferControl = phase === 'live' && handoffToken ? <BrowserVoiceHandoff token={handoffToken} onActive={onHandoffActive} onEnded={onHandoffEnded} microphone={microphone} startSignal={handoffStartSignal}/> : null;
+  const transferControl = phase === 'live' && handoffToken ? <BrowserVoiceHandoff token={handoffToken} onActive={onHandoffActive} onEnded={onHandoffEnded} microphone={microphone} startSignal={handoffStartSignal} endSignal={handoffEndSignal}/> : null;
   // Compact panel (2026-11-11 rearrangement; Batch 1 move, 2026-11-12):
   // the same handoff, same live + token gate, rendered as the compact
   // Manager pill in its own right-aligned row under the merged control
   // row (chat-fix4; it rode in the Voice/Type toggle row before that)
   // instead of the voice-controls row, where it wrapped onto its own
   // row on phones.
-  const transferPill = phase === 'live' && handoffToken ? <BrowserVoiceHandoff pill token={handoffToken} onActive={onHandoffActive} onEnded={onHandoffEnded} microphone={microphone} startSignal={handoffStartSignal}/> : null;
+  const transferPill = phase === 'live' && handoffToken ? <BrowserVoiceHandoff pill token={handoffToken} onActive={onHandoffActive} onEnded={onHandoffEnded} microphone={microphone} startSignal={handoffStartSignal} endSignal={handoffEndSignal}/> : null;
 
   if (!previewOnly && !consentReady && !prewarm) return <div className="space-y-3 p-3 text-foreground">
     {faceFirst && <PersonPortrait name={name} avatarUrl={avatarUrl} nameLabel flat />}
