@@ -69,6 +69,7 @@ describe("SEO route data (scripts/seo-routes.mjs — prerender + client source o
       "/articles/call-a-competitor-if-business-doesnt-answer",
       "/articles/what-happens-when-a-customer-calls-after-hours",
       "/articles/the-real-cost-of-one-missed-call",
+      "/articles/how-an-ai-receptionist-books-appointments",
       // City landing pages (2026-11-27): Fort Lauderdale first, then
       // Dallas — generated from scripts/cities-data.mjs.
       "/ai-receptionist/fort-lauderdale",

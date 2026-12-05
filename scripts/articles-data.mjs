@@ -47,7 +47,7 @@ export const ARTICLES = [
       { type: "h2", text: "The three ways to pay for answered calls" },
       {
         type: "p",
-        text: "Every option for covering your phone has three shapes. You can employ a person, which buys a set number of hours at a fixed salary. You can rent people by the minute from an answering service — flexible, but metered. Or you can subscribe to an AI receptionist: a flat monthly plan with a block of minutes included. The stickers aren't comparable until you look at what each shape covers — hours, call volume, and whether the work finishes during the call or comes to you as a message.",
+        text: "Covering your phone has three shapes. You can employ a person — a set number of hours at a fixed salary. You can rent people by the minute from an answering service — flexible, but metered. Or you can subscribe to an AI receptionist: a flat monthly plan with a block of minutes included. The stickers aren't comparable until you compare what each covers — hours, call volume, and whether the work finishes during the call or arrives as a message.",
       },
       { type: "h2", text: "What a human receptionist costs" },
       {
@@ -146,6 +146,10 @@ export const ARTICLES = [
         type: "p",
         text: "See also: [the real cost of one missed call](/articles/the-real-cost-of-one-missed-call).",
       },
+      {
+        type: "p",
+        text: "See also: [how an AI receptionist books appointments, step by step](/articles/how-an-ai-receptionist-books-appointments).",
+      },
     ],
     faq: [
       {
@@ -195,7 +199,7 @@ ARTICLES.push(
       { type: "h2", text: "What an answering service actually does" },
       {
         type: "p",
-        text: "You forward your line to a call center, where trained operators follow a script in your business's name. They greet the caller, write down the name, number and reason, and deliver it by text, email or an app. Some services can patch a caller through to you, and some can book into a shared calendar — but usually, the deliverable is the message slip, and the work still waits for your callback. Quality is human: a good operator brings judgment to an odd request, and a tired one, at a center, may not. You are billed a base fee plus a meter — per minute, per call or per message.",
+        text: "You forward your line to a call center, where operators follow a script in your business's name. They greet the caller, write down name, number and reason, and deliver it by text, email or an app. Some services can patch a caller through to you, or book into a shared calendar — but the deliverable is usually the message slip, and the work still waits for your callback. Quality is human: a good operator brings judgment to an odd request; a tired one may not. You pay a base fee plus a meter — per minute, per call or per message.",
       },
       { type: "h2", text: "What an AI receptionist actually does" },
       {
@@ -286,6 +290,10 @@ ARTICLES.push(
       {
         type: "p",
         text: "See also: [the real cost of one missed call](/articles/the-real-cost-of-one-missed-call).",
+      },
+      {
+        type: "p",
+        text: "See also: [how an AI receptionist books appointments, step by step](/articles/how-an-ai-receptionist-books-appointments).",
       },
     ],
     faq: [
@@ -414,6 +422,10 @@ ARTICLES.push(
       {
         type: "p",
         text: "See also: [the real cost of one missed call](/articles/the-real-cost-of-one-missed-call).",
+      },
+      {
+        type: "p",
+        text: "See also: [how an AI receptionist books appointments, step by step](/articles/how-an-ai-receptionist-books-appointments).",
       },
     ],
     faq: [
@@ -554,6 +566,10 @@ ARTICLES.push(
         type: "p",
         text: "See also: [the real cost of one missed call](/articles/the-real-cost-of-one-missed-call).",
       },
+      {
+        type: "p",
+        text: "See also: [how an AI receptionist books appointments, step by step](/articles/how-an-ai-receptionist-books-appointments).",
+      },
     ],
     faq: [
       {
@@ -678,6 +694,10 @@ ARTICLES.push(
         type: "p",
         text: "See also: [the real cost of one missed call](/articles/the-real-cost-of-one-missed-call).",
       },
+      {
+        type: "p",
+        text: "See also: [how an AI receptionist books appointments, step by step](/articles/how-an-ai-receptionist-books-appointments).",
+      },
     ],
     faq: [
       {
@@ -793,6 +813,10 @@ ARTICLES.push(
       {
         type: "p",
         text: "See also: [the real cost of one missed call](/articles/the-real-cost-of-one-missed-call).",
+      },
+      {
+        type: "p",
+        text: "See also: [how an AI receptionist books appointments, step by step](/articles/how-an-ai-receptionist-books-appointments).",
       },
     ],
     faq: [
@@ -940,6 +964,10 @@ ARTICLES.push(
       {
         type: "p",
         text: "See also: [the real cost of one missed call](/articles/the-real-cost-of-one-missed-call).",
+      },
+      {
+        type: "p",
+        text: "See also: [how an AI receptionist books appointments, step by step](/articles/how-an-ai-receptionist-books-appointments).",
       },
     ],
     faq: [
@@ -1089,6 +1117,10 @@ ARTICLES.push(
         type: "p",
         text: "See also: [the real cost of one missed call](/articles/the-real-cost-of-one-missed-call).",
       },
+      {
+        type: "p",
+        text: "See also: [how an AI receptionist books appointments, step by step](/articles/how-an-ai-receptionist-books-appointments).",
+      },
     ],
     faq: [
       {
@@ -1213,6 +1245,10 @@ ARTICLES.push(
         type: "p",
         text: "See also: [the real cost of one missed call](/articles/the-real-cost-of-one-missed-call).",
       },
+      {
+        type: "p",
+        text: "See also: [how an AI receptionist books appointments, step by step](/articles/how-an-ai-receptionist-books-appointments).",
+      },
     ],
     faq: [
       {
@@ -1259,7 +1295,7 @@ ARTICLES.push(
     body: [
       {
         type: "lead",
-        text: "Yes — and the honest version of that answer matters more than the short one. Customers talk to a video avatar when the conversation is useful: when she greets them in the first seconds, answers a question about your services or prices, and can book the appointment on the spot. They stop talking, quickly, when she is a decoration, a recorded pitch, or a maze that ends at 'please call us.' This page is about the difference, drawn from how visitors use Aspen, the [live video avatar](/articles/ai-receptionist-with-video-avatar) on our customers' websites.",
+        text: "Yes — and the honest version matters more than the short one. Customers talk to a video avatar when the conversation is useful: when she greets them within seconds, answers a question about your services or prices, and can book the appointment on the spot. They stop quickly when she is a decoration, a recorded pitch, or a maze that ends at 'please call us.' This page is about the difference, drawn from how visitors use Aspen, the [live video avatar](/articles/ai-receptionist-with-video-avatar) on our customers' websites.",
       },
       { type: "h2", text: "Do customers actually talk to a video avatar?" },
       {
@@ -1355,6 +1391,10 @@ ARTICLES.push(
       {
         type: "p",
         text: "See also: [the real cost of one missed call](/articles/the-real-cost-of-one-missed-call).",
+      },
+      {
+        type: "p",
+        text: "See also: [how an AI receptionist books appointments, step by step](/articles/how-an-ai-receptionist-books-appointments).",
       },
     ],
     faq: [
@@ -1478,6 +1518,10 @@ ARTICLES.push(
         type: "p",
         text: "See also: [the real cost of one missed call](/articles/the-real-cost-of-one-missed-call).",
       },
+      {
+        type: "p",
+        text: "See also: [how an AI receptionist books appointments, step by step](/articles/how-an-ai-receptionist-books-appointments).",
+      },
     ],
     faq: [
       {
@@ -1583,6 +1627,10 @@ ARTICLES.push(
         type: "p",
         text: "See also: [the real cost of one missed call](/articles/the-real-cost-of-one-missed-call).",
       },
+      {
+        type: "p",
+        text: "See also: [how an AI receptionist books appointments, step by step](/articles/how-an-ai-receptionist-books-appointments).",
+      },
     ],
     faq: [
       {
@@ -1679,6 +1727,10 @@ ARTICLES.push(
         type: "p",
         text: "See also: [the real cost of one missed call](/articles/the-real-cost-of-one-missed-call).",
       },
+      {
+        type: "p",
+        text: "See also: [how an AI receptionist books appointments, step by step](/articles/how-an-ai-receptionist-books-appointments).",
+      },
     ],
     faq: [
       {
@@ -1761,6 +1813,10 @@ ARTICLES.push(
         type: "p",
         text: "Run your own three numbers before you decide anything. Then hear what your callers hear: the [free live demo](/demo) puts Aspen on a preview of your own website in about 2 minutes, nothing installed — and you can phone the demo line and test the callback race from the caller's side of it. One missed call is never just one missed call. Now you know what yours costs.",
       },
+      {
+        type: "p",
+        text: "See also: [how an AI receptionist books appointments, step by step](/articles/how-an-ai-receptionist-books-appointments).",
+      },
     ],
     faq: [
       {
@@ -1778,6 +1834,100 @@ ARTICLES.push(
       {
         q: "How much does it cost to stop missing calls?",
         a: "AI Hidden Leads Premium is $99/mo with 400 voice minutes included, and Professional is $199/mo with 1,200 minutes. The video avatar add-on is $79/mo and free for the first month for new customers this month, with setup waived — so one saved job a month typically covers the plan on its own.",
+      },
+    ],
+  },
+  {
+    slug: "how-an-ai-receptionist-books-appointments",
+    path: "/articles/how-an-ai-receptionist-books-appointments",
+    headline: "How an AI Receptionist Books Appointments, Step by Step",
+    seoTitle: "How an AI Receptionist Books Appointments, Step by Step | AI Hidden Leads",
+    description:
+      "From first ring to confirmed booking: the seven steps an AI receptionist follows — answer, qualify, collect, check the live calendar, confirm, remind.",
+    excerpt:
+      "The greeting, the questions, the live calendar check, the confirmation text: the seven steps between a ringing phone and a booked appointment, in order.",
+    image: "/articles/how-an-ai-receptionist-books-appointments.webp",
+    imageAlt: "A smiling caller holding a phone on one side, and a friendly AI receptionist on a laptop screen placing an appointment card into a wall calendar on the other",
+    targetKeyword: "how does an ai receptionist book appointments",
+    datePublished: "2026-12-05",
+    dateModified: "2026-12-05",
+    body: [
+      {
+        type: "lead",
+        text: "Booking an appointment sounds simple until you watch it happen over the phone: the greeting, the questions, the calendar shuffle, the confirmation. A good human receptionist runs those steps so smoothly you never notice them. An AI receptionist follows the same steps — she just never misses the call that starts them. In a CallRail survey of 1,000 U.S. consumers, published September 25, 2025, 82% of consumers say they would call a competitor if a business doesn't answer — [what an unanswered call really costs you](/articles/call-a-competitor-if-business-doesnt-answer) does that math — so the booking process only matters if somebody picks up. Here is the whole sequence, step by step, from first ring to confirmed appointment.",
+      },
+      { type: "h2", text: "Step 1: She answers on the first ring — in your business's name" },
+      {
+        type: "p",
+        text: "No ring-out, no voicemail greeting. The caller hears your business's name and a question that starts the booking: what do you need, and when? She is trained on your services, your prices, and your hours, so the conversation opens with your facts, not a script. And the hour doesn't matter: the 8:40 PM caller in [what happens when a customer calls after hours](/articles/what-happens-when-a-customer-calls-after-hours) gets the same first ring as the 10 AM one.",
+      },
+      { type: "h2", text: "Step 2: She works out what the caller actually needs" },
+      {
+        type: "p",
+        text: "People rarely call asking for the exact service name on your price list. She asks the questions you would ask — the ones that separate a quick fix from a full job, a first visit from a follow-up — and matches the caller to the right service and the right appointment length. If the call sounds urgent, your rules decide what happens: she can flag it, or transfer the caller straight to your phone while she has them on the line.",
+      },
+      { type: "h2", text: "Step 3: She collects the details a booking needs" },
+      {
+        type: "p",
+        text: "A name, a callback number, and the specifics of the job. On the phone there is no form to fill in, so she takes the details by voice and reads them back — the name spelled out, the number repeated digit by digit — before anything is booked. That read-back is not politeness; it is the difference between a confirmed appointment and a no-show caused by one wrong digit in a phone number.",
+      },
+      { type: "h2", text: "Step 4: She checks your real calendar — not a copy of it" },
+      {
+        type: "p",
+        text: "This is the step that separates booking from message-taking. She looks at your live availability, offers the caller the earliest slot that fits — or the time they asked for, if it's open — and holds it while the details are confirmed. Two callers at the same moment see the same live calendar, so a slot can never be promised twice. A service that only takes a message can't run this step at all; [AI receptionist vs answering service](/articles/ai-receptionist-vs-answering-service) shows exactly where that leaves the booking — waiting on your callback.",
+      },
+      { type: "stats" },
+      { type: "h2", text: "Step 5: She confirms the booking back to the caller" },
+      {
+        type: "p",
+        text: "Before the call ends, the caller hears the whole appointment read back plainly: the service, the day, the time, and where. If anything is wrong, this is the moment it gets fixed — while the caller is still on the line, not in a callback tomorrow. Only when the caller agrees does the booking land in your calendar.",
+      },
+      { type: "h2", text: "Step 6: The confirmation and the reminders go out on their own" },
+      {
+        type: "p",
+        text: "The caller gets a confirmation with the appointment details, and a reminder before the day — the two messages that quietly decide whether people show up. You get the other half: a summary of the booking and the full record of the call, so the morning starts with a calendar that's already filled instead of a voicemail box that's already too late.",
+      },
+      { type: "h2", text: "Step 7: Reschedules and cancellations take the same path" },
+      {
+        type: "p",
+        text: "When a caller phones back to move an appointment, she finds the existing booking, offers the new times, and moves it — applying your rules on notice periods the way you set them. Nothing falls through because the person who took the original booking is off today; the assistant who booked it is the same one who moves it, at any hour.",
+      },
+      { type: "h2", text: "Does the same booking flow work on your website?" },
+      {
+        type: "p",
+        text: "Yes — the same assistant, the same calendar, the same seven steps, with a face. A live [video avatar](/articles/ai-receptionist-with-video-avatar) greets the visitor, answers from the same knowledge of your business, and books into the same calendar your phone callers reach. [Do customers actually talk to a video avatar?](/articles/do-customers-talk-to-a-video-avatar) answers the skeptic honestly, and an [AI receptionist that shows a face on your website](/articles/ai-receptionist-that-shows-a-face-on-your-website) walks through how one assistant covers both doors — phone and page — without a second system to keep in sync.",
+      },
+      { type: "h2", text: "How is this different from hiring or outsourcing the phones?" },
+      {
+        type: "p",
+        text: "A hired receptionist runs these steps beautifully — inside business hours, one call at a time, at a salary; [AI receptionist vs hiring a receptionist](/articles/ai-receptionist-vs-hiring-a-receptionist) does that math without flinching. A remote human service widens the hours but still answers one caller at a time, covered in [AI receptionist vs virtual receptionist](/articles/ai-receptionist-vs-virtual-receptionist). Our head-to-heads with [Smith.ai](/articles/aihiddenleads-vs-smith-ai), [Rosie](/articles/aihiddenleads-vs-rosie), and [Goodcall](/articles/aihiddenleads-vs-goodcall) concede where each is stronger. Underneath all of it sits the same economics: [the real cost of one missed call](/articles/the-real-cost-of-one-missed-call) — a booking process this smooth is worth nothing on the calls nobody answers, and 78% of customers have abandoned a business after an unanswered call.",
+      },
+      { type: "h2", text: "What does it cost to have every call end in a booking?" },
+      {
+        type: "p",
+        text: "AI Hidden Leads Premium is $99/mo with 400 voice minutes included; Professional is $199/mo with 1,200 minutes for busier phones. The live video avatar is an optional add-on at $79/mo, free for the first month for new customers this month, with the standard setup fee waived. The [cost guide](/articles/ai-receptionist-cost) puts those numbers next to salaries and answering services, and the [buyer's checklist](/articles/best-ai-receptionist-for-small-business) lists the booking tests any provider — us included — should pass before you pay for any of it.",
+      },
+      {
+        type: "p",
+        text: "Walk the steps as your own customer: the [free live demo](/demo) puts Aspen on a preview of your own website in about 2 minutes, nothing installed. Ask her to book you an appointment, change it, then change it back — and watch all seven steps happen in one short conversation.",
+      },
+    ],
+    faq: [
+      {
+        q: "Can an AI receptionist book into my actual calendar?",
+        a: "Yes. She checks your live availability while the caller is on the line, offers real open slots, holds the chosen one during the call, and writes the confirmed booking into the same calendar you already use — so two callers can never be promised the same slot.",
+      },
+      {
+        q: "What information does she collect before booking?",
+        a: "The caller's name, a callback number, and the specifics of what they need — the service, the problem, the timing. She reads the details back, spelling the name and repeating the number digit by digit, so a booking never fails over one wrong digit.",
+      },
+      {
+        q: "What happens if a caller would rather talk to a person?",
+        a: "Your rules decide. Urgent cases can be transferred straight to your phone while the caller is on the line, and anything the caller insists on handling with a human gets passed to you with a summary — nobody is trapped talking to an assistant.",
+      },
+      {
+        q: "How much does an AI receptionist that books appointments cost?",
+        a: "AI Hidden Leads Premium is $99/mo with 400 voice minutes included, and Professional is $199/mo with 1,200 minutes. The video avatar add-on is $79/mo and free for the first month for new customers this month, with setup waived — and the free live demo lets you test the whole booking flow before paying anything.",
       },
     ],
   },
