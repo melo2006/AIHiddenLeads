@@ -1,5 +1,5 @@
 import { Link, Navigate, useParams } from "react-router-dom";
-import { ArrowRight, MapPin, SearchCheck } from "lucide-react";
+import { ArrowRight, MapPin } from "lucide-react";
 import LandingNavbar from "@/components/landing/LandingNavbar";
 import Footer from "@/components/landing/Footer";
 import ArticleBody from "@/components/ArticleBody";
@@ -56,21 +56,13 @@ const CityPage = () => {
           <h2 className="text-2xl font-semibold text-foreground mb-3">See Aspen work on your own website</h2>
           <p className="text-muted-foreground leading-relaxed mb-6 max-w-xl mx-auto">
             The free live demo builds a simulation of our AI receptionist on a preview of your actual site — your
-            pages, your services — in about 2 minutes. Nothing is installed and nothing on your site changes. From
-            the same page, run the free 25-point visibility audit to see where your business shows up across 25
-            neighborhood search points.
+            pages, your services — in about 2 minutes. Nothing is installed and nothing on your site changes.
           </p>
           <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
             <Link to="/demo">
               <Button size="lg" className="gap-2">
                 Try the free live demo
                 <ArrowRight className="w-4 h-4" />
-              </Button>
-            </Link>
-            <Link to="/demo">
-              <Button size="lg" variant="outline" className="gap-2">
-                <SearchCheck className="w-4 h-4" />
-                Run the free 25-point audit
               </Button>
             </Link>
             <Link to="/book">

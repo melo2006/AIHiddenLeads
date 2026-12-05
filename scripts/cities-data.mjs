@@ -124,7 +124,7 @@ export const CITIES = [
       { type: "h2", text: "See her work before you pay anything" },
       {
         type: "p",
-        text: "Run the [free live demo](/demo): it builds a simulation of Aspen on a preview of your own website in about 2 minutes — your pages, your services — and nothing on your site changes. From the same page you can run the free 25-point visibility audit to see where your business shows up across 25 neighborhood search points in Broward. Or simply call 1-877-862-4949 and talk to Aspen on the phone, the way your customers will.",
+        text: "Run the [free live demo](/demo): it builds a simulation of Aspen on a preview of your own website in about 2 minutes — your pages, your services — and nothing on your site changes. Or simply call 1-877-862-4949 and talk to Aspen on the phone, the way your customers will.",
       },
     ],
     faq: [
@@ -218,7 +218,7 @@ CITIES.push({
     { type: "h2", text: "Try her on your own website first" },
     {
       type: "p",
-      text: "Run the [free live demo](/demo): it builds a simulation of Aspen on a preview of your own website in about 2 minutes — your pages, your services — and nothing on your site changes. From the same page, run the free 25-point visibility audit to see where your business shows up across 25 neighborhood search points around Dallas. Or call 1-877-862-4949 and talk to Aspen yourself, the way your customers will.",
+      text: "Run the [free live demo](/demo): it builds a simulation of Aspen on a preview of your own website in about 2 minutes — your pages, your services — and nothing on your site changes. Or call 1-877-862-4949 and talk to Aspen yourself, the way your customers will.",
     },
   ],
   faq: [

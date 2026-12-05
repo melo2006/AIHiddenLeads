@@ -1,25 +1,20 @@
 import { motion } from "framer-motion";
-import { Search, Wrench } from "lucide-react";
+import { Wrench } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 
 // Paid ranking tiers (Google Maps Boost / AI Search Optimization / bundle)
-// were pulled on 2026-11-23 by Ron's decision: the free 25-point audit
-// stays; visibility help is delivered as a concierge engagement, not a
-// purchasable tier, until that delivery is built and proven.
+// were pulled on 2026-11-23 by Ron's decision. On 2026-12-05 Ron decided
+// to pull the 25-point selling entirely: the free audit stays on /demo as
+// a plain diagnostic only — no add-on card, no homepage pitch — because
+// ranking improvement was never proven or delivered.
 const addOns = [
   {
     key: "websiteRefresh",
     icon: Wrench,
     price: "$99",
     priceBRL: "R$ 499",
-  },
-  {
-    key: "seoAudit",
-    icon: Search,
-    price: "FREE",
-    priceBRL: "GRÁTIS",
   },
 ];
 
@@ -51,7 +46,7 @@ const AddOnPackages = () => {
           </p>
         </motion.div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 max-w-3xl mx-auto">
+        <div className="grid grid-cols-1 gap-4 max-w-md mx-auto">
           {addOns.map((addon, i) => (
             <motion.div
               key={addon.key}

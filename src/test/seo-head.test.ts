@@ -98,7 +98,7 @@ describe("SEO route data (scripts/seo-routes.mjs — prerender + client source o
       // phrase "AI receptionist with a live video avatar".
       title: "AI Hidden Leads | AI Receptionist with a Live Video Avatar",
       description:
-        "Grow your business with 24/7 AI voice agents, website chat and qualified B2B prospects delivered weekly. Explore local SEO services and run a free 25-point visibility audit.",
+        "Grow your business with 24/7 AI voice agents, website chat and qualified B2B prospects delivered weekly. Try the live video avatar demo on your own website.",
     });
     expect(byPath("/demo")).toMatchObject({
       canonical: "https://aihiddenleads.com/demo",

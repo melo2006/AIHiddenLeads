@@ -135,15 +135,15 @@ export const SEO_ROUTES = [
     // and AI answers look for — while keeping the brand first.
     title: "AI Hidden Leads | AI Receptionist with a Live Video Avatar",
     description:
-      "Grow your business with 24/7 AI voice agents, website chat and qualified B2B prospects delivered weekly. Explore local SEO services and run a free 25-point visibility audit.",
+      "Grow your business with 24/7 AI voice agents, website chat and qualified B2B prospects delivered weekly. Try the live video avatar demo on your own website.",
     ogTitle: "AI Hidden Leads | AI Receptionist with a Live Video Avatar",
     ogDescription:
-      "24/7 AI voice agents, website chat, weekly qualified B2B prospects and local SEO services for growing businesses.",
+      "24/7 AI voice agents, website chat and weekly qualified B2B prospects for growing businesses.",
     heading: "AI Hidden Leads",
     summary: [
-      "AI voice agents, website chat, B2B lead generation and local search marketing for growing businesses.",
+      "AI voice agents, website chat and B2B lead generation for growing businesses.",
       "AI voice agents and chat widgets help answer visitor questions and capture inquiries. Appointment booking and telephone transfers require configuration for each business.",
-      "Our services include B2B prospect generation, database reactivation, automated outreach and Google review management. Hands-on local and AI-search visibility help is delivered as a concierge engagement, scoped after a free audit. Our 25-point Google Maps audit checks neighborhood search positions; homepage before-and-after maps are illustrative, not measured results or ranking guarantees.",
+      "Our services include B2B prospect generation, database reactivation, automated outreach and Google review management. The demo also includes a free 25-point Google Maps audit — a diagnostic that shows where a business currently appears across neighborhood search points. It measures current visibility only; we do not sell ranking improvement and never guarantee rankings.",
     ],
     footerLinks: EN_FOOTER_LINKS,
     faqHeading: "Common questions",
