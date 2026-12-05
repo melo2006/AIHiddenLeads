@@ -89,7 +89,11 @@ test('knowledge carries the current website services list', () => {
   ]) {
     expect(HOMEPAGE_KNOWLEDGE).toContain(name);
   }
-  expect(HOMEPAGE_KNOWLEDGE).toContain('25-point Map & AI Audit Report is free');
+  expect(HOMEPAGE_KNOWLEDGE).toContain('free 25-point (25-location) map audit');
+  // Ron's decision 2026-12-05: the audit is a plain diagnostic only — the
+  // knowledge must not pitch ranking improvement as something we sell.
+  expect(HOMEPAGE_KNOWLEDGE).not.toContain('we optimize your presence');
+  expect(HOMEPAGE_KNOWLEDGE).not.toContain('25-point Map & AI Audit Report');
   expect(HOMEPAGE_KNOWLEDGE).toContain('ChatGPT, Gemini and Claude');
 });
 // 2026-11-21 homepage test, item 7: Ron asked for the ATP Finals

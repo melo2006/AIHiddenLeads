@@ -19,7 +19,6 @@ import LeadCaptureSection from "@/components/landing/LeadCaptureSection";
 import Footer from "@/components/landing/Footer";
 import GeminiAgentWidget from "@/components/GeminiAgentWidget";
 import TryWebsiteCTA from "@/components/landing/TryWebsiteCTA";
-import MapVisibilitySection from "@/components/landing/MapVisibilitySection";
 import AssistantErrorBoundary from '@/components/AssistantErrorBoundary';
 
 const Index = () => {
@@ -50,7 +49,6 @@ const Index = () => {
       <AvatarGallerySection />
       <SpokespersonSection />
       <ServicesGrid />
-      <MapVisibilitySection />
       <HowItWorksSection />
       <WizardSection />
       <TryWebsiteCTA />

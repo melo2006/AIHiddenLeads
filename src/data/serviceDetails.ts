@@ -52,8 +52,8 @@ export const SERVICE_DETAILS: ServiceDetail[] = [
     id: "search", name: "Google Maps & AI Search Visibility", status: "available",
     problem: "Customers now ask Google Maps — and ChatGPT, Gemini and Claude — who to call. If you're not in the answer, you don't exist.",
     today: "Your ranking changes from one neighborhood to the next, and most owners only ever check from their own office.",
-    solution: "We optimize your presence so those tools find you, rank you and recommend you by name.",
-    details: ["A 25-point map grid shows where you're visible, with priority fixes for your profile and website.", "Free sample audit in the demo.", "Hands-on visibility help is a concierge engagement, scoped after your audit — it is not a purchasable package today.", "No ranking guarantees."],
+    solution: "A free 25-point map audit shows where your business currently shows up across 25 neighborhood search points — a diagnostic snapshot you can run in the demo.",
+    details: ["The audit measures current visibility only — it does not improve rankings, and ranking improvement is not a service we sell.", "Free sample audit in the demo.", "Hands-on visibility help is a concierge engagement, scoped after your audit — it is not a purchasable package today.", "No ranking guarantees."],
   },
   {
     id: "reputation", name: "Reviews & Reputation Management", status: "preorder",
