@@ -36,7 +36,7 @@
 - Isolate assistant rendering; checkpoint agreed private audio/text, distinguish caller interest from coverage. Admin-only records/AI drafts; confirmed recipient copies use expiring hashed links, never audio/admin drafts; no auto-outreach.
 
 - Authorize browser handoffs from server-issued session capabilities and saved agent destinations; validate Twilio webhook signatures and atomically persist transitions, never accept client-supplied telephone targets.
-- Pause Gemini capture and playback during the Twilio browser leg, retaining its session for return; keep legacy callback transfers separate to prevent duplicate dialing.
+- Pause Gemini capture and playback during the Twilio browser leg, retaining its session for return; keep legacy callback transfers separate to prevent duplicate dialing. While the leg is connected the session clock pauses (only AI time counts against the session caps) and the leg itself is capped at fifteen minutes, ending through the normal return path with a brief cap return line before the session closes.
 - Share the Leaflet renderer for illustrated/live maps and public business presets for audits/setup; preset selection only prefills editable fields, never learns, pays, calls or publishes automatically.
 - Live rank audits go through the `demo-rank-audit` function (Serper), cached 7 days in `rank_scan_cache` with a 30-scan daily cap; failed cells stay null, never fabricated.
 - Share compact sales actions across public Aspen shells; server-validated plan recommendations open the matching plan-selection anchor in a new tab, never charge or navigate a live conversation automatically. Do not show platform sales actions on tenant agent pages.
