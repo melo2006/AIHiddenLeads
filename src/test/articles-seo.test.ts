@@ -56,6 +56,7 @@ describe("articles foundation (Phase 1 of the SEO program, 2026-11-23)", () => {
       "call-a-competitor-if-business-doesnt-answer",
       "what-happens-when-a-customer-calls-after-hours",
       "the-real-cost-of-one-missed-call",
+      "how-an-ai-receptionist-books-appointments",
     ]);
     for (const a of ARTICLES) {
       const words = articleWordCount(a);
