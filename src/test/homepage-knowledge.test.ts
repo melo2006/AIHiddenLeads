@@ -94,6 +94,9 @@ test('knowledge carries the current website services list', () => {
   // knowledge must not pitch ranking improvement as something we sell.
   expect(HOMEPAGE_KNOWLEDGE).not.toContain('we optimize your presence');
   expect(HOMEPAGE_KNOWLEDGE).not.toContain('25-point Map & AI Audit Report');
+  expect(HOMEPAGE_KNOWLEDGE).not.toContain('Use the findings to prioritize');
+  expect(HOMEPAGE_KNOWLEDGE).not.toContain('Optional growth packages');
+  expect(HOMEPAGE_KNOWLEDGE).toContain('does not improve rankings');
   expect(HOMEPAGE_KNOWLEDGE).toContain('ChatGPT, Gemini and Claude');
 });
 // 2026-11-21 homepage test, item 7: Ron asked for the ATP Finals
