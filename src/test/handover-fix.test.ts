@@ -270,7 +270,11 @@ describe('6 — Sara overview conditioning (defense in depth)', () => {
     expect(opening).toContain('do NOT deliver it again');
     expect(opening).toContain('skip straight to engaging the visitor with the open question');
     // And the plain path still delivers the introduction when it was not delivered.
-    expect(opening).toContain('introduce the business in TWO OR THREE SENTENCES');
+    // Elevator pitch (owner direction, 2026-12-06, later the same
+    // day): the plain path now delivers the full 45s–1min pitch,
+    // not the morning's 2–3-sentence introduction.
+    expect(opening).toContain('pitch the business for about 45 SECONDS TO A MINUTE of speech');
+    expect(opening).toContain('THE HIGHLIGHTS THE BUSINESS\'S OWN SITE STATES');
   });
   test('the website-confirm beat is abolished (owner fix, 2026-12-02): no "official website" confirmation line in her opening', () => {
     expect(opening).not.toContain('confirm in ONE line that the site on their screen is the business');
@@ -294,12 +298,34 @@ describe('6 — Sara overview conditioning (defense in depth)', () => {
     // about the business. The greeting turn now carries the short
     // introduction (the phone demo's opening standard); the turn
     // still ends on the follow-through question and nothing follows it.
-    expect(opening).toContain('continue in the SAME turn with the company introduction, then STOP');
+    expect(opening).toContain('continue in the SAME turn with THE ELEVATOR PITCH');
     expect(opening).not.toContain('that greeting is your whole first turn');
     expect(opening).not.toContain('then straight to the overview');
     expect(opening).toContain('THE COMPANY INTRODUCTION IS DELIVERED ONCE PER VISIT, IN THIS GREETING TURN');
     expect(opening).toContain('never deliver the introduction a second time later in the conversation');
     expect(opening).toContain('END THE TURN on the follow-through');
-    expect(opening).toContain('never resume the introduction mid-sentence');
+    expect(opening).toContain('never resume the pitch mid-sentence');
+  });
+});
+
+describe('7 — segment opening-gate leash (elevator pitch interruptibility, 2026-12-06)', () => {
+  test('a persona segment lifts its opening gate on the leash, not on turn_complete', () => {
+    // Ron's direction: the doorway segment's first turn is now the
+    // full 45s–1min elevator pitch. The opening gate silences the
+    // visitor's mic until it lifts — holding it for the whole pitch
+    // would make the pitch uninterruptible. The segment go-live arms
+    // the gate WITH the leash timer; the parent go-live clears the
+    // timer and keeps the turn-complete gate (Publish #67).
+    expect(convo).toContain('const SEGMENT_OPENING_GATE_MS = 10_000;');
+    const seg = convo.slice(convo.indexOf('const goLiveSegment = () => {'), convo.indexOf('const goLiveSegment = () => {') + 2200);
+    expect(seg).toContain('openingGateRef.current = true;');
+    expect(seg).toContain('openingGateTimerRef.current = window.setTimeout');
+    expect(seg).toContain('}, SEGMENT_OPENING_GATE_MS);');
+    // The stamp guard: a stale leash timer can never lift a later
+    // session's gate.
+    expect(seg).toContain('if (openingGateSinceRef.current === gateStamp) openingGateRef.current = false;');
+    // Parent go-live clears any stale leash timer before arming.
+    const parent = convo.slice(convo.indexOf('// Arm the opening mic gate'), convo.indexOf('// Arm the opening mic gate') + 400);
+    expect(parent).toContain('clearOpeningGateTimer();');
   });
 });

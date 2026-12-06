@@ -37,7 +37,7 @@ test('C1a: simulation greeting is the demo-site opening FIRST SEGMENT — welcom
 });
 
 test('C1b: the entry sequence runs the beats in order (incl. the no-disclaimer-in-role rule, 2026-11-15)', () => {
-  const beats = ['THE ANNOUNCEMENT', 'EXPECTATIONS', 'THE PAUSE', 'THE IN-ROLE GREETING', 'NO DISCLAIMER IN ROLE', 'THE COMPANY INTRODUCTION', 'THE NAME, THEN THE OPENING QUESTION'];
+  const beats = ['THE ANNOUNCEMENT', 'EXPECTATIONS', 'THE PAUSE', 'THE IN-ROLE GREETING', 'NO DISCLAIMER IN ROLE', 'THE COMPANY INTRODUCTION', 'THE CLOSING QUESTIONS'];
   let last = -1;
   for (const beat of beats) {
     const idx = SIMULATION_PROMPT.indexOf(beat);
@@ -58,7 +58,13 @@ test('C1b: the entry sequence runs the beats in order (incl. the no-disclaimer-i
   // help you?") encoded the shape that greeted the business as the caller.
   expect(SIMULATION_PROMPT).toContain('thanks for calling {businessName}. How can I help you?');
   expect(SIMULATION_PROMPT).toContain('never a bare opening on its own');
-  expect(SIMULATION_PROMPT).toContain('introduce {businessName} in TWO OR THREE SENTENCES ONLY');
+  // Elevator pitch (owner direction, 2026-12-06, later the same day —
+  // supersedes the 2–3-sentence introduction): the business opening
+  // is a full 45-second-to-one-minute pitch built only from the
+  // business's own site-stated highlights.
+  expect(SIMULATION_PROMPT).toContain('pitch {businessName} in a FULL ELEVATOR PITCH');
+  expect(SIMULATION_PROMPT).toContain('THE HIGHLIGHTS THE BUSINESS\'S OWN SITE STATES');
+  expect(SIMULATION_PROMPT).toContain('no fabricated years, review counts or ratings');
   // Publish #67 extension (Ron, 2026-11-15): in a single-session
   // demo the overview does not ride in the greeting's turn — it is a
   // separate beat delivered after the visitor has spoken. (The
@@ -67,8 +73,12 @@ test('C1b: the entry sequence runs the beats in order (incl. the no-disclaimer-i
   // introduction in the greeting turn — session-opening.ts owns it.)
   expect(SIMULATION_PROMPT).toContain('NEVER IN THE GREETING\'S TURN');
   expect(SIMULATION_PROMPT).not.toContain('immediately after the greeting, in the same turn');
-  expect(SIMULATION_PROMPT).toContain('skip this ask entirely if the visitor\'s name is already known');
-  expect(SIMULATION_PROMPT).toContain('Is there anything specific you would like to find out about {businessName}?');
+  // Re-pinned 2026-12-06 (elevator-pitch pass): beat 6's name-ask
+  // sentence is the Publish #82 replaceable unit — its exact wording
+  // is load-bearing (presenterSimulationPrompt swaps it when a name
+  // is seeded), so the marker follows the sentence, not vice versa.
+  expect(SIMULATION_PROMPT).toContain("skip this ask entirely if the visitor's name is already known");
+  expect(SIMULATION_PROMPT).toContain('anything specific you would like to find out about {businessName}?');
   // The old conflicting choreography is gone (audit C-4).
   expect(SIMULATION_PROMPT).not.toContain('at most 30 seconds, ask how you can help');
 });
