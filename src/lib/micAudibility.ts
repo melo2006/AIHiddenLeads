@@ -8,6 +8,22 @@
 // has finished a turn, a few seconds pass, capture is running, and not a
 // single frame has passed the noise gate and no input transcription has
 // arrived since her turn ended.
+//
+// Heard-earlier stand-down (2026-12-06, Ron's John the Plumber run):
+// the hint exists for the NEVER-heard visitor (the Durgin case above —
+// a mic that has never carried his voice in this session). Ron had
+// spoken three clearly-transcribed turns when the card fired ~7s after
+// Aspen asked "Can I transfer you to Sara now?" — he was reading and
+// deciding, not muted, and the card (which also freezes the silence
+// ladder via the mic_notice mirror) told a man with a proven mic that
+// we could not hear him. So: once the visitor has been heard AT ANY
+// POINT in this session (one gate pass or one transcription — the
+// caller resets both stamps at each session start), the passive hint
+// stands down for the rest of the session. A mic that genuinely dies
+// mid-session is still covered — by the zero-input watchdog's stall
+// branch (lib/micWatchdog.ts: true zero FLOW for 25s after having
+// flowed), which detects a dead path rather than a quiet visitor and
+// carries the recovery action this hint lacks.
 
 export interface MicAudibilitySnapshot {
   now: number;
@@ -44,6 +60,13 @@ export function shouldShowMicHint(s: MicAudibilitySnapshot): boolean {
   if (s.assistantSpeaking || s.recoveryActive) return false;
   if (s.awaitingSince === null) return false;
   if (s.now - s.awaitingSince < MIC_HINT_SILENCE_MS) return false;
+  // Heard at ANY point this session — an earlier gate pass or an
+  // earlier transcription — means the mic path demonstrably works:
+  // this silence is a person thinking, not a dead mic, and the hint
+  // stands down for the rest of the session (see the header note;
+  // the stamps are 0 only when the visitor has never been heard,
+  // because the caller resets them at every session start).
+  if (s.lastGateOpenAt > 0 || s.lastUserTranscriptAt > 0) return false;
   // Any gate-passing sound or any transcription since she stopped
   // talking means the mic path works — stay silent.
   if (s.lastGateOpenAt > s.awaitingSince) return false;

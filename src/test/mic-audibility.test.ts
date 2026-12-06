@@ -47,6 +47,17 @@ describe("mic audibility hint", () => {
     expect(shouldShowMicHint({ ...base, lastUserTranscriptAt: (base.awaitingSince ?? 0) + 1 })).toBe(false);
   });
 
+  it("stands down for the rest of the session once the visitor has been heard at all (2026-12-06, Ron's John the Plumber run)", () => {
+    // Ron had spoken three transcribed turns, then paused ~7s to
+    // decide on Aspen's transfer question — the card fired anyway.
+    // A gate pass or a transcription EARLIER in the session (before
+    // this awaiting window) proves the mic path; the silence is a
+    // person thinking, and the hint must never fire again.
+    expect(shouldShowMicHint({ ...base, lastGateOpenAt: (base.awaitingSince ?? 0) - 60_000 })).toBe(false);
+    expect(shouldShowMicHint({ ...base, lastUserTranscriptAt: (base.awaitingSince ?? 0) - 60_000 })).toBe(false);
+    expect(shouldShowMicHint({ ...base, lastGateOpenAt: 1, lastUserTranscriptAt: 1 })).toBe(false);
+  });
+
   it("respects the cooldown between showings", () => {
     expect(shouldShowMicHint({ ...base, lastHintAt: base.now - MIC_HINT_COOLDOWN_MS + 1 })).toBe(false);
     expect(shouldShowMicHint({ ...base, lastHintAt: base.now - MIC_HINT_COOLDOWN_MS })).toBe(true);
