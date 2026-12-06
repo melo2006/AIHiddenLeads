@@ -306,7 +306,7 @@ describe('7 — script guardrails (prompt pins)', () => {
     // first turn is no longer the bare greeting alone — the short
     // company introduction rides in the greeting turn, because many
     // visitors say nothing first and simply listen.
-    const greetingAt = opening.indexOf('continue in the SAME turn with the company introduction');
+    const greetingAt = opening.indexOf('continue in the SAME turn with THE ELEVATOR PITCH');
     const disclaimerAt = opening.indexOf('NEVER repeat it in role');
     // The once-per-visit introduction rule sits after the disclaimer
     // rule in the sequence.

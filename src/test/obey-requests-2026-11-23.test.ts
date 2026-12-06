@@ -247,9 +247,12 @@ describe('prompt law (a) — direct requests outrank the script', () => {
   });
 });
 describe('demo flow (e) — no dead stops', () => {
-  test('the receptionist segment opens greet → 2–3 sentences → question, and brief replies are engagement', () => {
-    expect(SIMULATION_PROMPT).toContain('introduce {businessName} in TWO OR THREE SENTENCES ONLY');
-    expect(SIMULATION_PROMPT).toContain('THE INTRODUCTION NEVER ENDS A TURN ON ITS OWN');
+  test('the receptionist segment opens greet → full elevator pitch → question, and brief replies are engagement', () => {
+    // Pitch length superseded 2026-12-06 (owner direction: the full
+    // 45s–1min elevator pitch replaces the 2–3-sentence introduction);
+    // the no-dead-stop law itself is unchanged.
+    expect(SIMULATION_PROMPT).toContain('pitch {businessName} in a FULL ELEVATOR PITCH');
+    expect(SIMULATION_PROMPT).toContain('THE PITCH NEVER ENDS A TURN ON ITS OWN');
     expect(SIMULATION_PROMPT).toContain('never a reason to stop and wait for more');
     expect(SIMULATION_PROMPT).not.toContain('give a 30 to 45 second overview of {businessName}');
   });

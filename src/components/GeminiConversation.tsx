@@ -71,6 +71,15 @@ const MICROPHONE_DENIED = "Microphone permission was denied — allow it in your
 const AUDIO_TAP_NEEDED = 'Tap play to enable sound on this phone. Your sign-in and demo allowance are unchanged.';
 /** Opening-gate failsafe only: the gate itself lifts on Aspen's first turn_complete (turn-based, not clock-based); this just stops a lost turn from muting the mic forever. */
 const OPENING_GATE_FAILSAFE_MS = 60_000;
+/** SEGMENT opening-gate leash (elevator pitch, owner direction
+ *  2026-12-06): a persona segment's first turn is the business's full
+ *  45-second-to-one-minute elevator pitch. Holding the opening gate
+ *  until that whole turn completes would make the pitch
+ *  uninterruptible, so a segment's gate lifts this long after go-live
+ *  instead — the scripted greeting's first moments stay
+ *  echo-protected, and the rest of the pitch is interruptible like
+ *  any other turn. Parent sessions keep the turn-complete gate. */
+const SEGMENT_OPENING_GATE_MS = 10_000;
 const VOICES = [
   { id: "Kore", label: "Kore — warm female (default)" },
   { id: "Aoede", label: "Aoede — bright female" },
@@ -909,6 +918,15 @@ const GeminiConversation = ({ agentId, leadId, prospectId, draft = false, compac
   // permanently muted mic if that turn never completes; it is not the gate.
   const openingGateRef = useRef(false);
   const openingGateSinceRef = useRef(0);
+  // The segment gate leash's timer (see SEGMENT_OPENING_GATE_MS):
+  // armed by goLiveSegment, cleared wherever the gate itself clears.
+  const openingGateTimerRef = useRef<number | null>(null);
+  const clearOpeningGateTimer = () => {
+    if (openingGateTimerRef.current !== null) {
+      window.clearTimeout(openingGateTimerRef.current);
+      openingGateTimerRef.current = null;
+    }
+  };
   const [replaying, setReplaying] = useState(false);
   const [hasReplay, setHasReplay] = useState(false);
   const [turns, setTurns] = useState<Turn[]>([]);
@@ -2742,6 +2760,7 @@ const GeminiConversation = ({ agentId, leadId, prospectId, draft = false, compac
     // handoff return. (A probe already running aborts on its own
     // live check when liveRef drops below.)
     handoffFaceProbePendingRef.current = false;
+    clearOpeningGateTimer();
     openingGateRef.current = false;
     setSuspended(false);
     if(endSession && liveRef.current&&!isPreviewRef.current) {wsRef.current?.send(JSON.stringify({type:'end_session',reason:'user_ended'}));void trackCampaignEvent('voice_ended');}
@@ -4048,6 +4067,7 @@ const GeminiConversation = ({ agentId, leadId, prospectId, draft = false, compac
           handoffMicReusedRef.current = false;
         }
         // Arm the opening mic gate: silence frames until her first turn completes.
+        clearOpeningGateTimer();
         openingGateRef.current = true;
         openingGateSinceRef.current = performance.now();
         if(!preview)void trackCampaignEvent('voice_started');
@@ -4630,6 +4650,16 @@ const GeminiConversation = ({ agentId, leadId, prospectId, draft = false, compac
       sessionRecoveringRef.current = false;
       openingGateRef.current = true;
       openingGateSinceRef.current = performance.now();
+      // Segment gate leash (see SEGMENT_OPENING_GATE_MS): lift the
+      // gate on the leash, not on turn_complete, so the doorway
+      // elevator pitch can be interrupted. The stamp guard keeps a
+      // stale timer from lifting a LATER session's gate.
+      clearOpeningGateTimer();
+      const gateStamp = openingGateSinceRef.current;
+      openingGateTimerRef.current = window.setTimeout(() => {
+        openingGateTimerRef.current = null;
+        if (openingGateSinceRef.current === gateStamp) openingGateRef.current = false;
+      }, SEGMENT_OPENING_GATE_MS);
       setPhase("live");
       setStatus(captureMode === "hold" ? "Live — hold to talk" : "Live — hands-free");
       // Zero-input guard: a segment go-live re-opens the mic flow
@@ -4838,6 +4868,7 @@ const GeminiConversation = ({ agentId, leadId, prospectId, draft = false, compac
           }
           break;
         case "turn_complete": {
+          clearOpeningGateTimer();
           openingGateRef.current = false;
           assistantTurnsRef.current += 1;
           micAwaitRef.current = Date.now();
