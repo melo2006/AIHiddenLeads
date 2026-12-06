@@ -149,6 +149,12 @@
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
+  <url>
+    <loc>https://aihiddenleads.com/articles/can-an-ai-receptionist-answer-questions-about-my-business</loc>
+    <lastmod>2026-12-06</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
   <!-- City landing pages (2026-11-27): Fort Lauderdale first, then
        Dallas — pre-rendered from scripts/cities-data.mjs like the
        articles. -->
