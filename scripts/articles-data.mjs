@@ -56,7 +56,7 @@ export const ARTICLES = [
       },
       {
         type: "p",
-        text: "A part-time receptionist costs less, covers fewer hours, and buys one conversation at a time.",
+        text: "A part-time receptionist costs less and covers fewer hours.",
       },
       { type: "h2", text: "What an answering service costs" },
       {
@@ -87,7 +87,7 @@ export const ARTICLES = [
       },
       {
         type: "p",
-        text: "The shape matters as much as the number: per-minute plans punish a busy month, per-customer pricing is hard to compare until you know your caller count, and included minutes only help if the plan also does the work you need — booking and answering questions.",
+        text: "The shape matters as much as the number: per-minute plans punish a busy month, per-customer pricing is hard to compare until you know your caller count, and included minutes only help if the plan also does the work you need.",
       },
       { type: "stats" },
       { type: "h2", text: "Do the per-minute math before you compare stickers" },
@@ -149,6 +149,10 @@ export const ARTICLES = [
       {
         type: "p",
         text: "See also: [how an AI receptionist books appointments, step by step](/articles/how-an-ai-receptionist-books-appointments).",
+      },
+      {
+        type: "p",
+        text: "See also: [can she answer questions about my business?](/articles/can-an-ai-receptionist-answer-questions-about-my-business).",
       },
     ],
     faq: [
@@ -239,7 +243,7 @@ ARTICLES.push(
       },
       {
         type: "p",
-        text: "If most of your calls look like that, hire the humans. Most small-business calls, though, are hours, prices, availability and booking — and for those, the differences run the other way.",
+        text: "If most of your calls look like that, hire the humans. Most small-business calls are hours, prices, availability and booking — there, the differences run the other way.",
       },
       { type: "stats" },
       { type: "h2", text: "Where an AI receptionist wins" },
@@ -269,7 +273,7 @@ ARTICLES.push(
       },
       {
         type: "p",
-        text: "Two comparisons owners ask about next: [AI receptionist vs hiring a receptionist](/articles/ai-receptionist-vs-hiring-a-receptionist), if the alternative is an employee, and [AI receptionist vs virtual receptionist](/articles/ai-receptionist-vs-virtual-receptionist), if it is a remote human service. Comparing AI providers themselves? The [buyer's checklist](/articles/best-ai-receptionist-for-small-business) lists what to test, and three comparisons work through specific pairings: [AiHiddenLeads vs Smith.ai](/articles/aihiddenleads-vs-smith-ai), [AiHiddenLeads vs Rosie](/articles/aihiddenleads-vs-rosie), and [AiHiddenLeads vs Goodcall](/articles/aihiddenleads-vs-goodcall).",
+        text: "Two comparisons owners ask about next: [AI receptionist vs hiring a receptionist](/articles/ai-receptionist-vs-hiring-a-receptionist), if the alternative is an employee, and [AI receptionist vs virtual receptionist](/articles/ai-receptionist-vs-virtual-receptionist), for a remote human service. Comparing AI providers themselves? The [buyer's checklist](/articles/best-ai-receptionist-for-small-business) lists what to test, and three comparisons work through specific pairings: [AiHiddenLeads vs Smith.ai](/articles/aihiddenleads-vs-smith-ai), [AiHiddenLeads vs Rosie](/articles/aihiddenleads-vs-rosie), and [AiHiddenLeads vs Goodcall](/articles/aihiddenleads-vs-goodcall).",
       },
       {
         type: "p",
@@ -294,6 +298,10 @@ ARTICLES.push(
       {
         type: "p",
         text: "See also: [how an AI receptionist books appointments, step by step](/articles/how-an-ai-receptionist-books-appointments).",
+      },
+      {
+        type: "p",
+        text: "See also: [can she answer questions about my business?](/articles/can-an-ai-receptionist-answer-questions-about-my-business).",
       },
     ],
     faq: [
@@ -426,6 +434,10 @@ ARTICLES.push(
       {
         type: "p",
         text: "See also: [how an AI receptionist books appointments, step by step](/articles/how-an-ai-receptionist-books-appointments).",
+      },
+      {
+        type: "p",
+        text: "See also: [can she answer questions about my business?](/articles/can-an-ai-receptionist-answer-questions-about-my-business).",
       },
     ],
     faq: [
@@ -570,6 +582,10 @@ ARTICLES.push(
         type: "p",
         text: "See also: [how an AI receptionist books appointments, step by step](/articles/how-an-ai-receptionist-books-appointments).",
       },
+      {
+        type: "p",
+        text: "See also: [can she answer questions about my business?](/articles/can-an-ai-receptionist-answer-questions-about-my-business).",
+      },
     ],
     faq: [
       {
@@ -698,6 +714,10 @@ ARTICLES.push(
         type: "p",
         text: "See also: [how an AI receptionist books appointments, step by step](/articles/how-an-ai-receptionist-books-appointments).",
       },
+      {
+        type: "p",
+        text: "See also: [can she answer questions about my business?](/articles/can-an-ai-receptionist-answer-questions-about-my-business).",
+      },
     ],
     faq: [
       {
@@ -817,6 +837,10 @@ ARTICLES.push(
       {
         type: "p",
         text: "See also: [how an AI receptionist books appointments, step by step](/articles/how-an-ai-receptionist-books-appointments).",
+      },
+      {
+        type: "p",
+        text: "See also: [can she answer questions about my business?](/articles/can-an-ai-receptionist-answer-questions-about-my-business).",
       },
     ],
     faq: [
@@ -968,6 +992,10 @@ ARTICLES.push(
       {
         type: "p",
         text: "See also: [how an AI receptionist books appointments, step by step](/articles/how-an-ai-receptionist-books-appointments).",
+      },
+      {
+        type: "p",
+        text: "See also: [can she answer questions about my business?](/articles/can-an-ai-receptionist-answer-questions-about-my-business).",
       },
     ],
     faq: [
@@ -1121,6 +1149,10 @@ ARTICLES.push(
         type: "p",
         text: "See also: [how an AI receptionist books appointments, step by step](/articles/how-an-ai-receptionist-books-appointments).",
       },
+      {
+        type: "p",
+        text: "See also: [can she answer questions about my business?](/articles/can-an-ai-receptionist-answer-questions-about-my-business).",
+      },
     ],
     faq: [
       {
@@ -1249,6 +1281,10 @@ ARTICLES.push(
         type: "p",
         text: "See also: [how an AI receptionist books appointments, step by step](/articles/how-an-ai-receptionist-books-appointments).",
       },
+      {
+        type: "p",
+        text: "See also: [can she answer questions about my business?](/articles/can-an-ai-receptionist-answer-questions-about-my-business).",
+      },
     ],
     faq: [
       {
@@ -1374,7 +1410,7 @@ ARTICLES.push(
       },
       {
         type: "p",
-        text: "Then judge her the way your visitors will: the [free live demo](/demo) puts Aspen on a preview of your own website — your pages, your services — in about 2 minutes, nothing installed. Ask her your customers' questions out loud. That conversation, not this article, is the real answer to the title.",
+        text: "Then judge her as your visitors will: the [free live demo](/demo) puts Aspen on a preview of your own website in about 2 minutes, nothing installed. Ask her your customers' questions out loud. That conversation is the real answer to the title.",
       },
       {
         type: "p",
@@ -1395,6 +1431,10 @@ ARTICLES.push(
       {
         type: "p",
         text: "See also: [how an AI receptionist books appointments, step by step](/articles/how-an-ai-receptionist-books-appointments).",
+      },
+      {
+        type: "p",
+        text: "See also: [can she answer questions about my business?](/articles/can-an-ai-receptionist-answer-questions-about-my-business).",
       },
     ],
     faq: [
@@ -1522,6 +1562,10 @@ ARTICLES.push(
         type: "p",
         text: "See also: [how an AI receptionist books appointments, step by step](/articles/how-an-ai-receptionist-books-appointments).",
       },
+      {
+        type: "p",
+        text: "See also: [can she answer questions about my business?](/articles/can-an-ai-receptionist-answer-questions-about-my-business).",
+      },
     ],
     faq: [
       {
@@ -1631,6 +1675,10 @@ ARTICLES.push(
         type: "p",
         text: "See also: [how an AI receptionist books appointments, step by step](/articles/how-an-ai-receptionist-books-appointments).",
       },
+      {
+        type: "p",
+        text: "See also: [can she answer questions about my business?](/articles/can-an-ai-receptionist-answer-questions-about-my-business).",
+      },
     ],
     faq: [
       {
@@ -1731,6 +1779,10 @@ ARTICLES.push(
         type: "p",
         text: "See also: [how an AI receptionist books appointments, step by step](/articles/how-an-ai-receptionist-books-appointments).",
       },
+      {
+        type: "p",
+        text: "See also: [can she answer questions about my business?](/articles/can-an-ai-receptionist-answer-questions-about-my-business).",
+      },
     ],
     faq: [
       {
@@ -1816,6 +1868,10 @@ ARTICLES.push(
       {
         type: "p",
         text: "See also: [how an AI receptionist books appointments, step by step](/articles/how-an-ai-receptionist-books-appointments).",
+      },
+      {
+        type: "p",
+        text: "See also: [can she answer questions about my business?](/articles/can-an-ai-receptionist-answer-questions-about-my-business).",
       },
     ],
     faq: [
@@ -1911,6 +1967,10 @@ ARTICLES.push(
         type: "p",
         text: "Walk the steps as your own customer: the [free live demo](/demo) puts Aspen on a preview of your own website in about 2 minutes, nothing installed. Ask her to book you an appointment, change it, then change it back — and watch all seven steps happen in one short conversation.",
       },
+      {
+        type: "p",
+        text: "See also: [can she answer questions about my business?](/articles/can-an-ai-receptionist-answer-questions-about-my-business).",
+      },
     ],
     faq: [
       {
@@ -1928,6 +1988,92 @@ ARTICLES.push(
       {
         q: "How much does an AI receptionist that books appointments cost?",
         a: "AI Hidden Leads Premium is $99/mo with 400 voice minutes included, and Professional is $199/mo with 1,200 minutes. The video avatar add-on is $79/mo and free for the first month for new customers this month, with setup waived — and the free live demo lets you test the whole booking flow before paying anything.",
+      },
+    ],
+  },
+);
+ARTICLES.push(
+  {
+    slug: "can-an-ai-receptionist-answer-questions-about-my-business",
+    path: "/articles/can-an-ai-receptionist-answer-questions-about-my-business",
+    headline: "Can an AI Receptionist Answer Questions About MY Business?",
+    seoTitle: "Can an AI Receptionist Answer Questions About My Business? | AI Hidden Leads",
+    description:
+      "How an AI receptionist learns your services, prices, hours and policies — and what she says when a caller asks something she doesn't know.",
+    excerpt:
+      "She learns your business from your website and your answers: services, prices, hours, policies. Here is what she can answer, and what she hands to you.",
+    image: "/articles/can-an-ai-receptionist-answer-questions-about-my-business.webp",
+    imageAlt: "A business owner handing his notes to a friendly AI receptionist on a laptop, while the receptionist answers a customer's phone call",
+    targetKeyword: "can an ai receptionist answer questions about my business",
+    datePublished: "2026-12-06",
+    dateModified: "2026-12-06",
+    body: [
+      {
+        type: "lead",
+        text: "Yes — if she is trained on your business, and that training is the whole job. An AI receptionist does not answer from general knowledge of your industry; she answers from your website, your services, your prices, your hours and the policies you set. Ask her what YOU charge, when YOU open, and whether YOU offer a service, and she answers with your facts. In a CallRail survey of 1,000 U.S. consumers, published September 25, 2025, 82% of consumers say they would call a competitor if a business doesn't answer — so the first win is picking up; the second is answering like she works there. [What an unanswered call really costs you](/articles/call-a-competitor-if-business-doesnt-answer) does that math.",
+      },
+      { type: "h2", text: "Where does she learn about my business?" },
+      {
+        type: "p",
+        text: "From the same places a new hire would. Setup starts with your website — your services, prices, service area, hours and the questions your pages already answer. Then comes the part a website never covers: the setup questions you answer about how you actually run things — what you charge for a first visit, what you never promise, which jobs you turn down, and who gets transferred to your phone. Those answers become her knowledge of your business, in your words.",
+      },
+      { type: "h2", text: "What kinds of questions can she answer?" },
+      {
+        type: "p",
+        text: "The questions your customers actually ask, which are mostly the same twenty: What do you charge? Are you open Saturday? Do you serve my area? How long does it take? Do you offer estimates? What should I bring? She answers those instantly, in your business's name, and then moves the conversation forward — offering a booking, which [how an AI receptionist books appointments, step by step](/articles/how-an-ai-receptionist-books-appointments) walks through. That is the difference from a service that only takes a message: [AI receptionist vs answering service](/articles/ai-receptionist-vs-answering-service) shows where message-taking leaves the caller's real question — waiting on your callback.",
+      },
+      { type: "stats" },
+      { type: "h2", text: "What happens when she doesn't know the answer?" },
+      {
+        type: "p",
+        text: "She says so — plainly — and does the useful thing instead: takes the caller's name and number, passes you the question with a summary, or transfers the caller straight to your phone if your rules say so. What she never does is invent an answer. A made-up price or a promised date you can't keep costs more than an honest 'let me have the owner confirm that' — [the real cost of one missed call](/articles/the-real-cost-of-one-missed-call) is about lost trust as much as lost calls. You also see every unanswered question in your call summaries, so each gap becomes a one-line addition to her knowledge.",
+      },
+      { type: "h2", text: "Can I control what she says — and what she never says?" },
+      {
+        type: "p",
+        text: "Yes, and you should. You set the guardrails: never quote a firm price where yours depend on the job, never promise what an insurer will cover, never offer a service you don't provide, never claim to be human. Owners who have trained a person at the front desk will recognize the work — it is the same briefing, given once, and she remembers it on every call. A person you hire can still out-answer her on the odd, judgment-heavy question; [AI receptionist vs hiring a receptionist](/articles/ai-receptionist-vs-hiring-a-receptionist) concedes that honestly, and [AI receptionist vs virtual receptionist](/articles/ai-receptionist-vs-virtual-receptionist) covers the remote-human middle ground.",
+      },
+      { type: "h2", text: "Does she answer the same way on my website?" },
+      {
+        type: "p",
+        text: "Yes — one knowledge base, two doors. The same training that answers your phone answers your website visitors, by voice and chat, and with the [live video avatar](/articles/ai-receptionist-with-video-avatar) she answers face to face. [Do customers actually talk to a video avatar?](/articles/do-customers-talk-to-a-video-avatar) answers the skeptic, and an [AI receptionist that shows a face on your website](/articles/ai-receptionist-that-shows-a-face-on-your-website) shows the two doors working as one system — so a price quoted on your site at noon is the price quoted on your phone at midnight.",
+      },
+      { type: "h2", text: "What about questions at 2 AM, or two callers at once?" },
+      {
+        type: "p",
+        text: "Same answers, same patience. Her knowledge doesn't clock out: [what happens when a customer calls after hours](/articles/what-happens-when-a-customer-calls-after-hours) follows the night caller minute by minute. And because she is software, a second caller doesn't get a busy signal or a shallower answer — each caller gets the full knowledge base. That consistency is the quiet advantage over every human arrangement: the answer never depends on who picked up, how busy the office is, or whether your best person is on lunch.",
+      },
+      { type: "h2", text: "How do the big answering services compare on business knowledge?" },
+      {
+        type: "p",
+        text: "Human-backed services answer from a script you give them, and a good script covers the basics — but the operator answering your call tonight may be reading your business's facts for the first time. Our head-to-heads concede where each rival is stronger: [Smith.ai](/articles/aihiddenleads-vs-smith-ai) pairs AI with real people, [Rosie](/articles/aihiddenleads-vs-rosie) is a focused phone product, and [Goodcall](/articles/aihiddenleads-vs-goodcall) prices by caller. The [buyer's checklist](/articles/best-ai-receptionist-for-small-business) turns this into tests: ask any provider — us included — your ten hardest customer questions before you pay, and score the answers.",
+      },
+      { type: "h2", text: "What does it cost to have your questions answered on every call?" },
+      {
+        type: "p",
+        text: "AI Hidden Leads Premium is $99/mo with 400 voice minutes included; Professional is $199/mo with 1,200 minutes for busier phones. The live video avatar is an optional add-on at $79/mo, free for the first month for new customers this month, with the standard setup fee waived. The [cost guide](/articles/ai-receptionist-cost) puts those numbers next to salaries and answering services. Setup includes the training itself — your website read, your setup questions answered, your guardrails set.",
+      },
+      {
+        type: "p",
+        text: "Test her knowledge the way a customer would: the [free live demo](/demo) puts Aspen on a preview of your own website in about 2 minutes, nothing installed. Ask her your prices, your hours, your trickiest policy question — then ask her something she shouldn't know, and watch her hand it back honestly instead of inventing an answer.",
+      },
+    ],
+    faq: [
+      {
+        q: "Can an AI receptionist really answer questions about my specific business?",
+        a: "Yes. She is trained on your website, your services, your prices, your hours and the policies you set during setup — so she answers with your facts, in your business's name, not with general industry information.",
+      },
+      {
+        q: "What does she say when a caller asks something she doesn't know?",
+        a: "She says so plainly, takes the caller's name and number, and passes you the question with a summary — or transfers the caller to your phone if your rules say so. She never invents a price, a date or a policy.",
+      },
+      {
+        q: "How long does it take to train her on my business?",
+        a: "Setup starts with a read of your website, then a short set of questions only you can answer — pricing rules, services you don't offer, who gets transferred. Most owners finish in one sitting, and you can add answers any time a new question shows up in your call summaries.",
+      },
+      {
+        q: "How much does an AI receptionist that knows my business cost?",
+        a: "AI Hidden Leads Premium is $99/mo with 400 voice minutes included, and Professional is $199/mo with 1,200 minutes. The video avatar add-on is $79/mo and free for the first month for new customers this month, with setup waived — and the free live demo lets you test her on your own business questions first.",
       },
     ],
   },
