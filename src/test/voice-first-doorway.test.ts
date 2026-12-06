@@ -296,20 +296,21 @@ describe('7 — script guardrails (prompt pins)', () => {
     expect(DEMO_INVITE_OPENING).not.toContain('let me get your feedback');
     expect(DEMO_INVITE_OPENING).not.toContain('my two cents on waiting');
   });
-  test("Sara's doorway opening keeps the passed beats (plain greeting alone → no-disclaimer rule → introduction) and bans the AiHiddenLeads/Maxdream pitch", () => {
+  test("Sara's doorway opening keeps the passed beats (greeting + introduction in one turn → no-disclaimer rule → once-per-visit rule) and bans the AiHiddenLeads/Maxdream pitch", () => {
     const opening = swapOpeningInstruction({ to: 'sara', boundary: 'doorway' }, null);
     // Owner fix (2026-12-02): the old website-confirmation beat —
     // Sara confirming "the site on their screen is the business's
     // own website" — made her open with a confusing line about an
-    // "official website". Abolished: the plain receptionist greeting
-    // (her name, the business's full name, "How can I help you?")
-    // is her whole first turn.
-    const greetingAt = opening.indexOf('that greeting is your whole first turn');
+    // "official website". Abolished, and the HARD BAN below stands.
+    // Owner direction (2026-12-06, Ron's John the Plumber run): the
+    // first turn is no longer the bare greeting alone — the short
+    // company introduction rides in the greeting turn, because many
+    // visitors say nothing first and simply listen.
+    const greetingAt = opening.indexOf('continue in the SAME turn with the company introduction');
     const disclaimerAt = opening.indexOf('NEVER repeat it in role');
-    // Obey-requests pass (2026-11-23): the 30–45s overview beat is
-    // now the short company introduction (2–3 sentences ending on a
-    // question) — same slot in the sequence, after the disclaimer rule.
-    const overviewAt = opening.indexOf('company introduction');
+    // The once-per-visit introduction rule sits after the disclaimer
+    // rule in the sequence.
+    const overviewAt = opening.indexOf('THE COMPANY INTRODUCTION IS DELIVERED ONCE PER VISIT');
     expect(greetingAt).toBeGreaterThanOrEqual(0);
     expect(disclaimerAt).toBeGreaterThan(greetingAt);
     expect(overviewAt).toBeGreaterThan(disclaimerAt);
@@ -318,7 +319,7 @@ describe('7 — script guardrails (prompt pins)', () => {
     // remark was improvised anyway, so the opening now carries an
     // explicit HARD BAN on any website/screen remark in her first turn.
     expect(opening).toContain('HARD BAN for this opening turn');
-    expect(opening).toContain('the greeting EXACTLY as templated and nothing more');
+    expect(opening).toContain('the greeting itself is EXACTLY as templated, word for word');
     expect(opening).toContain('never add any remark about the website, the screen, or what the visitor is looking at');
     expect(opening).toContain('ROLE LOCK');
     expect(opening).toContain('never pitch AI Hidden Leads or Maxdream');

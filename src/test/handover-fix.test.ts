@@ -261,12 +261,15 @@ describe('6 — Sara overview conditioning (defense in depth)', () => {
   const opening = swapOpeningInstruction({ to: 'sara', boundary: 'doorway' }, 'Assistant: overview already delivered here');
   test('her opening conditions beats 4–6 on the recap — already delivered means skip to the open question', () => {
     expect(opening).toContain('CONDITIONED on the recap below');
-    // Bug 2 (2026-11-13): the conditioning now keys on SARA's own prior
-    // delivery (the host's greeting in the recap is not hers).
-    expect(opening).toContain('already delivered the company introduction or your open question earlier in this same visit');
-    expect(opening).toContain('do NOT deliver either again');
+    // Bug 2 (2026-11-13): the conditioning keys on SARA's own prior
+    // delivery (the host's greeting in the recap is not hers). Since
+    // 2026-12-06 the introduction rides in the greeting turn, so the
+    // condition is on the introduction alone: already delivered means
+    // greet and skip straight to the open question.
+    expect(opening).toContain('already delivered the company introduction earlier in this same visit (a reconnect)');
+    expect(opening).toContain('do NOT deliver it again');
     expect(opening).toContain('skip straight to engaging the visitor with the open question');
-    // And the plain path still offers the full overview when it was not delivered.
+    // And the plain path still delivers the introduction when it was not delivered.
     expect(opening).toContain('introduce the business in TWO OR THREE SENTENCES');
   });
   test('the website-confirm beat is abolished (owner fix, 2026-12-02): no "official website" confirmation line in her opening', () => {
@@ -279,20 +282,24 @@ describe('6 — Sara overview conditioning (defense in depth)', () => {
     // her greeting (session bb9c6490). The opening instruction now
     // names that failure and bans the whole class explicitly.
     expect(opening).toContain('HARD BAN for this opening turn');
-    expect(opening).toContain('your first turn is the greeting EXACTLY as templated and nothing more');
+    expect(opening).toContain('the greeting itself is EXACTLY as templated, word for word');
     expect(opening).toContain('never add any remark about the website, the screen, or what the visitor is looking at');
     expect(opening).toContain('never describe the site as theirs, "their own", official, real or live');
-    expect(opening).toContain('no second sentence, no aside, no confirmation of anything');
+    expect(opening).toContain('no aside, no confirmation of anything');
     expect(opening).toContain('"You\'re looking at your business\'s own website right now."');
   });
-  test('Publish #67 extension: her first turn is the plain greeting alone — the overview is a follow-up beat', () => {
-    expect(opening).toContain('that greeting is your whole first turn, complete on its own');
-    expect(opening).toContain('Do NOT continue into the overview, the name ask or any further question in this turn');
+  test('owner direction 2026-12-06: the introduction rides IN her greeting turn — delivered once per visit (supersedes the Publish #67 greeting-alone rule for this doorway entry)', () => {
+    // Ron's John the Plumber run: Sara opened with the bare greeting
+    // alone and the visitor heard a receptionist who said nothing
+    // about the business. The greeting turn now carries the short
+    // introduction (the phone demo's opening standard); the turn
+    // still ends on the follow-through question and nothing follows it.
+    expect(opening).toContain('continue in the SAME turn with the company introduction, then STOP');
+    expect(opening).not.toContain('that greeting is your whole first turn');
     expect(opening).not.toContain('then straight to the overview');
-    // The overview still exists — as its own turn, after the visitor speaks.
-    expect(opening).toContain('THE COMPANY INTRODUCTION IS A FOLLOW-UP BEAT NOW');
-    expect(opening).toContain('never in the greeting\'s turn');
-    expect(opening).toContain('END THAT SAME TURN on the follow-through');
+    expect(opening).toContain('THE COMPANY INTRODUCTION IS DELIVERED ONCE PER VISIT, IN THIS GREETING TURN');
+    expect(opening).toContain('never deliver the introduction a second time later in the conversation');
+    expect(opening).toContain('END THE TURN on the follow-through');
     expect(opening).toContain('never resume the introduction mid-sentence');
   });
 });

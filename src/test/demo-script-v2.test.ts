@@ -59,9 +59,12 @@ test('C1b: the entry sequence runs the beats in order (incl. the no-disclaimer-i
   expect(SIMULATION_PROMPT).toContain('thanks for calling {businessName}. How can I help you?');
   expect(SIMULATION_PROMPT).toContain('never a bare opening on its own');
   expect(SIMULATION_PROMPT).toContain('introduce {businessName} in TWO OR THREE SENTENCES ONLY');
-  // Publish #67 extension (Ron, 2026-11-15): the overview no longer
-  // rides in the greeting's turn — it is a separate beat delivered
-  // after the visitor has spoken, on every entry path.
+  // Publish #67 extension (Ron, 2026-11-15): in a single-session
+  // demo the overview does not ride in the greeting's turn — it is a
+  // separate beat delivered after the visitor has spoken. (The
+  // persona-segment doorway entry is the one exception since
+  // 2026-12-06: there the segment opening instruction carries the
+  // introduction in the greeting turn — session-opening.ts owns it.)
   expect(SIMULATION_PROMPT).toContain('NEVER IN THE GREETING\'S TURN');
   expect(SIMULATION_PROMPT).not.toContain('immediately after the greeting, in the same turn');
   expect(SIMULATION_PROMPT).toContain('skip this ask entirely if the visitor\'s name is already known');
