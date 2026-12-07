@@ -43,6 +43,7 @@ describe("articles foundation (Phase 1 of the SEO program, 2026-11-23)", () => {
     // Batch 10 (2026-12-04): the real cost of one missed call, per-call economics.
     // Batch 11 (2026-12-05): appointment booking, step by step.
     // Batch 12 (2026-12-06): answering questions about the owner's own business.
+    // Batch 13 (2026-12-07): putting an AI receptionist on your website in about 30 minutes.
     expect(ARTICLES.map((a) => a.slug)).toEqual([
       "ai-receptionist-cost",
       "ai-receptionist-vs-answering-service",
@@ -60,6 +61,7 @@ describe("articles foundation (Phase 1 of the SEO program, 2026-11-23)", () => {
       "the-real-cost-of-one-missed-call",
       "how-an-ai-receptionist-books-appointments",
       "can-an-ai-receptionist-answer-questions-about-my-business",
+      "how-to-put-an-ai-receptionist-on-your-website-in-30-minutes",
     ]);
     for (const a of ARTICLES) {
       const words = articleWordCount(a);

@@ -128,7 +128,7 @@ export const ARTICLES = [
       },
       {
         type: "p",
-        text: "Before any of this, one question owners ask: [do customers actually talk to a video avatar?](/articles/do-customers-talk-to-a-video-avatar) — we answer it head-on.",
+        text: "[Do customers actually talk to a video avatar?](/articles/do-customers-talk-to-a-video-avatar) — answered head-on.",
       },
       {
         type: "p",
@@ -153,6 +153,10 @@ export const ARTICLES = [
       {
         type: "p",
         text: "See also: [can she answer questions about my business?](/articles/can-an-ai-receptionist-answer-questions-about-my-business).",
+      },
+      {
+        type: "p",
+        text: "See also: [putting her on your website](/articles/how-to-put-an-ai-receptionist-on-your-website-in-30-minutes).",
       },
     ],
     faq: [
@@ -277,7 +281,7 @@ ARTICLES.push(
       },
       {
         type: "p",
-        text: "Before any of this, one question owners ask: [do customers actually talk to a video avatar?](/articles/do-customers-talk-to-a-video-avatar) — we answer it head-on.",
+        text: "[Do customers actually talk to a video avatar?](/articles/do-customers-talk-to-a-video-avatar) — answered head-on.",
       },
       {
         type: "p",
@@ -302,6 +306,10 @@ ARTICLES.push(
       {
         type: "p",
         text: "See also: [can she answer questions about my business?](/articles/can-an-ai-receptionist-answer-questions-about-my-business).",
+      },
+      {
+        type: "p",
+        text: "See also: [putting her on your website](/articles/how-to-put-an-ai-receptionist-on-your-website-in-30-minutes).",
       },
     ],
     faq: [
@@ -413,7 +421,7 @@ ARTICLES.push(
       },
       {
         type: "p",
-        text: "Before any of this, one question owners ask: [do customers actually talk to a video avatar?](/articles/do-customers-talk-to-a-video-avatar) — we answer it head-on.",
+        text: "[Do customers actually talk to a video avatar?](/articles/do-customers-talk-to-a-video-avatar) — answered head-on.",
       },
       {
         type: "p",
@@ -438,6 +446,10 @@ ARTICLES.push(
       {
         type: "p",
         text: "See also: [can she answer questions about my business?](/articles/can-an-ai-receptionist-answer-questions-about-my-business).",
+      },
+      {
+        type: "p",
+        text: "See also: [putting her on your website](/articles/how-to-put-an-ai-receptionist-on-your-website-in-30-minutes).",
       },
     ],
     faq: [
@@ -560,7 +572,7 @@ ARTICLES.push(
       },
       {
         type: "p",
-        text: "Before any of this, one question owners ask: [do customers actually talk to a video avatar?](/articles/do-customers-talk-to-a-video-avatar) — we answer it head-on.",
+        text: "[Do customers actually talk to a video avatar?](/articles/do-customers-talk-to-a-video-avatar) — answered head-on.",
       },
       {
         type: "p",
@@ -585,6 +597,10 @@ ARTICLES.push(
       {
         type: "p",
         text: "See also: [can she answer questions about my business?](/articles/can-an-ai-receptionist-answer-questions-about-my-business).",
+      },
+      {
+        type: "p",
+        text: "See also: [putting her on your website](/articles/how-to-put-an-ai-receptionist-on-your-website-in-30-minutes).",
       },
     ],
     faq: [
@@ -692,7 +708,7 @@ ARTICLES.push(
       },
       {
         type: "p",
-        text: "Before any of this, one question owners ask: [do customers actually talk to a video avatar?](/articles/do-customers-talk-to-a-video-avatar) — we answer it head-on.",
+        text: "[Do customers actually talk to a video avatar?](/articles/do-customers-talk-to-a-video-avatar) — answered head-on.",
       },
       {
         type: "p",
@@ -717,6 +733,10 @@ ARTICLES.push(
       {
         type: "p",
         text: "See also: [can she answer questions about my business?](/articles/can-an-ai-receptionist-answer-questions-about-my-business).",
+      },
+      {
+        type: "p",
+        text: "See also: [putting her on your website](/articles/how-to-put-an-ai-receptionist-on-your-website-in-30-minutes).",
       },
     ],
     faq: [
@@ -816,7 +836,7 @@ ARTICLES.push(
       },
       {
         type: "p",
-        text: "Before any of this, one question owners ask: [do customers actually talk to a video avatar?](/articles/do-customers-talk-to-a-video-avatar) — we answer it head-on.",
+        text: "[Do customers actually talk to a video avatar?](/articles/do-customers-talk-to-a-video-avatar) — answered head-on.",
       },
       {
         type: "p",
@@ -841,6 +861,10 @@ ARTICLES.push(
       {
         type: "p",
         text: "See also: [can she answer questions about my business?](/articles/can-an-ai-receptionist-answer-questions-about-my-business).",
+      },
+      {
+        type: "p",
+        text: "See also: [putting her on your website](/articles/how-to-put-an-ai-receptionist-on-your-website-in-30-minutes).",
       },
     ],
     faq: [
@@ -971,7 +995,7 @@ ARTICLES.push(
       },
       {
         type: "p",
-        text: "Before any of this, one question owners ask: [do customers actually talk to a video avatar?](/articles/do-customers-talk-to-a-video-avatar) — we answer it head-on.",
+        text: "[Do customers actually talk to a video avatar?](/articles/do-customers-talk-to-a-video-avatar) — answered head-on.",
       },
       {
         type: "p",
@@ -996,6 +1020,10 @@ ARTICLES.push(
       {
         type: "p",
         text: "See also: [can she answer questions about my business?](/articles/can-an-ai-receptionist-answer-questions-about-my-business).",
+      },
+      {
+        type: "p",
+        text: "See also: [putting her on your website](/articles/how-to-put-an-ai-receptionist-on-your-website-in-30-minutes).",
       },
     ],
     faq: [
@@ -1127,7 +1155,7 @@ ARTICLES.push(
       },
       {
         type: "p",
-        text: "Before any of this, one question owners ask: [do customers actually talk to a video avatar?](/articles/do-customers-talk-to-a-video-avatar) — we answer it head-on.",
+        text: "[Do customers actually talk to a video avatar?](/articles/do-customers-talk-to-a-video-avatar) — answered head-on.",
       },
       {
         type: "p",
@@ -1152,6 +1180,10 @@ ARTICLES.push(
       {
         type: "p",
         text: "See also: [can she answer questions about my business?](/articles/can-an-ai-receptionist-answer-questions-about-my-business).",
+      },
+      {
+        type: "p",
+        text: "See also: [putting her on your website](/articles/how-to-put-an-ai-receptionist-on-your-website-in-30-minutes).",
       },
     ],
     faq: [
@@ -1259,7 +1291,7 @@ ARTICLES.push(
       },
       {
         type: "p",
-        text: "Before any of this, one question owners ask: [do customers actually talk to a video avatar?](/articles/do-customers-talk-to-a-video-avatar) — we answer it head-on.",
+        text: "[Do customers actually talk to a video avatar?](/articles/do-customers-talk-to-a-video-avatar) — answered head-on.",
       },
       {
         type: "p",
@@ -1284,6 +1316,10 @@ ARTICLES.push(
       {
         type: "p",
         text: "See also: [can she answer questions about my business?](/articles/can-an-ai-receptionist-answer-questions-about-my-business).",
+      },
+      {
+        type: "p",
+        text: "See also: [putting her on your website](/articles/how-to-put-an-ai-receptionist-on-your-website-in-30-minutes).",
       },
     ],
     faq: [
@@ -1355,7 +1391,7 @@ ARTICLES.push(
       },
       {
         type: "p",
-        text: "Notice what is missing: nobody asks about the technology. Visitors do not care that she is an avatar; they care that their question got answered and their appointment got booked. She is trained on your business — your services, prices, hours and service area — so the answers are yours, not filler. When a question needs you, she says so and takes the visitor's details or transfers the call, instead of guessing.",
+        text: "Nobody asks about the technology. Visitors do not care that she is an avatar; they care that their question got answered and their appointment got booked. She is trained on your business — your services, prices, hours and service area — so the answers are yours, not filler. When a question needs you, she says so and takes the visitor's details or transfers the call, instead of guessing.",
       },
       { type: "h2", text: "What makes visitors stop talking?" },
       {
@@ -1436,6 +1472,10 @@ ARTICLES.push(
         type: "p",
         text: "See also: [can she answer questions about my business?](/articles/can-an-ai-receptionist-answer-questions-about-my-business).",
       },
+      {
+        type: "p",
+        text: "See also: [putting her on your website](/articles/how-to-put-an-ai-receptionist-on-your-website-in-30-minutes).",
+      },
     ],
     faq: [
       {
@@ -1491,7 +1531,7 @@ ARTICLES.push(
       },
       {
         type: "p",
-        text: "She is also honest about what she is. Aspen is presented as your AI assistant, never as a human employee, and her identity is stated up front in every session. In practice visitors do not mind — they judge the conversation the way they judge any call, by whether their question got answered. We looked at that behavior head-on in [do customers actually talk to a video avatar?](/articles/do-customers-talk-to-a-video-avatar)",
+        text: "Aspen is presented as your AI assistant, never as a human employee, and her identity is stated up front in every session. In practice visitors do not mind — they judge the conversation the way they judge any call, by whether their question got answered. We looked at that behavior head-on in [do customers actually talk to a video avatar?](/articles/do-customers-talk-to-a-video-avatar)",
       },
       { type: "h2", text: "Why does a face change what visitors do?" },
       {
@@ -1565,6 +1605,10 @@ ARTICLES.push(
       {
         type: "p",
         text: "See also: [can she answer questions about my business?](/articles/can-an-ai-receptionist-answer-questions-about-my-business).",
+      },
+      {
+        type: "p",
+        text: "See also: [putting her on your website](/articles/how-to-put-an-ai-receptionist-on-your-website-in-30-minutes).",
       },
     ],
     faq: [
@@ -1679,6 +1723,10 @@ ARTICLES.push(
         type: "p",
         text: "See also: [can she answer questions about my business?](/articles/can-an-ai-receptionist-answer-questions-about-my-business).",
       },
+      {
+        type: "p",
+        text: "See also: [putting her on your website](/articles/how-to-put-an-ai-receptionist-on-your-website-in-30-minutes).",
+      },
     ],
     faq: [
       {
@@ -1783,6 +1831,10 @@ ARTICLES.push(
         type: "p",
         text: "See also: [can she answer questions about my business?](/articles/can-an-ai-receptionist-answer-questions-about-my-business).",
       },
+      {
+        type: "p",
+        text: "See also: [putting her on your website](/articles/how-to-put-an-ai-receptionist-on-your-website-in-30-minutes).",
+      },
     ],
     faq: [
       {
@@ -1872,6 +1924,10 @@ ARTICLES.push(
       {
         type: "p",
         text: "See also: [can she answer questions about my business?](/articles/can-an-ai-receptionist-answer-questions-about-my-business).",
+      },
+      {
+        type: "p",
+        text: "See also: [putting her on your website](/articles/how-to-put-an-ai-receptionist-on-your-website-in-30-minutes).",
       },
     ],
     faq: [
@@ -1971,6 +2027,10 @@ ARTICLES.push(
         type: "p",
         text: "See also: [can she answer questions about my business?](/articles/can-an-ai-receptionist-answer-questions-about-my-business).",
       },
+      {
+        type: "p",
+        text: "See also: [putting her on your website](/articles/how-to-put-an-ai-receptionist-on-your-website-in-30-minutes).",
+      },
     ],
     faq: [
       {
@@ -2057,6 +2117,10 @@ ARTICLES.push(
         type: "p",
         text: "Test her knowledge the way a customer would: the [free live demo](/demo) puts Aspen on a preview of your own website in about 2 minutes, nothing installed. Ask her your prices, your hours, your trickiest policy question — then ask her something she shouldn't know, and watch her hand it back honestly instead of inventing an answer.",
       },
+      {
+        type: "p",
+        text: "See also: [putting her on your website](/articles/how-to-put-an-ai-receptionist-on-your-website-in-30-minutes).",
+      },
     ],
     faq: [
       {
@@ -2077,6 +2141,96 @@ ARTICLES.push(
       },
     ],
   },
+  {
+    slug: "how-to-put-an-ai-receptionist-on-your-website-in-30-minutes",
+    path: "/articles/how-to-put-an-ai-receptionist-on-your-website-in-30-minutes",
+    headline: "How to Put an AI Receptionist on Your Website in About 30 Minutes",
+    seoTitle: "How to Put an AI Receptionist on Your Website in About 30 Minutes | AI Hidden Leads",
+    description:
+      "The five steps to put an AI receptionist on your website in about 30 minutes: demo her on your own site, teach her your business, connect phone and calendar.",
+    excerpt:
+      "Five steps, about 30 minutes of your time: see her on your own site first, teach her your facts, pick a voice, connect your phone, test her, go live.",
+    image: "/articles/how-to-put-an-ai-receptionist-on-your-website-in-30-minutes.webp",
+    imageAlt: "A business owner at his desk looking at a laptop where a smiling AI receptionist with a headset greets him on his website",
+    targetKeyword: "how to put an ai receptionist on your website",
+    datePublished: "2026-12-07",
+    dateModified: "2026-12-07",
+    body: [
+      {
+        type: "lead",
+        text: "Yes — and most of the 30 minutes is you answering questions about your own business, not wrestling with technology. There is nothing to install before you start: you see her working on a preview of your own website first, teach her your services and prices, pick her voice, connect your phone, test her like a customer, and go live. In a CallRail survey of 1,000 U.S. consumers, published September 25, 2025, 82% of consumers say they would call a competitor if a business doesn't answer — [what an unanswered call really costs you](/articles/call-a-competitor-if-business-doesnt-answer) is why owners do this in one sitting instead of someday.",
+      },
+      { type: "h2", text: "What do I need before I start?" },
+      {
+        type: "p",
+        text: "Three things: your website address, the phone number you want urgent callers transferred to, and about 30 quiet minutes — a phone is fine, no computer required. If you book appointments, have your calendar handy too. That is the whole list. You do not need a developer, a new website, or a new phone number, and you do not pay anything to look: the first step is a free preview on your own site.",
+      },
+      { type: "h2", text: "Step one: what does she look like on MY website?" },
+      {
+        type: "p",
+        text: "Start there, because it takes about 2 minutes and settles the biggest question — will visitors actually use her? The [free live demo](/demo) puts Aspen on a preview of your own website, with your business's name and facts, nothing installed on your real site. Talk to her the way your customers would. [Do customers actually talk to a video avatar?](/articles/do-customers-talk-to-a-video-avatar) covers what visitors really do, and an [AI receptionist that shows a face on your website](/articles/ai-receptionist-that-shows-a-face-on-your-website) explains why the face changes the conversation. If the preview doesn't impress you, you have spent 2 minutes, not 30.",
+      },
+      { type: "h2", text: "Step two: how does she learn my business?" },
+      {
+        type: "p",
+        text: "Setup reads your website — services, prices, service area, hours — then asks you the questions a website never answers: what you never promise, which jobs you turn down, who gets transferred to your phone. [Can an AI receptionist answer questions about my business?](/articles/can-an-ai-receptionist-answer-questions-about-my-business) walks through exactly what she learns and what she refuses to invent. This step is most of your 30 minutes, and it is the same briefing you would give a new hire — given once, remembered on every call and every visit.",
+      },
+      { type: "stats" },
+      { type: "h2", text: "Step three: do I pick her voice and face?" },
+      {
+        type: "p",
+        text: "Yes. You choose her voice and, if you want the [live video avatar](/articles/ai-receptionist-with-video-avatar), her on-screen presenter, plus the greeting she opens with — your business's name, in your words. The avatar is an optional add-on, not a requirement: voice-only on your phone and website chat works from the same setup. Owners who skip the face usually come back for it after watching the demo, because a face holding a conversation is the thing callers and visitors remember.",
+      },
+      { type: "h2", text: "Step four: how do my phone and calendar connect?" },
+      {
+        type: "p",
+        text: "Your existing number stays yours — calls forward to her when you can't pick up, and she transfers urgent callers straight back to your phone under rules you set. [What happens when a customer calls after hours](/articles/what-happens-when-a-customer-calls-after-hours) follows that handoff at 2 AM. For bookings, she checks your calendar and holds a slot while the caller decides: [how an AI receptionist books appointments, step by step](/articles/how-an-ai-receptionist-books-appointments) shows the whole exchange, including the confirmation text the caller gets.",
+      },
+      { type: "h2", text: "Step five: how do I test her before she goes live?" },
+      {
+        type: "p",
+        text: "The same way you would test a person: call her. Ask your prices, your hours, your trickiest policy question — then ask something she shouldn't know and confirm she hands it back honestly instead of inventing an answer. Fix any gap with a one-line addition and test again; most owners need one short round. Then she goes live on your website and your phone, and [the real cost of one missed call](/articles/the-real-cost-of-one-missed-call) starts shrinking the same day — every call answered, every visitor greeted, around the clock.",
+      },
+      { type: "h2", text: "What if my website is old — or I barely have one?" },
+      {
+        type: "p",
+        text: "She still works. The phone side needs no website at all, and a simple site gives her enough to learn from; the setup questions fill the gaps either way. Be honest about the trade-offs, though: a service that only takes messages is cheaper and shallower — [AI receptionist vs answering service](/articles/ai-receptionist-vs-answering-service) draws that line — and a human hire still wins on judgment-heavy conversations, which [AI receptionist vs hiring a receptionist](/articles/ai-receptionist-vs-hiring-a-receptionist) and [AI receptionist vs virtual receptionist](/articles/ai-receptionist-vs-virtual-receptionist) concede plainly. The [buyer's checklist](/articles/best-ai-receptionist-for-small-business) turns all of this into questions to ask any provider, us included.",
+      },
+      { type: "h2", text: "How do the alternatives handle setup?" },
+      {
+        type: "p",
+        text: "Human-backed [Smith.ai](/articles/aihiddenleads-vs-smith-ai) onboards with scripts and real people behind the AI; [Rosie](/articles/aihiddenleads-vs-rosie) is a focused phone product with a quick start of its own; [Goodcall](/articles/aihiddenleads-vs-goodcall) prices by unique caller instead of minutes. Each is a legitimate choice for the right business. The difference here is the order of events: you watch her work on your own website before you commit to anything, and the same setup serves your phone, your website chat and your video avatar — one training, three doors.",
+      },
+      { type: "h2", text: "What does it cost to be live today?" },
+      {
+        type: "p",
+        text: "AI Hidden Leads Premium is $99/mo with 400 voice minutes included; Professional is $199/mo with 1,200 minutes for busier phones. The live video avatar is an optional add-on at $79/mo, free for the first month for new customers this month, with the standard setup fee waived. The [cost guide](/articles/ai-receptionist-cost) puts those numbers next to salaries, answering services and per-minute rivals. Your 30 minutes of setup time is included in the plan — the teaching, the voice pick and the testing above are the setup.",
+      },
+      {
+        type: "p",
+        text: "Start the clock the honest way: run the [free live demo](/demo) on your own website first — about 2 minutes, nothing installed, no card. If she handles your business the way the preview promises, the remaining steps in this guide are the rest of your half hour, and she can be greeting your visitors tonight.",
+      },
+    ],
+    faq: [
+      {
+        q: "How long does it really take to put an AI receptionist on my website?",
+        a: "About 30 minutes of your time: roughly 2 minutes to preview her on your own site, most of the rest answering setup questions about your services, prices and rules, then a short test call before she goes live. There is nothing to install before you start.",
+      },
+      {
+        q: "Do I need a developer or a new website?",
+        a: "No. Setup starts from the website you already have — she learns from it, and the setup questions cover what it doesn't say. The phone side works even if your website is minimal, and you keep your existing phone number.",
+      },
+      {
+        q: "What does she need to learn before she can answer visitors?",
+        a: "Your services, prices, hours, service area and policies — read from your website, plus your answers on what you never promise, which jobs you turn down, and which callers get transferred to your phone. You can add answers any time a new question appears.",
+      },
+      {
+        q: "How much does it cost to put an AI receptionist on my website?",
+        a: "AI Hidden Leads Premium is $99/mo with 400 voice minutes included, and Professional is $199/mo with 1,200 minutes. The video avatar add-on is $79/mo and free for the first month for new customers this month, with setup waived — and the free live demo lets you preview her on your own website first.",
+      },
+    ],
+  },
+
 );
 
 export function articleForSlug(slug) {
