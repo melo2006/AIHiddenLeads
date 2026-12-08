@@ -41,6 +41,7 @@ describe("public sitemap.xml", () => {
       "https://aihiddenleads.com/articles/how-an-ai-receptionist-books-appointments",
       "https://aihiddenleads.com/articles/can-an-ai-receptionist-answer-questions-about-my-business",
       "https://aihiddenleads.com/articles/how-to-put-an-ai-receptionist-on-your-website-in-30-minutes",
+      "https://aihiddenleads.com/articles/ai-receptionist-for-real-estate-agents",
       // City landing pages (2026-11-27): Fort Lauderdale, then Dallas.
       "https://aihiddenleads.com/ai-receptionist/fort-lauderdale",
       "https://aihiddenleads.com/ai-receptionist/dallas",
