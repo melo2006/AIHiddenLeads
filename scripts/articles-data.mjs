@@ -158,6 +158,10 @@ export const ARTICLES = [
         type: "p",
         text: "See also: [putting her on your website](/articles/how-to-put-an-ai-receptionist-on-your-website-in-30-minutes).",
       },
+      {
+        type: "p",
+        text: "See also: [for realtors](/articles/ai-receptionist-for-real-estate-agents).",
+      },
     ],
     faq: [
       {
@@ -289,7 +293,7 @@ ARTICLES.push(
       },
       {
         type: "p",
-        text: "See also: [what an unanswered call really costs you](/articles/call-a-competitor-if-business-doesnt-answer).",
+        text: "See also: [missed-call costs](/articles/call-a-competitor-if-business-doesnt-answer).",
       },
       {
         type: "p",
@@ -310,6 +314,10 @@ ARTICLES.push(
       {
         type: "p",
         text: "See also: [putting her on your website](/articles/how-to-put-an-ai-receptionist-on-your-website-in-30-minutes).",
+      },
+      {
+        type: "p",
+        text: "See also: [for realtors](/articles/ai-receptionist-for-real-estate-agents).",
       },
     ],
     faq: [
@@ -450,6 +458,10 @@ ARTICLES.push(
       {
         type: "p",
         text: "See also: [putting her on your website](/articles/how-to-put-an-ai-receptionist-on-your-website-in-30-minutes).",
+      },
+      {
+        type: "p",
+        text: "See also: [for realtors](/articles/ai-receptionist-for-real-estate-agents).",
       },
     ],
     faq: [
@@ -602,6 +614,10 @@ ARTICLES.push(
         type: "p",
         text: "See also: [putting her on your website](/articles/how-to-put-an-ai-receptionist-on-your-website-in-30-minutes).",
       },
+      {
+        type: "p",
+        text: "See also: [for realtors](/articles/ai-receptionist-for-real-estate-agents).",
+      },
     ],
     faq: [
       {
@@ -738,6 +754,10 @@ ARTICLES.push(
         type: "p",
         text: "See also: [putting her on your website](/articles/how-to-put-an-ai-receptionist-on-your-website-in-30-minutes).",
       },
+      {
+        type: "p",
+        text: "See also: [for realtors](/articles/ai-receptionist-for-real-estate-agents).",
+      },
     ],
     faq: [
       {
@@ -865,6 +885,10 @@ ARTICLES.push(
       {
         type: "p",
         text: "See also: [putting her on your website](/articles/how-to-put-an-ai-receptionist-on-your-website-in-30-minutes).",
+      },
+      {
+        type: "p",
+        text: "See also: [for realtors](/articles/ai-receptionist-for-real-estate-agents).",
       },
     ],
     faq: [
@@ -1024,6 +1048,10 @@ ARTICLES.push(
       {
         type: "p",
         text: "See also: [putting her on your website](/articles/how-to-put-an-ai-receptionist-on-your-website-in-30-minutes).",
+      },
+      {
+        type: "p",
+        text: "See also: [for realtors](/articles/ai-receptionist-for-real-estate-agents).",
       },
     ],
     faq: [
@@ -1185,6 +1213,10 @@ ARTICLES.push(
         type: "p",
         text: "See also: [putting her on your website](/articles/how-to-put-an-ai-receptionist-on-your-website-in-30-minutes).",
       },
+      {
+        type: "p",
+        text: "See also: [for realtors](/articles/ai-receptionist-for-real-estate-agents).",
+      },
     ],
     faq: [
       {
@@ -1321,6 +1353,10 @@ ARTICLES.push(
         type: "p",
         text: "See also: [putting her on your website](/articles/how-to-put-an-ai-receptionist-on-your-website-in-30-minutes).",
       },
+      {
+        type: "p",
+        text: "See also: [for realtors](/articles/ai-receptionist-for-real-estate-agents).",
+      },
     ],
     faq: [
       {
@@ -1454,7 +1490,7 @@ ARTICLES.push(
       },
       {
         type: "p",
-        text: "See also: [what an unanswered call really costs you](/articles/call-a-competitor-if-business-doesnt-answer).",
+        text: "See also: [missed-call costs](/articles/call-a-competitor-if-business-doesnt-answer).",
       },
       {
         type: "p",
@@ -1475,6 +1511,10 @@ ARTICLES.push(
       {
         type: "p",
         text: "See also: [putting her on your website](/articles/how-to-put-an-ai-receptionist-on-your-website-in-30-minutes).",
+      },
+      {
+        type: "p",
+        text: "See also: [for realtors](/articles/ai-receptionist-for-real-estate-agents).",
       },
     ],
     faq: [
@@ -1588,7 +1628,7 @@ ARTICLES.push(
       },
       {
         type: "p",
-        text: "See also: [what an unanswered call really costs you](/articles/call-a-competitor-if-business-doesnt-answer).",
+        text: "See also: [missed-call costs](/articles/call-a-competitor-if-business-doesnt-answer).",
       },
       {
         type: "p",
@@ -1609,6 +1649,10 @@ ARTICLES.push(
       {
         type: "p",
         text: "See also: [putting her on your website](/articles/how-to-put-an-ai-receptionist-on-your-website-in-30-minutes).",
+      },
+      {
+        type: "p",
+        text: "See also: [for realtors](/articles/ai-receptionist-for-real-estate-agents).",
       },
     ],
     faq: [
@@ -1727,6 +1771,10 @@ ARTICLES.push(
         type: "p",
         text: "See also: [putting her on your website](/articles/how-to-put-an-ai-receptionist-on-your-website-in-30-minutes).",
       },
+      {
+        type: "p",
+        text: "See also: [for realtors](/articles/ai-receptionist-for-real-estate-agents).",
+      },
     ],
     faq: [
       {
@@ -1835,6 +1883,10 @@ ARTICLES.push(
         type: "p",
         text: "See also: [putting her on your website](/articles/how-to-put-an-ai-receptionist-on-your-website-in-30-minutes).",
       },
+      {
+        type: "p",
+        text: "See also: [for realtors](/articles/ai-receptionist-for-real-estate-agents).",
+      },
     ],
     faq: [
       {
@@ -1928,6 +1980,10 @@ ARTICLES.push(
       {
         type: "p",
         text: "See also: [putting her on your website](/articles/how-to-put-an-ai-receptionist-on-your-website-in-30-minutes).",
+      },
+      {
+        type: "p",
+        text: "See also: [for realtors](/articles/ai-receptionist-for-real-estate-agents).",
       },
     ],
     faq: [
@@ -2031,6 +2087,10 @@ ARTICLES.push(
         type: "p",
         text: "See also: [putting her on your website](/articles/how-to-put-an-ai-receptionist-on-your-website-in-30-minutes).",
       },
+      {
+        type: "p",
+        text: "See also: [for realtors](/articles/ai-receptionist-for-real-estate-agents).",
+      },
     ],
     faq: [
       {
@@ -2121,6 +2181,10 @@ ARTICLES.push(
         type: "p",
         text: "See also: [putting her on your website](/articles/how-to-put-an-ai-receptionist-on-your-website-in-30-minutes).",
       },
+      {
+        type: "p",
+        text: "See also: [for realtors](/articles/ai-receptionist-for-real-estate-agents).",
+      },
     ],
     faq: [
       {
@@ -2210,6 +2274,10 @@ ARTICLES.push(
         type: "p",
         text: "Start the clock the honest way: run the [free live demo](/demo) on your own website first — about 2 minutes, nothing installed, no card. If she handles your business the way the preview promises, the remaining steps in this guide are the rest of your half hour, and she can be greeting your visitors tonight.",
       },
+      {
+        type: "p",
+        text: "See also: [for realtors](/articles/ai-receptionist-for-real-estate-agents).",
+      },
     ],
     faq: [
       {
@@ -2231,6 +2299,93 @@ ARTICLES.push(
     ],
   },
 
+);
+
+ARTICLES.push(
+  {
+    slug: "ai-receptionist-for-real-estate-agents",
+    path: "/articles/ai-receptionist-for-real-estate-agents",
+    headline: "AI Receptionist for Real Estate Agents: Answer Every Buyer and Seller Call",
+    seoTitle: "AI Receptionist for Real Estate Agents | AI Hidden Leads",
+    description:
+      "An AI receptionist for real estate agents answers every call, books showings, captures buyer and seller leads, and greets website visitors — 24/7.",
+    excerpt:
+      "Agents miss calls at showings, closings and open houses — exactly when buyers and sellers call. Here is how an AI receptionist answers, books showings and captures the lead instead.",
+    image: "/articles/ai-receptionist-for-real-estate-agents.webp",
+    imageAlt: "A real estate agent showing a sunny house to a couple, beside an office desk where a video receptionist on a laptop answers a ringing phone",
+    targetKeyword: "ai receptionist for real estate agents",
+    datePublished: "2026-12-08",
+    dateModified: "2026-12-08",
+    body: [
+      {
+        type: "lead",
+        text: "Yes — real estate is one of the clearest fits for an AI receptionist, because an agent's work happens away from a desk while the calls keep coming. She answers every call in your name, answers listing questions from your own facts, books showings into your calendar, captures buyer and seller details, and transfers urgent callers straight to your phone. In a CallRail survey of 1,000 U.S. consumers, published September 25, 2025, 82% of consumers say they would call a competitor if a business doesn't answer — and a buyer who cannot reach you has a phone full of other agents. [What that unanswered call costs](/articles/call-a-competitor-if-business-doesnt-answer) is the math behind this whole page.",
+      },
+      { type: "h2", text: "Why do agents miss calls at exactly the wrong moment?" },
+      {
+        type: "p",
+        text: "Your day is showings, open houses, inspections, closings and the driving between them — with your phone on silent out of respect for the client in front of you. That is precisely when a new buyer sees your sign, a seller decides to interview agents, or a past client thinks of you for a referral. Voicemail feels safe, but the same CallRail survey found that 78% of customers have abandoned a business after an unanswered call. [What happens when a customer calls after hours](/articles/what-happens-when-a-customer-calls-after-hours) is only half the story in real estate: your after-hours start at 10 AM, the moment you walk into a showing.",
+      },
+      { type: "h2", text: "What does she tell a buyer who calls about a listing?" },
+      {
+        type: "p",
+        text: "She answers from the facts you give her: the listed price, beds and baths, open-house times, showing windows, parking, HOA basics and the neighborhood details you supply. [Can an AI receptionist answer questions about your business?](/articles/can-an-ai-receptionist-answer-questions-about-my-business) explains how that knowledge is built from your website and your setup answers — and where it stops. If a caller asks something outside those facts — a price cut that has not posted, a repair history she does not have — she says so plainly, takes the caller's name and number, and flags the question for you instead of inventing an answer about someone else's largest purchase.",
+      },
+      { type: "stats" },
+      { type: "h2", text: "Can she book a showing while you are with another client?" },
+      {
+        type: "p",
+        text: "Yes. She checks your calendar, offers the showing windows you allow, holds a slot while the caller decides, and sends the confirmation text — the same flow [how an AI receptionist books appointments, step by step](/articles/how-an-ai-receptionist-books-appointments) walks through in full. She captures the details you want up front — name, mobile number, the listing they asked about, and whether they are pre-approved, if you ask her to ask. Reschedules and cancellations land in the same calendar, so you come out of your showing to a booked next one, not a voicemail and a callback race.",
+      },
+      { type: "h2", text: "How does she handle a seller who wants to know what their home is worth?" },
+      {
+        type: "p",
+        text: "Carefully — and never by quoting a number. A valuation is your professional judgment, delivered by you. She captures the property address, the owner's timeline and reason for selling, and books the listing appointment or valuation call with you. A seller who sounds ready to move fast gets transferred to your phone under the rules you set, because that is the call no agent wants summarized after the fact. What she removes is the silence between the seller's first impulse and your first conversation — the gap where [the real cost of one missed call](/articles/the-real-cost-of-one-missed-call) quietly becomes a listing signed with someone else.",
+      },
+      { type: "h2", text: "What happens on your website at 10 PM?" },
+      {
+        type: "p",
+        text: "Buyers browse listings at night, and most agent websites answer them with a contact form. With the [live video avatar](/articles/ai-receptionist-with-video-avatar), a visitor is greeted face to face, can ask about a listing out loud, and can book a showing on the spot. [Do customers actually talk to a video avatar?](/articles/do-customers-talk-to-a-video-avatar) covers what visitors really do, and an [AI receptionist that shows a face on your website](/articles/ai-receptionist-that-shows-a-face-on-your-website) explains why the face holds attention a form never gets. It is one knowledge base behind both doors: update a listing fact once and your phone and your website say the same thing.",
+      },
+      { type: "h2", text: "What does she never do?" },
+      {
+        type: "p",
+        text: "She never invents a price, a status or a showing time; never gives legal, contract or financing advice; never negotiates terms; and never promises a sale price or a timeline. Those guardrails are yours to set at setup, and honest work still belongs to you — negotiation, pricing judgment and the relationship itself. That is the same concession [AI receptionist vs hiring a receptionist](/articles/ai-receptionist-vs-hiring-a-receptionist) and [AI receptionist vs virtual receptionist](/articles/ai-receptionist-vs-virtual-receptionist) make plainly: a good human beats software on judgment-heavy conversations. She exists so the judgment-heavy conversations actually reach you.",
+      },
+      { type: "h2", text: "How is this different from an answering service or an assistant?" },
+      {
+        type: "p",
+        text: "An answering service takes a message and hands you a callback; [AI receptionist vs answering service](/articles/ai-receptionist-vs-answering-service) draws that line in detail. A part-time assistant covers the hours they work, not your evenings and weekends. Among software, human-backed [Smith.ai](/articles/aihiddenleads-vs-smith-ai) puts real people behind its AI, [Rosie](/articles/aihiddenleads-vs-rosie) is a focused phone product, and [Goodcall](/articles/aihiddenleads-vs-goodcall) prices by unique caller — each a legitimate choice for the right practice. The [buyer's checklist](/articles/best-ai-receptionist-for-small-business) turns the differences into questions to ask any provider, us included.",
+      },
+      { type: "h2", text: "What does it cost a solo agent or a small team?" },
+      {
+        type: "p",
+        text: "AI Hidden Leads Premium is $99/mo with 400 voice minutes included — enough for most solo agents — and Professional is $199/mo with 1,200 minutes for teams and heavy listing volume. The live video avatar is an optional add-on at $79/mo, free for the first month for new customers this month, with the standard setup fee waived. The [cost guide](/articles/ai-receptionist-cost) puts those numbers next to salaries, answering services and per-minute rivals. Setup takes [about 30 minutes on your website](/articles/how-to-put-an-ai-receptionist-on-your-website-in-30-minutes): teach her your listings, your areas and your transfer rules once, and she works every showing day after.",
+      },
+      {
+        type: "p",
+        text: "See her the way a buyer would: run the [free live demo](/demo) on your own website — about 2 minutes, nothing installed, no card. Ask her about one of your listings, try to book a showing, then ask her something she should not answer. If she handles your business the way the preview promises, every call you take from a showing comes back to a calendar that filled itself while you were working.",
+      },
+    ],
+    faq: [
+      {
+        q: "Can an AI receptionist really book showings?",
+        a: "Yes. She checks your calendar, offers the showing windows you allow, holds a slot while the caller decides, books it and sends a confirmation text. She also captures the caller's name, mobile number and the listing they asked about, plus pre-approval status if you ask her to ask.",
+      },
+      {
+        q: "Will she quote a price or a valuation for a home?",
+        a: "No. She states listed prices and listing facts you have given her, and she never quotes a valuation, promises a sale price or gives legal, contract or financing advice. A seller asking what their home is worth gets a booked valuation appointment with you — or a transfer to your phone if you set that rule.",
+      },
+      {
+        q: "What happens when a caller needs me personally?",
+        a: "She transfers them to your phone under rules you set — for example, a ready-to-list seller or a caller asking for you by name. Everyone else gets their question answered or their showing booked, and you receive a summary of every call either way.",
+      },
+      {
+        q: "How much does an AI receptionist cost for a real estate agent?",
+        a: "AI Hidden Leads Premium is $99/mo with 400 voice minutes included, and Professional is $199/mo with 1,200 minutes. The video avatar add-on is $79/mo and free for the first month for new customers this month, with setup waived — and the free live demo lets you preview her on your own website first.",
+      },
+    ],
+  },
 );
 
 export function articleForSlug(slug) {
