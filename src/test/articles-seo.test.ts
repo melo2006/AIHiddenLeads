@@ -45,6 +45,7 @@ describe("articles foundation (Phase 1 of the SEO program, 2026-11-23)", () => {
     // Batch 12 (2026-12-06): answering questions about the owner's own business.
     // Batch 13 (2026-12-07): putting an AI receptionist on your website in about 30 minutes.
     // Batch 14 (2026-12-08): industry page — real estate agents.
+    // Batch 15 (2026-12-09): industry page — law firms.
     expect(ARTICLES.map((a) => a.slug)).toEqual([
       "ai-receptionist-cost",
       "ai-receptionist-vs-answering-service",
@@ -64,6 +65,7 @@ describe("articles foundation (Phase 1 of the SEO program, 2026-11-23)", () => {
       "can-an-ai-receptionist-answer-questions-about-my-business",
       "how-to-put-an-ai-receptionist-on-your-website-in-30-minutes",
       "ai-receptionist-for-real-estate-agents",
+      "ai-receptionist-for-law-firms",
     ]);
     for (const a of ARTICLES) {
       const words = articleWordCount(a);
