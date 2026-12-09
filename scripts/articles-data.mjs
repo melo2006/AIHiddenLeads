@@ -42,7 +42,7 @@ export const ARTICLES = [
     body: [
       {
         type: "lead",
-        text: "An AI receptionist typically costs $49–$299 per month for a small business, priced by the minutes or callers included. At AI Hidden Leads, Premium is $99/mo with 400 voice minutes included; Professional is $199/mo with 1,200 minutes. For scale: a full-time human receptionist commonly costs several thousand dollars a month in salary alone, and an answering service usually charges a base fee plus a per-minute or per-call meter. Here is the breakdown.",
+        text: "An AI receptionist typically costs $49–$299 per month, priced by the minutes or callers included. At AI Hidden Leads, Premium is $99/mo with 400 voice minutes included; Professional is $199/mo with 1,200 minutes. For scale: a full-time human receptionist commonly costs several thousand dollars a month in salary alone, and an answering service usually charges a base fee plus a per-minute or per-call meter. Here is the breakdown.",
       },
       { type: "h2", text: "The three ways to pay for answered calls" },
       {
@@ -52,7 +52,7 @@ export const ARTICLES = [
       { type: "h2", text: "What a human receptionist costs" },
       {
         type: "p",
-        text: "A full-time in-house receptionist runs about $2,800–$3,800 a month in salary alone — before payroll taxes, benefits, equipment, and covering sick days and vacations. You get a real person at a desk during business hours: greeting walk-ins, handling office work, answering one call at a time. Calls that arrive at 7 PM, on weekends, or while that person is already on the phone still go to voicemail — and 82% of consumers say they would call a competitor if a business doesn't answer.",
+        text: "A full-time in-house receptionist runs about $2,800–$3,800 a month in salary alone — before payroll taxes, benefits and sick-day cover. You get a real person at a desk during business hours: greeting walk-ins, handling office work, answering one call at a time. Calls that arrive at 7 PM, on weekends, or while that person is already on the phone still go to voicemail — and 82% of consumers say they would call a competitor if a business doesn't answer.",
       },
       {
         type: "p",
@@ -162,6 +162,10 @@ export const ARTICLES = [
         type: "p",
         text: "See also: [for realtors](/articles/ai-receptionist-for-real-estate-agents).",
       },
+{
+        type: "p",
+        text: "See also: [for law firms](/articles/ai-receptionist-for-law-firms).",
+      },
     ],
     faq: [
       {
@@ -211,7 +215,7 @@ ARTICLES.push(
       { type: "h2", text: "What an answering service actually does" },
       {
         type: "p",
-        text: "You forward your line to a call center, where operators follow a script in your business's name. They greet the caller, write down name, number and reason, and deliver it by text, email or an app. Some services can patch a caller through to you, or book into a shared calendar — but the deliverable is usually the message slip, and the work still waits for your callback. Quality is human: a good operator brings judgment to an odd request; a tired one may not. You pay a base fee plus a meter — per minute, per call or per message.",
+        text: "You forward your line to a call center, where operators follow your script. They greet the caller, write down name, number and reason, and deliver it by text, email or an app. Some services can patch a caller through to you, or book into a shared calendar — but the deliverable is usually the message slip, and the work still waits for your callback. Quality is human: a good operator brings judgment to an odd request; a tired one may not. You pay a base fee plus a meter — per minute, per call or per message.",
       },
       { type: "h2", text: "What an AI receptionist actually does" },
       {
@@ -277,7 +281,7 @@ ARTICLES.push(
       },
       {
         type: "p",
-        text: "If you want to hear the difference instead of reading about it, watch Aspen work on your own website in the [free live demo](/demo) — about 2 minutes, nothing installed — or read about the version of her visitors can actually see in [What is an AI receptionist with a video avatar?](/articles/ai-receptionist-with-video-avatar)",
+        text: "To hear the difference, watch Aspen work on your own website in the [free live demo](/demo) — about 2 minutes, nothing installed — or read about the version of her visitors can actually see in [What is an AI receptionist with a video avatar?](/articles/ai-receptionist-with-video-avatar)",
       },
       {
         type: "p",
@@ -318,6 +322,10 @@ ARTICLES.push(
       {
         type: "p",
         text: "See also: [for realtors](/articles/ai-receptionist-for-real-estate-agents).",
+      },
+{
+        type: "p",
+        text: "See also: [for law firms](/articles/ai-receptionist-for-law-firms).",
       },
     ],
     faq: [
@@ -462,6 +470,10 @@ ARTICLES.push(
       {
         type: "p",
         text: "See also: [for realtors](/articles/ai-receptionist-for-real-estate-agents).",
+      },
+{
+        type: "p",
+        text: "See also: [for law firms](/articles/ai-receptionist-for-law-firms).",
       },
     ],
     faq: [
@@ -618,6 +630,10 @@ ARTICLES.push(
         type: "p",
         text: "See also: [for realtors](/articles/ai-receptionist-for-real-estate-agents).",
       },
+{
+        type: "p",
+        text: "See also: [for law firms](/articles/ai-receptionist-for-law-firms).",
+      },
     ],
     faq: [
       {
@@ -758,6 +774,10 @@ ARTICLES.push(
         type: "p",
         text: "See also: [for realtors](/articles/ai-receptionist-for-real-estate-agents).",
       },
+{
+        type: "p",
+        text: "See also: [for law firms](/articles/ai-receptionist-for-law-firms).",
+      },
     ],
     faq: [
       {
@@ -889,6 +909,10 @@ ARTICLES.push(
       {
         type: "p",
         text: "See also: [for realtors](/articles/ai-receptionist-for-real-estate-agents).",
+      },
+{
+        type: "p",
+        text: "See also: [for law firms](/articles/ai-receptionist-for-law-firms).",
       },
     ],
     faq: [
@@ -1052,6 +1076,10 @@ ARTICLES.push(
       {
         type: "p",
         text: "See also: [for realtors](/articles/ai-receptionist-for-real-estate-agents).",
+      },
+{
+        type: "p",
+        text: "See also: [for law firms](/articles/ai-receptionist-for-law-firms).",
       },
     ],
     faq: [
@@ -1217,6 +1245,10 @@ ARTICLES.push(
         type: "p",
         text: "See also: [for realtors](/articles/ai-receptionist-for-real-estate-agents).",
       },
+{
+        type: "p",
+        text: "See also: [for law firms](/articles/ai-receptionist-for-law-firms).",
+      },
     ],
     faq: [
       {
@@ -1357,6 +1389,10 @@ ARTICLES.push(
         type: "p",
         text: "See also: [for realtors](/articles/ai-receptionist-for-real-estate-agents).",
       },
+{
+        type: "p",
+        text: "See also: [for law firms](/articles/ai-receptionist-for-law-firms).",
+      },
     ],
     faq: [
       {
@@ -1403,12 +1439,12 @@ ARTICLES.push(
     body: [
       {
         type: "lead",
-        text: "Yes — and the honest version matters more than the short one. Customers talk to a video avatar when the conversation is useful: when she greets them within seconds, answers a question about your services or prices, and can book the appointment on the spot. They stop quickly when she is a decoration, a recorded pitch, or a maze that ends at 'please call us.' This page is about the difference, drawn from how visitors use Aspen, the [live video avatar](/articles/ai-receptionist-with-video-avatar) on our customers' websites.",
+        text: "Yes — and the honest version matters more than the short one. Customers talk to a video avatar when the conversation is useful: when she greets them within seconds, answers their question, and can book the appointment on the spot. They stop quickly when she is a decoration, a recorded pitch, or a maze that ends at 'please call us.' This page is about the difference, drawn from how visitors use Aspen, the [live video avatar](/articles/ai-receptionist-with-video-avatar) on our customers' websites.",
       },
       { type: "h2", text: "Do customers actually talk to a video avatar?" },
       {
         type: "p",
-        text: "They do, for the same reason they talk to a person behind a counter: somebody greeted them and offered help. Most website visitors arrive with one question — do you serve my area, what does this cost, can I get in this week — and most websites make them hunt through pages, menus and a contact form. A face that says hello and asks what they need turns that hunt into a conversation. The visitors who were never going to fill out a form are exactly the ones who talk: asking out loud is easier than typing into a box and waiting for a reply.",
+        text: "They do, for the same reason they talk to a person behind a counter: somebody greeted them. Most website visitors arrive with one question — do you serve my area, what does this cost, can I get in this week — and most websites make them hunt through pages, menus and a contact form. A face that says hello and asks what they need turns that hunt into a conversation. The visitors who were never going to fill out a form are exactly the ones who talk: asking out loud is easier than typing into a box and waiting for a reply.",
       },
       { type: "h2", text: "What do visitors actually ask her?" },
       {
@@ -1427,7 +1463,7 @@ ARTICLES.push(
       },
       {
         type: "p",
-        text: "Nobody asks about the technology. Visitors do not care that she is an avatar; they care that their question got answered and their appointment got booked. She is trained on your business — your services, prices, hours and service area — so the answers are yours, not filler. When a question needs you, she says so and takes the visitor's details or transfers the call, instead of guessing.",
+        text: "Visitors do not care that she is an avatar; they care that their question got answered and their appointment got booked. She is trained on your business — your services, prices, hours and service area — so the answers are yours, not filler. When a question needs you, she says so and takes the visitor's details or transfers the call, instead of guessing.",
       },
       { type: "h2", text: "What makes visitors stop talking?" },
       {
@@ -1516,6 +1552,10 @@ ARTICLES.push(
         type: "p",
         text: "See also: [for realtors](/articles/ai-receptionist-for-real-estate-agents).",
       },
+{
+        type: "p",
+        text: "See also: [for law firms](/articles/ai-receptionist-for-law-firms).",
+      },
     ],
     faq: [
       {
@@ -1562,12 +1602,12 @@ ARTICLES.push(
     body: [
       {
         type: "lead",
-        text: "An AI receptionist that shows a face on your website is a greeter, not a graphic: a live video avatar who appears on your pages, says hello out loud, answers visitors' questions from your own services, prices and hours, and books the appointment before they leave. She is the website half of Aspen, our [AI receptionist with a video avatar](/articles/ai-receptionist-with-video-avatar) — the same assistant who answers your business phone by voice, so a customer gets one consistent receptionist on the screen and on the line.",
+        text: "An AI receptionist that shows a face on your website is a greeter, not a graphic: a live video avatar who appears on your pages, says hello out loud, answers questions from your own services, prices and hours, and books the appointment before they leave. She is the website half of Aspen, our [AI receptionist with a video avatar](/articles/ai-receptionist-with-video-avatar) — the same assistant who answers your business phone by voice, so a customer gets one consistent receptionist on the screen and on the line.",
       },
       { type: "h2", text: "What is an AI receptionist that shows a face on your website?" },
       {
         type: "p",
-        text: "Exactly what the name says, in three parts. A face: a real, lip-synced video presence on the page, not a cartoon bubble in the corner. A receptionist: she is trained on your business — your services, your prices, your hours, your service area — and her job is the receptionist's job, greeting, answering, and booking. And live: the conversation happens in real time, in the visitor's browser, on a phone or a computer, with nothing to install. Visitors can speak or type, interrupt, and change their minds mid-sentence, the way they would with a person at a front desk.",
+        text: "Exactly what the name says, in three parts. A face: a real, lip-synced video presence on the page, not a cartoon bubble. A receptionist: she is trained on your business — your services, your prices, your hours, your service area — and her job is the receptionist's job, greeting, answering, and booking. And live: the conversation happens in real time, in the visitor's browser, on a phone or a computer, with nothing to install. Visitors can speak or type, interrupt, and change their minds mid-sentence, the way they would with a person at a front desk.",
       },
       {
         type: "p",
@@ -1576,7 +1616,7 @@ ARTICLES.push(
       { type: "h2", text: "Why does a face change what visitors do?" },
       {
         type: "p",
-        text: "Because most websites are silent. A visitor lands, scans, and — if the answer to their one question is not obvious in seconds — leaves without a trace. There is no ringing phone to notice, no voicemail to check; the lead simply never existed as far as you know. A face breaks that silence the way a person behind a counter does: somebody has greeted you, so asking becomes the natural next step. Speaking a question out loud is also easier than typing it into a contact form and waiting a day for a reply, which is why the visitors who talk are so often the ones who would never have filled out the form.",
+        text: "Because most websites are silent. A visitor lands, scans, and — if the answer to their one question is not obvious in seconds — leaves. There is no ringing phone to notice, no voicemail to check; the lead simply never existed as far as you know. A face breaks that silence the way a person behind a counter does: somebody has greeted you, so asking becomes the natural next step. Speaking a question out loud is also easier than typing it into a contact form and waiting a day for a reply, which is why the visitors who talk are so often the ones who would never have filled out the form.",
       },
       {
         type: "p",
@@ -1615,7 +1655,7 @@ ARTICLES.push(
       { type: "h2", text: "Does a face replace your phone, your pages, or your people?" },
       {
         type: "p",
-        text: "No — it covers the gap none of them reach. Your pages stay exactly where they were for visitors who would rather read; your phone number stays for visitors who would rather call; your people keep the work that needs a person. What changes is the silent middle: visitors who were leaving without asking anything now get greeted and answered. Owners comparing the human options will find the math in [AI receptionist vs hiring a receptionist](/articles/ai-receptionist-vs-hiring-a-receptionist) and [AI receptionist vs virtual receptionist](/articles/ai-receptionist-vs-virtual-receptionist), the provider tests in our [buyer's checklist](/articles/best-ai-receptionist-for-small-business), and the head-to-heads with [Smith.ai](/articles/aihiddenleads-vs-smith-ai), [Rosie](/articles/aihiddenleads-vs-rosie), and [Goodcall](/articles/aihiddenleads-vs-goodcall) — none of which put a live face on your website.",
+        text: "No — it covers the gap none of them reach. Your pages stay where they were for visitors who would rather read; your phone number stays for visitors who would rather call; your people keep the work that needs a person. What changes is the silent middle: visitors who were leaving without asking anything now get greeted and answered. Owners comparing the human options will find the math in [AI receptionist vs hiring a receptionist](/articles/ai-receptionist-vs-hiring-a-receptionist) and [AI receptionist vs virtual receptionist](/articles/ai-receptionist-vs-virtual-receptionist), the provider tests in our [buyer's checklist](/articles/best-ai-receptionist-for-small-business), and the head-to-heads with [Smith.ai](/articles/aihiddenleads-vs-smith-ai), [Rosie](/articles/aihiddenleads-vs-rosie), and [Goodcall](/articles/aihiddenleads-vs-goodcall) — none of which put a live face on your website.",
       },
       { type: "h2", text: "What does it cost, and how do you try it?" },
       {
@@ -1653,6 +1693,10 @@ ARTICLES.push(
       {
         type: "p",
         text: "See also: [for realtors](/articles/ai-receptionist-for-real-estate-agents).",
+      },
+{
+        type: "p",
+        text: "See also: [for law firms](/articles/ai-receptionist-for-law-firms).",
       },
     ],
     faq: [
@@ -1775,6 +1819,10 @@ ARTICLES.push(
         type: "p",
         text: "See also: [for realtors](/articles/ai-receptionist-for-real-estate-agents).",
       },
+{
+        type: "p",
+        text: "See also: [for law firms](/articles/ai-receptionist-for-law-firms).",
+      },
     ],
     faq: [
       {
@@ -1887,6 +1935,10 @@ ARTICLES.push(
         type: "p",
         text: "See also: [for realtors](/articles/ai-receptionist-for-real-estate-agents).",
       },
+{
+        type: "p",
+        text: "See also: [for law firms](/articles/ai-receptionist-for-law-firms).",
+      },
     ],
     faq: [
       {
@@ -1984,6 +2036,10 @@ ARTICLES.push(
       {
         type: "p",
         text: "See also: [for realtors](/articles/ai-receptionist-for-real-estate-agents).",
+      },
+{
+        type: "p",
+        text: "See also: [for law firms](/articles/ai-receptionist-for-law-firms).",
       },
     ],
     faq: [
@@ -2091,6 +2147,10 @@ ARTICLES.push(
         type: "p",
         text: "See also: [for realtors](/articles/ai-receptionist-for-real-estate-agents).",
       },
+{
+        type: "p",
+        text: "See also: [for law firms](/articles/ai-receptionist-for-law-firms).",
+      },
     ],
     faq: [
       {
@@ -2185,6 +2245,10 @@ ARTICLES.push(
         type: "p",
         text: "See also: [for realtors](/articles/ai-receptionist-for-real-estate-agents).",
       },
+{
+        type: "p",
+        text: "See also: [for law firms](/articles/ai-receptionist-for-law-firms).",
+      },
     ],
     faq: [
       {
@@ -2278,6 +2342,10 @@ ARTICLES.push(
         type: "p",
         text: "See also: [for realtors](/articles/ai-receptionist-for-real-estate-agents).",
       },
+{
+        type: "p",
+        text: "See also: [for law firms](/articles/ai-receptionist-for-law-firms).",
+      },
     ],
     faq: [
       {
@@ -2366,6 +2434,10 @@ ARTICLES.push(
         type: "p",
         text: "See her the way a buyer would: run the [free live demo](/demo) on your own website — about 2 minutes, nothing installed, no card. Ask her about one of your listings, try to book a showing, then ask her something she should not answer. If she handles your business the way the preview promises, every call you take from a showing comes back to a calendar that filled itself while you were working.",
       },
+          {
+        type: "p",
+        text: "See also: [for law firms](/articles/ai-receptionist-for-law-firms).",
+      },
     ],
     faq: [
       {
@@ -2382,6 +2454,98 @@ ARTICLES.push(
       },
       {
         q: "How much does an AI receptionist cost for a real estate agent?",
+        a: "AI Hidden Leads Premium is $99/mo with 400 voice minutes included, and Professional is $199/mo with 1,200 minutes. The video avatar add-on is $79/mo and free for the first month for new customers this month, with setup waived — and the free live demo lets you preview her on your own website first.",
+      },
+    ],
+  },
+);
+
+
+ARTICLES.push(
+  {
+    slug: "ai-receptionist-for-law-firms",
+    path: "/articles/ai-receptionist-for-law-firms",
+    headline: "AI Receptionist for Law Firms: Answer Every Client Call, Book Every Consultation",
+    seoTitle: "AI Receptionist for Law Firms | AI Hidden Leads",
+    description:
+      "An AI receptionist for law firms answers every call, runs calm intake, books consultations and greets website visitors — 24/7, without giving legal advice.",
+    excerpt:
+      "Attorneys miss calls in court, depositions and client meetings — exactly when new clients call. Here is how an AI receptionist answers, runs intake and books the consultation instead.",
+    image: "/articles/ai-receptionist-for-law-firms.webp",
+    imageAlt: "An empty law office desk with a ringing phone in cool shadow, beside a warm sunlit desk where a video receptionist on a laptop greets a visitor",
+    targetKeyword: "ai receptionist for law firms",
+    datePublished: "2026-12-09",
+    dateModified: "2026-12-09",
+    body: [
+      {
+        type: "lead",
+        text: "Yes — law firms are a strong fit for an AI receptionist, because an attorney's work happens in court, in depositions and behind a closed office door, while the calls keep coming. She answers every call in your firm's name, answers practice questions from your own facts, runs the intake questions you choose, books consultations into your calendar, and transfers urgent callers straight to your phone. In a CallRail survey of 1,000 U.S. consumers, published September 25, 2025, 82% of consumers say they would call a competitor if a business doesn't answer — and a person with a legal problem usually has two or three firm names, not one. [What that unanswered call costs](/articles/call-a-competitor-if-business-doesnt-answer) is the math behind this whole page.",
+      },
+      { type: "h2", text: "Why do attorneys miss calls at exactly the wrong moment?" },
+      {
+        type: "p",
+        text: "Your day is court appearances, depositions, mediations, client meetings and the focused drafting time between them — with your phone on silent, as it should be. That is precisely when a new client decides to call about an arrest, an accident, a custody problem or papers they were just served. Voicemail feels safe, but the same CallRail survey found that 78% of customers have abandoned a business after an unanswered call. [What happens when a customer calls after hours](/articles/what-happens-when-a-customer-calls-after-hours) is only half the story in a law practice: your after-hours start the moment a judge calls the case.",
+      },
+      { type: "h2", text: "What does she tell a caller who asks about their problem?" },
+      {
+        type: "p",
+        text: "She answers from the facts you give her: your practice areas, the kinds of matters you accept, your consultation process, whether the first consultation is free or paid, office hours, location and parking, and what a new client should bring. [Can an AI receptionist answer questions about your business?](/articles/can-an-ai-receptionist-answer-questions-about-my-business) explains how that knowledge is built from your website and your setup answers — and where it stops. If a caller asks something outside those facts — whether their case is strong, what a settlement might look like — she says plainly that an attorney has to answer that, takes the caller's name and number, and flags the question for you instead of guessing about someone's legal future.",
+      },
+      { type: "stats" },
+      { type: "h2", text: "Can she run intake and book a consultation while you are in court?" },
+      {
+        type: "p",
+        text: "Yes. She asks the intake questions you set — name, mobile number, the type of matter, the other party's name so you can run your own conflict check, and any date the caller says matters — then checks your calendar and books the consultation, the same flow [how an AI receptionist books appointments, step by step](/articles/how-an-ai-receptionist-books-appointments) walks through in full. She never runs the conflict check herself and never promises the firm will take the case; she collects the facts so your first look at the file is an informed one. You come out of court to a booked consultation and a clean intake note, not a voicemail and a callback race — and you avoid [the real cost of one missed call](/articles/the-real-cost-of-one-missed-call) quietly becoming a client signed with the firm down the street.",
+      },
+      { type: "h2", text: "How does she handle a caller who says a deadline is close?" },
+      {
+        type: "p",
+        text: "Carefully — and never by doing the math. She never calculates a filing deadline, never interprets a court date, and never tells a caller they have plenty of time. She records the date exactly as the caller states it, marks the intake urgent under the rules you set, and transfers the caller to your phone when your rules say to — for example, someone served with papers, or a caller asking for you by name. What she removes is the silence between a frightened person's first call and your first conversation with them.",
+      },
+      { type: "h2", text: "What happens on your website at 9 PM?" },
+      {
+        type: "p",
+        text: "Legal problems do not keep office hours: people search for a lawyer at night, after an accident, an arrest in the family, or a letter they do not understand. Most firm websites answer them with a contact form. With the [live video avatar](/articles/ai-receptionist-with-video-avatar), a visitor is greeted face to face, can describe their matter out loud, and can book a consultation on the spot. [Do customers actually talk to a video avatar?](/articles/do-customers-talk-to-a-video-avatar) covers what visitors really do, and an [AI receptionist that shows a face on your website](/articles/ai-receptionist-that-shows-a-face-on-your-website) explains why the face holds attention a form never gets. It is one knowledge base behind both doors: update a practice fact once and your phone and your website say the same thing.",
+      },
+      { type: "h2", text: "What does she never do?" },
+      {
+        type: "p",
+        text: "She never gives legal advice; never predicts an outcome, quotes a settlement or estimates what a case is worth; never calculates a deadline; and never tells a caller the firm will represent them — no attorney-client relationship forms on a receptionist call, hers included. Those guardrails are yours to set at setup, and the judgment work still belongs to you. That is the same concession [AI receptionist vs hiring a receptionist](/articles/ai-receptionist-vs-hiring-a-receptionist) and [AI receptionist vs virtual receptionist](/articles/ai-receptionist-vs-virtual-receptionist) make plainly: a good human beats software on judgment-heavy conversations. She exists so the judgment-heavy conversations actually reach you.",
+      },
+      { type: "h2", text: "How is this different from an answering service or a legal intake service?" },
+      {
+        type: "p",
+        text: "An answering service takes a message and hands you a callback; [AI receptionist vs answering service](/articles/ai-receptionist-vs-answering-service) draws that line in detail. Dedicated legal intake services put trained humans on the phone, which some firms prefer for sensitive matters — a genuine strength, priced accordingly. Among software, human-backed [Smith.ai](/articles/aihiddenleads-vs-smith-ai) puts real people behind its AI, [Rosie](/articles/aihiddenleads-vs-rosie) is a focused phone product, and [Goodcall](/articles/aihiddenleads-vs-goodcall) prices by unique caller — each a legitimate choice for the right practice. The [buyer's checklist](/articles/best-ai-receptionist-for-small-business) turns the differences into questions to ask any provider, us included.",
+      },
+      { type: "h2", text: "What does it cost a solo practice or a small firm?" },
+      {
+        type: "p",
+        text: "AI Hidden Leads Premium is $99/mo with 400 voice minutes included — enough for most solo practices — and Professional is $199/mo with 1,200 minutes for firms with heavier call volume. The live video avatar is an optional add-on at $79/mo, free for the first month for new customers this month, with the standard setup fee waived. The [cost guide](/articles/ai-receptionist-cost) puts those numbers next to salaries, answering services and per-minute rivals. Setup takes [about 30 minutes on your website](/articles/how-to-put-an-ai-receptionist-on-your-website-in-30-minutes): teach her your practice areas, your intake questions and your transfer rules once, and she works every court day after.",
+      },
+      {
+        type: "p",
+        text: "See her the way a client would: run the [free live demo](/demo) on your own website — about 2 minutes, nothing installed, no card. Ask her about a matter you accept, try to book a consultation, then ask her something she should not answer. If she handles your firm the way the preview promises, every call you take in court comes back to a calendar that filled itself while you were working.",
+      },
+      {
+        type: "p",
+        text: "See also: [for realtors](/articles/ai-receptionist-for-real-estate-agents).",
+      },
+    ],
+    faq: [
+      {
+        q: "Can an AI receptionist really run legal intake?",
+        a: "She runs the intake questions you set — the caller's name, mobile number, type of matter, the other party's name and any date the caller says matters — and books the consultation into your calendar. She never runs the conflict check herself, gives legal advice or promises the firm will take the case; those decisions stay with you.",
+      },
+      {
+        q: "Will she give a caller legal advice or a case estimate?",
+        a: "No. She never gives legal advice, predicts an outcome, quotes a settlement or calculates a filing deadline. A caller asking whether their case is strong is told plainly that an attorney has to answer that, and the question is flagged for you with their name and number.",
+      },
+      {
+        q: "What happens when a caller needs me personally?",
+        a: "She transfers them to your phone under rules you set — for example, a caller who was just served, or someone asking for you by name. Everyone else gets their question answered or their consultation booked, and you receive a summary of every call either way.",
+      },
+      {
+        q: "How much does an AI receptionist cost for a law firm?",
         a: "AI Hidden Leads Premium is $99/mo with 400 voice minutes included, and Professional is $199/mo with 1,200 minutes. The video avatar add-on is $79/mo and free for the first month for new customers this month, with setup waived — and the free live demo lets you preview her on your own website first.",
       },
     ],
