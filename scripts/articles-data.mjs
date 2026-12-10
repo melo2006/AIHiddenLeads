@@ -166,6 +166,10 @@ export const ARTICLES = [
         type: "p",
         text: "See also: [for law firms](/articles/ai-receptionist-for-law-firms).",
       },
+      {
+        type: "p",
+        text: "See also: [for plumbers, HVAC and roofers](/articles/ai-receptionist-for-plumbers-hvac-roofers).",
+      },
     ],
     faq: [
       {
@@ -327,6 +331,10 @@ ARTICLES.push(
         type: "p",
         text: "See also: [for law firms](/articles/ai-receptionist-for-law-firms).",
       },
+      {
+        type: "p",
+        text: "See also: [for plumbers, HVAC and roofers](/articles/ai-receptionist-for-plumbers-hvac-roofers).",
+      },
     ],
     faq: [
       {
@@ -474,6 +482,10 @@ ARTICLES.push(
 {
         type: "p",
         text: "See also: [for law firms](/articles/ai-receptionist-for-law-firms).",
+      },
+      {
+        type: "p",
+        text: "See also: [for plumbers, HVAC and roofers](/articles/ai-receptionist-for-plumbers-hvac-roofers).",
       },
     ],
     faq: [
@@ -634,6 +646,10 @@ ARTICLES.push(
         type: "p",
         text: "See also: [for law firms](/articles/ai-receptionist-for-law-firms).",
       },
+      {
+        type: "p",
+        text: "See also: [for plumbers, HVAC and roofers](/articles/ai-receptionist-for-plumbers-hvac-roofers).",
+      },
     ],
     faq: [
       {
@@ -778,6 +794,10 @@ ARTICLES.push(
         type: "p",
         text: "See also: [for law firms](/articles/ai-receptionist-for-law-firms).",
       },
+      {
+        type: "p",
+        text: "See also: [for plumbers, HVAC and roofers](/articles/ai-receptionist-for-plumbers-hvac-roofers).",
+      },
     ],
     faq: [
       {
@@ -913,6 +933,10 @@ ARTICLES.push(
 {
         type: "p",
         text: "See also: [for law firms](/articles/ai-receptionist-for-law-firms).",
+      },
+      {
+        type: "p",
+        text: "See also: [for plumbers, HVAC and roofers](/articles/ai-receptionist-for-plumbers-hvac-roofers).",
       },
     ],
     faq: [
@@ -1080,6 +1104,10 @@ ARTICLES.push(
 {
         type: "p",
         text: "See also: [for law firms](/articles/ai-receptionist-for-law-firms).",
+      },
+      {
+        type: "p",
+        text: "See also: [for plumbers, HVAC and roofers](/articles/ai-receptionist-for-plumbers-hvac-roofers).",
       },
     ],
     faq: [
@@ -1249,6 +1277,10 @@ ARTICLES.push(
         type: "p",
         text: "See also: [for law firms](/articles/ai-receptionist-for-law-firms).",
       },
+      {
+        type: "p",
+        text: "See also: [for plumbers, HVAC and roofers](/articles/ai-receptionist-for-plumbers-hvac-roofers).",
+      },
     ],
     faq: [
       {
@@ -1392,6 +1424,10 @@ ARTICLES.push(
 {
         type: "p",
         text: "See also: [for law firms](/articles/ai-receptionist-for-law-firms).",
+      },
+      {
+        type: "p",
+        text: "See also: [for plumbers, HVAC and roofers](/articles/ai-receptionist-for-plumbers-hvac-roofers).",
       },
     ],
     faq: [
@@ -1556,6 +1592,10 @@ ARTICLES.push(
         type: "p",
         text: "See also: [for law firms](/articles/ai-receptionist-for-law-firms).",
       },
+      {
+        type: "p",
+        text: "See also: [for plumbers, HVAC and roofers](/articles/ai-receptionist-for-plumbers-hvac-roofers).",
+      },
     ],
     faq: [
       {
@@ -1698,6 +1738,10 @@ ARTICLES.push(
         type: "p",
         text: "See also: [for law firms](/articles/ai-receptionist-for-law-firms).",
       },
+      {
+        type: "p",
+        text: "See also: [for plumbers, HVAC and roofers](/articles/ai-receptionist-for-plumbers-hvac-roofers).",
+      },
     ],
     faq: [
       {
@@ -1823,6 +1867,10 @@ ARTICLES.push(
         type: "p",
         text: "See also: [for law firms](/articles/ai-receptionist-for-law-firms).",
       },
+      {
+        type: "p",
+        text: "See also: [for plumbers, HVAC and roofers](/articles/ai-receptionist-for-plumbers-hvac-roofers).",
+      },
     ],
     faq: [
       {
@@ -1939,6 +1987,10 @@ ARTICLES.push(
         type: "p",
         text: "See also: [for law firms](/articles/ai-receptionist-for-law-firms).",
       },
+      {
+        type: "p",
+        text: "See also: [for plumbers, HVAC and roofers](/articles/ai-receptionist-for-plumbers-hvac-roofers).",
+      },
     ],
     faq: [
       {
@@ -2040,6 +2092,10 @@ ARTICLES.push(
 {
         type: "p",
         text: "See also: [for law firms](/articles/ai-receptionist-for-law-firms).",
+      },
+      {
+        type: "p",
+        text: "See also: [for plumbers, HVAC and roofers](/articles/ai-receptionist-for-plumbers-hvac-roofers).",
       },
     ],
     faq: [
@@ -2151,6 +2207,10 @@ ARTICLES.push(
         type: "p",
         text: "See also: [for law firms](/articles/ai-receptionist-for-law-firms).",
       },
+      {
+        type: "p",
+        text: "See also: [for plumbers, HVAC and roofers](/articles/ai-receptionist-for-plumbers-hvac-roofers).",
+      },
     ],
     faq: [
       {
@@ -2249,6 +2309,10 @@ ARTICLES.push(
         type: "p",
         text: "See also: [for law firms](/articles/ai-receptionist-for-law-firms).",
       },
+      {
+        type: "p",
+        text: "See also: [for plumbers, HVAC and roofers](/articles/ai-receptionist-for-plumbers-hvac-roofers).",
+      },
     ],
     faq: [
       {
@@ -2346,6 +2410,10 @@ ARTICLES.push(
         type: "p",
         text: "See also: [for law firms](/articles/ai-receptionist-for-law-firms).",
       },
+      {
+        type: "p",
+        text: "See also: [for plumbers, HVAC and roofers](/articles/ai-receptionist-for-plumbers-hvac-roofers).",
+      },
     ],
     faq: [
       {
@@ -2437,6 +2505,10 @@ ARTICLES.push(
           {
         type: "p",
         text: "See also: [for law firms](/articles/ai-receptionist-for-law-firms).",
+      },
+      {
+        type: "p",
+        text: "See also: [for plumbers, HVAC and roofers](/articles/ai-receptionist-for-plumbers-hvac-roofers).",
       },
     ],
     faq: [
@@ -2530,6 +2602,10 @@ ARTICLES.push(
         type: "p",
         text: "See also: [for realtors](/articles/ai-receptionist-for-real-estate-agents).",
       },
+      {
+        type: "p",
+        text: "See also: [for plumbers, HVAC and roofers](/articles/ai-receptionist-for-plumbers-hvac-roofers).",
+      },
     ],
     faq: [
       {
@@ -2547,6 +2623,118 @@ ARTICLES.push(
       {
         q: "How much does an AI receptionist cost for a law firm?",
         a: "AI Hidden Leads Premium is $99/mo with 400 voice minutes included, and Professional is $199/mo with 1,200 minutes. The video avatar add-on is $79/mo and free for the first month for new customers this month, with setup waived — and the free live demo lets you preview her on your own website first.",
+      },
+    ],
+  },
+  {
+    slug: "ai-receptionist-for-plumbers-hvac-roofers",
+    path: "/articles/ai-receptionist-for-plumbers-hvac-roofers",
+    headline: "AI Receptionist for Plumbers, HVAC and Roofers: Never Miss an Emergency Call",
+    seoTitle: "AI Receptionist for Plumbers, HVAC and Roofers | AI Hidden Leads",
+    description:
+      "An AI receptionist for plumbers, HVAC companies and roofers answers every call, sorts emergencies from routine jobs and books visits — 24/7.",
+    excerpt:
+      "Your crews are on roofs, under houses and inside mechanical rooms while the phone keeps ringing. Here is how an AI receptionist answers, sorts the emergency from the routine and books the job instead.",
+    image: "/articles/ai-receptionist-for-plumbers-hvac-roofers.webp",
+    imageAlt: "A dark empty office with a ringing desk phone at night, beside a smiling tradesman wearing a headset next to his service van in warm daylight",
+    targetKeyword: "ai receptionist for plumbers",
+    datePublished: "2026-12-10",
+    dateModified: "2026-12-10",
+    body: [
+      {
+        type: "lead",
+        text: "Yes — home-services companies are a strong fit for an AI receptionist, because your crews are on roofs, under houses and inside mechanical rooms while the phone keeps ringing. She answers every call in your company's name, answers service questions from your facts, judges emergencies by your rules, books the visit into your calendar, and transfers urgent callers to your on-call phone. In a CallRail survey of 1,000 U.S. consumers, published September 25, 2025, 82% of consumers say they would call a competitor if a business doesn't answer — and a homeowner with water pouring through a ceiling has two or three company names, not one. [What that unanswered call costs](/articles/call-a-competitor-if-business-doesnt-answer) is the math behind this whole page.",
+      },
+      {
+        type: "h2",
+        text: "Why do trade crews miss calls at exactly the wrong moment?",
+      },
+      {
+        type: "p",
+        text: "Your day is job sites, supply houses, inspections and drive time between calls — with gloves on, tools in hand, or a unit open in front of you. That is when a customer calls about a burst pipe, a dead air conditioner in August, or a roof leak in a storm. Voicemail feels safe, but the same CallRail survey found that 78% of customers have abandoned a business after an unanswered call. [What happens when a customer calls after hours](/articles/what-happens-when-a-customer-calls-after-hours) is only half the story in the trades: your after-hours start the moment the first truck rolls out in the morning.",
+      },
+      {
+        type: "h2",
+        text: "What does she tell a caller who asks about a job?",
+      },
+      {
+        type: "p",
+        text: "She answers from the facts you give her: the services you offer, the areas you cover, your hours, any diagnostic or trip fee, how your estimates work, and what a customer should do until help arrives — like where to find a water shutoff, described the way you approved it. [Can an AI receptionist answer questions about your business?](/articles/can-an-ai-receptionist-answer-questions-about-my-business) explains how that knowledge is built from your website and your setup answers — and where it stops. If a caller asks something outside those facts — what a repipe will cost, whether a compressor is worth replacing — she says a technician has to look, takes the caller's name and number, and flags the question for you instead of guessing.",
+      },
+      { type: "stats" },
+      {
+        type: "h2",
+        text: "Can she sort an emergency from a routine call?",
+      },
+      {
+        type: "p",
+        text: "Yes — using the rules you set. You decide what counts as urgent for your company: no water, no heat, no cooling with a baby or an elderly person in the house, active leaking, a sparking panel, storm damage with a hole in the roof. She asks your chosen questions, and when a call matches your emergency rules she transfers it to your on-call phone immediately. Routine calls — a dripping faucet, a tune-up, a quote for a water heater — get booked into the next slot you would have offered, the same flow [how an AI receptionist books appointments, step by step](/articles/how-an-ai-receptionist-books-appointments) walks through in full. You finish the job in front of you to a booked visit and a clean note, not a voicemail and a callback race — and you avoid [the real cost of one missed call](/articles/the-real-cost-of-one-missed-call) becoming a job on a competitor's board.",
+      },
+      {
+        type: "h2",
+        text: "How does she handle a caller who smells gas or sees sparking?",
+      },
+      {
+        type: "p",
+        text: "Safety first, and never by improvising. For the situations you name at setup — a gas smell, sparking or smoke from a panel, a sewage backup with someone ill — she uses the exact instruction you approved, such as leave the house and call 911 or the gas company first, and records it as urgent under your rules. She never diagnoses a cause, never talks a caller through a repair, and never tells anyone a dangerous situation can wait until morning. What she removes is the silence between a frightened homeowner's first call and your first conversation with them.",
+      },
+      {
+        type: "h2",
+        text: "What happens on your website at 9 PM?",
+      },
+      {
+        type: "p",
+        text: "Home emergencies do not keep office hours: people search for a plumber at night, during a heat wave, or while a storm is passing. Most trade websites answer them with a contact form. With the [live video avatar](/articles/ai-receptionist-with-video-avatar), a visitor is greeted face to face, can describe the problem out loud, and can book a visit on the spot. [Do customers actually talk to a video avatar?](/articles/do-customers-talk-to-a-video-avatar) covers what visitors really do, and an [AI receptionist that shows a face on your website](/articles/ai-receptionist-that-shows-a-face-on-your-website) explains why the face holds attention a form never gets. It is one knowledge base behind both doors: update a service fact once and your phone and your website say the same thing.",
+      },
+      {
+        type: "h2",
+        text: "What does she never do?",
+      },
+      {
+        type: "p",
+        text: "She never quotes a firm price for a repair she has not seen, never promises a completion time, never diagnoses a fault, and never talks a caller through fixing anything themselves beyond the safety instructions you approved. Those guardrails are yours to set at setup, and the judgment work belongs to your technicians. That is the same concession [AI receptionist vs hiring a receptionist](/articles/ai-receptionist-vs-hiring-a-receptionist) and [AI receptionist vs virtual receptionist](/articles/ai-receptionist-vs-virtual-receptionist) make plainly: a good human dispatcher beats software on judgment-heavy conversations. She exists so the judgment-heavy conversations reach you.",
+      },
+      {
+        type: "h2",
+        text: "How is this different from an answering service?",
+      },
+      {
+        type: "p",
+        text: "An answering service takes a message and hands you a callback; [AI receptionist vs answering service](/articles/ai-receptionist-vs-answering-service) draws that line in detail. Human-staffed services with trade experience are a genuine strength, priced accordingly. Among software, human-backed [Smith.ai](/articles/aihiddenleads-vs-smith-ai) puts real people behind its AI, [Rosie](/articles/aihiddenleads-vs-rosie) is a focused phone product, and [Goodcall](/articles/aihiddenleads-vs-goodcall) prices by unique caller — each a legitimate choice for the right company. The [buyer's checklist](/articles/best-ai-receptionist-for-small-business) turns the differences into questions to ask any provider, us included.",
+      },
+      {
+        type: "h2",
+        text: "What does it cost a plumbing, HVAC or roofing company?",
+      },
+      {
+        type: "p",
+        text: "AI Hidden Leads Premium is $99/mo with 400 voice minutes included — enough for many small crews — and Professional is $199/mo with 1,200 minutes for companies with heavier call volume. The live video avatar is an optional add-on at $79/mo, free for the first month for new customers this month, with the standard setup fee waived. The [cost guide](/articles/ai-receptionist-cost) puts those numbers next to salaries, answering services and per-minute rivals. Setup takes [about 30 minutes on your website](/articles/how-to-put-an-ai-receptionist-on-your-website-in-30-minutes): teach her your services, your service area, your emergency rules and your transfer rules once, and she works every job day after. The same approach is already written up for [real estate agents](/articles/ai-receptionist-for-real-estate-agents) and [law firms](/articles/ai-receptionist-for-law-firms).",
+      },
+      {
+        type: "p",
+        text: "See her the way a customer would: run the [free live demo](/demo) on your website — about 2 minutes, nothing installed, no card. Ask her about a service you offer, try to book a visit, then describe an emergency and watch what she does. If she handles your company the way the preview promises, every call you take on a roof comes back to a calendar that filled itself while you were working.",
+      },
+      {
+        type: "p",
+        text: "See also: [for law firms](/articles/ai-receptionist-for-law-firms).",
+      },
+    ],
+    faq: [
+      {
+        q: "Can an AI receptionist really tell an emergency from a routine job?",
+        a: "She sorts calls by rules you set: you decide what counts as urgent — no water, no heat, active leaking, storm damage. Calls that match your emergency rules are transferred to your on-call phone immediately; routine jobs are booked into your calendar with the caller's name, number and problem noted.",
+      },
+      {
+        q: "Will she quote a price or diagnose a problem on the phone?",
+        a: "No. She never quotes a firm price for work nobody has seen, diagnoses a fault or promises a completion time. A caller asking what a repair will cost is told that a technician has to look first, and the question is flagged for you with their name and number.",
+      },
+      {
+        q: "What happens when a caller needs my on-call tech personally?",
+        a: "She transfers them to your on-call phone under rules you set — for example, an active leak, no cooling during a heat wave, or a caller asking for you by name. Everyone else gets their question answered or their visit booked, and you receive a summary of every call either way.",
+      },
+      {
+        q: "How much does an AI receptionist cost for a home-services company?",
+        a: "AI Hidden Leads Premium is $99/mo with 400 voice minutes included, and Professional is $199/mo with 1,200 minutes. The video avatar add-on is $79/mo and free for the first month for new customers this month, with setup waived — and the free live demo lets you preview her on your website.",
       },
     ],
   },
