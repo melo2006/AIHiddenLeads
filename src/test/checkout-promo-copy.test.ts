@@ -13,9 +13,19 @@ import pt from "../i18n/locales/pt-BR.json";
  * every plan for the first 3 months", prices "rising" to $199/$399/$699,
  * launch pricing, bonus promo minutes — was never implemented in
  * checkout and must never come back in copy. The live offer that
- * replaces it: the video avatar add-on's first month is FREE ($79/mo
- * from month 2 only if kept). The setup-fee waiver is a separate offer
+ * replaces it: the video avatar add-on's first month is FREE (from
+ * month 2 only if kept). The setup-fee waiver is a separate offer
  * and stays (its own line, no plan-discount claims attached).
+ *
+ * 2026-12-10 update (Ron's decision, supersedes the 2026-11-12 flat
+ * avatar rate on the public pricing pages): the avatar add-on is
+ * priced per plan — $79/mo Premium, $119/mo Professional, $179/mo
+ * Platinum (with-avatar totals $178 / $318 / $528) — and extra minutes
+ * are ONE rate per plan with the avatar included, never stacked
+ * (20¢ Premium, 15¢ Professional, 10¢ Platinum). The retired $180/$250
+ * figures stay banned. Checkout/billing still implements the flat
+ * $79 avatar SKU (see the Checkout.tsx pins below) until Ron directs
+ * the billing change separately.
  */
 
 const checkout = readFileSync(new URL("../pages/Checkout.tsx", import.meta.url), "utf8");
@@ -34,13 +44,17 @@ describe("no introductory-discount story anywhere in checkout/pricing copy", () 
     expect(checkout).not.toContain("$250/mo on Platinum");
   });
 
-  it("PricingSection.tsx carries no intro claims or tiered avatar prices", () => {
+  it("PricingSection.tsx carries no intro claims and states the per-plan avatar prices", () => {
     expect(pricingSection).not.toMatch(INTRO_CLAIMS);
     expect(pricingSection).not.toContain("originalPrice");
     expect(pricingSection).not.toContain("+$180");
     expect(pricingSection).not.toContain("+$250");
     expect(pricingSection).toContain("first month of the avatar is free");
-    expect(pricingSection).toContain("+$79/mo on any plan");
+    // Ron's 2026-12-10 per-plan avatar pricing (supersedes flat $79):
+    expect(pricingSection).not.toContain("+$79/mo on any plan");
+    expect(pricingSection).toContain("$79/mo on Premium, $119/mo on Professional and $179/mo on Platinum");
+    expect(pricingSection).toContain("$178/mo, $318/mo and $528/mo total with the avatar");
+    expect(pricingSection).toContain("20¢/min on Premium, 15¢/min on Professional, 10¢/min on Platinum");
   });
 
   it("pricing locale strings carry no intro claims in any locale", () => {

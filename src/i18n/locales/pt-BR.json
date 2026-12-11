@@ -228,6 +228,9 @@
     "setupPromo": "(grátis até {{date}})",
     "webMinutes": "minutos de voz no site/mês",
     "perMinSuffix": "/min equivalente",
+    "typicalCalls": "ligações típicas de ~4 min cada",
+    "withAvatar": "Com o avatar de vídeo ao vivo:",
+    "withAvatarNote": "no total depois que você o mantém — o primeiro mês dele é grátis",
     "mostPopular": "Mais Popular",
     "essentials": {
       "name": "Premium",
@@ -253,16 +256,67 @@
   },
   "addons": {
     "badge": "À La Carte",
-    "title": "Pacotes Extras de",
-    "titleAccent": "Crescimento",
-    "sub": "Turbina seus resultados com esses serviços direcionados. Adiciona em qualquer plano, cancela quando quiser.",
+    "title": "Serviços Adicionais e",
+    "titleAccent": "Integrações",
+    "sub": "Serviços avulsos que conectam sua recepcionista com IA aos sistemas que você já usa — e trazem seus clientes antigos de volta. Adicione a qualquer plano.",
     "learnMore": "Saber Mais",
     "comingSoon": "Em Breve",
     "items": {
+      "crmIntegration": {
+        "title": "Integração com CRM e Sistemas de Negócio",
+        "description": "Conectamos sua recepcionista com IA diretamente ao sistema que sua empresa já usa, para que ela responda a partir dos seus dados ao vivo, e não de um roteiro. Cada projeto começa com descoberta e mapeamento de campos: aprendemos onde ficam seus produtos, clientes e casos, combinamos exatamente quais campos a assistente pode ler e escrever e, então, conectamos pelas APIs oficiais e seguras da plataforma. Nada de raspagem de tela, nada de senhas compartilhadas — e cada consulta roda com as permissões dos seus próprios usuários.",
+        "salesforce": "Com o Salesforce, primeiro mapeamos os seus dados — produtos por código de produto, casos de serviço por número de caso, clientes por conta e contato — e conectamos pelo aplicativo oficial External Client App do Salesforce com OAuth, ou pelo servidor Hosted MCP dele. Sua recepcionista então busca as respostas ao vivo na sua organização enquanto a pessoa ainda está na linha — o status de uma peça, de um caso, de um pedido — e responde abrindo um caso sempre que não encontra a resposta, para que nenhuma solicitação se perca. Está pronto para o Agentforce: a integração funciona ao lado do Agentforce e respeita as permissões dos usuários em nome dos quais atua.",
+        "platformTitle": "Funciona em toda a plataforma Salesforce",
+        "clouds": {
+          "sales": {
+            "name": "Sales Cloud",
+            "text": "Consulta de leads e oportunidades durante conversas ao vivo — além de criação e roteamento instantâneos de leads, para que quem liga pronto para comprar chegue ao representante certo, e não a uma planilha."
+          },
+          "service": {
+            "name": "Service Cloud",
+            "text": "Consulta de casos por número de caso, respostas de status ao vivo para os clientes e criação e registro automáticos de casos quando a assistente não consegue resolver uma pergunta — o mesmo padrão que o nosso próprio piloto de suporte utiliza."
+          },
+          "marketing": {
+            "name": "Marketing Cloud",
+            "text": "Conversas conectadas a campanhas: uma campanha convida os clientes a falar com o avatar — de uma landing page, um QR code ou um link em mensagem — a conversa qualifica e agenda, e os resultados do engajamento (agendou, demonstrou interesse, perguntas feitas) voltam pelas APIs do Marketing Cloud e pelos pontos de contato das jornadas, para que as jornadas de follow-up continuem a partir de respostas reais."
+          },
+          "field": {
+            "name": "Field Service",
+            "text": "Consulta de agendamentos de serviço — “quando meu técnico vem?” — pedidos de reagendamento e status de ordens de serviço, respondidos na hora, em vez de mais uma ligação para a central."
+          },
+          "data": {
+            "name": "Data Cloud",
+            "text": "Onde sua empresa usa o Data Cloud, a assistente pode aproveitar os perfis unificados de cliente para dar um contexto mais rico a cada conversa."
+          },
+          "agentforce": {
+            "name": "Agentforce",
+            "text": "A sua voz ou a nossa: se você já usa o Agentforce, mantenha a voz do Salesforce e adicione nosso avatar de vídeo em streaming como o rosto na linha de frente — ou use nossa solução completa de voz e avatar. De qualquer forma, o avatar se conecta pelas mesmas portas seguras (External Client App / OAuth, Hosted MCP), oferecido como opção de integração."
+          }
+        },
+        "otherCrms": "Zoho, SAP, Oracle e NetSuite seguem a mesma metodologia — descoberta, mapeamento de campos, uma conexão segura via API e, então, consulta ao vivo e registro de volta — para que sua assistente trabalhe a partir do sistema que guarda os seus dados.",
+        "zapier": "E quando uma integração direta não é o caminho certo, fazemos a ponte pelo Zapier para milhares de aplicativos que sua empresa já usa — CRMs, ERPs e ferramentas de supply chain e serviço de campo incluídos.",
+        "calendar": "Calendário e agendamento também se conectam: Google Calendar, Outlook e Calendly oferecem disponibilidade ao vivo, agendamento e confirmações enquanto a pessoa ainda está na linha — sem telefone desencontrado depois.",
+        "note": "$1,500–$2,500, pagamento único, com escopo definido após uma breve chamada de descoberta"
+      },
+      "reactivation": {
+        "title": "Reativação de Banco de Dados",
+        "description": "Seus clientes antigos, de volta à conversa: a Aspen liga e envia e-mails para os clientes que já deram à sua empresa os dados e a permissão de contato, reabre a conversa e agenda os que estão prontos. Mensagens de texto só entram depois que o seu registro de mensageria for aprovado. Os minutos de ligação são cobrados pela tarifa excedente do seu plano.",
+        "note": "Por campanha: $299 até 500 contatos · $599 até 2.000 · $999 até 5.000"
+      },
+      "texting": {
+        "title": "Mensagens de Texto (SMS) para sua Empresa",
+        "description": "Mensagens de texto de verdade a partir da sua assistente — confirmações, lembretes e follow-ups no seu próprio número comercial. Nós preparamos e protocolamos o registro de mensageria da sua empresa por você; a ativação está sujeita à aprovação da operadora.",
+        "note": "Ativação única de $149 + 3¢ por segmento de texto"
+      },
       "websiteRefresh": {
         "title": "Atualização do Site",
         "description": "Redesign moderno do seu site atual com tecnologia recente. Otimizado para celular, rápido e pronto para converter visitantes em leads.",
         "note": "Taxa única"
+      },
+      "customAvatar": {
+        "title": "Avatar Personalizado",
+        "description": "Seu próprio rosto na assistente: um avatar personalizado criado a partir da sua foto, para que os clientes falem com um rosto que reconhecem. Qualquer rosto da nossa biblioteca de avatares é grátis; uma criação personalizada custa $50, pagamento único.",
+        "note": "$50, pagamento único"
       }
     }
   },

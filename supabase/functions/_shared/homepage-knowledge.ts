@@ -335,36 +335,45 @@ Premium ($99/month) — the card lists:
 - AI Chat Widget on your website
 - SMS confirmations & reminders (coming soon — carrier fees separate)
 - Website inquiry capture & appointment requests
-- 400 browser voice minutes/mo (≈ $0.25/min value)
+- 400 website voice minutes/mo (≈ 100 typical calls at ~4 min each)
 - 50 B2B prospects/month (weekly batches)
+- 25-point Map & AI audit report — free
 - Private browser transcripts, AI summaries & audio segments
 - Customer calendar connection (rollout / verification required)
 - Admin CSV & reviewed report export; customer CRM sync pending
 - SMS summary after each call (coming soon)
+- Extra minutes, if you ever need them: 20¢/min — one rate, video avatar included
+- With the video avatar kept: $178/mo total
 - 14-day money-back guarantee
 Professional ($199/month) — the card lists:
 - Everything in Premium
-- Live phone transfer + 1 free local number (activated after setup and testing); 5¢/min phone usage
-- Optional live talking video avatar — 1,200 minutes, first month free, then $79/mo (add-on)
+- Warm phone transfer + 1 free local number (activated after setup and testing) — Aspen announces the caller, connects live, and returns to the caller if there's no answer; 5¢/min phone usage
+- Optional live talking video avatar — 1,200 minutes, first month free, then $119/mo (add-on)
 - SMS follow-up & reminders (coming soon)
-- 1,200 browser voice minutes/mo (≈ $0.17/min value)
+- 1,200 website voice minutes/mo (≈ 300 typical calls at ~4 min each)
 - 100 B2B prospects/month
+- 25-point Map & AI audit report — free
 - Database reactivation of authorized contacts (agreed setup)
 - Email campaigns & drip sequences (configured consent / opt-outs)
 - Inquiry follow-up workflows (agreed setup)
 - Google review management (concierge engagement, not included in any plan)
 - CRM pipeline & tracking
+- Extra minutes, if you ever need them: 15¢/min — one rate, video avatar included
+- With the video avatar kept: $318/mo total
 Platinum ($349/month) — the card lists:
 - Everything in Professional
-- Optional live talking video avatar — 2,500 minutes, first month free, then $79/mo (add-on)
+- Optional live talking video avatar — 2,500 minutes, first month free, then $179/mo (add-on)
 - SMS follow-up & reminders (coming soon)
-- 2,500 browser voice minutes/mo (≈ $0.14/min value)
+- 2,500 website voice minutes/mo (≈ 625 typical calls at ~4 min each)
 - 200 B2B prospects/month
+- 25-point Map & AI audit report — free
 - Social content & posting (agreed scope, accounts and approval)
 - Website refresh included
 - Priority support
 - Dedicated account manager
-- White-label reporting (agreed delivery scope)`;
+- White-label reporting (agreed delivery scope)
+- Extra minutes, if you ever need them: 10¢/min — one rate, video avatar included
+- With the video avatar kept: $528/mo total`;
 
 // PAGE → INTENT MAP (item 6, 2026-11-21): what a visitor on each
 // main public page is deciding, and the ONE helpful next step per

@@ -228,6 +228,9 @@
     "setupPromo": "(annulés jusqu'au {{date}})",
     "webMinutes": "minutes vocales navigateur/mois",
     "perMinSuffix": "équivalent /min",
+    "typicalCalls": "appels typiques d'environ 4 min chacun",
+    "withAvatar": "Avec l'avatar vidéo en direct :",
+    "withAvatarNote": "au total une fois que vous le conservez — son premier mois est gratuit",
     "mostPopular": "Le plus populaire",
     "essentials": {
       "name": "Premium",
@@ -253,16 +256,67 @@
   },
   "addons": {
     "badge": "À La Carte",
-    "title": "Forfaits",
-    "titleAccent": "de croissance",
-    "sub": "Bonifiez vos résultats avec ces services ciblés. Ajoutez-les à n'importe quel forfait, annulez en tout temps.",
+    "title": "Services à la carte et",
+    "titleAccent": "intégrations",
+    "sub": "Des services ponctuels qui relient votre réceptionniste IA aux systèmes que vous utilisez déjà — et qui ramènent vos anciens clients. Ajoutables à tout forfait.",
     "learnMore": "En savoir plus",
     "comingSoon": "Bientôt offert",
     "items": {
+      "crmIntegration": {
+        "title": "Intégration CRM et systèmes d'entreprise",
+        "description": "Nous relions votre réceptionniste IA directement au système que votre entreprise utilise déjà, pour qu'elle réponde à partir de vos données en direct plutôt que d'un script. Chaque mandat commence par une découverte et une cartographie des champs : nous apprenons où vivent vos produits, vos clients et vos dossiers, nous convenons exactement des champs que l'assistante peut lire et écrire, puis nous connectons via les API officielles et sécurisées de la plateforme. Aucun grattage d'écran, aucun mot de passe partagé — et chaque recherche s'exécute sous les permissions de vos propres utilisateurs.",
+        "salesforce": "Avec Salesforce, nous cartographions d'abord vos données — produits par code produit, dossiers de service par numéro de dossier, clients par compte et par contact — puis nous connectons via l'application officielle External Client App de Salesforce avec OAuth, ou via son serveur Hosted MCP. Votre réceptionniste cherche alors les réponses en direct dans votre organisation pendant que l'appelant est toujours en ligne — l'état d'une pièce, d'un dossier, d'une commande — et répond en ouvrant un dossier chaque fois qu'elle ne trouve pas la réponse, pour qu'aucune demande ne passe entre les mailles. Compatible avec l'ère Agentforce : l'intégration fonctionne aux côtés d'Agentforce et respecte les permissions des utilisateurs pour lesquels elle agit.",
+        "platformTitle": "Fonctionne sur toute la plateforme Salesforce",
+        "clouds": {
+          "sales": {
+            "name": "Sales Cloud",
+            "text": "Recherche de pistes et d'occasions pendant les conversations en direct — plus la création et l'acheminement instantanés des pistes, pour qu'un appelant prêt à acheter joigne le bon représentant plutôt qu'un tableur."
+          },
+          "service": {
+            "name": "Service Cloud",
+            "text": "Recherche de dossiers par numéro, réponses d'état en direct pour les clients, et création et réécriture automatiques de dossiers lorsque l'assistante ne peut pas résoudre une question — le même modèle que notre propre pilote de soutien utilise."
+          },
+          "marketing": {
+            "name": "Marketing Cloud",
+            "text": "Des conversations reliées aux campagnes : une campagne invite les clients à parler avec l'avatar — depuis une page d'atterrissage, un code QR ou un lien dans un message — la conversation qualifie et prend rendez-vous, et les résultats d'engagement (rendez-vous pris, intérêt manifesté, questions posées) sont réécrits via les API de Marketing Cloud et les points de contact des parcours, pour que vos parcours de suivi continuent à partir de réponses réelles."
+          },
+          "field": {
+            "name": "Field Service",
+            "text": "Recherche de rendez-vous de service — « quand mon technicien passera-t-il? » — demandes de report et état des bons de travail, répondus sur-le-champ plutôt qu'un autre appel à la répartition."
+          },
+          "data": {
+            "name": "Data Cloud",
+            "text": "Là où votre entreprise utilise Data Cloud, l'assistante peut tirer parti de ses profils clients unifiés pour enrichir le contexte de chaque conversation."
+          },
+          "agentforce": {
+            "name": "Agentforce",
+            "text": "Votre voix ou la nôtre : si vous utilisez déjà Agentforce, gardez la voix de Salesforce et ajoutez notre avatar vidéo en diffusion comme visage à l'avant — ou utilisez notre solution complète voix et avatar. Dans les deux cas, l'avatar se connecte par les mêmes portes sécurisées (External Client App / OAuth, Hosted MCP), proposé comme option d'intégration."
+          }
+        },
+        "otherCrms": "Zoho, SAP, Oracle et NetSuite suivent la même méthodologie — découverte, cartographie des champs, connexion API sécurisée, puis recherche en direct et réécriture — pour que votre assistante travaille depuis le système qui détient vos données.",
+        "zapier": "Et lorsqu'une intégration directe n'est pas la bonne solution, nous faisons le pont via Zapier vers des milliers d'applications que votre entreprise utilise déjà — CRM, ERP et outils de chaîne d'approvisionnement et de service sur le terrain inclus.",
+        "calendar": "Le calendrier et la prise de rendez-vous se connectent aussi : Google Calendar, Outlook et Calendly offrent la disponibilité en direct, la réservation et les confirmations pendant que l'appelant est toujours en ligne — sans partie de téléphone par la suite.",
+        "note": "$1,500–$2,500 en paiement unique, portée définie après un bref appel de découverte"
+      },
+      "reactivation": {
+        "title": "Réactivation de base de données",
+        "description": "Vos anciens clients, ramenés dans la conversation : Aspen appelle et écrit aux clients qui ont déjà donné à votre entreprise leurs coordonnées et la permission d'être contactés, rouvre la conversation et prend rendez-vous avec ceux qui sont prêts. Les textos s'ajoutent seulement après l'approbation de votre inscription à la messagerie. Les minutes d'appel sont facturées au tarif de dépassement de votre forfait.",
+        "note": "Par campagne : $299 jusqu'à 500 contacts · $599 jusqu'à 2 000 · $999 jusqu'à 5 000"
+      },
+      "texting": {
+        "title": "Messagerie texte (SMS) pour votre entreprise",
+        "description": "De vrais textos depuis votre assistante — confirmations, rappels et suivis sur votre propre numéro d'entreprise. Nous préparons et déposons pour vous l'inscription de messagerie propre à votre entreprise; l'activation est sujette à l'approbation de l'opérateur.",
+        "note": "$149 d'activation unique + 3¢ par segment de texto"
+      },
       "websiteRefresh": {
         "title": "Modernisation de site Web : jusqu'à 5 pages",
         "description": "Une refonte moderne, adaptée aux mobiles et à chargement rapide de votre site Web actuel (jusqu'à 5 pages), prête pour votre assistant IA. Besoin de plus de pages? Pages supplémentaires sur devis.",
         "note": "99 $ une seule fois pour jusqu'à 5 pages"
+      },
+      "customAvatar": {
+        "title": "Avatar personnalisé",
+        "description": "Votre propre visage sur l'assistante : un avatar personnalisé créé à partir de votre photo, pour que les clients parlent à un visage qu'ils reconnaissent. Tout visage de notre bibliothèque d'avatars est gratuit; une création personnalisée coûte $50 en paiement unique.",
+        "note": "$50 en paiement unique"
       }
     }
   },

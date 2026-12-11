@@ -21,7 +21,9 @@ const tiers = [
     checkoutPlan: "essentials",
     featureCount: 10,
     minutes: 400,
-    perMin: "0.25",
+    calls: 100,
+    avatarPrice: 79,
+    avatarTotal: 178,
     leads: 50,
   },
   {
@@ -37,7 +39,9 @@ const tiers = [
     checkoutPlan: "growth",
     featureCount: 10,
     minutes: 1200,
-    perMin: "0.17",
+    calls: 300,
+    avatarPrice: 119,
+    avatarTotal: 318,
     leads: 100,
   },
   {
@@ -53,7 +57,9 @@ const tiers = [
     checkoutPlan: "fullservice",
     featureCount: 10,
     minutes: 2500,
-    perMin: "0.14",
+    calls: 625,
+    avatarPrice: 179,
+    avatarTotal: 528,
     leads: 200,
   },
 ] as const;
@@ -69,38 +75,47 @@ const FEATURES: Record<string, Record<string, string[]>> = {
       "AI Chat Widget on your website",
       "SMS confirmations & reminders (coming soon — carrier fees separate)",
       "Website inquiry capture & appointment requests",
-      "400 browser voice minutes/mo (≈ $0.25/min value)",
+      "400 website voice minutes/mo (≈ 100 typical calls at ~4 min each)",
       "50 B2B prospects/month (weekly batches)",
+      "25-point Map & AI audit report — free",
       "Private browser transcripts, AI summaries & audio segments",
       "Customer calendar connection (rollout / verification required)",
       "Admin CSV & reviewed report export; customer CRM sync pending",
       "SMS summary after each call (coming soon)",
+      "Extra minutes, if you ever need them: 20¢/min — one rate, video avatar included",
+      "With the video avatar kept: $178/mo total",
       "14-day money-back guarantee",
     ],
     growth: [
       "Everything in Premium",
-      "Live phone transfer + 1 free local number (activated after setup and testing); 5¢/min phone usage",
-      "Optional live talking video avatar — 1,200 minutes, first month free, then $79/mo (add-on)",
+      "Warm phone transfer + 1 free local number (activated after setup and testing) — Aspen announces the caller, connects live, and returns to the caller if there's no answer; 5¢/min phone usage",
+      "Optional live talking video avatar — 1,200 minutes, first month free, then $119/mo (add-on)",
       "SMS follow-up & reminders (coming soon)",
-      "1,200 browser voice minutes/mo (≈ $0.17/min value)",
+      "1,200 website voice minutes/mo (≈ 300 typical calls at ~4 min each)",
       "100 B2B prospects/month",
+      "25-point Map & AI audit report — free",
       "Database reactivation of authorized contacts (agreed setup)",
       "Email campaigns & drip sequences (configured consent / opt-outs)",
       "Inquiry follow-up workflows (agreed setup)",
       "Google review management (concierge engagement, not included in any plan)",
       "CRM pipeline & tracking",
+      "Extra minutes, if you ever need them: 15¢/min — one rate, video avatar included",
+      "With the video avatar kept: $318/mo total",
     ],
     full: [
       "Everything in Professional",
-      "Optional live talking video avatar — 2,500 minutes, first month free, then $79/mo (add-on)",
+      "Optional live talking video avatar — 2,500 minutes, first month free, then $179/mo (add-on)",
       "SMS follow-up & reminders (coming soon)",
-      "2,500 browser voice minutes/mo (≈ $0.14/min value)",
+      "2,500 website voice minutes/mo (≈ 625 typical calls at ~4 min each)",
       "200 B2B prospects/month",
+      "25-point Map & AI audit report — free",
       "Social content & posting (agreed scope, accounts and approval)",
       "Website refresh included",
       "Priority support",
       "Dedicated account manager",
       "White-label reporting (agreed delivery scope)",
+      "Extra minutes, if you ever need them: 10¢/min — one rate, video avatar included",
+      "With the video avatar kept: $528/mo total",
     ],
   },
   "pt-BR": {
@@ -108,14 +123,14 @@ const FEATURES: Record<string, Record<string, string[]>> = {
       "Agente de Voz com IA (recepcionista 24/7)",
       "Chat de IA no seu site",
       "Captura de leads e agendamento automático",
-      "400 minutos de voz no site/mês (≈ US$ 0,25/min)",
+      "400 minutos de voz no site/mês (≈ 100 ligações típicas de ~4 min cada)",
       "50 leads B2B qualificados por mês (lotes semanais)",
       "Notificação de lead por e-mail",
       "Painel básico de análises",
     ],
     growth: [
       "Tudo do Premium",
-      "1.200 minutos de voz no site/mês (≈ US$ 0,17/min)",
+      "1.200 minutos de voz no site/mês (≈ 300 ligações típicas de ~4 min cada)",
       "100 leads B2B qualificados por mês",
       "Reativação de Base (recupera leads antigos)",
       "Campanhas automáticas de e-mail e follow-up",
@@ -125,7 +140,7 @@ const FEATURES: Record<string, Record<string, string[]>> = {
     ],
     full: [
       "Tudo do Professional",
-      "2.500 minutos de voz no site/mês (≈ US$ 0,14/min)",
+      "2.500 minutos de voz no site/mês (≈ 625 ligações típicas de ~4 min cada)",
       "200 leads B2B qualificados por mês",
       "Conteúdo e posts em redes sociais",
       "Refresh do site incluído",
@@ -139,14 +154,14 @@ const FEATURES: Record<string, Record<string, string[]>> = {
       "Agente de Voz con IA (recepcionista 24/7)",
       "Chat de IA en tu sitio",
       "Captura de leads y agendamiento",
-      "400 minutos de voz web/mes (≈ $0.25/min)",
+      "400 minutos de voz web/mes (≈ 100 llamadas típicas de ~4 min cada una)",
       "50 leads B2B calificados al mes (lotes semanales)",
       "Notificación de leads por correo",
       "Panel básico de analítica",
     ],
     growth: [
       "Todo lo de Premium",
-      "1,200 minutos de voz web/mes (≈ $0.17/min)",
+      "1,200 minutos de voz web/mes (≈ 300 llamadas típicas de ~4 min cada una)",
       "100 leads B2B calificados al mes",
       "Reactivación de Base (recupera leads viejos)",
       "Campañas automáticas de correo y seguimiento",
@@ -156,7 +171,7 @@ const FEATURES: Record<string, Record<string, string[]>> = {
     ],
     full: [
       "Todo lo del Professional",
-      "2,500 minutos de voz web/mes (≈ $0.14/min)",
+      "2,500 minutos de voz web/mes (≈ 625 llamadas típicas de ~4 min cada una)",
       "200 leads B2B calificados al mes",
       "Contenido y publicaciones en redes",
       "Refresh del sitio incluido",
@@ -248,7 +263,11 @@ const PricingSection = ({ recommendedPlan }: { recommendedPlan?: string } = {}) 
                     </>
                   )}
                   <p className="text-xs text-primary font-medium mt-2">
-                    {tier.minutes.toLocaleString()} {t("pricing.webMinutes")} (≈ ${tier.perMin}{t("pricing.perMinSuffix")})
+                    {tier.minutes.toLocaleString()} {t("pricing.webMinutes")} (≈ {tier.calls} {t("pricing.typicalCalls")})
+                  </p>
+                  <p className="text-xs text-muted-foreground mt-1">
+                    {t("pricing.withAvatar")} <span className="text-foreground font-semibold">${tier.avatarTotal}{t("pricing.perMo")}</span>{" "}
+                    {t("pricing.withAvatarNote")}
                   </p>
                   <p className="text-xs text-muted-foreground mt-2">
                     {t("pricing.setup")} <span className="line-through">${tier.originalSetup}</span>{" "}
@@ -319,7 +338,13 @@ const PricingSection = ({ recommendedPlan }: { recommendedPlan?: string } = {}) 
           <div className="rounded-xl border border-border bg-card/50 p-5">
             <p className="text-sm text-center text-muted-foreground leading-relaxed">
               <span className="font-semibold text-foreground">Live video avatar add-on — matches your plan's minutes.</span>{" "}
-              Every plan includes natural voice with a still photo of your assistant. Add a live, lip-synced video face for <span className="text-primary font-medium">+$79/mo on any plan</span> — and your <span className="text-primary font-medium">first month of the avatar is free</span>: from month 2 it is $79/mo only if you keep it, otherwise it switches off automatically and you are never charged. Included video minutes match your plan's voice minutes (Premium 400, Professional 1,200, Platinum 2,500). During the free month there are no overage charges — if the included video minutes run out, the avatar pauses to voice-only for the rest of that month; once you keep it, extra video minutes are 20¢/min. Pick any face from our avatar library <span className="text-primary font-medium">free</span>, or have a custom avatar built from your own photo for a <span className="text-primary font-medium">$50 one-time fee</span>. Custom faces can take several minutes up to about 24 hours to build. Your free website demo uses our live video assistant so you can see the full experience. Every plan comes with a <span className="text-primary font-medium">14-day money-back guarantee</span>.
+              Every plan includes natural voice with a still photo of your assistant. Add a live, lip-synced video face — your <span className="text-primary font-medium">first month of the avatar is free</span> on every plan; from month 2 it is <span className="text-primary font-medium">$79/mo on Premium, $119/mo on Professional and $179/mo on Platinum</span> — <span className="text-primary font-medium">$178/mo, $318/mo and $528/mo total with the avatar</span> — and only if you keep it; otherwise it switches off automatically and you are never charged. Included video minutes match your plan's voice minutes (Premium 400, Professional 1,200, Platinum 2,500). During the free month there are no overage charges — if the included video minutes run out, the avatar pauses to voice-only for the rest of that month. Once you keep it, extra minutes are <span className="text-primary font-medium">one single rate with the avatar included — 20¢/min on Premium, 15¢/min on Professional, 10¢/min on Platinum</span> — never a stacked voice-plus-video charge. Pick any face from our avatar library <span className="text-primary font-medium">free</span>, or have a custom avatar built from your own photo for a <span className="text-primary font-medium">$50 one-time fee</span>. Custom faces can take several minutes up to about 24 hours to build. Your free website demo uses our live video assistant so you can see the full experience. Every plan comes with a <span className="text-primary font-medium">14-day money-back guarantee</span>.
+            </p>
+          </div>
+
+          <div className="rounded-xl border border-border bg-card/50 p-5">
+            <p className="text-xs text-center text-muted-foreground leading-relaxed">
+              Business-to-business only. Prospect lists and database reactivation are provided where available and where your area and industry permit. Reactivation reaches only contacts who previously gave the business their details and permission to be contacted. Quantities vary by market.
             </p>
           </div>
         </motion.div>
