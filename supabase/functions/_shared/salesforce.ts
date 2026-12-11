@@ -8,10 +8,14 @@
  * Case in that org when a part is not found.
  *
  * Access is the org's External Client App, OAuth client-credentials
- * flow, server-side only: the consumer key/secret live in the
- * function environment (SF_CONSUMER_KEY / SF_CONSUMER_SECRET, with
- * SF_INSTANCE_URL overridable) and never reach the browser, the
- * prompt, or a tool result. The gate is the lead id: only the
+ * flow, server-side only: the credential never reaches the browser,
+ * the prompt, or a tool result. Since 2026-12-11 the credential lives
+ * in the app's own admin page (Salesforce section, stored encrypted in
+ * public.salesforce_connections — see _shared/salesforce-connections.ts):
+ * the ACTIVE saved connection is what this layer reads. The function
+ * environment (SF_CONSUMER_KEY / SF_CONSUMER_SECRET, with
+ * SF_INSTANCE_URL overridable) remains only as the fallback for when
+ * no saved connection exists yet. The gate is the lead id: only the
  * Meridian client-demo lead's sessions carry config.salesforceDemo,
  * stamped by gemini-session from the id on the lead row it read —
  * never from anything the client sent (the LEAD_TRANSFER_TARGETS
@@ -23,6 +27,11 @@
  * to embellish, and the instruction caps her spoken answer at 50
  * words of plain facts.
  */
+
+import {
+  fetchActiveSalesforceConnection,
+  type ResolvedSalesforceConnection,
+} from './salesforce-connections.ts';
 
 export const SALESFORCE_DEMO_LEAD_IDS: ReadonlySet<string> = new Set([
   // Meridian Flow Systems client demo (lead created 2026-12-11 via
@@ -38,7 +47,7 @@ export function isSalesforceDemoLead(
 
 export class SalesforceNotConfiguredError extends Error {
   constructor() {
-    super('Salesforce live lookup is not connected (missing SF_CONSUMER_KEY / SF_CONSUMER_SECRET).');
+    super('Salesforce live lookup is not connected (no active saved connection and no SF_CONSUMER_KEY / SF_CONSUMER_SECRET).');
     this.name = 'SalesforceNotConfiguredError';
   }
 }
@@ -47,41 +56,98 @@ const DEFAULT_INSTANCE_URL =
   'https://orgfarm-cb278ea20d-36e3-dev-ed.develop.my.salesforce.com';
 const API_VERSION = 'v62.0';
 
-interface SfEnv {
+interface SfConfig {
   key: string;
   secret: string;
   instanceUrl: string;
+  /** Changes when the credential or org changes, so the token and
+   * party caches below never ride a previous connection's state. */
+  fingerprint: string;
 }
 
-function sfEnv(): SfEnv {
-  const key = Deno.env.get('SF_CONSUMER_KEY') || '';
-  const secret = Deno.env.get('SF_CONSUMER_SECRET') || '';
+// Same globalThis-based env read as salesforce-connections.ts: this
+// module also runs outside Deno type scope (VPS proxy bundle, vitest),
+// so it must never name the Deno global directly.
+function envGet(name: string): string | undefined {
+  const g = globalThis as {
+    Deno?: { env: { get: (k: string) => string | undefined } };
+  };
+  try {
+    return g.Deno?.env.get(name) ?? undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+function fingerprintFor(key: string, instanceUrl: string): string {
+  let h = 0;
+  const s = `${instanceUrl}|${key}`;
+  for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0;
+  return `${instanceUrl}#${h}`;
+}
+
+// The saved-connection read is cached briefly: the admin page can swap
+// the active org at any time, and a voice tool call should not pay a
+// database round-trip on every lookup — 60 seconds is well inside one
+// conversation's tolerance for a connection change.
+let savedCache: { value: ResolvedSalesforceConnection | null; expiresAt: number } | null = null;
+const SAVED_TTL_MS = 60_000;
+
+async function savedConnectionCached(): Promise<ResolvedSalesforceConnection | null> {
+  if (savedCache && savedCache.expiresAt > Date.now()) return savedCache.value;
+  let value: ResolvedSalesforceConnection | null = null;
+  try {
+    value = await fetchActiveSalesforceConnection();
+  } catch (e) {
+    console.error('salesforce saved connection read failed', e instanceof Error ? e.message : String(e));
+  }
+  savedCache = { value, expiresAt: Date.now() + SAVED_TTL_MS };
+  return value;
+}
+
+async function resolveSfConfig(): Promise<SfConfig> {
+  const saved = await savedConnectionCached();
+  if (saved) {
+    return {
+      key: saved.consumerKey,
+      secret: saved.consumerSecret,
+      instanceUrl: saved.instanceUrl,
+      fingerprint: fingerprintFor(saved.consumerKey, saved.instanceUrl),
+    };
+  }
+  const key = envGet('SF_CONSUMER_KEY') || '';
+  const secret = envGet('SF_CONSUMER_SECRET') || '';
   if (!key || !secret) throw new SalesforceNotConfiguredError();
-  const instanceUrl = (Deno.env.get('SF_INSTANCE_URL') || DEFAULT_INSTANCE_URL).replace(/\/+$/, '');
-  return { key, secret, instanceUrl };
+  const instanceUrl = (envGet('SF_INSTANCE_URL') || DEFAULT_INSTANCE_URL).replace(/\/+$/, '');
+  return { key, secret, instanceUrl, fingerprint: fingerprintFor(key, instanceUrl) };
 }
 
 interface CachedToken {
   accessToken: string;
   instanceUrl: string;
   expiresAt: number;
+  fingerprint: string;
 }
 let tokenCache: CachedToken | null = null;
 
 async function sfToken(forceRefresh = false): Promise<CachedToken> {
-  // Config is validated before the cache is honored, so a deployment
-  // without the credential fails as not-configured on EVERY call —
+  // Config is resolved before the cache is honored, so a deployment
+  // without any credential fails as not-configured on EVERY call —
   // never silently rides a token minted under a different config.
-  const env = sfEnv();
-  if (!forceRefresh && tokenCache && tokenCache.expiresAt > Date.now()) {
+  const config = await resolveSfConfig();
+  if (
+    !forceRefresh && tokenCache &&
+    tokenCache.fingerprint === config.fingerprint &&
+    tokenCache.expiresAt > Date.now()
+  ) {
     return tokenCache;
   }
   const body = new URLSearchParams({
     grant_type: 'client_credentials',
-    client_id: env.key,
-    client_secret: env.secret,
+    client_id: config.key,
+    client_secret: config.secret,
   });
-  const res = await fetch(`${env.instanceUrl}/services/oauth2/token`, {
+  const res = await fetch(`${config.instanceUrl}/services/oauth2/token`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
     body,
@@ -93,10 +159,11 @@ async function sfToken(forceRefresh = false): Promise<CachedToken> {
   if (!data.access_token) throw new Error('Salesforce token response carried no access token.');
   tokenCache = {
     accessToken: data.access_token,
-    instanceUrl: (data.instance_url || env.instanceUrl).replace(/\/+$/, ''),
+    instanceUrl: (data.instance_url || config.instanceUrl).replace(/\/+$/, ''),
     // Client-credentials sessions outlive any single conversation;
     // refresh well inside the org's session timeout.
     expiresAt: Date.now() + 50 * 60 * 1000,
+    fingerprint: config.fingerprint,
   };
   return tokenCache;
 }
@@ -229,10 +296,15 @@ interface DemoCaseParties {
   accountId: string;
   contactId: string;
 }
-let partiesCache: DemoCaseParties | null = null;
+// Keyed by instance URL: if the admin page points the platform at a
+// different org, the previous org's party ids must not be reused.
+let partiesCache: { instanceUrl: string; parties: DemoCaseParties } | null = null;
 
 async function demoCaseParties(): Promise<DemoCaseParties> {
-  if (partiesCache) return partiesCache;
+  const token = await sfToken();
+  if (partiesCache && partiesCache.instanceUrl === token.instanceUrl) {
+    return partiesCache.parties;
+  }
   const accounts = await sfQuery<{ Id: string }>(
     `SELECT Id FROM Account WHERE Name = ${soqlLiteral('SunCoast Marine')} LIMIT 1`,
   );
@@ -240,11 +312,12 @@ async function demoCaseParties(): Promise<DemoCaseParties> {
   const contacts = await sfQuery<{ Id: string }>(
     `SELECT Id FROM Contact WHERE AccountId = ${soqlLiteral(accounts[0].Id)} AND LastName = ${soqlLiteral('SunCoast')} LIMIT 1`,
   );
-  partiesCache = {
+  const parties = {
     accountId: accounts[0].Id,
     contactId: contacts[0]?.Id ?? '',
   };
-  return partiesCache;
+  partiesCache = { instanceUrl: token.instanceUrl, parties };
+  return parties;
 }
 
 export interface CreateCaseResult {

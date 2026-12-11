@@ -1,5 +1,5 @@
 import {
-  LayoutDashboard, Search, Megaphone, LayoutGrid, FileText, Radar, PhoneIncoming, FolderInput, Monitor, Play, Activity, Image, Brain, Target, MessageSquare, Presentation, ShieldCheck, Video, Wand2, Phone, BarChart3, Users, UserCheck, Building2, Receipt, KeyRound
+  LayoutDashboard, Search, Megaphone, LayoutGrid, FileText, Radar, PhoneIncoming, FolderInput, Monitor, Play, Activity, Image, Brain, Target, MessageSquare, Presentation, ShieldCheck, Video, Wand2, Phone, BarChart3, Users, UserCheck, Building2, Receipt, KeyRound, Cloud
 } from "lucide-react";
 import { NavLink } from "@/components/NavLink";
 import {
@@ -37,6 +37,7 @@ const navGroups: { label: string; items: NavItem[] }[] = [
   ]},
   { label: "Admin", items: [
     { title: "Team", url: "/dashboard/team", icon: KeyRound },
+    { title: "Salesforce", url: "/dashboard/salesforce", icon: Cloud },
   ]},
   { label: "Voice & avatars", items: [
     { title: "Voice Agents", url: "/dashboard/voice-agents", icon: PhoneIncoming },
@@ -169,6 +170,10 @@ export function CRMSidebar() {
               <div className="flex items-center gap-2">
                 <div className="w-1.5 h-1.5 rounded-full bg-primary" />
                 <span className="text-[11px] text-foreground">SMS (Twilio)</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <div className="w-1.5 h-1.5 rounded-full bg-primary" />
+                <span className="text-[11px] text-foreground">Salesforce</span>
               </div>
             </div>
           </div>
