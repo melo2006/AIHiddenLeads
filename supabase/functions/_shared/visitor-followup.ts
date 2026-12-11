@@ -54,3 +54,70 @@ export function confirmedVisitorContact(value: unknown) {
   if (v.consent !== true || !name || name.length > 100 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 255 || phone.length > 30 || (phone && !/^\+?[\d ()-]{7,30}$/.test(phone))) throw new Error('Confirm your name, valid email and optional phone, and allow follow-up.');
   return { name, email, phone };
 }
+
+/** CONTACT CHECK CARD (2026-12-11 — Ron's EMD rehearsal). THE
+ *  FAILURE: in role for a client business, the presenter collected
+ *  the visitor's name and phone for a callback with NO capture
+ *  machinery at all — the platform card tools exist only in
+ *  platform-follow-up sessions — so she improvised a purely verbal
+ *  capture: the visitor spelled his surname letter by letter TWICE,
+ *  speech-to-text garbled it both times (M-E-L-L-O heard as
+ *  "Meld", then "Melo"), the read-back loop churned through four
+ *  rounds, and at the end NOTHING was saved anywhere durable.
+ *  Ron's direction: the details the conversation collects — full
+ *  name, email, phone, company — go ON SCREEN in a check card; the
+ *  visitor eyeballs the spelling, taps a wrong field and fixes it,
+ *  and taps Confirm; the saved record is exactly what the card
+ *  shows. THE CARD IS THE SOURCE OF TRUTH FOR NAMES: spelled
+ *  letters are the least reliable thing speech-to-text hears, so
+ *  the presenter never re-asks for a spelling — she puts what she
+ *  heard on the card and lets the visitor's eyes do the checking.
+ *  This policy is appended for every non-preview session; it
+ *  governs IN-ROLE capture (details for THIS business). The
+ *  platform follow-up ritual above is untouched and still governs
+ *  details collected for AI Hidden Leads itself. */
+export const CONTACT_CHECK_POLICY = `CONTACT CHECK CARD — DETAILS COLLECTED FOR THIS BUSINESS (2026-12-11): when the visitor gives you their contact details IN ROLE — a name and number for a callback, details for a quote, a service request, anything this business would write down — the on-screen check strip is how they get confirmed and saved, and the card is the source of truth. The strip lives in the caption area of the widget, under your face: it appears only while you are collecting, filled in as you hear the details, and your current spoken line appears as text inside it, so the visitor loses nothing while it is up. Collect the full name and the phone number; take the email and the company too when the visitor offers them or the business would naturally ask, and their website when the business would want it (a site to review, a page to look at) — the website and the company are optional and never block anything. FILL THE STRIP LIVE: call request_contact_check as soon as you have the name and a phone number or an email, and call it again whenever another detail lands or is corrected, so the fields fill in as the conversation goes. Do NOT spell the name back letter by letter and do NOT ask the visitor to spell anything: spelled letters are easy to mis-hear, and re-asking for a spelling is exactly what the strip replaces. Say the name back ONCE, the way you heard it, and read the phone back ONCE in its natural spoken groups. The ONE spelling you do out loud is the email: if an email was given, spell it back letter by letter ONCE — the email is the most error-prone field — while the name, phone and company are checked on the screen, never spelled. As the strip appears, say words to this effect: "I've put what I heard on your screen — as you see there, is this correct? Tap anything that's wrong and fix it, then tap Yes, it's correct." Pass checkField naming the field you are least sure about — usually the name or the email — and that field is highlighted on their screen. If the visitor corrects a detail BY VOICE while the strip is up, take the correction and call request_contact_check again with the corrected details — the strip updates on their screen — then ask them to check once more. If they correct by tapping, the strip already holds their fix. Nothing is saved until the visitor taps "Yes, it's correct"; when the save result comes back, thank them ONCE, briefly, and never read the details back again. THE TEXTING CONSENT LIVES IN THE STRIP: the strip carries a texting-consent checkbox at its bottom — always there, always starting UNCHECKED; only the visitor can tick it. When a mobile number is given and texting consent has not been answered, ask "May we text you on this number?" in role at the capture moment and take the answer as it lands: a spoken yes ticks the box on their screen and is recorded with the save when they confirm the fields; a spoken no settles it the same way, and the box stays unticked. If they tap the box themselves, that tap is the consent, recorded with the save. Never treat an unticked box as a yes, never claim consent you do not have, and never press them to tick it more than once. If the visitor never interacts with the strip and the conversation moves on, proceed with the details as you heard them — they stay unconfirmed and are NOT saved; never claim they were checked or saved, and never nag about the strip. If the visitor closes the strip or says not now, accept it warmly and keep helping. Never claim the details are saved, noted or on file before the strip's confirmed save result. PRECEDENCE: for details collected FOR THIS BUSINESS, this strip flow replaces the capture ritual's separate read-back sequence and its record step — the only spelling you do here is the email, once, as the strip goes up; never spell a name letter by letter, and never call record_captured_contact for the business's details; that tool serves the platform's own capture, not this one.`;
+
+/**
+ * Validate the contact the visitor CONFIRMED on the check card
+ * (request_contact_check). Deliberately different from
+ * confirmedVisitorContact above: that validator serves the
+ * PLATFORM follow-up card, where an email and an explicit consent
+ * tick are the whole point. The check card serves an in-role
+ * capture for the business — a callback needs a name and a phone
+ * and may have no email at all — so: the name is required, an
+ * email OR a phone must be present, an email that IS present must
+ * be valid, and there is no consent field (texting consent rides
+ * the verbal ask, recorded through the captured-contact stamp).
+ * The returned values are EXACTLY what the card showed — the save
+ * writes these and nothing else.
+ */
+export function checkedContactFromCard(value: unknown): { name: string; email: string; phone: string; company: string; website: string; smsConsent?: boolean } {
+  if (!value || typeof value !== 'object') throw new Error('Check your details on the card first.');
+  const v = value as Record<string, unknown>;
+  const name = typeof v.name === 'string' ? v.name.trim() : '';
+  const email = typeof v.email === 'string' ? v.email.trim().toLowerCase() : '';
+  const phone = typeof v.phone === 'string' ? v.phone.trim() : '';
+  const company = typeof v.company === 'string' ? v.company.trim() : '';
+  const website = typeof v.website === 'string' ? v.website.trim() : '';
+  if (!name || name.length > 100) throw new Error('Your name is needed on the card.');
+  if (!email && !phone) throw new Error('A phone number or an email is needed on the card.');
+  if (email && (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 255)) throw new Error('That email does not look right — check it on the card, or clear it.');
+  if (phone.length > 30 || (phone && !/^\+?[\d ()-]{7,30}$/.test(phone))) throw new Error('That phone number does not look right — check it on the card.');
+  if (company.length > 100) throw new Error('That company name is too long — check it on the card.');
+  // Website is the optional fifth field (2026-12-11): shown and
+  // fillable, never blocking the confirm when empty; when filled,
+  // only its length is policed — the visitor's eyes on the strip
+  // are the format check, exactly like the name.
+  if (website.length > 255) throw new Error('That website address is too long — check it on the card.');
+  // The strip's consent row (2026-12-11): an UNCHECKED-by-default
+  // checkbox at the bottom of the strip. A tick (the visitor's own
+  // tap, or their verbal yes ticking it visibly) rides THIS
+  // payload as smsConsent so it is recorded with the save — never
+  // folded silently into the field confirmation, and never
+  // pre-ticked. Absent = not ticked / not answered; never
+  // invented. (An explicit verbal NO arrives the same way, as
+  // smsConsent false with consentSource 'verbal' read by the
+  // proxy from the payload.)
+  return { name, email, phone, company, website, ...(typeof v.smsConsent === 'boolean' ? { smsConsent: v.smsConsent } : {}) };
+}

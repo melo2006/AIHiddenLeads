@@ -211,7 +211,12 @@ describe('item 5 form fix — source pins', () => {
     // them (the old blanket hold is why a verbal "go ahead"
     // reached nobody while the form was up).
     expect(conversationSource.split('confirmationHold: cardBlocksMic(pendingActionRef.current)').length - 1).toBe(2);
-    expect(conversationSource).toContain('const cardBlocksMic = (action: VoiceAction | null): boolean => !!action && !cardCompletesVerbally(action.action);');
+    // 2026-12-11: the contact check card joins the no-hold set —
+    // not because it completes verbally (it never does; only its
+    // Confirm tap saves) but because the presenter stays live
+    // while it is up, and the visitor's voice correction is what
+    // updates it.
+    expect(conversationSource).toContain('const cardBlocksMic = (action: VoiceAction | null): boolean => !!action && !cardCompletesVerbally(action.action) && action.action !== \'request_contact_check\';');
   });
 
   it('the proxy normalizes the pending contact before the card is created', () => {

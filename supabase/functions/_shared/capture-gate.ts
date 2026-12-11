@@ -412,6 +412,29 @@ export function captureGateRecordDirective(facts: DictatedContact): string {
 }
 
 /**
+ * The CARD variants of the two directives above (2026-12-11 —
+ * Ron's EMD rehearsal). The platform variants order
+ * record_captured_contact, a tool that does not exist outside
+ * platform-follow-up sessions: in a client demo the gate fired,
+ * the presenter read the details back again and again (the
+ * rehearsal's four-round surname loop), and nothing could ever be
+ * recorded. In non-platform sessions the remedy is the on-screen
+ * check card: request_contact_check puts the heard details in
+ * front of the visitor's eyes, which is also why these variants
+ * drop the letter-by-letter name/email spelling — the card IS the
+ * spelling check (names are what speech-to-text garbles worst).
+ * The proxy picks the variant by session mode at the injection
+ * site; the gate state machine itself is shared.
+ */
+export function captureGateCardDirective(facts: DictatedContact): string {
+  return `STOP — do not continue to the next part of this conversation yet. The visitor gave you their contact details — ${factsPhrase(facts)} — and they have NOT been checked on screen or saved. Finish the capture FIRST, in this order, in role: (1) Say the name back ONCE as you heard it and read the phone back ONCE in its natural spoken groups; if an email was given, spell the EMAIL back letter by letter ONCE — it is the most error-prone field — but never spell the name; the on-screen strip is the check for everything else. (2) Call request_contact_check at once with exactly those details (plus the company if the visitor gave one, and checkField naming the field you are least sure about) so the visitor sees them on screen, and say: "I've put what I heard on your screen — as you see there, is this correct? Tap anything that's wrong and fix it, then tap Yes, it's correct." (3) If a mobile number was given and texting consent has not been answered, ask "May we text you on this number?" at that same moment and take the answer as it lands — a spoken yes ticks the strip's consent box on their screen; the box always starts unchecked and only the visitor can tick it. Only after the strip is confirmed do you continue where you left off.`;
+}
+
+export function captureGateCardRecordDirective(facts: DictatedContact): string {
+  return `The visitor confirmed their details verbally — ${factsPhrase(facts)} — but the on-screen check card has NOT been shown, so nothing is saved yet. Call request_contact_check NOW with exactly those details so the visitor can check them on screen and tap Confirm — no new topic, no transition, until the card is up.`;
+}
+
+/**
  * The one-time spell-back correction (Publish #74, finding 2):
  * the model's read-back grouped the address into whole words —
  * the exact form the ritual names as NOT a spell-back. Orders a

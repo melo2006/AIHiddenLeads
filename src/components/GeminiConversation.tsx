@@ -25,6 +25,7 @@ import { FunctionsHttpError } from "@supabase/supabase-js";
 import { microphonePcm, pcmToBase64, shouldSendMicrophone, microphoneAutoGain, initialCaptureMode, createAmbientGateState, pushAmbientRms, createSpeechGateState, pushSpeechGateFrame, autoNoiseFilter, appliedAmbientLevel, appliedNoiseFilter, deadAirRelaxedFilter, type AmbientGateState, type NoiseFilter, type CaptureMode } from "@/lib/voiceLabAudio";
 
 import VoiceActionConfirmation, { type VoiceAction } from "./VoiceActionConfirmation";
+import ContactCheckCard from "./ContactCheckCard";
 import DemoStartConfirmation, { type DemoStartValues } from "./DemoStartConfirmation";
 import BrowserVoiceHandoff from "@/components/BrowserVoiceHandoff";
 import { voiceIdleAction, homepageWalkthroughDue, type VoiceIdleStage } from '@/lib/voiceIdle';
@@ -591,7 +592,10 @@ const GeminiConversation = ({ agentId, leadId, prospectId, draft = false, compac
   // edits in place; a card carrying DIFFERENT details retires the
   // stale draft and starts from its own values. Consent is never
   // part of a draft — it is re-given on every presentation.
-  type ContactValues = { name: string; email: string; phone: string };
+  // CONTACT CHECK CARD (2026-12-11): the values gain the company
+  // and website the in-role capture strip carries; the platform
+  // cards simply never set them ('' throughout their drafts).
+  type ContactValues = { name: string; email: string; phone: string; company: string; website: string };
   interface CardDraft<T> { base: T; values: T }
   const [contactDrafts, setContactDrafts] = useState<Partial<Record<string, CardDraft<ContactValues>>>>({});
   const contactDraftsRef = useRef<Partial<Record<string, CardDraft<ContactValues>>>>({});
@@ -618,10 +622,11 @@ const GeminiConversation = ({ agentId, leadId, prospectId, draft = false, compac
     }
     if (!action.contact || action.action === 'request_platform_appointment') return;
     const draft = contactDraftsRef.current[action.action];
-    if (draft && (draft.base.name !== action.contact.name || draft.base.email !== action.contact.email || draft.base.phone !== action.contact.phone)) trackContactDraft(action.action, null);
+    if (draft && (draft.base.name !== action.contact.name || draft.base.email !== action.contact.email || draft.base.phone !== action.contact.phone || (draft.base.company ?? '') !== (action.contact.company ?? '') || (draft.base.website ?? '') !== (action.contact.website ?? ''))) trackContactDraft(action.action, null);
   };
   const trackPendingAction = (action: VoiceAction | null) => {
     const normalized = action ? normalizePendingAction(action) : null;
+    if (normalized?.action === 'request_contact_check') setCaptureSummaryContact(null);
     if (normalized) retireStaleDraft(normalized);
     pendingActionRef.current = normalized; setPendingAction(normalized);
     if (normalized && cardCompletesVerbally(normalized.action)) {
@@ -654,8 +659,19 @@ const GeminiConversation = ({ agentId, leadId, prospectId, draft = false, compac
   // Follow-up and copy cards NO LONGER mute the visitor: their
   // spoken agreement is exactly what completes them, and muting it
   // was why Ron's "go ahead" reached nobody.
-  const cardBlocksMic = (action: VoiceAction | null): boolean => !!action && !cardCompletesVerbally(action.action);
+  // CONTACT CHECK CARD (2026-12-11): the check card never mutes
+  // the visitor either — but for the opposite reason: it does NOT
+  // complete verbally (only the Confirm tap saves), and the live
+  // mic is how a voice correction reaches the presenter, who
+  // updates the card in place.
+  const cardBlocksMic = (action: VoiceAction | null): boolean => !!action && !cardCompletesVerbally(action.action) && action.action !== 'request_contact_check';
   const [actionNotice, setActionNotice] = useState('');
+  // CONTACT CHECK STRIP (2026-12-11): after a confirmed check the
+  // strip collapses back to captions and leaves ONE summary line
+  // in the chat area — the saved values, exactly as confirmed.
+  // The proxy returns them on the action_result; a fresh check
+  // strip retires the line.
+  const [captureSummaryContact, setCaptureSummaryContact] = useState<{ name: string; phone: string; email: string; company: string; website: string } | null>(null);
   // VOICE DEMO START (2026-11-21): once the proxy confirms the
   // visitor's demo really started, its entry card lives here — a
   // persistent "building / tap to enter" affordance that survives
@@ -4430,6 +4446,7 @@ const GeminiConversation = ({ agentId, leadId, prospectId, draft = false, compac
             let demoTabOpened = false;
             if (msg.started && typeof msg.demoPath === "string") { setDemoCard({ demoPath: msg.demoPath, websiteUrl: typeof msg.websiteUrl === "string" ? msg.websiteUrl : "" }); demoTabOpened = openReservedDemoTab(msg.demoPath); }
             else if (msg.error) closeReservedDemoTab();
+            if (msg.saved && msg.confirmedOnScreen && msg.contact && typeof msg.contact === "object") { const c = msg.contact as { name?: unknown; phone?: unknown; email?: unknown; company?: unknown; website?: unknown }; setCaptureSummaryContact({ name: typeof c.name === "string" ? c.name : "", phone: typeof c.phone === "string" ? c.phone : "", email: typeof c.email === "string" ? c.email : "", company: typeof c.company === "string" ? c.company : "", website: typeof c.website === "string" ? c.website : "" }); }
             setActionNotice(msg.error ? String(msg.error) : msg.started ? (demoTabOpened ? "Your demo is opening in the new tab — the card below is there if you need it." : "Your demo is building — tap the card below to step into it.") : msg.calendarConfirmed ? "Appointment confirmed on the AI Hidden Leads sales calendar." : msg.saved ? "Your confirmed follow-up details are saved." : "No action taken.");
             break;
           }
@@ -4975,7 +4992,8 @@ const GeminiConversation = ({ agentId, leadId, prospectId, draft = false, compac
           let demoTabOpened = false;
           if (msg.started && typeof msg.demoPath === "string") { setDemoCard({ demoPath: msg.demoPath, websiteUrl: typeof msg.websiteUrl === "string" ? msg.websiteUrl : "" }); demoTabOpened = openReservedDemoTab(msg.demoPath); }
           else if (msg.error) closeReservedDemoTab();
-          setActionNotice(msg.error ? String(msg.error) : msg.started ? (demoTabOpened ? "Your demo is opening in the new tab — the card below is there if you need it." : "Your demo is building — tap the card below to step into it.") : msg.calendarConfirmed ? "Appointment confirmed on the AI Hidden Leads sales calendar." : msg.saved ? "Your confirmed follow-up details are saved." : "No action taken.");
+          if (msg.saved && msg.confirmedOnScreen && msg.contact && typeof msg.contact === "object") { const c = msg.contact as { name?: unknown; phone?: unknown; email?: unknown; company?: unknown; website?: unknown }; setCaptureSummaryContact({ name: typeof c.name === "string" ? c.name : "", phone: typeof c.phone === "string" ? c.phone : "", email: typeof c.email === "string" ? c.email : "", company: typeof c.company === "string" ? c.company : "", website: typeof c.website === "string" ? c.website : "" }); }
+            setActionNotice(msg.error ? String(msg.error) : msg.started ? (demoTabOpened ? "Your demo is opening in the new tab — the card below is there if you need it." : "Your demo is building — tap the card below to step into it.") : msg.calendarConfirmed ? "Appointment confirmed on the AI Hidden Leads sales calendar." : msg.saved ? "Your confirmed follow-up details are saved." : "No action taken.");
           break;
         }
         case "audio":
@@ -6365,12 +6383,14 @@ const GeminiConversation = ({ agentId, leadId, prospectId, draft = false, compac
   // the parent-held draft — an unmount can no longer take the
   // visitor's corrections with it. A confirmed answer retires the
   // draft; a dismissal keeps it for the re-presentation.
-  const liftContactDraft = (values: ContactValues) => {
+  const liftContactDraft = (raw: { name: string; email: string; phone: string; company?: string; website?: string }) => {
     if (!pendingAction || pendingAction.action === 'request_demo_start') return;
+    const values: ContactValues = { name: raw.name, email: raw.email, phone: raw.phone, company: raw.company ?? '', website: raw.website ?? '' };
     const existing = contactDraftsRef.current[pendingAction.action];
-    const base = existing?.base ?? pendingAction.contact;
-    if (!base) return;
-    if (existing && existing.values.name === values.name && existing.values.email === values.email && existing.values.phone === values.phone) return;
+    const issued = pendingAction.contact;
+    if (!issued) return;
+    const base: ContactValues = existing?.base ?? { name: issued.name, email: issued.email, phone: issued.phone, company: issued.company ?? '', website: issued.website ?? '' };
+    if (existing && existing.values.name === values.name && existing.values.email === values.email && existing.values.phone === values.phone && existing.values.company === values.company && existing.values.website === values.website) return;
     trackContactDraft(pendingAction.action, { base, values });
   };
   const liftDemoDraft = (values: DemoStartValues) => {
@@ -6385,8 +6405,35 @@ const GeminiConversation = ({ agentId, leadId, prospectId, draft = false, compac
   // does below for the status line (a presenter session speaks as
   // the pinned example's presenter while the persona is 'aspen').
   const cardPresenterName = presenterPersona && activePersona === 'aspen' ? PERSONAS[presenterPersona].displayName : PERSONAS[activePersona].displayName;
+  // CONTACT CHECK STRIP (2026-12-11, placement spec): the strip
+  // lives in the CAPTION SLOT — in the face-first widget it
+  // substitutes the caption/transcript region below the avatar
+  // (see the caption region below); on surfaces without that slot
+  // (the lab layout) it renders at the confirmation slot instead.
+  // Either way it is INLINE, never the modal dialog: the visitor
+  // keeps the conversation in view, the mic stays live for voice
+  // corrections, and the strip is fully parent-controlled through
+  // the same draft store, so a server-side correction (a repeat
+  // tool call with the fixed details) swaps the fields in place
+  // when the stale draft retires. Same answer wiring as the modal
+  // card: an approved answer retires the draft, a dismissal
+  // leaves the waiting chip as the way back. Her current spoken
+  // line rides the strip as text, so a captions-on visitor loses
+  // nothing while the captions are substituted.
+  const lastAssistantLine = partialAspen || [...turns].reverse().find(turn => turn.role === 'assistant')?.text || '';
+  const checkCardElement = pendingAction?.action === 'request_contact_check' ? (
+    <ContactCheckCard key={pendingAction.id} action={contactDrafts[pendingAction.action] ? { ...pendingAction, contact: contactDrafts[pendingAction.action]!.values } : pendingAction} presenterName={cardPresenterName} presenterLine={lastAssistantLine} onAnswer={(approved, contact) => { wsRef.current?.send(JSON.stringify({type:'confirm_action',id:pendingAction.id,approved,contact})); if (approved) { setWaitingAction(null); trackContactDraft(pendingAction.action, null); } else setWaitingAction(pendingAction); trackPendingAction(null); }} onDraftChange={liftContactDraft}/>
+  ) : null;
+  const captureSummaryLine = captureSummaryContact ? (
+    <p role="status" className="flex items-center gap-1.5 text-xs font-medium text-primary">
+      <Check className="h-3.5 w-3.5 shrink-0" />
+      <span>{t('card.savedLabel')}: {[captureSummaryContact.name, captureSummaryContact.phone, captureSummaryContact.email, captureSummaryContact.company, captureSummaryContact.website].filter(v => v && v.trim()).join(' · ')}</span>
+    </p>
+  ) : null;
   const confirmation = pendingAction ? (pendingAction.action === 'request_demo_start'
     ? <DemoStartConfirmation key={pendingAction.id} action={demoDraft ? { ...pendingAction, demo: demoDraft.values } : pendingAction} onAnswer={(approved, demo) => { wsRef.current?.send(JSON.stringify({type:'confirm_action',id:pendingAction.id,approved,demo})); if (approved) { setWaitingAction(null); trackDemoDraft(null); } else setWaitingAction(pendingAction); trackPendingAction(null); if (approved && !pendingAction.id.startsWith('reopen-')) reserveDemoTab(); }} onDraftChange={liftDemoDraft}/>
+    : pendingAction.action === 'request_contact_check'
+    ? (faceFirst ? null : checkCardElement)
     : <VoiceActionConfirmation key={pendingAction.id} action={contactDrafts[pendingAction.action] ? { ...pendingAction, contact: contactDrafts[pendingAction.action]!.values } : pendingAction} presenterName={cardPresenterName} verbalConsent={verbalConsentActionId === pendingAction.id} onAnswer={(approved, contact) => { wsRef.current?.send(JSON.stringify({type:'confirm_action',id:pendingAction.id,approved,contact})); if (verbalConsentActionIdRef.current === pendingAction.id) { verbalConsentActionIdRef.current = null; setVerbalConsentActionId(null); } if (approved) { setWaitingAction(null); trackContactDraft(pendingAction.action, null); } else setWaitingAction(pendingAction); trackPendingAction(null); }} onDraftChange={liftContactDraft}/>) : null;
   // VOICE DEMO START entry card (2026-11-21): shown once the proxy
   // confirms the demo started. A plain anchor the VISITOR taps —
@@ -6934,7 +6981,14 @@ const GeminiConversation = ({ agentId, leadId, prospectId, draft = false, compac
             there: the landscape row never renders in narrow. */}
         {faceFirst && focusView && wideLandscape && <div data-testid="aspen-focus-transport" className="flex shrink-0 justify-center">{transportControls}</div>}
 
-        <div className={faceFirst ? (captions ? 'aspen-caption-space aspen-caption-region' : 'hidden') : ''}>
+        <div className={faceFirst ? (captions || checkCardElement ? 'aspen-caption-space aspen-caption-region' : 'hidden') : ''}>
+        {/* CONTACT CHECK STRIP (2026-12-11, placement spec): while
+            a capture is being checked, the strip SUBSTITUTES the
+            caption line and the transcript in this slot — below
+            the avatar, above the voice controls, never over her
+            face — whether or not captions are on. When it
+            collapses, the captions return. */}
+        {faceFirst && checkCardElement ? <div className="flex min-h-0 flex-1 flex-col">{checkCardElement}</div> : <>
         {showPlaybackCaption && playbackCaption && <div className="flex min-h-0 flex-1 flex-col rounded-md border border-border bg-background/95 p-1.5"><PlaybackCaption caption={playbackCaption} /></div>}
         <div aria-label={t("voice.transcriptLabel")} tabIndex={0} className={`${showPlaybackCaption || (faceFirst && !captions) ? 'hidden' : ''} ${faceFirst ? 'min-h-0 flex-1' : 'max-h-[4.5rem]'} space-y-1 overflow-y-auto overscroll-contain rounded-md border border-border bg-background/95 p-1.5`}>
           {turns.length === 0 && (!partialAspen || faceFirst) && !partialUser && (
@@ -6959,9 +7013,11 @@ const GeminiConversation = ({ agentId, leadId, prospectId, draft = false, compac
           {!faceFirst && partialAspen && <Message from="assistant"><MessageContent className="rounded-md bg-accent/15 px-2 py-1 text-sm font-bold"><MessageResponse>{displayNumbers(partialAspen)}</MessageResponse></MessageContent></Message>}
           <div ref={transcriptEndRef} />
         </div>
+        </>}
         </div>
 
         {confirmation}
+        {captureSummaryLine}
         {formWaitingChip}
         {demoEntryCard}
         {actionNotice && <p role="status" className="text-xs text-primary">{actionNotice}</p>}
@@ -7135,6 +7191,7 @@ const GeminiConversation = ({ agentId, leadId, prospectId, draft = false, compac
         {stagedAvatarView}
         <Card className="p-4 space-y-3">
           {confirmation}
+          {captureSummaryLine}
           {formWaitingChip}
           {demoEntryCard}
         {actionNotice && <p role="status" className="text-xs text-primary">{actionNotice}</p>}

@@ -117,6 +117,73 @@ export async function saveConfirmedFollowup(
   return { ok: true, lead, attempts };
 }
 
+export interface CheckedContactInput {
+  sessionId: string;
+  leadId: string | null;
+  prospectId: string | null;
+  businessName: string;
+  contact: { name: string; email: string; phone: string; company: string; website: string; smsConsent?: boolean };
+  /** How the texting consent behind this save was given
+   *  (2026-12-11): 'strip_checkbox' for the visitor's own tap on
+   *  the strip's unchecked-by-default box, 'verbal' when they
+   *  answered her spoken ask in words (the box then ticked itself
+   *  visibly). Recorded on the metadata so the record never claims
+   *  a tap that did not happen. Absent = no consent answer. */
+  consentSource?: 'strip_checkbox' | 'verbal';
+}
+
+export type CheckedContactSave =
+  | { ok: true; attempts: { history: number } }
+  | { ok: false; stage: 'history'; attempts: { history: number } };
+
+/**
+ * The contact-check card's save (2026-12-11 — Ron's EMD rehearsal
+ * ask). When a visitor confirms the on-screen check card for an
+ * IN-ROLE capture, the card's exact values land on the call_history
+ * row — the same record the platform follow-up save writes — with
+ * the company riding the metadata (call_history has no company
+ * column). Deliberately HISTORY-ONLY: a client demo's lead row is
+ * the DEMO BUSINESS's own record (on the EMD demo it is EMD
+ * Serono's lead), so visitor facts must never be written onto it —
+ * the house rule for confirmed visitor data is call history, and
+ * the platform save's lead-field fill stays exclusive to the
+ * platform follow-up, where the lead row IS the visitor's demo.
+ * Same retry discipline as saveConfirmedFollowup (attemptTwice);
+ * on failure the caller answers the model with
+ * CONTACT_SAVE_FALLBACK_TOOL_RESPONSE, exactly like the platform
+ * save.
+ */
+export async function saveCheckedContact(
+  writers: { upsertHistory: ConfirmedFollowupWriters['upsertHistory'] },
+  input: CheckedContactInput,
+): Promise<CheckedContactSave> {
+  const history = await attemptTwice(() => writers.upsertHistory({
+    retell_call_id: `gemini_${input.sessionId}`,
+    lead_id: input.leadId,
+    prospect_id: input.prospectId,
+    business_name: input.businessName,
+    caller_name: input.contact.name,
+    caller_email: input.contact.email,
+    caller_phone: input.contact.phone || null,
+    call_status: 'live',
+    metadata: {
+      provider: 'gemini',
+      session_id: input.sessionId,
+      contact_check: true,
+      contact_check_confirmed_at: new Date().toISOString(),
+      ...(input.contact.company ? { company: input.contact.company } : {}),
+      ...(input.contact.website ? { website: input.contact.website } : {}),
+      // The strip's texting consent, recorded with the save when
+      // the visitor answered it — by their own tap on the box
+      // ('strip_checkbox') or in words ('verbal'); absent = never
+      // answered, and an unticked box alone never records one.
+      ...(typeof input.contact.smsConsent === 'boolean' ? { sms_consent: input.contact.smsConsent, sms_consent_source: input.consentSource === 'verbal' ? 'verbal' : 'strip_checkbox' } : {}),
+    },
+  }));
+  if (history.result.error) return { ok: false, stage: 'history', attempts: { history: history.attempts } };
+  return { ok: true, attempts: { history: history.attempts } };
+}
+
 /** What the MODEL hears when the save fails even after the retry:
  *  truthful (the spelled/confirmed details are in this call's
  *  transcript and call record) and free of any internal error text,
