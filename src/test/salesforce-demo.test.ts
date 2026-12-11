@@ -15,6 +15,7 @@ import {
   isSalesforceDemoLead,
   lookupCase,
   lookupProduct,
+  meridianCompanyKnowledge,
   normalizeCaseNumber,
   quoteShipping,
   SalesforceNotConfiguredError,
@@ -69,6 +70,39 @@ describe("salesforce demo gate", () => {
     expect(block).not.toContain("stock counts are not tracked in Salesforce");
     expect(block).not.toContain("aren't provided in the system lookup");
     expect(block).not.toContain("does NOT hold inventory");
+  });
+
+  it("the company knowledge block carries the rebuilt site's canonical facts (2026-12-11 evening)", () => {
+    expect(meridianCompanyKnowledge(false)).toBe("");
+    const kb = meridianCompanyKnowledge(true);
+    // Story and footprint — must match the public page word for word
+    // on the facts: founded 2006, HQ + retail in Fort Lauderdale,
+    // warehouses Atlanta + Dallas, 1,000+ / 10 / 100 scale stats
+    // (Ron's corrected figures, 2026-12-11 evening).
+    expect(kb).toContain("founded in 2006");
+    expect(kb).toContain("Fort Lauderdale, Florida");
+    expect(kb).toContain("Atlanta, Georgia and Dallas, Texas");
+    expect(kb).toContain("1,000 customers");
+    expect(kb).toContain("10 regional distributors");
+    expect(kb).toContain("100 retail partners");
+    expect(kb).not.toContain("30 distributors");
+    expect(kb).not.toContain("200 retail partners");
+    // Warranty: 1-year new, 90-day refurbished with the exclusions.
+    expect(kb).toContain("1-year limited warranty");
+    expect(kb).toContain("90-day limited warranty");
+    expect(kb).toContain("short circuits, incorrect wiring or installation, and misuse");
+    // Returns: prepaid label on defects; 30-day unused, customer-paid
+    // shipping on non-defect returns.
+    expect(kb).toContain("prepaid return label");
+    expect(kb).toContain("within 30 days");
+    // Shipping policy: $14.95 postal, free at $499+, exact quotes only
+    // from the tool — part prices/stock stay live, never memorized.
+    expect(kb).toContain("$14.95");
+    expect(kb).toContain("FREE on orders of $499 or more");
+    expect(kb).toContain("quote_shipping, never from memory");
+    expect(kb).toContain("lookup_product's precomputed fields");
+    // No stale geography from the pre-rebuild page may leak back in.
+    expect(kb).not.toContain("California");
   });
 });
 

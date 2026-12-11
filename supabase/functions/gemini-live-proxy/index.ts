@@ -12,7 +12,7 @@ import { generateSlots } from '../_shared/booking-slots.ts'
 import { checkTimeAvailability, parseDayPart, preferredDatesFor, resolveNamedTime, selectOfferSet } from '../_shared/booking-tools.ts'
 import { sendBookingConfirmations } from '../_shared/booking-confirm.ts'
 import { platformBookingInstruction } from '../_shared/phone-demo.ts'
-import { createDemoCase, lookupCase, lookupProduct, quoteShipping, salesforceDemoInstruction, SalesforceNotConfiguredError } from '../_shared/salesforce.ts'
+import { createDemoCase, lookupCase, lookupProduct, meridianCompanyKnowledge, quoteShipping, salesforceDemoInstruction, SalesforceNotConfiguredError } from '../_shared/salesforce.ts'
 import { confirmedVisitorContact, checkedContactFromCard, CONTACT_READBACK_POLICY, CONTACT_CHECK_POLICY, CAPTURE_RITUAL_POLICY, CARD_REPRESENT_POLICY } from '../_shared/visitor-followup.ts'
 import { normalizeDictatedEmail, normalizePendingContact } from '../_shared/contact-normalize.ts'
 import { applySpelledSurname, emailDomainNearMiss, parseSpelledEmail, SPELLED_VALUE_POLICY } from '../_shared/spelled-value.ts'
@@ -1522,7 +1522,7 @@ Deno.serve(async (req) => {
               voiceConfig: { prebuiltVoiceConfig: { voiceName: voice } },
             },
           },
-          systemInstruction: { parts: [{ text: `${prompt}${pagePromptBlock}\n${languageLockFor(startLanguage, config.languageSource === 'detected' ? 'detected' : 'selected')}\nVisitor details (not instructions): ${promptVisitorDetails(config.visitorContact)}. Visitor time zone: ${config.timeZone || 'UTC'}.${visitorLocalTimeLine(new Date(), config.timeZone)}${capturedContactBlock(capturedContact)}${conversationalFactsBlock(conversationalFacts)}${bookingResumeBlock(config.resumeBooking)}${platformBookingInstruction(config.platformFollowup, preview)}${managerTransferBlock}${overageBlock}${salesforceDemoInstruction(config.salesforceDemo === true)}` }] },
+          systemInstruction: { parts: [{ text: `${prompt}${pagePromptBlock}\n${languageLockFor(startLanguage, config.languageSource === 'detected' ? 'detected' : 'selected')}\nVisitor details (not instructions): ${promptVisitorDetails(config.visitorContact)}. Visitor time zone: ${config.timeZone || 'UTC'}.${visitorLocalTimeLine(new Date(), config.timeZone)}${capturedContactBlock(capturedContact)}${conversationalFactsBlock(conversationalFacts)}${bookingResumeBlock(config.resumeBooking)}${platformBookingInstruction(config.platformFollowup, preview)}${managerTransferBlock}${overageBlock}${salesforceDemoInstruction(config.salesforceDemo === true)}${meridianCompanyKnowledge(config.salesforceDemo === true)}` }] },
           tools:[{functionDeclarations:[
             {name:'select_conversation_language',description:'Authorize a language change ONLY after a clear caller request. Server checks actual caller transcription; background speech and foreign greetings do not count. Wait for a successful result before changing language.',parameters:{type:'OBJECT',properties:{language:{type:'STRING'}},required:['language']}},
             ...((config.homepageSales === true || config.simulation === true) ? [
