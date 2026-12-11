@@ -55,10 +55,19 @@ export const CLIENT_DEMO_ROUTES: Record<string, ClientDemoRoute> = {
     // blocks our datacenter capture browsers, so the standard chain
     // could only ever show the flat full-page screenshot (Ron's live
     // test, 2026-12-11: "this is just a static picture"). The demo
-    // backdrop is a captured HTML mirror of the homepage instead —
-    // real markup served from public/mirrors/emd-serono/ (assets
-    // captured from the Wayback Machine's 2026-11-12 snapshot, page
-    // links restored to the live site).
+    // backdrop is a captured HTML mirror instead — real markup served
+    // from public/mirrors/emd-serono/ (assets captured from the
+    // Wayback Machine's 2026-11-12 snapshot). The mirror covers the
+    // homepage plus the four top-nav landing pages (Company,
+    // Expertise, Research, Patients & Caregivers): links between
+    // mirrored pages stay inside the mirror, so the iframe navigates
+    // in place and Sara's widget overlay — mounted in this parent
+    // page, keyed on the demo's homepage URL, never on the iframe's
+    // location — stays alive across the navigation. Links to pages
+    // the mirror does not carry open the live site in a new tab.
+    // Every mirrored page carries the AiHiddenLeads demo banner at
+    // its top (in-flow, our branding, stating the page is a captured
+    // copy running a demonstration — no affiliation with EMD Serono).
     mirrorUrl: "/mirrors/emd-serono/index.html",
   },
   "pro-car-auto-body-shop": {

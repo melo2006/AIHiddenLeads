@@ -6241,10 +6241,17 @@ const GeminiConversation = ({ agentId, leadId, prospectId, draft = false, compac
   // identity name otherwise (a tenant agent's own name on their own
   // widget; "Aspen" on platform surfaces).
   const personaLabelName = guide === 'alex' ? PERSONAS.alex.displayName : activePersona !== 'aspen' ? PERSONAS[activePersona].displayName : presenterPersona ? PERSONAS[presenterPersona].displayName : name;
-  // Status-line speaker name: identical to today's registry read
-  // except on a presenter session, whose only speaker is the
-  // presenter even though the swap machine's persona stays 'aspen'.
-  const speakerName = presenterPersona && activePersona === 'aspen' ? PERSONAS[presenterPersona].displayName : PERSONAS[activePersona].displayName;
+  // Status-line speaker name: the SAME identity the badge above
+  // resolves — one speaker, one name, everywhere in the panel.
+  // Persona segments and presenter sessions still resolve through
+  // the registry (personaLabelName's branches), the guide reads
+  // Alex, and a plain session reads the session's own identity
+  // name: "Aspen" on platform surfaces, the tenant/demo agent's
+  // own name on theirs. The last branch is the 2026-12-11 fix: a
+  // client demo whose agent is Sara showed her face and badge but
+  // the status line still read "Aspen speaking", because the old
+  // computation never consulted the session identity at all.
+  const speakerName = personaLabelName;
   // FOCUS VIEW (2026-11-14, Ron-approved mockup v2): captions off on a
   // face-first panel = the presenter floats frameless and larger.
   // Reported to the shell via onShellState so the frame widens with

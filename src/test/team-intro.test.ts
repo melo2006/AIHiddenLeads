@@ -410,7 +410,13 @@ describe('swap-audio fix batch (2026-11-09 evening) — defects 1, 2, 4', () => 
     // in every session except a solo-presenter demo (where the swap
     // machine's persona stays 'aspen' but the only speaker is the
     // presenter). Still never the static name prop.
-    expect(convo).toContain('const speakerName = presenterPersona && activePersona === \'aspen\' ? PERSONAS[presenterPersona].displayName : PERSONAS[activePersona].displayName;');
+    // (2026-12-11: speakerName now resolves through personaLabelName —
+    // the same identity computation as the name badge — so a plain
+    // session whose agent carries its own identity, e.g. a client
+    // demo's Sara, is named by it in the status line too. Persona and
+    // presenter sessions still land on the registry branches inside
+    // personaLabelName.)
+    expect(convo).toContain('const speakerName = personaLabelName;');
     expect(convo).toContain('t("voice.speaking", { name: speakerName })');
     expect(convo).toContain('t("voice.isSpeaking", { name: speakerName })');
     expect(convo).not.toContain('t("voice.speaking", { name })');
