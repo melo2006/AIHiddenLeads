@@ -22,6 +22,17 @@
 // below (synthesizeBriefingWavDetailed / storeHandoffBriefing /
 // pollForBriefingUrl).
 //
+// Stay-line voice fix (2026-12-11): Ron's EMD-demo test heard the
+// customer-facing stay line in the carrier's robotic <Say> voice
+// while the manager whisper sounded neural. Two causes: the stay
+// line was synthesized with the hardcoded 'Kore' even on a Sara
+// ('Leda') session, and the browser leg's single storage lookup
+// raced the arm-time synthesis. The stay line now synthesizes in
+// the SESSION persona's voice (storeHandoffBriefing's optional
+// voice, threaded from browser-voice-handoff's sessionPersonaVoice)
+// and the browser leg polls for it on the same budget as the owner
+// leg. Manager-side lines keep 'Kore' exactly.
+//
 // Synthesis uses the native generateContent endpoint: its audio
 // response shape (base64 PCM16, 24 kHz mono, in inlineData) is the
 // documented one, unlike the voice-lab function's opaque gateway
@@ -250,6 +261,14 @@ export interface HandoffBriefingStoreArgs {
   path: string;
   text: string;
   apiKey?: string;
+  /** Optional Gemini voice override. Only the visitor-side STAY
+   *  line passes one — the SESSION persona's own voice (2026-12-11,
+   *  Ron's live test: the stay line is spoken TO the visitor, so it
+   *  must be the voice the visitor has been talking to — Sara's
+   *  'Leda' on a Sara session — not Aspen's). The manager-side
+   *  briefing and connecting lines pass nothing and keep the
+   *  HANDOFF_BRIEFING_VOICE default ('Kore') exactly. */
+  voice?: string;
   /** Storage upload adapter: resolves {error:null} on success. */
   upload: (path: string, wav: Uint8Array) => Promise<{ error: { message: string } | null }>;
   log?: BriefingStoreLog;
@@ -265,7 +284,7 @@ export interface HandoffBriefingStoreArgs {
 export async function storeHandoffBriefing(args: HandoffBriefingStoreArgs): Promise<boolean> {
   const log = args.log ?? defaultBriefingStoreLog;
   try {
-    const outcome = await synthesizeBriefingWavDetailed(args.text, { apiKey: args.apiKey, fetchImpl: args.fetchImpl });
+    const outcome = await synthesizeBriefingWavDetailed(args.text, { apiKey: args.apiKey, voice: args.voice, fetchImpl: args.fetchImpl });
     if (!outcome.wav) {
       log('handoff_briefing_synthesis_failed', {
         handoffId: args.handoffId,
