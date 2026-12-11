@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { readFileSync } from 'node:fs';
 import { forwardRef, useImperativeHandle } from 'react';
 import { act, cleanup, render, waitFor, fireEvent } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -268,5 +269,80 @@ describe('speaker output menu (component)', () => {
     expect(view.getByText(/doesn't expose speaker selection/)).toBeTruthy();
     fireEvent.click(view.getByRole('menuitemradio', { name: 'Mute' }));
     expect(mocks.playbackMuted).toHaveBeenCalledWith(true);
+  });
+});
+
+// Menu rendering regression (2026-12-11, Ron's Chrome-vs-Edge
+// screenshots): the chooser menu renders INSIDE the .voice-controls
+// transport row, and two pieces of row styling leaked into it —
+// (1) the row's blanket Tailwind descendant variants ([&_button] /
+// [&_span]) forced the menu's rows into centred flex columns with
+// 10px truncated labels (the staggered Edge screenshot), and
+// (2) index.css's small-viewport rule `.voice-controls span
+// { display:none }` erased the labels entirely in any window
+// ≤1024px wide or ≤700px tall (the bare-icons Chrome screenshot,
+// same window size also hid the demo's sales-action buttons).
+// These pins hold the scoping that fixed both: row styling targets
+// ONLY .aspen-transport-btn, and the sales actions hide only at
+// phone width.
+describe('speaker menu — transport-row styling stays out of the menu (source pins)', () => {
+  const read = (rel: string) => readFileSync(new URL(rel, import.meta.url), 'utf8');
+  const conversation = read('../components/GeminiConversation.tsx');
+  const css = read('../index.css');
+  const rowStart = conversation.indexOf('className="voice-controls flex w-full min-w-0 flex-nowrap');
+  const row = conversation.slice(rowStart, conversation.indexOf('const landscapeControlRow', rowStart));
+
+  it('the transport row scopes its descendant variants to .aspen-transport-btn only', () => {
+    expect(rowStart).toBeGreaterThan(-1);
+    expect(row).toContain('[&_.aspen-transport-btn]:flex-col');
+    expect(row).toContain('[&_.aspen-transport-btn_span]:truncate');
+    expect(row).not.toContain('[&_button]:');
+    expect(row).not.toContain('[&_span]:');
+  });
+
+  it('every transport <Button> carries the marker; the menu row buttons never do', () => {
+    // Marker occurrences: 12 row variants + the buttons' classNames.
+    expect((row.match(/aspen-transport-btn/g) ?? []).length).toBeGreaterThanOrEqual(20);
+    const menuStart = row.indexOf('speakerMenuOpen &&');
+    // The menu's own rows are raw <button>s; the next <Button after
+    // the menu (Replay) ends the slice.
+    const menu = row.slice(menuStart, row.indexOf('<Button', menuStart));
+    expect(menu).toContain('role="menu"');
+    // Menu rows keep their own left-justified layout: full-width flex
+    // rows, icon + label side by side (never the transport column).
+    expect(menu).toContain('flex min-h-[52px] w-full items-center gap-3');
+    expect(menu).not.toContain('aspen-transport-btn');
+  });
+
+  it('index.css hides labels only on transport buttons, never blanket .voice-controls spans', () => {
+    expect(css).toContain('.aspen-person-shell .voice-controls .aspen-transport-btn span { display: none; }');
+    expect(css).not.toContain('.aspen-person-shell .voice-controls span { display: none; }');
+    expect(css).not.toContain('.aspen-person-shell .voice-controls button {');
+  });
+
+  it('the sales actions hide only under the phone-width (639px) media block', () => {
+    const ruleAt = css.indexOf('.aspen-person-shell .aspen-sales-actions { display: none; }');
+    expect(ruleAt).toBeGreaterThan(-1);
+    const mediaAt = css.lastIndexOf('@media (max-width: 639px)', ruleAt);
+    expect(mediaAt).toBeGreaterThan(-1);
+    // No other @media block opens between the 639 block and the rule.
+    expect(css.slice(mediaAt, ruleAt)).not.toContain('@media (max-width: 1024px)');
+  });
+
+  it('the Tap-for-sound pill hides itself once the terminal clock demonstrably advances', () => {
+    // Dec 11: the pill only cleared via the tap path (primeSound), so a
+    // start the stall ladder healed on its own kept the pill on screen
+    // for the whole audible call. The self-heal watcher must poll the
+    // startup probe while the pill is up in a live session and clear
+    // it — with the same 'healed' stamp — only when the clock is past
+    // the baseline AND still moving between samples.
+    const watcherAt = conversation.indexOf('Self-heal watcher for the pill');
+    expect(watcherAt).toBeGreaterThan(-1);
+    const watcher = conversation.slice(watcherAt, conversation.indexOf('Acquisition-time track check', watcherAt));
+    expect(watcher).toContain('if (!soundBlocked || phase !== "live") return;');
+    expect(watcher).toContain('startupWatchRef.current.advanced(probe)');
+    expect(watcher).toContain('clock > lastClock');
+    expect(watcher).toContain('setSoundBlocked(false)');
+    expect(watcher).toContain("stampStartupDiag('healed', 'advancing', true)");
   });
 });
