@@ -124,19 +124,23 @@ describe("client demo routes", () => {
         const html = readPage(page);
         expect(html).toContain('class="aihl-demo-banner"');
         // The STANDARD demo banner — the same bar the regular /demo
-        // flow's DemoSite header shows (Ron's direction, 2026-12-11):
-        // Simulation preview / the business's name / the unchanged-site
-        // line + Mock-up pill / the captured-copy note.
+        // flow's DemoSite header shows, in its COMPACT one-line form
+        // (Ron's direction, 2026-12-11): Simulation preview + the
+        // business's name on one line with the unchanged-site line,
+        // the Mock-up pill and the captured-copy note.
         expect(html).toContain("Simulation preview");
         expect(html).toContain("EMD Serono");
         expect(html).toContain("Your real website is not changed.");
         expect(html).toContain("Mock-up — site untouched");
         expect(html).toContain("this demo runs on a captured copy");
         // The banner pushes their fixed header down by its own measured
-        // height instead of covering it or being covered.
-        expect(html).toContain(".navigation-header{top:111px!important}");
-        expect(html).toContain(".navigation-header{top:132px!important}");
-        expect(html).toContain(".navigation-header{top:152px!important}");
+        // height instead of covering it or being covered. The compact
+        // banner is one line at every width (43.8px measured), so a
+        // single 44px offset applies — and the old multi-row offsets
+        // must be gone.
+        expect(html).toContain(".navigation-header{top:44px!important}");
+        expect(html).not.toContain(".navigation-header{top:111px!important}");
+        expect(html).not.toContain("aihl-demo-banner-row2");
       }
     });
 
