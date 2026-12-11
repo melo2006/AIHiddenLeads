@@ -226,6 +226,8 @@ export default function Help() {
   const homepageFaqs = (t("faqSection.items", { returnObjects: true }) as { q: string; a: string }[]) || [];
   const allFaqs = [...homepageFaqs, ...HELP_FAQS];
   const visibleFaqs = allFaqs.filter((f) => matches(`${f.q} ${f.a}`));
+  const integrationsFaqs = (t("integrationsFaq.items", { returnObjects: true }) as { q: string; a: string }[]) || [];
+  const visibleIntegrationsFaqs = integrationsFaqs.filter((f) => matches(`${f.q} ${f.a}`));
 
   return (
     <CustomerPageLayout>
@@ -251,7 +253,7 @@ export default function Help() {
           </label>
           {q && (
             <p className="text-xs text-muted-foreground" role="status">
-              {visibleCards.length} guide{visibleCards.length === 1 ? "" : "s"} and {visibleFaqs.length} answer{visibleFaqs.length === 1 ? "" : "s"} match “{query.trim()}”.
+              {visibleCards.length} guide{visibleCards.length === 1 ? "" : "s"} and {visibleFaqs.length + visibleIntegrationsFaqs.length} answer{visibleFaqs.length + visibleIntegrationsFaqs.length === 1 ? "" : "s"} match “{query.trim()}”.
             </p>
           )}
         </div>
@@ -348,6 +350,29 @@ export default function Help() {
           ) : (
             <div className="divide-y divide-border rounded-2xl border border-border">
               {visibleFaqs.map((f) => (
+                <div key={f.q}>
+                  <button type="button" className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left text-sm font-medium" aria-expanded={openFaq === f.q} onClick={() => setOpenFaq(openFaq === f.q ? null : f.q)}>
+                    {f.q}<span className="text-muted-foreground">{openFaq === f.q ? "−" : "+"}</span>
+                  </button>
+                  {openFaq === f.q && <p className="px-4 pb-4 text-sm leading-relaxed text-muted-foreground">{f.a}</p>}
+                </div>
+              ))}
+            </div>
+          )}
+        </section>
+
+        {/* Salesforce & integrations FAQ (2026-12-10): the customer-facing
+            integration block — localized via the integrationsFaq i18n
+            namespace, linked from the homepage pricing and add-ons
+            sections. */}
+        <section id="faq-integrations" className="scroll-mt-24 space-y-3">
+          <h2 className="text-lg font-semibold">{t("integrationsFaq.title")}</h2>
+          <p className="text-sm text-muted-foreground">{t("integrationsFaq.sub")}</p>
+          {visibleIntegrationsFaqs.length === 0 ? (
+            <p className="text-sm text-muted-foreground">No answer matches that search. Try different words — or ask Alex above, or send a ticket below.</p>
+          ) : (
+            <div className="divide-y divide-border rounded-2xl border border-border">
+              {visibleIntegrationsFaqs.map((f) => (
                 <div key={f.q}>
                   <button type="button" className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left text-sm font-medium" aria-expanded={openFaq === f.q} onClick={() => setOpenFaq(openFaq === f.q ? null : f.q)}>
                     {f.q}<span className="text-muted-foreground">{openFaq === f.q ? "−" : "+"}</span>
