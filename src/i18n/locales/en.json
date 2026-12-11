@@ -1413,7 +1413,30 @@
     "openDemo": "Run the live demo on {{name}}'s website",
     "cardAltDesktop": "{{name}}'s website with the AI receptionist answering on it — desktop view",
     "cardAltMobile": "{{name}}'s website with the AI receptionist answering on it — phone view",
-    "presenterLine": "Answered by {{name}}"
+    "presenterLine": "Answered by {{name}}",
+    "featured": {
+      "badge": "New — connected live to Salesforce",
+      "title": "Meridian Flow Systems",
+      "oneLiner": "A marine & industrial parts manufacturer — Aspen answers from its live Salesforce CRM.",
+      "cta": "Try the live demo",
+      "waveAlt": "Aspen waving hello",
+      "tryTitle": "Try these — say them out loud",
+      "tryItems": [
+        "Do you have part MM-1180 — and is it in stock?",
+        "I'm a distributor — what's my price?",
+        "Ship it to California — what will it cost, and how fast?",
+        "What warranty do I get on a refurbished part?",
+        "Open a case for me about a pump problem."
+      ],
+      "points": [
+        "Live part catalog in Salesforce — 22 parts with pictures",
+        "Real stock counts in two warehouses — Atlanta and Dallas",
+        "Pricing by customer type — retail, reseller, distributor",
+        "Shipping quoted from the nearest warehouse with stock",
+        "She opens a real Salesforce case while you talk"
+      ],
+      "closing": "We can connect Aspen to your company's CRM the same way."
+    }
   },
   "cta": {
     "tryWebsite": "Try your website",

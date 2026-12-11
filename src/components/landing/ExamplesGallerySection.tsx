@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { ChevronDown, ChevronUp } from "lucide-react";
+import { Check, ChevronDown, ChevronUp } from "lucide-react";
+import aspenIdleWave from "@/assets/aspen-idle-wave.webp";
 import {
   EXAMPLES_GALLERY,
   GALLERY_CATEGORY_ORDER,
@@ -78,6 +79,10 @@ const ExamplesGallerySection = () => {
   const shown = expanded ? filtered : filtered.slice(0, GALLERY_PAGE_SIZE);
 
   const niches = (t("examplesGallery.moreNiches", { returnObjects: true }) as string[]) || [];
+  const featuredTryItems =
+    (t("examplesGallery.featured.tryItems", { returnObjects: true }) as string[]) || [];
+  const featuredPoints =
+    (t("examplesGallery.featured.points", { returnObjects: true }) as string[]) || [];
 
   const selectCategory = (category: CategoryFilter) => {
     setActiveCategory(category);
@@ -119,6 +124,70 @@ const ExamplesGallerySection = () => {
           </p>
           <p className="text-muted-foreground text-base sm:text-lg mt-3">
             {t("examplesGallery.devices")}
+          </p>
+        </div>
+
+        {/* Featured demo (Ron's call, 2026-12-11): Meridian Flow
+            Systems leads the examples — the first demo whose Aspen
+            answers from a live CRM (Salesforce) instead of a scanned
+            site. Full-width, directly under the section intro and
+            above the category filters; the filter row and the 52
+            example cards below it are unchanged. */}
+        <div
+          data-examples-gallery-featured
+          className="max-w-5xl mx-auto mb-8 overflow-hidden rounded-2xl border-2 border-primary/50 bg-card shadow-md"
+        >
+          <div className="grid items-center gap-5 p-5 sm:p-7 md:grid-cols-[auto_1fr]">
+            <img
+              src={aspenIdleWave}
+              alt={t("examplesGallery.featured.waveAlt")}
+              loading="lazy"
+              className="mx-auto aspect-square w-36 rounded-2xl object-cover object-top sm:w-44"
+            />
+            <div className="text-center md:text-left">
+              <span className="inline-block rounded-full bg-primary px-3 py-1 text-xs font-semibold text-primary-foreground">
+                {t("examplesGallery.featured.badge")}
+              </span>
+              <h3 className="mt-3 text-2xl sm:text-3xl font-bold">
+                {t("examplesGallery.featured.title")}
+              </h3>
+              <p className="mt-2 text-muted-foreground text-base sm:text-lg">
+                {t("examplesGallery.featured.oneLiner")}
+              </p>
+              <button
+                type="button"
+                onClick={() => navigate("/clients/meridian-flow-systems")}
+                className="mt-4 inline-flex items-center rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+              >
+                {t("examplesGallery.featured.cta")}
+              </button>
+            </div>
+          </div>
+          <div className="grid gap-6 border-t border-border px-5 py-5 sm:px-7 md:grid-cols-2">
+            <div>
+              <h4 className="text-sm font-semibold uppercase tracking-wide text-foreground">
+                {t("examplesGallery.featured.tryTitle")}
+              </h4>
+              <ol className="mt-3 list-decimal space-y-2 pl-5 text-left text-sm sm:text-base text-muted-foreground">
+                {featuredTryItems.map((item) => (
+                  <li key={item}>{item}</li>
+                ))}
+              </ol>
+            </div>
+            <ul className="space-y-2 text-left">
+              {featuredPoints.map((point) => (
+                <li
+                  key={point}
+                  className="flex items-start gap-2 text-sm sm:text-base text-muted-foreground"
+                >
+                  <Check className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden />
+                  <span>{point}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+          <p className="border-t border-border px-5 py-4 text-center text-sm sm:text-base font-medium text-foreground">
+            {t("examplesGallery.featured.closing")}
           </p>
         </div>
 

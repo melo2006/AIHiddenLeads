@@ -128,10 +128,40 @@ describe("ExamplesGallerySection (business-first, 2026-11-21)", () => {
     expect(target).toContain("sample=1");
   });
 
+  it("the featured Meridian demo sits above the filter chips with its try-it script", () => {
+    const { container, getByRole } = render(<ExamplesGallerySection />);
+    const featured = container.querySelector("[data-examples-gallery-featured]");
+    expect(featured).toBeTruthy();
+    const filters = container.querySelector("[data-examples-gallery-filters]");
+    expect(
+      featured!.compareDocumentPosition(filters!) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+    expect(featured?.textContent).toContain("New — connected live to Salesforce");
+    expect(featured?.textContent).toContain("Meridian Flow Systems");
+    expect(featured?.textContent).toContain(
+      "Do you have part MM-1180 — and is it in stock?",
+    );
+    expect(featured?.textContent).toContain(
+      "Open a case for me about a pump problem.",
+    );
+    expect(featured?.textContent).toContain(
+      "She opens a real Salesforce case while you talk",
+    );
+    expect(featured?.textContent).toContain(
+      "We can connect Aspen to your company's CRM the same way.",
+    );
+    fireEvent.click(getByRole("button", { name: "Try the live demo" }));
+    expect(mockNavigate).toHaveBeenCalledWith("/clients/meridian-flow-systems");
+  });
+
   it("the industry strip lists niches as plain text (not demos) with the free-demo CTA", () => {
     const { container, getByRole } = render(<ExamplesGallerySection />);
     expect(container.textContent).toContain("Don't see your industry?");
-    const nicheItems = [...container.querySelectorAll("li")].map((li) => li.textContent);
+    const stripHeading = [...container.querySelectorAll("h3")].find((h) =>
+      h.textContent?.includes("Don't see your industry?"),
+    );
+    const strip = stripHeading?.closest("div");
+    const nicheItems = [...(strip?.querySelectorAll("li") ?? [])].map((li) => li.textContent);
     expect(nicheItems).toContain("Chiropractors");
     expect(nicheItems).toContain("E-commerce stores");
     expect(nicheItems).toHaveLength(13);
