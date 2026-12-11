@@ -153,7 +153,7 @@ describe("French package — content detection and spoken lines", () => {
     expect(phoneTransferTarget({ platformSales: true }, "fr")).toBe("notre directeur des ventes");
     expect(phoneTransferTarget({}, "fr")).toBe("le gérant");
     expect(phoneConnectLine("le gérant", "fr")).toContain("Je vous connecte avec le gérant");
-    expect(phoneWhisperText("Le visiteur veut un devis.", "fr")).toContain("Transfert d'Aspen");
+    expect(phoneWhisperText("Le visiteur veut un devis.", "fr")).toContain("Transfert de votre assistant virtuel");
     expect(phoneWhisperText("", "fr")).toContain("Une personne qui a appelé");
     expect(phoneTransferUnavailableLine("le gérant", "fr")).toContain("pas disponible");
     expect(phoneFollowUpLine("fr")).toContain("recontactera");
