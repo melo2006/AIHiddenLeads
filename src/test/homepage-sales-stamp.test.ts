@@ -123,7 +123,10 @@ describe('sales conversation arc content (the draft Ron approved)', () => {
   test('price framing keeps the approved shape', () => {
     expect(HOMEPAGE_SALES_LAYER).toContain('$99 a month — 400 voice minutes');
     expect(HOMEPAGE_SALES_LAYER).toContain('FREE for the first month');
-    expect(HOMEPAGE_SALES_LAYER).toContain('never present the plan as "$99 plus $79"');
+    // 2026-12-10 (PR #160): the avatar price became per-plan; the old
+    // '"$99 plus $79"' guard wording was retired with the flat rate.
+    expect(HOMEPAGE_SALES_LAYER).toContain('priced by plan after that — $79 a month on Premium, $119 on Professional, $179 on Platinum');
+    expect(HOMEPAGE_SALES_LAYER).toContain('never present the plan as its price plus a surprise add-on');
     expect(HOMEPAGE_SALES_LAYER).toContain('no specific count is guaranteed');
   });
 

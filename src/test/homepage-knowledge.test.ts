@@ -43,12 +43,70 @@ test('knowledge quotes permanent prices and 400 Premium minutes, never the intro
   expect(HOMEPAGE_KNOWLEDGE).not.toContain('$180');
   expect(HOMEPAGE_KNOWLEDGE).not.toContain('$250/month on Platinum');
 });
-test('knowledge states the avatar add-on exactly as decided: $79 flat, first month free', () => {
-  expect(HOMEPAGE_SALES_PROMPT).toContain('$79/month flat on every plan');
+test('knowledge states the avatar add-on exactly as published 2026-12-10: per-plan price, first month free', () => {
+  // PR #160 (live 2026-12-10) replaced the flat $79 avatar with per-plan
+  // pricing; the old flat-rate pins were retired with it.
+  expect(HOMEPAGE_SALES_PROMPT).toContain('$79/month on Premium');
+  expect(HOMEPAGE_SALES_PROMPT).toContain('$119/month on Professional');
+  expect(HOMEPAGE_SALES_PROMPT).toContain('$179/month on Platinum');
   expect(HOMEPAGE_SALES_PROMPT).toContain('first month of the avatar is FREE');
   expect(HOMEPAGE_SALES_PROMPT).toContain('switches off automatically');
   expect(HOMEPAGE_SALES_PROMPT).toContain('pauses to voice-only');
+  expect(HOMEPAGE_SALES_PROMPT).not.toContain('$79/month flat');
   expect(HOMEPAGE_SALES_PROMPT).not.toContain('$180/month on Professional');
+});
+test('knowledge carries the with-avatar totals and the single-rate overage, never stacked', () => {
+  for (const composed of [HOMEPAGE_SALES_PROMPT, HOMEPAGE_KNOWLEDGE]) {
+    expect(composed).toContain('$178');
+    expect(composed).toContain('$318');
+    expect(composed).toContain('$528');
+    expect(composed).toContain('ONE single rate');
+    expect(composed).toContain('20 cents/minute on Premium');
+    expect(composed).toContain('15 cents/minute on Professional');
+    expect(composed).toContain('10 cents/minute on Platinum');
+    expect(composed).toContain('stacked voice-plus-video charge');
+    expect(composed).not.toContain('$499');
+    expect(composed).not.toContain('up to 1,000 contacts');
+    expect(composed).not.toContain('up to 3,000');
+  }
+});
+test('knowledge carries the published reactivation tiers (500 / 2,000 / 5,000)', () => {
+  expect(HOMEPAGE_KNOWLEDGE).toContain('$299 up to 500 contacts');
+  expect(HOMEPAGE_KNOWLEDGE).toContain('$599 up to 2,000');
+  expect(HOMEPAGE_KNOWLEDGE).toContain('$999 up to 5,000');
+  expect(HOMEPAGE_SALES_LAYER).not.toContain('$499');
+  expect(HOMEPAGE_SALES_LAYER).not.toContain('up to 1,000 contacts');
+});
+test('knowledge knows the CRM & Salesforce integration offer cold (PRs #160/#161, live 2026-12-10)', () => {
+  for (const fact of [
+    'CRM & BUSINESS SYSTEMS INTEGRATION',
+    '$1,500–$2,500 one-time',
+    'External Client App with OAuth',
+    'Hosted MCP',
+    'products by product code',
+    'service cases by case number',
+    'Sales Cloud',
+    'Service Cloud',
+    'Marketing Cloud',
+    'Field Service',
+    'Data Cloud',
+    'Agentforce',
+    'your voice or ours',
+    'Zoho, SAP, Oracle and NetSuite',
+    'Zapier',
+    'Google Calendar, Outlook and Calendly',
+    'INTEGRATION FAQ',
+    'never used to train models',
+  ]) {
+    expect(HOMEPAGE_KNOWLEDGE).toContain(fact);
+  }
+});
+test('integration questions are answered first, qualified second, then the scoping call (2026-12-11)', () => {
+  expect(HOMEPAGE_SALES_PROMPT).toContain('INTEGRATION QUESTIONS — ANSWER FIRST, QUALIFY SECOND, THEN OFFER THE SCOPING CALL');
+  expect(HOMEPAGE_SALES_PROMPT).toContain('ANSWER THE QUESTION DIRECTLY');
+  expect(HOMEPAGE_SALES_PROMPT).toContain('the facts come first, always');
+  expect(HOMEPAGE_SALES_PROMPT).toContain('scoping call with our sales director');
+  expect(HOMEPAGE_SALES_PROMPT).toContain('best number and the best time');
 });
 test('knowledge carries the minutes rollover rule', () => {
   expect(HOMEPAGE_SALES_PROMPT).toContain('roll over month to month while the subscription stays active');
