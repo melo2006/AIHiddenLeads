@@ -272,4 +272,52 @@ describe('bookPlatformCall calendar insert regression', () => {
       expect(body.end.dateTime).toBe(new Date(Date.parse(slot) + 30 * 60000).toISOString());
     } finally { vi.unstubAllGlobals(); vi.useRealTimers(); }
   });
+
+  it('books the same instant when the model hands it an offset ISO (2026-12-11: Sara promised 5 PM, the server refused it as unavailable)', async () => {
+    vi.useFakeTimers(); vi.setSystemTime(new Date('2026-10-26T10:00:00Z'));
+    const keyPair = await crypto.subtle.generateKey(
+      { name: 'RSASSA-PKCS1-v1_5', modulusLength: 2048, publicExponent: new Uint8Array([1, 0, 1]), hash: 'SHA-256' },
+      true, ['sign'],
+    );
+    const pkcs8 = new Uint8Array(await crypto.subtle.exportKey('pkcs8', keyPair.privateKey));
+    let b64 = '';
+    pkcs8.forEach(b => { b64 += String.fromCharCode(b); });
+    const pem = `-----BEGIN PRIVATE KEY-----\n${btoa(b64).replace(/(.{64})/g, '$1\n')}\n-----END PRIVATE KEY-----`;
+    vi.stubGlobal('Deno', { env: { get: (name: string) => name === 'GOOGLE_SA_PRIVATE_KEY' ? pem : name === 'GOOGLE_SA_CLIENT_EMAIL' ? 'test@example.iam.gserviceaccount.com' : 'test-only' } });
+    const fetchMock = vi.fn(async (input: unknown) => {
+      const url = String(input);
+      if (url.includes('oauth2.googleapis.com')) return new Response(JSON.stringify({ access_token: 'tok', expires_in: 3600 }));
+      if (url.includes('/events?sendUpdates=')) return new Response(JSON.stringify({ id: 'event-1' })); // event insert
+      return new Response(JSON.stringify({ items: [] })); // availability list
+    });
+    vi.stubGlobal('fetch', fetchMock);
+    const bookingId = '123e4567-e89b-42d3-a456-426614174000';
+    let insertedRow: Record<string, unknown> | null = null;
+    const db = {
+      from: (table: string) => {
+        if (table !== 'implementation_calls') throw new Error(`unexpected table ${table}`);
+        return {
+          select: () => ({ neq: () => ({ gte: async () => ({ data: [], error: null }) }) }),
+          insert: (row: Record<string, unknown>) => { insertedRow = row; return { select: () => ({ single: async () => ({ data: { id: bookingId }, error: null }) }) }; },
+          update: () => ({ eq: async () => ({ error: null }) }),
+        };
+      },
+    };
+    try {
+      const zulu = iso('2026-10-26', 14); // Monday 2 PM ET
+      // The model's natural form: the same instant with its ET offset (EDT in October).
+      const offset = '2026-10-26T14:00:00-04:00';
+      expect(new Date(offset).toISOString()).toBe(zulu);
+      const result = await bookPlatformCall(db, { name: 'Jane Prospect', email: 'jane@example.com', phone: '+1 555 010 2030', slotStart: offset }) as { ok?: boolean; bookingId?: string; slotStart?: string };
+      expect(result.ok).toBe(true);
+      expect(result.bookingId).toBe(bookingId);
+      // Canonical Zulu everywhere downstream — the row, the return, the event.
+      expect(result.slotStart).toBe(zulu);
+      expect(insertedRow?.slot_start).toBe(zulu);
+      const insertCall = fetchMock.mock.calls.find(call => String(call[0]).includes('/events?sendUpdates='));
+      const body = JSON.parse(String((insertCall![1] as RequestInit).body));
+      expect(body.start.dateTime).toBe(zulu);
+      expect(body.end.dateTime).toBe(new Date(Date.parse(zulu) + 30 * 60000).toISOString());
+    } finally { vi.unstubAllGlobals(); vi.useRealTimers(); }
+  });
 });

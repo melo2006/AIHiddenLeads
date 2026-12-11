@@ -256,13 +256,25 @@ export async function platformAvailability(db: any) {
   return slots.filter(s => !slotConflictsWithReservation(s.iso, reservations) && slotIsFree(s.iso, busy));
 }
 export async function bookPlatformCall(db: any, details: { name: string; email: string; phone?: string; businessName?: string; notes?: string; slotStart: string; smsConsent?: boolean }) {
-  if (!isValidSlot(details.slotStart)) throw new Error('Choose an upcoming 30-minute weekday slot during 8 AM–6 PM Eastern, at least two hours ahead.');
+  // SLOT ISO NORMALIZATION (2026-12-11): the model reasons in Eastern
+  // and hands the card an offset ISO ("2026-12-11T17:00:00-05:00")
+  // while every slot in the availability list is a UTC Zulu ISO —
+  // the raw string check below refused a genuinely free 5:00 PM slot
+  // live (Ron's homepage session + the EMD text-harness run: Sara
+  // promised 5 PM, the server answered "not available", she had to
+  // re-offer). Parse once to the canonical instant, exactly as
+  // isValidSlot and voiceAvailability already do, and use the
+  // canonical form for the check, the row, the calendar event and
+  // the return — the stored slot_start stays Zulu, as the /book page
+  // already writes it.
+  const slotStart = new Date(details.slotStart).toISOString();
+  if (!isValidSlot(slotStart)) throw new Error('Choose an upcoming 30-minute weekday slot during 8 AM–6 PM Eastern, at least two hours ahead.');
   const available = await platformAvailability(db);
-  if (!available.some(s => s.iso === details.slotStart)) throw new Error('That time is not available on the sales calendar. Please choose another.');
+  if (!available.some(s => s.iso === slotStart)) throw new Error('That time is not available on the sales calendar. Please choose another.');
   // sms_consent exists only after the followup-pack migration; the insert
   // retries without it when the column is absent so bookings never break
   // on deploy ordering.
-  const baseRow = { name: details.name, email: details.email, phone: details.phone || null, business_name: details.businessName || null, notes: details.notes || null, slot_start: details.slotStart, status: 'pending' };
+  const baseRow = { name: details.name, email: details.email, phone: details.phone || null, business_name: details.businessName || null, notes: details.notes || null, slot_start: slotStart, status: 'pending' };
   let ins = await db.from('implementation_calls').insert({ ...baseRow, sms_consent: details.smsConsent === true }).select('id').single();
   if (ins.error && /sms_consent/.test(String(ins.error.message || ''))) {
     ins = await db.from('implementation_calls').insert(baseRow).select('id').single();
@@ -280,12 +292,12 @@ export async function bookPlatformCall(db: any, details: { name: string; email: 
     const event = await calendarRequest(`/calendars/${encodeURIComponent(PLATFORM_CALENDAR)}/events?sendUpdates=none`, {
       id: eventId, summary: `AI Hidden Leads implementation call — ${details.name}`,
       description: `Confirmed by visitor for AI Hidden Leads, not the simulated business.\nName: ${details.name}\nEmail: ${details.email}\nPhone: ${details.phone || 'Not supplied'}\nBusiness: ${details.businessName || ''}\n${details.notes || ''}`,
-      start: { dateTime: details.slotStart, timeZone: BUSINESS_TZ }, end: { dateTime: new Date(Date.parse(details.slotStart) + SLOT_MINUTES * 60000).toISOString(), timeZone: BUSINESS_TZ },
+      start: { dateTime: slotStart, timeZone: BUSINESS_TZ }, end: { dateTime: new Date(Date.parse(slotStart) + SLOT_MINUTES * 60000).toISOString(), timeZone: BUSINESS_TZ },
     });
     if (!event.id) throw new Error('Calendar did not confirm the appointment.');
     const { error: updateError } = await db.from('implementation_calls').update({ status: 'confirmed' }).eq('id', data.id);
-    if (updateError) return { ok: true, calendarConfirmed: true, slotStart: details.slotStart, bookingId: data.id, warning: 'Calendar event saved; appointment record reconciliation needed.' };
-    return { ok: true, calendarConfirmed: true, slotStart: details.slotStart, bookingId: data.id };
+    if (updateError) return { ok: true, calendarConfirmed: true, slotStart, bookingId: data.id, warning: 'Calendar event saved; appointment record reconciliation needed.' };
+    return { ok: true, calendarConfirmed: true, slotStart, bookingId: data.id };
   } catch (e) {
     // Keep the reservation on uncertain provider failures; do not retry or offer this slot again.
     throw e;
