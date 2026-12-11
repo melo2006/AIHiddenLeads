@@ -10,6 +10,7 @@ import {
   startupDiagSignature,
   type PlayoutProbe,
 } from "../lib/playoutStartup";
+import { streamPlayoutAudible, type PlayoutDiagSnapshot } from "../lib/playoutDiag";
 
 const read = (rel: string) => readFileSync(new URL(rel, import.meta.url), "utf8");
 
@@ -166,5 +167,71 @@ describe("startup guard wiring — conversation + session function", () => {
     // visitor ended the dead session at 9 s. The check now feeds
     // frozen into the same pill decision as blocked.
     expect(conversation).toContain("if ((verdict === 'blocked' || verdict === 'frozen') && !captureRef.current.paused) setSoundBlocked(true);");
+  });
+});
+
+/**
+ * Tap-for-sound latch fix (2026-12-11, Ron's Meridian run): in a
+ * stream session (PR #175) the greeting's first chunks route
+ * locally — arming the watch on the local terminal — and the voice
+ * then moves to Simli's returned stream, freezing the local clock
+ * by design. The PR #177 self-heal sampled only that local clock,
+ * so the pill sat over a fully audible conversation for the whole
+ * call. streamPlayoutAudible reads the avatar's snapshot instead:
+ * the terminal actually carrying the voice, audible right now.
+ */
+const snapshot = (over: Partial<PlayoutDiagSnapshot> = {}): PlayoutDiagSnapshot => ({
+  path: "direct",
+  mode: "stream",
+  engaged: false,
+  ctxState: "running",
+  engageError: null,
+  srcPaused: false,
+  srcMuted: false,
+  srcVolume: 1,
+  track: "live",
+  starve: "n/a",
+  playoutPaused: true,
+  gain: null,
+  ...over,
+});
+
+describe("streamPlayoutAudible — the stream witness for the pill latch", () => {
+  it("direct: Simli's element playing unmuted is audible proof", () => {
+    expect(streamPlayoutAudible(snapshot({ path: "direct", srcPaused: false, srcMuted: false }))).toBe(true);
+    expect(streamPlayoutAudible(snapshot({ path: "direct", srcPaused: true }))).toBe(false);
+    expect(streamPlayoutAudible(snapshot({ path: "direct", srcMuted: true }))).toBe(false);
+  });
+
+  it("tap: the media-tap playout element unpaused is audible proof", () => {
+    expect(streamPlayoutAudible(snapshot({ path: "tap", engaged: true, playoutPaused: false }))).toBe(true);
+    expect(streamPlayoutAudible(snapshot({ path: "tap", engaged: true, playoutPaused: true }))).toBe(false);
+  });
+
+  it("local / none / missing snapshots prove nothing about the stream", () => {
+    expect(streamPlayoutAudible(snapshot({ path: "local", mode: "local" }))).toBe(false);
+    expect(streamPlayoutAudible(snapshot({ path: "none" }))).toBe(false);
+    expect(streamPlayoutAudible(null)).toBe(false);
+    expect(streamPlayoutAudible(undefined)).toBe(false);
+  });
+});
+
+describe("pill latch wiring — conversation (2026-12-11)", () => {
+  const conversation = read("../components/GeminiConversation.tsx");
+
+  it("the heal checks consult the demonstrated-playout proof, stream witness included", () => {
+    expect(conversation).toContain("streamPlayoutAudible(playoutSnapshotNow())");
+    expect(conversation).toContain("const voicePlayoutDemonstrated = useCallback");
+    // The 2 s check stamps the advance verdict on stream evidence
+    // instead of feeding a frozen local verdict into the pill.
+    expect(conversation).toContain("if (voicePlayoutDemonstrated()) { stampStartupDiag('check', 'advancing', true); return; }");
+    expect(conversation).toContain("if (voicePlayoutDemonstrated()) return;");
+  });
+
+  it("the per-session latch exists and resets at go-live and teardown", () => {
+    expect(conversation).toContain("const playoutProvenRef = useRef(false);");
+    expect(conversation.match(/playoutProvenRef\.current = false;/g)?.length).toBe(2);
+    // A proof sets the latch inside the demonstrated check itself.
+    expect(conversation).toContain("if (streamPlayoutAudible(playoutSnapshotNow())) { playoutProvenRef.current = true; return true; }");
   });
 });

@@ -150,6 +150,37 @@ describe('ContactCheckCard — the on-screen check strip', () => {
     act(() => { vi.advanceTimersByTime(CHECK_STRIP_IDLE_MS + 1); });
     expect(onAnswer).toHaveBeenCalledWith(false);
   });
+
+  it('conversation activity re-arms the idle clock — a live check never collapses mid-talk', () => {
+    vi.useFakeTimers();
+    const { onAnswer, rerender } = renderStrip(HEARD, undefined, 'First line she speaks.');
+    act(() => { vi.advanceTimersByTime(CHECK_STRIP_IDLE_MS - 10_000); });
+    expect(onAnswer).not.toHaveBeenCalled();
+    // She keeps talking (a new presenter line) and the highlight
+    // moves (a new checkField): both are the check being worked,
+    // so the 60 s window restarts instead of firing mid-check.
+    rerender(<Harness issued={HEARD} onAnswer={onAnswer} extras={{ checkField: 'email' }} presenterLine="Now the email — is that right?" />);
+    act(() => { vi.advanceTimersByTime(CHECK_STRIP_IDLE_MS - 10_000); });
+    expect(onAnswer).not.toHaveBeenCalled();
+    act(() => { vi.advanceTimersByTime(10_001); });
+    expect(onAnswer).toHaveBeenCalledWith(false);
+  });
+});
+
+describe('ContactCheckCard — the grown layout (2026-12-11)', () => {
+  it('the three mains live in the fixed flow; only the optional pair + read-back ride the scroll column', () => {
+    const { container } = renderStrip();
+    const column = container.querySelector('.aspen-check-scroll');
+    expect(column).toBeTruthy();
+    const inColumn = (label: string) => !!column!.contains(screen.getByLabelText(label));
+    expect(inColumn('Your website address')).toBe(true);
+    expect(inColumn('Confirmed company')).toBe(true);
+    expect(inColumn('Confirmed full name')).toBe(false);
+    expect(inColumn('Confirmed phone')).toBe(false);
+    expect(inColumn('Confirmed email')).toBe(false);
+    // The read-back still renders (inside the column) for eyeballing.
+    expect(screen.getByText(/R - o - n - a - l - d \/ M - e - l - d/)).toBeTruthy();
+  });
 });
 
 describe('ContactCheckCard — the consent row', () => {
@@ -231,5 +262,35 @@ describe('GeminiConversation wiring — the strip in the widget', () => {
   it('never completes the strip verbally — only the confirm tap saves', () => {
     const completes = verbalConsent.slice(verbalConsent.indexOf('export function cardCompletesVerbally'));
     expect(completes).not.toContain('request_contact_check');
+  });
+});
+
+describe('widget fixes wiring — growth, scrollbar, cancel survival (2026-12-11)', () => {
+  const source = readFileSync(path.join(process.cwd(), 'src/components/GeminiConversation.tsx'), 'utf8');
+  const css = readFileSync(path.join(process.cwd(), 'src/index.css'), 'utf8');
+  const proxy = readFileSync(path.join(process.cwd(), 'supabase/functions/gemini-live-proxy/index.ts'), 'utf8');
+
+  it('a Gemini cancellation never demotes an active check to the waiting chip (both socket handlers)', () => {
+    expect(source.match(/pending\.action !== 'request_contact_check'/g)?.length).toBe(2);
+    expect(source).toContain("setWaitingAction(pending); trackPendingAction(null); }");
+  });
+
+  it('the caption region grows while the strip is up, and returns to the 86px caption home after', () => {
+    expect(source).toContain("aspen-caption-region-check");
+    const rule = css.slice(css.indexOf('.aspen-caption-region.aspen-caption-region-check'));
+    expect(rule.slice(0, 200)).toContain('height: auto');
+    expect(rule.slice(0, 200)).toContain('min-height: 0');
+    expect(rule.slice(0, 200)).toContain('overflow: visible');
+  });
+
+  it('the strip scroll column wears the slim theme-aware scrollbar', () => {
+    expect(css).toContain('.aspen-check-scroll { scrollbar-width: thin; scrollbar-color: hsl(var(--muted-foreground) / 0.45) transparent; }');
+    expect(css).toContain('.aspen-check-scroll::-webkit-scrollbar { width: 6px; }');
+    expect(css).toContain('.aspen-check-scroll::-webkit-scrollbar-thumb { background: hsl(var(--muted-foreground) / 0.45); border-radius: 9999px; }');
+  });
+
+  it('the proxy revives a cancelled check call for an approved Confirm, so the save still lands', () => {
+    expect(proxy).toContain("orphan.name === 'request_contact_check' && msg.approved === true");
+    expect(proxy).toContain('action = { call: orphan };');
   });
 });

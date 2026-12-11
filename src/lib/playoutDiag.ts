@@ -241,3 +241,28 @@ export function playoutDiagPayload(
 export function playoutDiagSignature(payload: PlayoutDiagPayload): string {
   return `${payload.sessionId}|${payload.path}|${payload.detail}`;
 }
+
+/**
+ * Is the presenter's voice demonstrably playing on SIMLI'S RETURNED
+ * STREAM right now? (Tap-for-sound latch fix, 2026-12-11.) In a
+ * stream session (PR #175's single-clock design) the greeting's
+ * first chunks route through the LOCAL engine — arming the startup
+ * watch on the local terminal — and the voice then moves to the
+ * returned stream for the rest of the call. From that moment the
+ * local terminal's clock is frozen BY DESIGN, so a heal check that
+ * only samples the local terminal can never prove playout and the
+ * Tap-for-sound pill latched on for whole audible calls. The
+ * avatar's snapshot names the terminal actually carrying the voice:
+ *  - 'tap': the media-tap playout element carries it — audible
+ *    while that element is unpaused;
+ *  - 'direct': Simli's source element carries it directly —
+ *    audible while it is unpaused and unmuted.
+ * 'local' / 'none' say nothing about the stream (the local probe
+ * owns 'local'; 'none' is not live) and read false here.
+ */
+export function streamPlayoutAudible(snapshot: PlayoutDiagSnapshot | null | undefined): boolean {
+  if (!snapshot) return false;
+  if (snapshot.path === "tap") return snapshot.playoutPaused === false;
+  if (snapshot.path === "direct") return snapshot.srcPaused === false && snapshot.srcMuted === false;
+  return false;
+}
