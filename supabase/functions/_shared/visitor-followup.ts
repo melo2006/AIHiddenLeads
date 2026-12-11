@@ -54,3 +54,55 @@ export function confirmedVisitorContact(value: unknown) {
   if (v.consent !== true || !name || name.length > 100 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 255 || phone.length > 30 || (phone && !/^\+?[\d ()-]{7,30}$/.test(phone))) throw new Error('Confirm your name, valid email and optional phone, and allow follow-up.');
   return { name, email, phone };
 }
+
+/** CONTACT CHECK CARD (2026-12-11 — Ron's EMD rehearsal). THE
+ *  FAILURE: in role for a client business, the presenter collected
+ *  the visitor's name and phone for a callback with NO capture
+ *  machinery at all — the platform card tools exist only in
+ *  platform-follow-up sessions — so she improvised a purely verbal
+ *  capture: the visitor spelled his surname letter by letter TWICE,
+ *  speech-to-text garbled it both times (M-E-L-L-O heard as
+ *  "Meld", then "Melo"), the read-back loop churned through four
+ *  rounds, and at the end NOTHING was saved anywhere durable.
+ *  Ron's direction: the details the conversation collects — full
+ *  name, email, phone, company — go ON SCREEN in a check card; the
+ *  visitor eyeballs the spelling, taps a wrong field and fixes it,
+ *  and taps Confirm; the saved record is exactly what the card
+ *  shows. THE CARD IS THE SOURCE OF TRUTH FOR NAMES: spelled
+ *  letters are the least reliable thing speech-to-text hears, so
+ *  the presenter never re-asks for a spelling — she puts what she
+ *  heard on the card and lets the visitor's eyes do the checking.
+ *  This policy is appended for every non-preview session; it
+ *  governs IN-ROLE capture (details for THIS business). The
+ *  platform follow-up ritual above is untouched and still governs
+ *  details collected for AI Hidden Leads itself. */
+export const CONTACT_CHECK_POLICY = `CONTACT CHECK CARD — DETAILS COLLECTED FOR THIS BUSINESS (2026-12-11): when the visitor gives you their contact details IN ROLE — a name and number for a callback, details for a quote, a service request, anything this business would write down — the on-screen check card is how they get confirmed and saved, and the card is the source of truth. Collect the full name and the phone number; take the email and the company too when the visitor offers them or the business would naturally ask. Do NOT spell the name back letter by letter and do NOT ask the visitor to spell anything: spelled letters are easy to mis-hear, and re-asking for a spelling is exactly what the card replaces. Instead: say the name back ONCE, the way you heard it, read the phone back ONCE in its natural spoken groups, and call request_contact_check in that same moment with exactly the details you heard. As the card appears, say words to this effect: "I've put what I heard on your screen — can you check the spelling for me? Tap anything that's wrong and fix it, then tap Confirm." The card carries the full name, email, phone and company, each editable by tapping. If the visitor corrects a detail BY VOICE while the card is up, take the correction and call request_contact_check again with the corrected details — the card updates on their screen — then ask them to check once more and tap Confirm. If they correct by tapping, the card already holds their fix. Nothing is saved until the visitor taps Confirm; when the save result comes back, thank them ONCE, briefly, and never read the details back again. If the visitor closes the card or says not now, accept it warmly and keep helping — the details stay unconfirmed and are not saved; never nag them about the card. The texting ask still rides the capture moment exactly as the capture ritual states: when a mobile number is given and texting consent has not been answered, ask "May we text you on this number?" in role and take the answer as it lands. Never claim the details are saved, noted or on file before the card's confirmed save result. PRECEDENCE: for details collected FOR THIS BUSINESS, this card flow replaces the capture ritual's letter-by-letter spelling and its record step — never spell a name letter by letter here, and never call record_captured_contact for the business's details; that tool serves the platform's own capture, not this one.`;
+
+/**
+ * Validate the contact the visitor CONFIRMED on the check card
+ * (request_contact_check). Deliberately different from
+ * confirmedVisitorContact above: that validator serves the
+ * PLATFORM follow-up card, where an email and an explicit consent
+ * tick are the whole point. The check card serves an in-role
+ * capture for the business — a callback needs a name and a phone
+ * and may have no email at all — so: the name is required, an
+ * email OR a phone must be present, an email that IS present must
+ * be valid, and there is no consent field (texting consent rides
+ * the verbal ask, recorded through the captured-contact stamp).
+ * The returned values are EXACTLY what the card showed — the save
+ * writes these and nothing else.
+ */
+export function checkedContactFromCard(value: unknown): { name: string; email: string; phone: string; company: string } {
+  if (!value || typeof value !== 'object') throw new Error('Check your details on the card first.');
+  const v = value as Record<string, unknown>;
+  const name = typeof v.name === 'string' ? v.name.trim() : '';
+  const email = typeof v.email === 'string' ? v.email.trim().toLowerCase() : '';
+  const phone = typeof v.phone === 'string' ? v.phone.trim() : '';
+  const company = typeof v.company === 'string' ? v.company.trim() : '';
+  if (!name || name.length > 100) throw new Error('Your name is needed on the card.');
+  if (!email && !phone) throw new Error('A phone number or an email is needed on the card.');
+  if (email && (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 255)) throw new Error('That email does not look right — check it on the card, or clear it.');
+  if (phone.length > 30 || (phone && !/^\+?[\d ()-]{7,30}$/.test(phone))) throw new Error('That phone number does not look right — check it on the card.');
+  if (company.length > 100) throw new Error('That company name is too long — check it on the card.');
+  return { name, email, phone, company };
+}

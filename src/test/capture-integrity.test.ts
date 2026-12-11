@@ -180,7 +180,10 @@ describe('the capture ritual + re-presentation policies (defects 3 and 1a)', () 
   });
 
   it('both policies ride every proxy prompt, beside the readback policy', () => {
-    expect(proxySource).toContain('${CAPTURE_RITUAL_POLICY}\\n${CARD_REPRESENT_POLICY}`');
+    // 2026-12-11: the contact-check policy rides the same slot on
+    // every non-preview session (the in-role check card); the two
+    // #68 policies still lead it, unchanged.
+    expect(proxySource).toContain('${CAPTURE_RITUAL_POLICY}\\n${CARD_REPRESENT_POLICY}${preview ? \'\' : `\\n${CONTACT_CHECK_POLICY}`}`');
     expect(proxySource).toContain('${capturedContactBlock(capturedContact)}');
   });
 });

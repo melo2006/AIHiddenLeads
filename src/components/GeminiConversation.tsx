@@ -25,6 +25,7 @@ import { FunctionsHttpError } from "@supabase/supabase-js";
 import { microphonePcm, pcmToBase64, shouldSendMicrophone, microphoneAutoGain, initialCaptureMode, createAmbientGateState, pushAmbientRms, createSpeechGateState, pushSpeechGateFrame, autoNoiseFilter, appliedAmbientLevel, appliedNoiseFilter, deadAirRelaxedFilter, type AmbientGateState, type NoiseFilter, type CaptureMode } from "@/lib/voiceLabAudio";
 
 import VoiceActionConfirmation, { type VoiceAction } from "./VoiceActionConfirmation";
+import ContactCheckCard from "./ContactCheckCard";
 import DemoStartConfirmation, { type DemoStartValues } from "./DemoStartConfirmation";
 import BrowserVoiceHandoff from "@/components/BrowserVoiceHandoff";
 import { voiceIdleAction, homepageWalkthroughDue, type VoiceIdleStage } from '@/lib/voiceIdle';
@@ -591,7 +592,10 @@ const GeminiConversation = ({ agentId, leadId, prospectId, draft = false, compac
   // edits in place; a card carrying DIFFERENT details retires the
   // stale draft and starts from its own values. Consent is never
   // part of a draft — it is re-given on every presentation.
-  type ContactValues = { name: string; email: string; phone: string };
+  // CONTACT CHECK CARD (2026-12-11): the values gain the company
+  // the in-role capture card carries; the platform cards simply
+  // never set it ('' throughout their drafts).
+  type ContactValues = { name: string; email: string; phone: string; company: string };
   interface CardDraft<T> { base: T; values: T }
   const [contactDrafts, setContactDrafts] = useState<Partial<Record<string, CardDraft<ContactValues>>>>({});
   const contactDraftsRef = useRef<Partial<Record<string, CardDraft<ContactValues>>>>({});
@@ -618,7 +622,7 @@ const GeminiConversation = ({ agentId, leadId, prospectId, draft = false, compac
     }
     if (!action.contact || action.action === 'request_platform_appointment') return;
     const draft = contactDraftsRef.current[action.action];
-    if (draft && (draft.base.name !== action.contact.name || draft.base.email !== action.contact.email || draft.base.phone !== action.contact.phone)) trackContactDraft(action.action, null);
+    if (draft && (draft.base.name !== action.contact.name || draft.base.email !== action.contact.email || draft.base.phone !== action.contact.phone || (draft.base.company ?? '') !== (action.contact.company ?? ''))) trackContactDraft(action.action, null);
   };
   const trackPendingAction = (action: VoiceAction | null) => {
     const normalized = action ? normalizePendingAction(action) : null;
@@ -654,7 +658,12 @@ const GeminiConversation = ({ agentId, leadId, prospectId, draft = false, compac
   // Follow-up and copy cards NO LONGER mute the visitor: their
   // spoken agreement is exactly what completes them, and muting it
   // was why Ron's "go ahead" reached nobody.
-  const cardBlocksMic = (action: VoiceAction | null): boolean => !!action && !cardCompletesVerbally(action.action);
+  // CONTACT CHECK CARD (2026-12-11): the check card never mutes
+  // the visitor either — but for the opposite reason: it does NOT
+  // complete verbally (only the Confirm tap saves), and the live
+  // mic is how a voice correction reaches the presenter, who
+  // updates the card in place.
+  const cardBlocksMic = (action: VoiceAction | null): boolean => !!action && !cardCompletesVerbally(action.action) && action.action !== 'request_contact_check';
   const [actionNotice, setActionNotice] = useState('');
   // VOICE DEMO START (2026-11-21): once the proxy confirms the
   // visitor's demo really started, its entry card lives here — a
@@ -6323,12 +6332,14 @@ const GeminiConversation = ({ agentId, leadId, prospectId, draft = false, compac
   // the parent-held draft — an unmount can no longer take the
   // visitor's corrections with it. A confirmed answer retires the
   // draft; a dismissal keeps it for the re-presentation.
-  const liftContactDraft = (values: ContactValues) => {
+  const liftContactDraft = (raw: { name: string; email: string; phone: string; company?: string }) => {
     if (!pendingAction || pendingAction.action === 'request_demo_start') return;
+    const values: ContactValues = { name: raw.name, email: raw.email, phone: raw.phone, company: raw.company ?? '' };
     const existing = contactDraftsRef.current[pendingAction.action];
-    const base = existing?.base ?? pendingAction.contact;
-    if (!base) return;
-    if (existing && existing.values.name === values.name && existing.values.email === values.email && existing.values.phone === values.phone) return;
+    const issued = pendingAction.contact;
+    if (!issued) return;
+    const base: ContactValues = existing?.base ?? { name: issued.name, email: issued.email, phone: issued.phone, company: issued.company ?? '' };
+    if (existing && existing.values.name === values.name && existing.values.email === values.email && existing.values.phone === values.phone && existing.values.company === values.company) return;
     trackContactDraft(pendingAction.action, { base, values });
   };
   const liftDemoDraft = (values: DemoStartValues) => {
@@ -6345,6 +6356,19 @@ const GeminiConversation = ({ agentId, leadId, prospectId, draft = false, compac
   const cardPresenterName = presenterPersona && activePersona === 'aspen' ? PERSONAS[presenterPersona].displayName : PERSONAS[activePersona].displayName;
   const confirmation = pendingAction ? (pendingAction.action === 'request_demo_start'
     ? <DemoStartConfirmation key={pendingAction.id} action={demoDraft ? { ...pendingAction, demo: demoDraft.values } : pendingAction} onAnswer={(approved, demo) => { wsRef.current?.send(JSON.stringify({type:'confirm_action',id:pendingAction.id,approved,demo})); if (approved) { setWaitingAction(null); trackDemoDraft(null); } else setWaitingAction(pendingAction); trackPendingAction(null); if (approved && !pendingAction.id.startsWith('reopen-')) reserveDemoTab(); }} onDraftChange={liftDemoDraft}/>
+    : pendingAction.action === 'request_contact_check'
+    // CONTACT CHECK CARD (2026-12-11): rendered INLINE at the same
+    // insertion points as every other confirmation (directly under
+    // the transcript in the voice layout) — deliberately NOT the
+    // modal dialog: the visitor keeps the conversation in view,
+    // the mic stays live for voice corrections, and the card is
+    // fully parent-controlled through the same draft store, so a
+    // server-side correction (a repeat tool call with the fixed
+    // details) swaps the fields in place when the stale draft
+    // retires. Same answer wiring as the modal card: an approved
+    // answer retires the draft, a dismissal leaves the waiting
+    // chip as the way back.
+    ? <ContactCheckCard key={pendingAction.id} action={contactDrafts[pendingAction.action] ? { ...pendingAction, contact: contactDrafts[pendingAction.action]!.values } : pendingAction} presenterName={cardPresenterName} onAnswer={(approved, contact) => { wsRef.current?.send(JSON.stringify({type:'confirm_action',id:pendingAction.id,approved,contact})); if (approved) { setWaitingAction(null); trackContactDraft(pendingAction.action, null); } else setWaitingAction(pendingAction); trackPendingAction(null); }} onDraftChange={liftContactDraft}/>
     : <VoiceActionConfirmation key={pendingAction.id} action={contactDrafts[pendingAction.action] ? { ...pendingAction, contact: contactDrafts[pendingAction.action]!.values } : pendingAction} presenterName={cardPresenterName} verbalConsent={verbalConsentActionId === pendingAction.id} onAnswer={(approved, contact) => { wsRef.current?.send(JSON.stringify({type:'confirm_action',id:pendingAction.id,approved,contact})); if (verbalConsentActionIdRef.current === pendingAction.id) { verbalConsentActionIdRef.current = null; setVerbalConsentActionId(null); } if (approved) { setWaitingAction(null); trackContactDraft(pendingAction.action, null); } else setWaitingAction(pendingAction); trackPendingAction(null); }} onDraftChange={liftContactDraft}/>) : null;
   // VOICE DEMO START entry card (2026-11-21): shown once the proxy
   // confirms the demo started. A plain anchor the VISITOR taps —

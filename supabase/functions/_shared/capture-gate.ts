@@ -412,6 +412,29 @@ export function captureGateRecordDirective(facts: DictatedContact): string {
 }
 
 /**
+ * The CARD variants of the two directives above (2026-12-11 —
+ * Ron's EMD rehearsal). The platform variants order
+ * record_captured_contact, a tool that does not exist outside
+ * platform-follow-up sessions: in a client demo the gate fired,
+ * the presenter read the details back again and again (the
+ * rehearsal's four-round surname loop), and nothing could ever be
+ * recorded. In non-platform sessions the remedy is the on-screen
+ * check card: request_contact_check puts the heard details in
+ * front of the visitor's eyes, which is also why these variants
+ * drop the letter-by-letter name/email spelling — the card IS the
+ * spelling check (names are what speech-to-text garbles worst).
+ * The proxy picks the variant by session mode at the injection
+ * site; the gate state machine itself is shared.
+ */
+export function captureGateCardDirective(facts: DictatedContact): string {
+  return `STOP — do not continue to the next part of this conversation yet. The visitor gave you their contact details — ${factsPhrase(facts)} — and they have NOT been checked on screen or saved. Finish the capture FIRST, in this order, in role: (1) Say the name back ONCE as you heard it and read the phone back ONCE in its natural spoken groups — do NOT spell the name or the email letter by letter; the on-screen card is the spelling check. (2) Call request_contact_check at once with exactly those details (plus the email and company if the visitor gave them) so the visitor sees them on screen, and say: "I've put what I heard on your screen — can you check the spelling for me? Tap anything that's wrong and fix it, then tap Confirm." (3) If a mobile number was given and texting consent has not been answered, ask "May we text you on this number?" at that same moment and take the answer as it lands. Only after the card is confirmed do you continue where you left off.`;
+}
+
+export function captureGateCardRecordDirective(facts: DictatedContact): string {
+  return `The visitor confirmed their details verbally — ${factsPhrase(facts)} — but the on-screen check card has NOT been shown, so nothing is saved yet. Call request_contact_check NOW with exactly those details so the visitor can check them on screen and tap Confirm — no new topic, no transition, until the card is up.`;
+}
+
+/**
  * The one-time spell-back correction (Publish #74, finding 2):
  * the model's read-back grouped the address into whole words —
  * the exact form the ritual names as NOT a spell-back. Orders a
