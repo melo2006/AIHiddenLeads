@@ -20,7 +20,7 @@ import type { VideoAvatar } from '../../supabase/functions/_shared/video-avatar'
 interface Props { agentId?: string; leadId?: string; prospectId?: string; businessName?: string; callerName?: string; onClose?: () => void; floating?: boolean; autoStart?: boolean; /** 'alex' renders the platform setup guide (Alex — Support Specialist, Lukas face) instead of a tenant agent; mounted only inside the setup wizard. */ guide?: 'alex'; /** 'help' marks the /help mount so the server gives Alex his support greeting; setup mounts leave it unset. */ guideSurface?: 'help' | 'setup'; }
 export const ALEX_GUIDE_LABEL = 'Alex — Support Specialist';
 const alexPortrait = SIMLI_FACE_CATALOG.find(f => f.id === ALEX_FACE_ID)?.image;
-const saraPortrait = SIMLI_FACE_CATALOG.find(f => f.id === SARA_FACE_ID)?.image;
+const saraPortrait = presenterPortraitImage(SARA_FACE_ID);
 const frankPortrait = presenterPortraitImage(FRANK_FACE_ID);
 const latinaPortrait = presenterPortraitImage(LATINA_FACE_ID);
 const blackProfessionalLadyPortrait = presenterPortraitImage(BLACK_PROFESSIONAL_LADY_FACE_ID);
