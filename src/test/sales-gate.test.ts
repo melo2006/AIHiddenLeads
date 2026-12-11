@@ -436,7 +436,9 @@ describe('Publish #79 — prompt-level half: the sales layer now times capture t
     expect(HOMEPAGE_SALES_LAYER).toContain('never ask it a second time');
     expect(HOMEPAGE_SALES_LAYER).toContain("Surveys of businesses like yours tell us that 82% of consumers say they would call a competitor if a business doesn't answer");
     expect(HOMEPAGE_SALES_LAYER).toContain('$99 a month — 400 voice minutes');
-    expect(HOMEPAGE_SALES_LAYER).toContain('never present the plan as "$99 plus $79"');
+    // 2026-12-10 (PR #160): per-plan avatar pricing retired the flat
+    // $79 and its '"$99 plus $79"' guard wording.
+    expect(HOMEPAGE_SALES_LAYER).toContain('never present the plan as its price plus a surprise add-on');
   });
 
   it('the realtor LANDING layer inherits the end-ask by reference — it is a sales session, not discovery', () => {

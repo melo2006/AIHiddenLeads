@@ -112,7 +112,9 @@ describe('the realtor conversation layer — answers mapped to help', () => {
     expect(REALTOR_CONVERSATION_LAYER).toContain('Gemini, Claude and ChatGPT');
     expect(REALTOR_CONVERSATION_LAYER).toContain('sphere and past-client database');
     expect(REALTOR_CONVERSATION_LAYER).toContain('$299');
-    expect(REALTOR_CONVERSATION_LAYER).toContain('$499');
+    expect(REALTOR_CONVERSATION_LAYER).toContain('$599');
+    expect(REALTOR_CONVERSATION_LAYER).toContain('$999');
+    expect(REALTOR_CONVERSATION_LAYER).not.toContain('$499');
   });
 
   it('the prospects question: referral partners for a realtor — never buyer leads (owner-directed 2026-11-12)', () => {
@@ -142,10 +144,11 @@ describe('the realtor conversation layer — answers mapped to help', () => {
     expect(REALTOR_CONVERSATION_LAYER).toContain('website revamp');
   });
 
-  it('keeps the pricing anchors: $99 / 400 minutes core, $79 avatar as a separate add-on', () => {
+  it('keeps the pricing anchors: $99 / 400 minutes core, avatar per-plan as a separate add-on', () => {
     expect(REALTOR_CONVERSATION_LAYER).toContain('Premium is $99 a month with 400 minutes included');
-    expect(REALTOR_CONVERSATION_LAYER).toContain('separate optional add-on at $79 a month');
-    expect(REALTOR_CONVERSATION_LAYER).toContain('never present the plan as its price plus the add-on');
+    expect(REALTOR_CONVERSATION_LAYER).toContain('separate optional add-on — first month free, then priced by plan');
+    expect(REALTOR_CONVERSATION_LAYER).toContain('$79 a month on Premium, $119 on Professional, $179 on Platinum');
+    expect(REALTOR_CONVERSATION_LAYER).toContain('never present the plan as its price plus a surprise add-on');
   });
 
   it('keeps the standard session behaviors and honesty rules', () => {
