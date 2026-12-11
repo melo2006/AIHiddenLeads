@@ -70,7 +70,7 @@ describe("salesforce lookups (mocked org)", () => {
       if (u.endsWith("/services/oauth2/token")) {
         return jsonResponse({
           access_token: "tok",
-          instance_url: "https://orgfarm-cb278ea20d-36e3-dev-ed.develop.my.salesforce.com",
+          instance_url: "https://orgfarm-cb278ea20d-dev-ed.develop.my.salesforce.com",
         });
       }
       if (u.includes("/query?q=")) {

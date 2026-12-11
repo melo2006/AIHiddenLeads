@@ -53,7 +53,7 @@ export class SalesforceNotConfiguredError extends Error {
 }
 
 const DEFAULT_INSTANCE_URL =
-  'https://orgfarm-cb278ea20d-36e3-dev-ed.develop.my.salesforce.com';
+  'https://orgfarm-cb278ea20d-dev-ed.develop.my.salesforce.com';
 const API_VERSION = 'v62.0';
 
 interface SfConfig {
