@@ -1,4 +1,5 @@
 import { generateSlots, isValidSlot, SLOT_MINUTES, BUSINESS_TZ, etDateStr } from './booking-slots.ts';
+import { spokenSlotLabel } from './booking-tools.ts';
 declare const Deno: { env: { get(name: string): string | undefined } };
 
 export const PLATFORM_CALENDAR = 'melo2006@gmail.com';
@@ -32,6 +33,47 @@ export function voiceAvailability(slots: ReturnType<typeof generateSlots>, now =
     nextThreeDaysFull: !slots.some(s => firstThreeDates.has(s.dateStr)),
     nextAvailable: slots[0] || null,
     slots: days.flatMap(day => slots.filter(s => s.dateStr === day)),
+  };
+}
+// ---------------------------------------------------------------------------
+// The three-option callback offer (Ron's slot-offer method): later today,
+// tomorrow morning, tomorrow afternoon — computed over the REAL free-slot
+// list platformAvailability returns (chronological). Every option carries
+// its TRUE day label: a band with no opening on its nominal day falls
+// forward to the next real slot in that band on a later weekday, labeled
+// with that later day — booking runs Monday–Friday only, so on a Friday
+// the two "tomorrow" bands land on Monday and are labeled Monday, never
+// "tomorrow". Bands resolve in order and never offer the same slot twice:
+// when today is exhausted, later_today's fall-forward claims the next
+// day's first slot and the morning band takes the following morning slot.
+// Pure: list + clock in, options out.
+// ---------------------------------------------------------------------------
+export interface OfferOption {
+  band: 'later_today' | 'tomorrow_morning' | 'tomorrow_afternoon';
+  iso: string;
+  dateStr: string;
+  label: string;
+  dayLabel: string;
+  spokenLabel: string;
+}
+/** "Monday, December 14" — the true calendar day of an ET YYYY-MM-DD date. */
+export function offerDayLabel(dateStr: string): string {
+  return new Intl.DateTimeFormat('en-US', { timeZone: 'UTC', weekday: 'long', month: 'long', day: 'numeric' }).format(new Date(`${dateStr}T12:00:00Z`));
+}
+const etHourOf = (iso: string) => Number(new Intl.DateTimeFormat('en-US', { timeZone: BUSINESS_TZ, hour: 'numeric', hourCycle: 'h23' }).format(new Date(iso)));
+export function offerOptions(slots: ReturnType<typeof generateSlots>, now = new Date()): { laterToday: OfferOption | null; tomorrowMorning: OfferOption | null; tomorrowAfternoon: OfferOption | null } {
+  const todayEt = etDateStr(now);
+  const taken = new Set<string>();
+  const pick = (band: OfferOption['band'], match: (s: { iso: string; dateStr: string }) => boolean): OfferOption | null => {
+    const slot = slots.find(s => !taken.has(s.iso) && match(s));
+    if (!slot) return null;
+    taken.add(slot.iso);
+    return { band, iso: slot.iso, dateStr: slot.dateStr, label: slot.label, dayLabel: offerDayLabel(slot.dateStr), spokenLabel: spokenSlotLabel(slot.iso) };
+  };
+  return {
+    laterToday: pick('later_today', s => s.dateStr === todayEt) ?? pick('later_today', () => true),
+    tomorrowMorning: pick('tomorrow_morning', s => s.dateStr > todayEt && etHourOf(s.iso) < 12),
+    tomorrowAfternoon: pick('tomorrow_afternoon', s => s.dateStr > todayEt && etHourOf(s.iso) >= 12),
   };
 }
 export function slotIsFree(iso: string, busy: Busy[]) {

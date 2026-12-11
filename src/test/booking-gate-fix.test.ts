@@ -50,6 +50,19 @@ describe('platformBookingInstruction — the gate matrix', () => {
     expect(text).not.toContain('[path]');
   });
 
+  it('carries the three-option callback offer with true-day labels and the client-demo step-out (2026-12-11)', () => {
+    const text = platformBookingInstruction(true, false);
+    expect(text).toContain('THE THREE-OPTION CALLBACK OFFER');
+    expect(text).toContain('offerOptions');
+    expect(text).toContain('never say "tomorrow" for a day the label does not name as tomorrow');
+    expect(text).toContain("You're booked for Monday, December 14th at 10 in the morning");
+    expect(text).toContain('https://aihiddenleads.com/book');
+    // A client demo books the PLATFORM callback only, stepped out of
+    // the business roleplay — never in the simulated business's name.
+    expect(text).toContain('step OUT of the business roleplay');
+    expect(text).toContain('never book in the business\'s name');
+  });
+
   it('frames the on-screen card as the one-tap finish, never a form (Publish #56)', () => {
     const text = platformBookingInstruction(true, false);
     expect(text).toContain('one tap on Confirm books it');
@@ -82,6 +95,11 @@ describe('proxy wiring — tools and policy share one gate', () => {
   it('the dispatch rejection for non-platform sessions stays intact', () => {
     expect(src).toContain("} else if (!config.platformFollowup || preview) { respond({error:'Action unavailable.'});");
   });
+
+  it('the platform_availability response carries offerOptions computed over the same slot list (2026-12-11)', () => {
+    expect(src).toContain("import { platformAvailability, bookPlatformCall, voiceAvailability, offerOptions } from '../_shared/platform-calendar.ts'");
+    expect(src).toContain('respond({ ...voiceAvailability(slots, now, requestedSlot), offerOptions: offerOptions(slots, now) })');
+  });
 });
 
 describe('gemini-session wiring — the homepage stamp', () => {
@@ -89,6 +107,14 @@ describe('gemini-session wiring — the homepage stamp', () => {
 
   it('the agent path stamps platformFollowup:true for the aspen-homepage agent ONLY', () => {
     expect(src).toContain("homepageSales:agent.slug==='aspen-homepage', ...(agent.slug==='aspen-homepage' ? {platformFollowup:true} : {})");
+  });
+
+  it('client-demo (installed) mints KEEP the platform follow-up stamp so the demo avatar can book a callback (2026-12-11)', () => {
+    expect(src).toContain('if(installedMode) { config.visitorContact={}; config.platformFollowup=true; }');
+    expect(src).not.toContain('config.platformFollowup=false');
+    // The visitor stays anonymous on the client route — only the
+    // stamp changed, never the contact handling.
+    expect(src).toContain('if(installedMode) { config.visitorContact={};');
   });
 
   it('platformFollowup:true is stamped in exactly two places: the business-demo path and the homepage conditional', () => {

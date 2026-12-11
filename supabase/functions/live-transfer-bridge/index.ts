@@ -187,7 +187,7 @@ Deno.serve(async (req) => {
     const callSummary = requestUrl.searchParams.get('call_summary') || '';
 
     const whisperText = [
-      `Hello ${ownerName}. This is Aspen with a live transfer from the ${businessName} demo.`,
+      `Hello ${ownerName}. This is the AI assistant with a live transfer from the ${businessName} demo.`,
       `${callerName} is waiting for you now.`,
       callerPhone ? `Their phone number is ${formatPhoneForSpeech(callerPhone)}.` : 'I do not have a confirmed callback phone number on file.',
       callerEmail ? `Their email is ${formatEmailForSpeech(callerEmail)}.` : '',

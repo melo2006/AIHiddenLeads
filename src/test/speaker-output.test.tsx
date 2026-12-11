@@ -8,6 +8,7 @@ import {
   buildSpeakerMenuOptions,
   classifySpeakerOutputLabel,
   pickDefaultSpeakerOutput,
+  sessionStartOutputDeviceId,
   toSpeakerOutputDevices,
   type SpeakerOutputDevice,
 } from '@/lib/speakerOutput';
@@ -116,6 +117,72 @@ describe('speaker output helpers', () => {
     expect(pickDefaultSpeakerOutput([])).toBeNull();
   });
 
+  it('session-start sink: desktop starts on the SYSTEM DEFAULT even with a Bluetooth headset connected (Ron, 2026-12-11)', () => {
+    const windows = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36';
+    // The regression: the phone-normal pick sent the session to the
+    // connected-but-unworn headset (bt1) although the OS default was
+    // the speakers. Desktop now applies "" — the system-default
+    // route — no matter what else is connected.
+    expect(sessionStartOutputDeviceId(devices, windows)).toBe('');
+    expect(sessionStartOutputDeviceId([], windows)).toBe('');
+    expect(sessionStartOutputDeviceId(devices, undefined)).toBe('');
+    expect(sessionStartOutputDeviceId(devices, null)).toBe('');
+    expect(sessionStartOutputDeviceId(devices, 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15')).toBe('');
+  });
+
+  it('session-start sink: Android keeps the phone-normal pick, unchanged', () => {
+    const android = 'Mozilla/5.0 (Linux; Android 14; SM-F946B) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Mobile Safari/537.36';
+    expect(sessionStartOutputDeviceId(devices, android)).toBe('bt1');
+    expect(sessionStartOutputDeviceId(devices.filter(d => d.kind !== 'bluetooth'), android)).toBe('spk1');
+    // No identifiable device → apply nothing (the platform route stands).
+    expect(sessionStartOutputDeviceId([{ deviceId: 'usb1', label: 'USB Sound Card', kind: 'unknown' }], android)).toBeNull();
+    expect(sessionStartOutputDeviceId([], android)).toBeNull();
+  });
+
+  it("Ron's Windows laptop (2026-12-11 screenshot): the communications pseudo device is the trap — and it is not an \"Earpiece\"", () => {
+    // The exact enumeration from Ron's homepage-Aspen screenshot, in
+    // order, classified the way toSpeakerOutputDevices classifies the
+    // real labels. The old session-start pick chose 'communications'
+    // (its label classifies headset, and the phone-normal pick prefers
+    // headset) — Windows' communications endpoint for his unworn
+    // Flex 800 — and the menu dressed that row as "Earpiece".
+    const ronLaptop: SpeakerOutputDevice[] = [
+      { deviceId: 'default', label: 'Default - Speakers (Realtek(R) Audio)', kind: 'speaker' },
+      { deviceId: 'communications', label: 'Communications - Headphones (Flex 800)', kind: 'headset' },
+      { deviceId: 'bt-flex', label: 'Headphones (Flex 800)', kind: 'headset' },
+      { deviceId: 'spk-realtek', label: 'Speakers (Realtek(R) Audio)', kind: 'speaker' },
+    ];
+    // What the old code picked — the conviction, kept as a pin.
+    expect(pickDefaultSpeakerOutput(ronLaptop)?.deviceId).toBe('communications');
+    // What a fresh desktop session now starts on: the system default.
+    const windows = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36';
+    expect(sessionStartOutputDeviceId(ronLaptop, windows)).toBe('');
+    // The menu: the checkmark sits on the system-default ("default")
+    // row, and NO row wears the mobile "Earpiece" category — the
+    // communications endpoint keeps its own headset kind.
+    const options = buildSpeakerMenuOptions({ devices: ronLaptop, canSelect: true, selectedDeviceId: null, muted: false });
+    expect(options.find(o => o.deviceId === 'default')?.selected).toBe(true);
+    expect(options.some(o => o.synthetic === 'earpiece')).toBe(false);
+    expect(options.find(o => o.deviceId === 'communications')?.kind).toBe('headset');
+    expect(options.find(o => o.deviceId === 'communications')?.selected).toBe(false);
+    // The physical speakers keep their own name (the row Ron picked by hand).
+    expect(options.find(o => o.deviceId === 'spk-realtek')?.rawLabel).toBe('Speakers (Realtek(R) Audio)');
+  });
+
+  it('menu with no explicit selection checkmarks the "default" device row — the system-default route made visible', () => {
+    const withDefault: SpeakerOutputDevice[] = [
+      { deviceId: 'default', label: 'Default - Speakers (Realtek)', kind: 'speaker' },
+      { deviceId: 'bt1', label: 'Pixel Buds', kind: 'bluetooth' },
+    ];
+    const options = buildSpeakerMenuOptions({ devices: withDefault, canSelect: true, selectedDeviceId: null, muted: false });
+    expect(options.find(o => o.deviceId === 'default')?.selected).toBe(true);
+    expect(options.find(o => o.deviceId === 'bt1')?.selected).toBe(false);
+    // An explicit selection names its own row instead.
+    const picked = buildSpeakerMenuOptions({ devices: withDefault, canSelect: true, selectedDeviceId: 'bt1', muted: false });
+    expect(picked.find(o => o.deviceId === 'default')?.selected).toBe(false);
+    expect(picked.find(o => o.deviceId === 'bt1')?.selected).toBe(true);
+  });
+
   it('applySinkIdToElement calls setSinkId with the device and reports failure honestly', async () => {
     const ok = { setSinkId: vi.fn(async () => {}) };
     await expect(applySinkIdToElement(ok, 'spk1')).resolves.toBe(true);
@@ -201,8 +268,12 @@ describe('speaker output menu (component)', () => {
     Element.prototype.scrollIntoView = vi.fn();
     vi.stubGlobal('navigator', { mediaDevices: { addEventListener: vi.fn(), removeEventListener: vi.fn(), getUserMedia: async () => ({ getTracks: () => [{ stop: vi.fn() }], getAudioTracks: () => [] }), enumerateDevices: async () => outputDevices() } });
     const view = await startLiveConversation();
-    // Session-start default: Bluetooth wins when connected (owner's rule).
-    await waitFor(() => expect(mocks.setOutputDevice).toHaveBeenCalledWith('bt1'));
+    // Session-start default (desktop UA in jsdom): the SYSTEM DEFAULT
+    // route — "" is applied, NOT the connected Bluetooth headset
+    // (the 2026-12-11 laptop defect: the phone-normal pick sent Sara
+    // to Ron's unworn headset over his OS-default speakers).
+    await waitFor(() => expect(mocks.setOutputDevice).toHaveBeenCalledWith(''));
+    expect(mocks.setOutputDevice).not.toHaveBeenCalledWith('bt1');
 
     fireEvent.click(view.getByRole('button', { name: 'Speaker output' }));
     // Plain-words menu (2026-12-11): every row leads with the device's own
@@ -216,7 +287,10 @@ describe('speaker output menu (component)', () => {
     expect(budsRow.textContent).toContain('Pixel Buds');
     expect(budsRow.textContent).toContain('Bluetooth');
     expect(view.getByRole('menuitemradio', { name: 'USB Sound Card' })).toBeTruthy();
-    expect(budsRow.getAttribute('aria-checked')).toBe('true');
+    // The route in force is the system default; this fixture enumerates
+    // no "default" pseudo device, so no device row is checkmarked.
+    expect(budsRow.getAttribute('aria-checked')).toBe('false');
+    expect(speakerRow.getAttribute('aria-checked')).toBe('false');
     expect(view.getByRole('menuitemradio', { name: 'Mute' }).textContent).toContain('Mute');
 
     mocks.setOutputDevice.mockClear();
@@ -234,6 +308,17 @@ describe('speaker output menu (component)', () => {
     expect(mocks.playbackMuted).toHaveBeenCalledWith(true);
     fireEvent.click(view.getByRole('button', { name: 'Speaker output' }));
     expect(view.getByRole('menuitemradio', { name: 'Mute' }).getAttribute('aria-checked')).toBe('true');
+  });
+
+  it('on Android the session-start default is unchanged: Bluetooth wins when connected (phone-normal rule)', async () => {
+    (HTMLMediaElement.prototype as unknown as { setSinkId: unknown }).setSinkId = vi.fn(async () => {});
+    vi.stubGlobal('WebSocket', Socket); vi.stubGlobal('AudioContext', Context);
+    Element.prototype.scrollIntoView = vi.fn();
+    vi.stubGlobal('navigator', { userAgent: 'Mozilla/5.0 (Linux; Android 14; SM-F946B) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Mobile Safari/537.36', mediaDevices: { addEventListener: vi.fn(), removeEventListener: vi.fn(), getUserMedia: async () => ({ getTracks: () => [{ stop: vi.fn() }], getAudioTracks: () => [] }), enumerateDevices: async () => outputDevices() } });
+    const view = await startLiveConversation();
+    await waitFor(() => expect(mocks.setOutputDevice).toHaveBeenCalledWith('bt1'));
+    fireEvent.click(view.getByRole('button', { name: 'Speaker output' }));
+    expect(view.getByRole('menuitemradio', { name: 'Pixel Buds (Bluetooth)' }).getAttribute('aria-checked')).toBe('true');
   });
 
   it('unnamed same-kind outputs are numbered in the menu so the rows are not identical', async () => {

@@ -25,6 +25,12 @@
 // session config; manager lines keep 'Kore') and (b) is looked
 // up by the browser leg with the same ~4 s poll as the briefing
 // instead of a single shot that raced the arm-time synthesis.
+//
+// Generic-whisper fix (2026-12-11): Ron's EMD rehearsal — Sara's
+// demo, but the answering manager heard "this is Aspen". The
+// generic greeting now introduces "the AI assistant" and never
+// names a persona, on any session, in any language — pinned
+// below alongside the pre-existing greeting pins.
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
@@ -35,6 +41,7 @@ import {
   HANDOFF_BRIEFING_TTS_MODEL,
   HANDOFF_BRIEFING_VOICE,
   handoffBriefingPath,
+  handoffConnectingLine,
   handoffConnectingPath,
   handoffStayPath,
   managerBriefingText,
@@ -59,22 +66,55 @@ describe('managerBriefingText — the one briefing, shared by <Play> and <Say>',
   });
 
   it('greets generically when no name is stored (2026-12-03) — never an invented name', () => {
-    // Empty name → Aspen introduces herself as the business's
-    // virtual receptionist; "the shop" when no business name rides
-    // along either.
+    // Empty name → the assistant introduces itself generically as
+    // the business's AI assistant; "the shop" when no business
+    // name rides along either.
     expect(managerBriefingText({ manager_name: '', summary: '' }))
-      .toBe('Hello, this is Aspen, the virtual receptionist for the shop. A website visitor is waiting to speak with you. The visitor has requested to speak with your team. Press 1 to accept and connect. Press any other key to decline.');
+      .toBe('Hello, this is the AI assistant for the shop. A website visitor is waiting to speak with you. The visitor has requested to speak with your team. Press 1 to accept and connect. Press any other key to decline.');
     expect(managerBriefingText({}))
       .toContain('The visitor has requested to speak with your team.');
     // The business name from the session config names the shop.
     const summary = composeHandoffSummary({ topics: ['pricing'] })!;
     expect(managerBriefingText({ manager_name: '', summary, business_name: 'Pro Car Auto Body Shop' }))
-      .toBe(`Hello, this is Aspen, the virtual receptionist for Pro Car Auto Body Shop. A website visitor is waiting to speak with you. ${summary} Press 1 to accept and connect. Press any other key to decline.`);
+      .toBe(`Hello, this is the AI assistant for Pro Car Auto Body Shop. A website visitor is waiting to speak with you. ${summary} Press 1 to accept and connect. Press any other key to decline.`);
     // A legacy row stamped with the old placeholder keeps the old
     // wording byte-identically — only a truly empty name goes
     // generic.
     expect(managerBriefingText({ manager_name: 'the manager', summary: '' }))
       .toBe('Hello the manager. A website visitor is waiting. This is an automated handoff. The visitor has requested to speak with your team. Press 1 to accept and connect. Press any other key to decline.');
+  });
+
+  it('never names a persona in manager-facing text — Sara session or Aspen session (2026-12-11)', () => {
+    // Ron's EMD rehearsal: the demo persona was Sara, but the
+    // manager who answered heard "this is Aspen" — the generic
+    // greeting hardcoded the homepage persona's name. Ron's
+    // ruling: manager-facing lines name NO avatar, on any
+    // persona's session. The briefing composes from the handoff
+    // row plus the business name the session config carried;
+    // run it the way a Sara session (EMD Serono client demo) and
+    // an Aspen session (homepage) each reach it — generic path,
+    // named path, every language — and the connecting line too.
+    const personaNames = ['Aspen', 'Sara'];
+    const sessions = [
+      { manager_name: '', business_name: 'EMD Serono' },
+      { manager_name: '', business_name: 'AiHiddenLeads' },
+      { manager_name: 'Ron', business_name: 'EMD Serono' },
+      { manager_name: '', summary: '', business_name: '' },
+    ];
+    for (const handoff of sessions) {
+      for (const language of ['en', 'pt', 'es', 'fr'] as const) {
+        const text = managerBriefingText(handoff, language);
+        for (const name of personaNames) expect(text).not.toContain(name);
+      }
+    }
+    for (const language of ['en', 'pt', 'es', 'fr'] as const) {
+      const line = handoffConnectingLine(language);
+      for (const name of personaNames) expect(line).not.toContain(name);
+    }
+    // The Sara-session greeting reads naturally with the generic
+    // reference standing where the name used to be.
+    expect(managerBriefingText({ manager_name: '', business_name: 'EMD Serono' }))
+      .toBe('Hello, this is the AI assistant for EMD Serono. A website visitor is waiting to speak with you. The visitor has requested to speak with your team. Press 1 to accept and connect. Press any other key to decline.');
   });
 });
 

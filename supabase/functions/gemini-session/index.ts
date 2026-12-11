@@ -620,7 +620,11 @@ Deno.serve(async req=>{
     // DEMO_SALES_POLICY), the visitor is ANONYMOUS (the lead row's
     // contact name is the business owner's, never the visitor's —
     // the Publish #74 rule taken to its conclusion for this
-    // surface), and no platform follow-up tools are stamped. The
+    // surface), and the platform follow-up stamp is KEPT (Ron's
+    // 2026-12-11 revision: the demo avatar can book an AI Hidden
+    // Leads callback in conversation — a platform action the
+    // proxy's booking policy runs stepped out of the business
+    // roleplay, never in the business's name). The
     // demo-phase branches below (verification gate, invite host
     // phase, slim demo-greeting fallback) never reach an installed
     // session from the client route — and the restore after them
@@ -693,7 +697,19 @@ Deno.serve(async req=>{
     if(installedMode && adminTransferOverride) installedTransferTarget=adminTransferOverride;
     config={...(installedMode ? (leanMode ? businessLeanInstalledConfig(businessName,kbSlim.sessionKnowledge,installedIdentity,storedReceptionistGreeting(knowledge),installedTransferTarget) : businessInstalledConfig(businessName,kbSlim.sessionKnowledge,installedIdentity,storedReceptionistGreeting(knowledge),installedTransferTarget)) : presenter ? businessDemoConfig(businessName,kbSlim.sessionKnowledge,{...demoIdentity,name:presenter.displayName,voice:presenterVoice ?? presenter.voiceName,simulationPrompt:presenterSimulationPrompt(presenter, seededVisitorName)}) : leanMode ? businessLeanDemoConfig(businessName,kbSlim.sessionKnowledge,demoIdentity) : swapEnabled ? businessDemoConfigSwapParent(businessName,kbSlim.sessionKnowledge,demoIdentity) : businessDemoConfig(businessName,kbSlim.sessionKnowledge,demoIdentity)), visitorContact, platformFollowup:true};
 
-    if(installedMode) { config.visitorContact={}; config.platformFollowup=false; }
+    // PLATFORM CALLBACK BOOKING ON CLIENT DEMOS (Ron's order,
+    // 2026-12-11): an installed (client-route) session KEEPS the
+    // platform follow-up stamp the composition set above, so its
+    // avatar can book a real AI Hidden Leads callback in
+    // conversation through the proxy's platform tools — the EMD
+    // Serono demo's Sara could not book at all while this line
+    // stripped the stamp. The visitor stays anonymous (the lead
+    // owner's contact never becomes the visitor's); the booking
+    // itself is a platform action under the proxy's PLATFORM
+    // BOOKING POLICY — stepped out of the business roleplay,
+    // confirmed on screen, and never made in the simulated
+    // business's name.
+    if(installedMode) { config.visitorContact={}; config.platformFollowup=true; }
     // ADMIN LIVE-TRANSFER OVERRIDE, post-composition: the installed
     // session carries the audit stamp (its target already rode in
     // through the composition above); a SALES-mode composition is

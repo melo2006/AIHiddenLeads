@@ -35,7 +35,11 @@
 // are the only exceptions: "default" is the platform default output
 // (offered as Loudspeaker when no explicit speaker is listed, matching
 // the legacy widgets' fallback) and "communications" is the active call
-// route on Windows/ChromeOS (offered as Phone earpiece).
+// route on Windows/ChromeOS (offered as Phone earpiece ONLY when its
+// label does not identify a concrete device — when it names one, e.g.
+// "Communications - Headphones (Flex 800)", the row keeps that device's
+// own kind; dressing a desktop headset endpoint as a phone "Earpiece"
+// mislabels it, Ron's screenshot, 2026-12-11).
 //
 // NOTHING in this module persists a choice. The output route is
 // session-scoped state in GeminiConversation: a persisted audio setting
@@ -119,10 +123,16 @@ export async function listSpeakerOutputs(): Promise<{ devices: SpeakerOutputDevi
 }
 
 /**
- * Session-start default (owner's rule, 2026-11-09): Bluetooth when a
- * Bluetooth/headset output is present, otherwise the loudspeaker —
- * "phone-normal" behaviour. Returns null when no selectable device can
- * be identified, in which case the session keeps the platform route.
+ * Phone-normal pick (owner's rule, 2026-11-09): Bluetooth when a
+ * Bluetooth/headset output is present, otherwise the loudspeaker.
+ * Returns null when no selectable device can be identified, in which
+ * case the session keeps the platform route. This is the ANDROID
+ * session-start rule (see sessionStartOutputDeviceId) — a phone with
+ * a headset connected is expected to use it. It must NOT be applied
+ * on desktop: there the same preference silently overrode the OS
+ * default output (Ron's laptop, 2026-12-11 — Sara spoke into his
+ * unworn Bluetooth headset while Windows' default was the speakers,
+ * and he heard nothing until he picked the speakers by hand).
  */
 export function pickDefaultSpeakerOutput(devices: readonly SpeakerOutputDevice[]): SpeakerOutputDevice | null {
   return (
@@ -131,6 +141,41 @@ export function pickDefaultSpeakerOutput(devices: readonly SpeakerOutputDevice[]
     devices.find((d) => d.deviceId === "default") ??
     null
   );
+}
+
+/** Android test on a user-agent string — the same basis the paired
+ * playout platform split uses (lib/pairedAudible.ts). */
+export function isAndroidUserAgent(userAgent: string | null | undefined): boolean {
+  return !!userAgent && /Android/i.test(userAgent);
+}
+
+/**
+ * The sink a session starts on when the visitor has not chosen an
+ * output in this session. Returns the deviceId to apply — where ""
+ * is the platform/system-default route — or null to apply nothing.
+ *
+ * Non-Android (desktop, iOS, unknown UA): the SYSTEM DEFAULT, "".
+ * The visitor hears whatever the OS/browser reports as the default
+ * output (the laptop speakers, or Bluetooth when the SYSTEM is
+ * connected to it), and because no element is pinned to a concrete
+ * device, the route follows the OS default if it changes mid-session.
+ * "" is applied explicitly rather than left alone so a sink an
+ * earlier in-page session left on the shared elements (the avatar
+ * handle remembers its last-applied sink and re-applies it at start)
+ * is cleared back to the system default instead of silently routing
+ * the new session to a stale device.
+ *
+ * Android: unchanged phone-normal behaviour — the
+ * pickDefaultSpeakerOutput device when one is identified, else null
+ * (apply nothing; the session keeps the platform route, exactly as
+ * before this split existed).
+ */
+export function sessionStartOutputDeviceId(
+  devices: readonly SpeakerOutputDevice[],
+  userAgent: string | null | undefined,
+): string | null {
+  if (isAndroidUserAgent(userAgent)) return pickDefaultSpeakerOutput(devices)?.deviceId ?? null;
+  return "";
 }
 
 export type SpeakerMenuSynthetic = "loudspeaker" | "earpiece" | "platform" | "mute" | "bluetoothFallback";
@@ -183,9 +228,18 @@ export function buildSpeakerMenuOptions(input: {
   const options: SpeakerMenuOption[] = [];
   if (canSelect && devices.length > 0) {
     const speakerId = devices.find((d) => d.kind === "speaker")?.deviceId ?? devices.find((d) => d.deviceId === "default")?.deviceId;
-    const earpieceId = devices.find((d) => d.kind === "earpiece")?.deviceId ?? devices.find((d) => d.deviceId === "communications")?.deviceId;
+    // The communications pseudo device takes the earpiece slot only
+    // when its label identifies nothing concrete (kind "unknown"): a
+    // communications endpoint that names a headset/speaker keeps its
+    // own kind below instead of wearing the phone's "Earpiece" label.
+    const earpieceId = devices.find((d) => d.kind === "earpiece")?.deviceId ?? devices.find((d) => d.deviceId === "communications" && d.kind === "unknown")?.deviceId;
     for (const device of devices) {
-      const selected = !muted && selectedDeviceId === device.deviceId;
+      // No explicit selection (selectedDeviceId null) means the
+      // system-default route is in force — the route the "default"
+      // pseudo device represents — so that row carries the checkmark
+      // when it is enumerated. An explicit device selection (or the
+      // Android phone-normal pick) names its own row instead.
+      const selected = !muted && (selectedDeviceId === device.deviceId || (selectedDeviceId === null && device.deviceId === "default"));
       // The OS name is the row's primary label whenever the platform
       // exposes one — except on the pseudo devices, whose browser names
       // ("Default" / "Communications") are jargon, not device names.

@@ -66,7 +66,7 @@ import { consumeEndConversationSignal, endSignalVisibleChunk, END_SIGNAL_DRAIN_P
 import { windowRecapLines } from '../../supabase/functions/_shared/recap-builder';
 import { createMediaSink, mediaPlaybackNode, type MediaSink } from '@/lib/mediaSink';
 import { clampPlaybackVolume, effectivePlaybackLevel, loadPlaybackVolume, savePlaybackVolume } from '@/lib/playbackVolume';
-import { applySinkIdToElement, audioContextSetSinkIdSupported, buildSpeakerMenuOptions, listSpeakerOutputs, pickDefaultSpeakerOutput, type SpeakerMenuOption, type SpeakerOutputDevice } from '@/lib/speakerOutput';
+import { applySinkIdToElement, audioContextSetSinkIdSupported, buildSpeakerMenuOptions, listSpeakerOutputs, sessionStartOutputDeviceId, type SpeakerMenuOption, type SpeakerOutputDevice } from '@/lib/speakerOutput';
 
 const MICROPHONE_DENIED = "Microphone permission was denied — allow it in your browser and try again.";
 /** On-screen only: replaces the mic-denied error when the widget runs inside an embedded preview frame, where the parent frame withholds the microphone and the browser can never show a permission prompt — there is nothing for the visitor to "allow" there. */
@@ -937,6 +937,17 @@ const GeminiConversation = ({ agentId, leadId, prospectId, draft = false, compac
   const selectedOutputIdRef = useRef<string | null>(null);
   const [speakerOutputNotice, setSpeakerOutputNotice] = useState<string | null>(null);
   const defaultOutputAppliedRef = useRef(false);
+  // The visitor's OWN output choice in this session (a device row or
+  // the platform row, via the chooser). The session-start default
+  // never overrides it; it is cleared when the session ends, so a
+  // choice from an earlier in-page session can never silently route
+  // the next one (the avatar handle remembers its last-applied sink
+  // across starts on the same mount).
+  const explicitOutputPickRef = useRef(false);
+  // True while the session's route is the system-default route (""
+  // applied, nothing pinned): the devicechange watcher re-asserts it
+  // so the route keeps tracking the OS default output.
+  const systemDefaultRouteRef = useRef(false);
   const [paused, setPaused] = useState(false);
   // Stage 3 true-suspend: the socket is closed (no minute burn) but the
   // conversation is resumable; distinct from the local-only Pause above.
@@ -3522,35 +3533,64 @@ const GeminiConversation = ({ agentId, leadId, prospectId, draft = false, compac
     return result;
   }, []);
 
-  // Session-start default (owner's rule): Bluetooth when connected,
-  // otherwise the loudspeaker — applied ONCE per live session, and only
-  // when the platform exposes a selectable device to apply. When it does
-  // not, the session keeps the platform route and the menu says so.
+  // Session-start default — applied ONCE per live session, only when
+  // the platform exposes selectable outputs, and never over the
+  // visitor's own in-session choice. Platform-split (2026-12-11, see
+  // lib/speakerOutput.ts sessionStartOutputDeviceId): Android keeps
+  // the phone-normal pick (Bluetooth when connected, else the
+  // loudspeaker); every other platform starts on the SYSTEM DEFAULT
+  // output — the device the OS/browser reports as default — because
+  // the phone-normal pick on Ron's Windows laptop pinned the session
+  // to his connected-but-unworn Bluetooth headset over the OS-default
+  // speakers and he heard nothing until he picked the speakers by
+  // hand. The system-default route pins nothing, so it also follows
+  // the OS default if that changes mid-session.
   useEffect(() => {
-    if (phase === "idle") { defaultOutputAppliedRef.current = false; setSpeakerMenuOpen(false); return; }
+    if (phase === "idle") { defaultOutputAppliedRef.current = false; explicitOutputPickRef.current = false; systemDefaultRouteRef.current = false; setSpeakerMenuOpen(false); return; }
     if (phase !== "live" || defaultOutputAppliedRef.current) return;
     defaultOutputAppliedRef.current = true;
     void (async () => {
       const { devices, canSelect } = await refreshSpeakerOutputs();
-      if (!canSelect || selectedOutputIdRef.current) return;
-      const pick = pickDefaultSpeakerOutput(devices);
-      if (!pick) return;
-      selectedOutputIdRef.current = pick.deviceId;
-      setSelectedOutputId(pick.deviceId);
-      await applySpeakerOutput(pick.deviceId);
+      if (!canSelect || explicitOutputPickRef.current) return;
+      const deviceId = sessionStartOutputDeviceId(devices, window.navigator?.userAgent);
+      if (deviceId === null) return;
+      if (deviceId === "") {
+        // System-default route: clear any sink an earlier in-page
+        // session left on the shared elements/handles, and keep the
+        // selection empty (the menu checkmarks the "default" row).
+        selectedOutputIdRef.current = null;
+        setSelectedOutputId(null);
+        systemDefaultRouteRef.current = true;
+        await applySpeakerOutput("");
+        return;
+      }
+      selectedOutputIdRef.current = deviceId;
+      setSelectedOutputId(deviceId);
+      await applySpeakerOutput(deviceId);
     })();
   }, [phase, refreshSpeakerOutputs, applySpeakerOutput]);
 
-  // Keep the menu's device list honest as devices come and go.
+  // Keep the menu's device list honest as devices come and go. While
+  // the system-default route is in force (no explicit pick), also
+  // re-assert it: the elements are unpinned so the browser follows
+  // the OS default natively, and the re-assert keeps any element or
+  // handle created after the change on that same route.
   useEffect(() => {
-    const update = () => { void refreshSpeakerOutputs(); };
+    const update = () => {
+      void refreshSpeakerOutputs();
+      if (systemDefaultRouteRef.current && defaultOutputAppliedRef.current && !explicitOutputPickRef.current) {
+        void applySpeakerOutput("");
+      }
+    };
     navigator.mediaDevices?.addEventListener?.("devicechange", update);
     return () => navigator.mediaDevices?.removeEventListener?.("devicechange", update);
-  }, [refreshSpeakerOutputs]);
+  }, [refreshSpeakerOutputs, applySpeakerOutput]);
 
   const chooseSpeakerDevice = useCallback(async (device: SpeakerOutputDevice) => {
     setSpeakerMenuOpen(false);
     setSpeakerOutputNotice(null);
+    explicitOutputPickRef.current = true;
+    systemDefaultRouteRef.current = false;
     if (speakerMutedRef.current) toggleSpeakerMute();
     const previous = selectedOutputIdRef.current;
     selectedOutputIdRef.current = device.deviceId;
@@ -3569,6 +3609,8 @@ const GeminiConversation = ({ agentId, leadId, prospectId, draft = false, compac
   const choosePlatformOutput = useCallback(() => {
     setSpeakerMenuOpen(false);
     setSpeakerOutputNotice(null);
+    explicitOutputPickRef.current = true;
+    systemDefaultRouteRef.current = true;
     if (speakerMutedRef.current) toggleSpeakerMute();
     selectedOutputIdRef.current = null;
     setSelectedOutputId(null);
