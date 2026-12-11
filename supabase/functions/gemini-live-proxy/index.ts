@@ -12,7 +12,7 @@ import { generateSlots } from '../_shared/booking-slots.ts'
 import { checkTimeAvailability, parseDayPart, preferredDatesFor, resolveNamedTime, selectOfferSet } from '../_shared/booking-tools.ts'
 import { sendBookingConfirmations } from '../_shared/booking-confirm.ts'
 import { platformBookingInstruction } from '../_shared/phone-demo.ts'
-import { createDemoCase, lookupCase, lookupProduct, salesforceDemoInstruction, SalesforceNotConfiguredError } from '../_shared/salesforce.ts'
+import { createDemoCase, lookupCase, lookupProduct, quoteShipping, salesforceDemoInstruction, SalesforceNotConfiguredError } from '../_shared/salesforce.ts'
 import { confirmedVisitorContact, checkedContactFromCard, CONTACT_READBACK_POLICY, CONTACT_CHECK_POLICY, CAPTURE_RITUAL_POLICY, CARD_REPRESENT_POLICY } from '../_shared/visitor-followup.ts'
 import { normalizeDictatedEmail, normalizePendingContact } from '../_shared/contact-normalize.ts'
 import { applySpelledSurname, emailDomainNearMiss, parseSpelledEmail, SPELLED_VALUE_POLICY } from '../_shared/spelled-value.ts'
@@ -1540,7 +1540,8 @@ Deno.serve(async (req) => {
             // lookup_business_detail: these are the BUSINESS's own
             // tools (her parts catalog and case book in Salesforce),
             // not platform actions.
-            {name:'lookup_product',description:'Look up a Meridian Flow Systems part LIVE in Salesforce by its part code (for example MM-1180 or MFS-5230). Call this BEFORE answering any question about a specific part, and answer only from what it returns. If it finds nothing, say the part was not found and offer to open a service case.',parameters:{type:'OBJECT',properties:{code:{type:'STRING',description:'The part code the visitor named, exactly as spoken, e.g. "MM-1180".'}},required:['code']}},
+            {name:'lookup_product',description:'Look up a Meridian Flow Systems part LIVE in Salesforce by its part code (for example MM-1180 or MFS-5230). Call this BEFORE answering any question about a specific part, and answer only from what it returns: name, description, size, retail price plus reseller and distributor prices, and the real stock counts in the Atlanta and Dallas warehouses (new and refurbished). If it finds nothing, say the part was not found and offer to open a service case.',parameters:{type:'OBJECT',properties:{code:{type:'STRING',description:'The part code the visitor named, exactly as spoken, e.g. "MM-1180".'}},required:['code']}},
+            {name:'quote_shipping',description:'Quote shipping for a Meridian Flow Systems part to a US state, priced LIVE from Salesforce\'s shipping-rate table by the part\'s weight. Returns which warehouse ships it — Atlanta or Dallas, the nearest one WITH stock (if the nearest is out of stock and the other warehouse has it, it ships from there; if both are out, it returns the restock date instead of rates) — and the price and transit time of each service: Standard Postal, FedEx Ground, FedEx 2Day and FedEx Standard Overnight. Call this only after lookup_product, once the visitor has named their destination state.',parameters:{type:'OBJECT',properties:{code:{type:'STRING',description:'The part code, e.g. "MM-1180".'},state:{type:'STRING',description:'The destination US state the visitor named, as a name or two-letter code, e.g. "California" or "CA".'}},required:['code','state']}},
             {name:'lookup_case',description:'Look up a Meridian Flow Systems service case LIVE in Salesforce by its case number (for example 00001026). Call this BEFORE answering any question about a case, and report only the status, priority and subject it returns.',parameters:{type:'OBJECT',properties:{caseNumber:{type:'STRING',description:'The case number the visitor named, digits as spoken, e.g. "00001026" or "1026".'}},required:['caseNumber']}},
             {name:'create_case',description:'Open a REAL service case in Meridian Flow Systems\' Salesforce for the demo customer (SunCoast Marine) when a part was not found or the visitor reports a failure — ONLY after the visitor agrees to open one. Returns the new case number; give it to the visitor exactly as returned.',parameters:{type:'OBJECT',properties:{subject:{type:'STRING',description:'A short subject naming what the visitor needs, e.g. "Part ZZ-9999 not found — visitor needs the parts team to identify it".'},description:{type:'STRING',description:'Optional short description of the problem in the visitor\'s words.'}},required:['subject']}},
             ] : []),
@@ -1677,7 +1678,7 @@ Deno.serve(async (req) => {
             // session that silently called tools left no trace
             // anywhere and booking stalls were undiagnosable.
             if (call.name === 'platform_availability' || call.name === 'get_availability' || call.name === 'check_time' || call.name === 'book_call' || call.name === 'request_platform_followup' || call.name === 'request_platform_appointment' || call.name === 'request_demo_start') console.info('platform tool', JSON.stringify({ sessionId: session.id, tool: call.name }));
-            if (call.name === 'lookup_product' || call.name === 'lookup_case' || call.name === 'create_case') console.info('salesforce tool', JSON.stringify({ sessionId: session.id, tool: call.name }));
+            if (call.name === 'lookup_product' || call.name === 'lookup_case' || call.name === 'create_case' || call.name === 'quote_shipping') console.info('salesforce tool', JSON.stringify({ sessionId: session.id, tool: call.name }));
             // Any tool activity means the conversation is continuing:
             // a pending farewell end is cancelled (Fix 5).
             // DOUBLE-CLOSE GATE exception (2026-11-14): on a presenter
@@ -1801,7 +1802,7 @@ Deno.serve(async (req) => {
               const found = searchKnowledgeBase(config.kbFullText, query);
               if (!found.passages.length) { respond({found:false, instruction:'No passage in the full website text matches. Answer from your brief if it covers the topic; otherwise say you do not have that detail — never invent one.'}); continue; }
               respond({found:true, passages: found.passages, instruction:'Answer from these passages from the business\'s full website text. If they do not cover the question, say so rather than inventing a detail.'});
-            } else if (call.name === 'lookup_product' || call.name === 'lookup_case' || call.name === 'create_case') {
+            } else if (call.name === 'lookup_product' || call.name === 'lookup_case' || call.name === 'create_case' || call.name === 'quote_shipping') {
               // SALESFORCE LIVE LOOKUP (Meridian demo, 2026-12-11):
               // dispatched BEFORE the platformFollowup gate below —
               // the business's own catalog/case tools, declared only
@@ -1816,7 +1817,16 @@ Deno.serve(async (req) => {
                   if (!code) { respond({error:'Provide the part code the visitor named.'}); continue; }
                   const result = await lookupProduct(code);
                   if (!result.found) { respond({found:false, code: result.code, instruction:'That part code is not in the Salesforce catalog. Say it was not found, and offer to open a service case so the parts team can follow up. Do not invent a similar part.'}); continue; }
-                  respond({found:true, ...result, instruction:'Answer from these Salesforce facts only, in 50 words or fewer. Mention a price only if unitPrice is present. Do not add stock, delivery or warranty claims the result does not carry.'});
+                  respond({found:true, ...result, instruction:'Answer from these Salesforce facts only, in 50 words or fewer. Prices: quote retailPrice by default; resellerPrice or distributorPrice only for a caller who identifies as that account type — ask if you do not know. Stock counts are real: quote stockAtlanta and stockDallas exactly. Refurb prices and counts appear only when refurb stock exists. Do not add delivery or warranty claims; for shipping, ask the destination state and call quote_shipping.'});
+                } else if (call.name === 'quote_shipping') {
+                  const code = String(call.args?.code || '').slice(0, 40).trim();
+                  const state = String(call.args?.state || '').slice(0, 60).trim();
+                  if (!code || !state) { respond({error:'Provide the part code and the destination state.'}); continue; }
+                  const quote = await quoteShipping(code, state);
+                  if (!quote.found) { respond({found:false, code: quote.code, instruction:'That part code is not in the Salesforce catalog, so no shipping quote is possible. Say the part was not found and offer to open a service case.'}); continue; }
+                  if (!quote.stateRecognized) { respond({found:true, code: quote.code, stateRecognized:false, instruction:'That destination was not recognized as a US state. Ask the visitor to confirm the state name, then call quote_shipping again. Do not guess a warehouse or a rate.'}); continue; }
+                  if (quote.routing === 'both_out') { respond({found:true, ...quote, instruction:'Both warehouses are out of this part. Say so plainly, give the restockDate if present, and offer to open a service case so the team can reserve one or follow up. Do not quote shipping for an out-of-stock part.'}); continue; }
+                  respond({found:true, ...quote, instruction:'Quote shipping from these Salesforce rates only, in 50 words or fewer: name the warehouse in shipFrom (if routing is nearest_out_ships_other, say plainly that the nearest warehouse is out of stock so it ships from the other one), then each option\'s service, price and transit. A price of 0 with free:true means Standard Postal is free on this order — say so. Do not invent a service, price or transit time.'});
                 } else if (call.name === 'lookup_case') {
                   const result = await lookupCase(String(call.args?.caseNumber || ''));
                   if (!result.found) { respond({found:false, instruction:'That case number is not in Salesforce. Say it was not found and offer to open a new case if the visitor has a problem to report. Do not invent a status.'}); continue; }

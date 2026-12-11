@@ -20,9 +20,9 @@ const index = read("../pages/Index.tsx");
 const tryDemo = read("../pages/TryDemo.tsx");
 
 describe("meet the team section", () => {
-  it("Aspen's card uses the shipped wave GIF — the real face, never a redraw", () => {
-    expect(section).toContain('from "@/assets/aspen-idle-wave.webp"');
-    // The widget's own usage of the same GIF is untouched (FloatingPersonFrame
+  it("Aspen's card uses the shipped clean idle still — the real face, never a redraw", () => {
+    expect(section).toContain('from "@/assets/aspen-video-frame-final.webp"');
+    // The widget's own usage of the same still is untouched (FloatingPersonFrame
     // pin lives in demo-invite.test.ts).
     expect(section).not.toContain("FloatingPersonFrame");
   });
