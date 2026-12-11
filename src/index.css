@@ -195,28 +195,12 @@
   .aspen-voice-panel > .aspen-caption-region { flex: 0 1 auto; min-height: 86px; flex-shrink: 1; display: flex; flex-direction: column; overflow: hidden; }
   /* CONTACT CHECK GROWTH (2026-12-11, Ron's Meridian run): while
      the contact-check strip substitutes the captions, the region
-     sizes to the strip's full content — presenter line, header,
-     the three main fields, consent row and buttons all in flow
-     at once (~430–470px) — instead of crushing the strip into
-     the 86px caption home behind overflow: hidden, which left
-     Ron a sliver of form he could neither read nor scroll. The
-     strip's optional column (website / company / read-back)
-     keeps its internal scroll; under extreme viewport pressure
-     the region may still shrink (flex-shrink stays 1) and that
-     column absorbs it. Captions return to the 86px home the
-     moment the strip collapses. */
+     sizes to the strip's full content instead of crushing the
+     strip into the 86px caption home behind overflow: hidden,
+     which left Ron a sliver of form he could neither read nor
+     scroll. Captions return to the 86px home the moment the
+     strip collapses. */
   .aspen-voice-panel > .aspen-caption-region.aspen-caption-region-check { height: auto; min-height: 0; overflow: visible; }
-  /* The check strip's scroll column wears a slim, theme-aware
-     scrollbar (2026-12-11): the platform default rendered as a
-     thick black bar against the card. Colours ride the widget's
-     own palette variables — a muted thumb on a transparent
-     track — so light and dark themes each get a bar that
-     belongs to the theme instead of fighting it. */
-  .aspen-check-scroll { scrollbar-width: thin; scrollbar-color: hsl(var(--muted-foreground) / 0.45) transparent; }
-  .aspen-check-scroll::-webkit-scrollbar { width: 6px; }
-  .aspen-check-scroll::-webkit-scrollbar-track { background: transparent; }
-  .aspen-check-scroll::-webkit-scrollbar-thumb { background: hsl(var(--muted-foreground) / 0.45); border-radius: 9999px; }
-  .aspen-check-scroll::-webkit-scrollbar-thumb:hover { background: hsl(var(--muted-foreground) / 0.7); }
   /* Stage 3 (minimized while talking) keeps a safe-area clearance at the
      bottom edge on top of DraggableFloating's visual-viewport fit. (Resolves
      to 0 today — the page meta does not opt into viewport-fit=cover — and
@@ -325,6 +309,41 @@
     .aspen-person-expanded .aspen-person-portrait { width: 187px; height: 150px; }
     .aspen-person-livebox { width: 187px; height: 150px; }
   }
+  /* CONTACT CHECK REDESIGN — the shell makes room (2026-12-11
+     evening, Ron's second Meridian run): the grown strip still
+     clipped, because the strip alone was ~700px and the SHELL
+     is a bounded column (max-height min(80dvh, available)) whose
+     children wrapper snaps its scroll back to 0 — the strip's
+     bottom (phone field, Confirm) sat below the shell's clip.
+     The strip is now a short ~520px form (no presenter line, no
+     internal scroll column, three fields), and while it is up
+     the shell yields on three sides at once, keyed on the check
+     region's presence:
+     (a) the shell's cap rises from the 80dvh ration to the FULL
+         available height (viewport − 56px of chrome);
+     (b) the portrait yields to the compact framing pair
+         (150×120 — the same 234:188 proportion, per the framing
+         invariant: smaller, never differently framed);
+     (c) the sales actions (Try your website / Book a quick
+         call / Start now) hide — they return the moment the
+         strip closes.
+     Budget (harness-measured): strip ~520 + panel siblings ~140
+     + livebox 120 ≈ 780px, inside both caps (1440×900 desktop,
+     Fold portrait). On a SHORT visual viewport (keyboard open,
+     landscape), the livebox steps aside entirely — the form is
+     the task; her face returns with the captions.
+     Placement note: this block sits AFTER the base portrait /
+     livebox rules and their compact + focus variants on purpose
+     — the layout pin suites read the FIRST rule matching a
+     selector, and the established base sizes must stay first. */
+  .aspen-person-shell:has(.aspen-caption-region-check) { max-height: var(--aspen-available-height, calc(100dvh - 56px)); }
+  /* (The doubled .aspen-person-shell below is a deliberate
+     specificity lift over the focus view's livebox pair: the
+     compact pair must win even if a check opens mid-focus.) */
+  .aspen-person-shell.aspen-person-shell:has(.aspen-caption-region-check) .aspen-person-livebox { width: 150px; height: 120px; }
+  .aspen-person-shell:has(.aspen-caption-region-check) .aspen-person-portrait { width: 150px; height: 120px; }
+  .aspen-person-shell:has(.aspen-caption-region-check) .aspen-sales-actions { display: none; }
+  .aspen-vv-short .aspen-person-shell:has(.aspen-caption-region-check) .aspen-person-livebox { display: none; }
   /* Small-viewport iconification (scoped 2026-12-11): the label-hiding
      and 36px sizing below apply ONLY to the transport buttons
      (.aspen-transport-btn). The speaker chooser menu renders INSIDE

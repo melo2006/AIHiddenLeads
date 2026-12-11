@@ -46,6 +46,13 @@ vi.mock('react-i18next', () => ({
 // server re-issue with a DIFFERENT base (a voice correction)
 // retires the draft and the strip re-renders with the corrected
 // values.
+//
+// REDESIGN (same evening — Ron's Meridian verdict): the strip is
+// a short form now — two-line header, three fields (name, email,
+// phone), consent, buttons. No presenter-line echo (the captions
+// already show her words), no read-back block, no website /
+// company inputs, no internal scroll column; the SHELL yields
+// the room via :has() rules while the strip is up.
 const HEARD: CheckedContactValues = { name: 'Ronald Meld', phone: '954-770-6622', email: '', website: '', company: 'EMD Serono' };
 
 type Answer = (approved: boolean, contact?: CheckedContactValues & { smsConsent?: boolean; consentSource?: 'verbal' }) => void;
@@ -81,24 +88,33 @@ const renderStrip = (issued: CheckedContactValues = HEARD, extras?: Partial<Voic
 afterEach(() => { cleanup(); vi.useRealTimers(); });
 
 describe('ContactCheckCard — the on-screen check strip', () => {
-  it('renders the five fields in Ron\'s order with the values as heard', () => {
+  it('renders exactly three fields in form order — name, email, phone — with the values as heard', () => {
     renderStrip();
     const boxes = screen.getAllByRole('textbox');
-    expect(boxes.map(b => (b as HTMLInputElement).value)).toEqual(['Ronald Meld', '954-770-6622', '', '', 'EMD Serono']);
-    expect((screen.getByLabelText('Your website address') as HTMLInputElement).value).toBe('');
-    // The as-heard note names the actual presenter.
-    expect(screen.getByText(/As Sara heard it/)).toBeTruthy();
+    expect(boxes).toHaveLength(3);
+    expect(boxes.map(b => (b as HTMLInputElement).value)).toEqual(['Ronald Meld', '', '954-770-6622']);
+    expect(boxes[0]).toBe(screen.getByLabelText('Confirmed full name'));
+    expect(boxes[1]).toBe(screen.getByLabelText('Confirmed email'));
+    expect(boxes[2]).toBe(screen.getByLabelText('Confirmed phone'));
+    // The header is the plain two-line form header now.
+    expect(screen.getByText('Enter your information below')).toBeTruthy();
+    expect(screen.getByText(/We just need an email or a phone number to reach you/)).toBeTruthy();
+    // No "as heard" third line, no website / company inputs.
+    expect(screen.queryByText(/As Sara heard it/)).toBeNull();
+    expect(screen.queryByLabelText('Your website address')).toBeNull();
+    expect(screen.queryByLabelText('Confirmed company')).toBeNull();
   });
 
-  it('shows the spelling read-back so the visitor can eyeball the name', () => {
-    renderStrip();
-    expect(screen.getByText(/R - o - n - a - l - d \/ M - e - l - d/)).toBeTruthy();
-    expect(screen.getByText(/9 5 4 7 7 0 6 6 2 2/)).toBeTruthy();
-  });
-
-  it('shows her current spoken line as text at the top of the strip', () => {
+  it('renders NO presenter line even when one is passed — the captions already show her words', () => {
     renderStrip(HEARD, undefined, "I've put what I heard on your screen — as you see there, is this correct?");
-    expect(screen.getByText(/as you see there, is this correct\?/)).toBeTruthy();
+    expect(screen.queryByText(/as you see there, is this correct\?/)).toBeNull();
+    expect(screen.queryByText(/I've put what I heard on your screen/)).toBeNull();
+  });
+
+  it('renders no spelling read-back block — the visitor eyeballs the fields themselves', () => {
+    renderStrip();
+    expect(screen.queryByText(/R - o - n - a - l - d/)).toBeNull();
+    expect(screen.queryByText(/9 5 4 7 7 0 6 6 2 2/)).toBeNull();
   });
 
   it('highlights the field she is least sure about', () => {
@@ -110,13 +126,20 @@ describe('ContactCheckCard — the on-screen check strip', () => {
   it('edit → "Yes, it\'s correct" saves EXACTLY the edited strip values', () => {
     const { onAnswer } = renderStrip();
     fireEvent.change(screen.getByLabelText('Confirmed full name'), { target: { value: 'Ronald Mello' } });
-    fireEvent.change(screen.getByLabelText('Your website address'), { target: { value: 'emdserono.com' } });
+    fireEvent.change(screen.getByLabelText('Confirmed email'), { target: { value: 'ron@example.com' } });
     fireEvent.click(screen.getByRole('button', { name: "Yes, it's correct" }));
     expect(onAnswer).toHaveBeenCalledTimes(1);
+    expect(onAnswer).toHaveBeenCalledWith(true, { name: 'Ronald Mello', email: 'ron@example.com', phone: '954-770-6622', company: 'EMD Serono', website: '' });
+  });
+
+  it('voice-collected website / company ride the save untouched, though no input renders them', () => {
+    const { onAnswer } = renderStrip({ name: 'Ronald Mello', phone: '954-770-6622', email: '', website: 'emdserono.com', company: 'EMD Serono' });
+    expect(screen.getAllByRole('textbox')).toHaveLength(3);
+    fireEvent.click(screen.getByRole('button', { name: "Yes, it's correct" }));
     expect(onAnswer).toHaveBeenCalledWith(true, { name: 'Ronald Mello', email: '', phone: '954-770-6622', company: 'EMD Serono', website: 'emdserono.com' });
   });
 
-  it('the optional fields never block the confirm when empty', () => {
+  it('an empty email never blocks the confirm when a phone is present', () => {
     const { onAnswer } = renderStrip({ name: 'Ronald Mello', phone: '954-770-6622', email: '', website: '', company: '' });
     fireEvent.click(screen.getByRole('button', { name: "Yes, it's correct" }));
     expect(onAnswer).toHaveBeenCalledWith(true, { name: 'Ronald Mello', email: '', phone: '954-770-6622', company: '', website: '' });
@@ -127,7 +150,6 @@ describe('ContactCheckCard — the on-screen check strip', () => {
     const corrected: CheckedContactValues = { ...HEARD, name: 'Ronald Mello' };
     rerender(<Harness issued={corrected} onAnswer={onAnswer} />);
     expect((screen.getByLabelText('Confirmed full name') as HTMLInputElement).value).toBe('Ronald Mello');
-    expect(screen.getByText(/R - o - n - a - l - d \/ M - e - l - l - o/)).toBeTruthy();
   });
 
   it('blocks the confirm when neither email nor phone remains, and says why', () => {
@@ -159,7 +181,9 @@ describe('ContactCheckCard — the on-screen check strip', () => {
     // She keeps talking (a new presenter line) and the highlight
     // moves (a new checkField): both are the check being worked,
     // so the 60 s window restarts instead of firing mid-check.
+    // The line is a SIGNAL only — it never renders in the strip.
     rerender(<Harness issued={HEARD} onAnswer={onAnswer} extras={{ checkField: 'email' }} presenterLine="Now the email — is that right?" />);
+    expect(screen.queryByText(/Now the email/)).toBeNull();
     act(() => { vi.advanceTimersByTime(CHECK_STRIP_IDLE_MS - 10_000); });
     expect(onAnswer).not.toHaveBeenCalled();
     act(() => { vi.advanceTimersByTime(10_001); });
@@ -167,19 +191,27 @@ describe('ContactCheckCard — the on-screen check strip', () => {
   });
 });
 
-describe('ContactCheckCard — the grown layout (2026-12-11)', () => {
-  it('the three mains live in the fixed flow; only the optional pair + read-back ride the scroll column', () => {
+describe('ContactCheckCard — the redesigned layout (2026-12-11 evening)', () => {
+  const css = readFileSync(path.join(process.cwd(), 'src/index.css'), 'utf8');
+
+  it('nothing inside the strip scrolls — no scroll column element, no check-scroll CSS', () => {
     const { container } = renderStrip();
-    const column = container.querySelector('.aspen-check-scroll');
-    expect(column).toBeTruthy();
-    const inColumn = (label: string) => !!column!.contains(screen.getByLabelText(label));
-    expect(inColumn('Your website address')).toBe(true);
-    expect(inColumn('Confirmed company')).toBe(true);
-    expect(inColumn('Confirmed full name')).toBe(false);
-    expect(inColumn('Confirmed phone')).toBe(false);
-    expect(inColumn('Confirmed email')).toBe(false);
-    // The read-back still renders (inside the column) for eyeballing.
-    expect(screen.getByText(/R - o - n - a - l - d \/ M - e - l - d/)).toBeTruthy();
+    expect(container.querySelector('.aspen-check-scroll')).toBeNull();
+    expect(css).not.toContain('.aspen-check-scroll');
+  });
+
+  it('the shell makes room while the strip is up — the four :has() rules', () => {
+    // (a) the shell cap rises to the full available height
+    expect(css).toContain('.aspen-person-shell:has(.aspen-caption-region-check) { max-height: var(--aspen-available-height, calc(100dvh - 56px)); }');
+    // (b) the portrait yields to the compact framing pair (the
+    // livebox selector doubles .aspen-person-shell on purpose —
+    // a specificity lift over the focus view's livebox pair)
+    expect(css).toContain('.aspen-person-shell.aspen-person-shell:has(.aspen-caption-region-check) .aspen-person-livebox { width: 150px; height: 120px; }');
+    expect(css).toContain('.aspen-person-shell:has(.aspen-caption-region-check) .aspen-person-portrait { width: 150px; height: 120px; }');
+    // (c) the sales actions hide until the strip closes
+    expect(css).toContain('.aspen-person-shell:has(.aspen-caption-region-check) .aspen-sales-actions { display: none; }');
+    // (d) short viewport: the livebox steps aside entirely
+    expect(css).toContain('.aspen-vv-short .aspen-person-shell:has(.aspen-caption-region-check) .aspen-person-livebox { display: none; }');
   });
 });
 
@@ -249,6 +281,10 @@ describe('GeminiConversation wiring — the strip in the widget', () => {
     expect(source).toContain('faceFirst ? null : checkCardElement');
   });
 
+  it('still passes presenterLine to the card — as the idle re-arm signal the card never renders', () => {
+    expect(source).toContain('presenterLine={lastAssistantLine}');
+  });
+
   it('leaves the one-line summary in the chat after a confirmed save', () => {
     expect(source).toContain('setCaptureSummaryContact');
     expect(source).toContain('captureSummaryLine');
@@ -265,7 +301,7 @@ describe('GeminiConversation wiring — the strip in the widget', () => {
   });
 });
 
-describe('widget fixes wiring — growth, scrollbar, cancel survival (2026-12-11)', () => {
+describe('widget fixes wiring — growth, cancel survival (2026-12-11)', () => {
   const source = readFileSync(path.join(process.cwd(), 'src/components/GeminiConversation.tsx'), 'utf8');
   const css = readFileSync(path.join(process.cwd(), 'src/index.css'), 'utf8');
   const proxy = readFileSync(path.join(process.cwd(), 'supabase/functions/gemini-live-proxy/index.ts'), 'utf8');
@@ -281,12 +317,6 @@ describe('widget fixes wiring — growth, scrollbar, cancel survival (2026-12-11
     expect(rule.slice(0, 200)).toContain('height: auto');
     expect(rule.slice(0, 200)).toContain('min-height: 0');
     expect(rule.slice(0, 200)).toContain('overflow: visible');
-  });
-
-  it('the strip scroll column wears the slim theme-aware scrollbar', () => {
-    expect(css).toContain('.aspen-check-scroll { scrollbar-width: thin; scrollbar-color: hsl(var(--muted-foreground) / 0.45) transparent; }');
-    expect(css).toContain('.aspen-check-scroll::-webkit-scrollbar { width: 6px; }');
-    expect(css).toContain('.aspen-check-scroll::-webkit-scrollbar-thumb { background: hsl(var(--muted-foreground) / 0.45); border-radius: 9999px; }');
   });
 
   it('the proxy revives a cancelled check call for an approved Confirm, so the save still lands', () => {

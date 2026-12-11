@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { checkedContactFromCard, contactReadback } from '../../supabase/functions/_shared/visitor-followup';
+import { checkedContactFromCard } from '../../supabase/functions/_shared/visitor-followup';
 import type { VoiceAction } from './VoiceActionConfirmation';
 
 export interface CheckedContactValues { name: string; email: string; phone: string; company: string; website: string }
@@ -18,12 +18,13 @@ export interface CheckedContactValues { name: string; email: string; phone: stri
  *  pointer-only timer used to kill it mid-check. */
 export const CHECK_STRIP_IDLE_MS = 60_000;
 
-type CheckField = 'name' | 'phone' | 'email' | 'website' | 'company';
-const CHECK_FIELDS: CheckField[] = ['name', 'phone', 'email', 'website', 'company'];
+type CheckField = 'name' | 'email' | 'phone';
+const CHECK_FIELDS: CheckField[] = ['name', 'email', 'phone'];
 
 /**
  * CONTACT CHECK STRIP (2026-12-11 — Ron's EMD rehearsal direction,
- * placement + field specs same day). When the presenter collects
+ * placement + field specs same day; REDESIGNED the same evening
+ * after Ron's Meridian live test). When the presenter collects
  * contact details IN ROLE for the business (a callback name and
  * number, a quote, a service request), the heard values land HERE
  * — in the widget's CAPTION SLOT, the strip right below the
@@ -35,22 +36,34 @@ const CHECK_FIELDS: CheckField[] = ['name', 'phone', 'email', 'website', 'compan
  * loop churned, and nothing was ever saved. Names are easy to
  * mis-hear; the strip is the source of truth.
  *
- * FIVE FIELDS (Ron's order): full name, phone, email — the three
- * mains — then the OPTIONAL pair, website and business name:
- * shown and fillable, never blocking the confirm when empty.
- * GROWTH (2026-12-11, Ron's Meridian run): the strip does NOT
- * keep the caption slot's 86px height — the caption region grows
- * to fit it (.aspen-caption-region-check in index.css), so the
- * presenter line, the header, the three mains, the consent row
- * and the buttons are ALL in flow at once, no scrolling to reach
- * the confirm. Only the optional pair and the spelling read-back
- * ride the strip's own slim, theme-aware scroll column (native
- * momentum touch scrolling, overscroll contained), and the strip
- * AUTO-SCROLLS that column to the optional field the presenter
- * is asking about (the proxy's checkField, highlighted). Her
- * current spoken line shows as text at the top of the strip, so
- * a captions-on visitor loses nothing while the captions are
- * substituted.
+ * REDESIGN (2026-12-11 evening — Ron's verdict on the grown
+ * strip: "this entire thing needs to be redone"): the first grown
+ * layout still clipped inside the bounded shell — its ~700px
+ * (presenter line + 3-line header + five fields + a 128px scroll
+ * column + consent + buttons) never fit the shell's cap, so the
+ * phone field was cut and the Confirm button unreachable. The
+ * strip is now a SHORT FORM, not a transcript companion:
+ * - NO presenter line: the captions already show her words (the
+ *   CC line sits right there); duplicating the spoken line as a
+ *   pseudo-caption inside the form burned the scarcest pixels in
+ *   the widget. The presenterLine prop survives ONLY as the
+ *   idle-collapse re-arm signal (conversation activity = the
+ *   check is live); the card renders nothing from it.
+ * - Header is two lines: the title ("Enter your information
+ *   below") + one instruction line. No "as heard" third line.
+ * - THREE fields, in form order: full name, email, phone. The
+ *   website/company inputs, the spelling read-back block and the
+ *   strip's internal scroll column are GONE — nothing inside the
+ *   strip scrolls, ever. Website/company values the conversation
+ *   collected by voice still ride the values object into the
+ *   save untouched; they are simply not rendered or edited here.
+ * - The shell makes room instead (index.css :has() rules keyed
+ *   on .aspen-caption-region-check): while the strip is up the
+ *   shell's cap rises to the full available height, the portrait
+ *   yields to the compact 150×120 framing pair, and the sales
+ *   actions hide until the strip closes.
+ * The validator (checkedContactFromCard) needs the name plus an
+ * email OR a phone — the form says exactly that.
  *
  * CONSENT ROW: always at the bottom of the strip, a checkbox with
  * the texting-consent wording — and it starts UNCHECKED, always
@@ -72,16 +85,19 @@ const CHECK_FIELDS: CheckField[] = ['name', 'phone', 'email', 'website', 'compan
  * verbally: only the "Yes, it's correct" tap saves, and the
  * saved values are exactly what the strip shows.
  */
-export default function ContactCheckCard({ action, onAnswer, onDraftChange, presenterName, presenterLine }: {
+export default function ContactCheckCard({ action, onAnswer, onDraftChange, presenterLine }: {
   action: VoiceAction;
   onAnswer: (approved: boolean, contact?: CheckedContactValues & { smsConsent?: boolean; consentSource?: 'verbal' }) => void;
   onDraftChange?: (contact: CheckedContactValues) => void;
-  /** The presenter actually speaking this session — the "as heard"
-   *  note names her/him, never a hardcoded Aspen. */
+  /** The presenter actually speaking this session — kept in the
+   *  props for the parent's wiring; the redesigned strip renders
+   *  no presenter-attributed text (no spoken-line echo, no
+   *  "as heard" note). */
   presenterName?: string;
-  /** Her current spoken line, shown as text at the top of the
-   *  strip while it substitutes the captions — a captions-on
-   *  visitor loses nothing while the strip is up. */
+  /** Her current spoken line. NOT rendered (the captions show
+   *  her words; the strip is a form, not a second caption line)
+   *  — it survives as the idle-collapse re-arm signal: a new
+   *  line means the check is being talked through right now. */
   presenterLine?: string;
 }) {
   const { t } = useTranslation();
@@ -94,26 +110,9 @@ export default function ContactCheckCard({ action, onAnswer, onDraftChange, pres
     company: action.contact?.company ?? '',
     website: action.contact?.website ?? '',
   };
-  const spelling = contactReadback(values);
   const highlight = CHECK_FIELDS.includes(action.checkField as CheckField) ? (action.checkField as CheckField) : undefined;
   const fieldClass = (field: CheckField) => highlight === field ? 'border-primary ring-2 ring-primary/60' : '';
   const labelClass = (field: CheckField) => highlight === field ? 'font-bold text-foreground' : '';
-
-  // AUTO-SCROLL: an OPTIONAL field she is asking about (website /
-  // company — the mains live in the fixed flow now and are always
-  // visible) is brought into view inside the strip's own scroll
-  // column — a manual scrollTo on the container, so the page
-  // outside never moves.
-  const scrollRef = useRef<HTMLDivElement | null>(null);
-  const fieldRefs = useRef<Partial<Record<CheckField, HTMLLabelElement | null>>>({});
-  useEffect(() => {
-    if (!highlight) return;
-    const container = scrollRef.current;
-    const el = fieldRefs.current[highlight];
-    if (!container || !el || !container.contains(el)) return;
-    const target = el.offsetTop - container.clientHeight / 2 + el.clientHeight / 2;
-    if (typeof container.scrollTo === 'function') container.scrollTo({ top: Math.max(0, target), behavior: 'smooth' });
-  }, [highlight, action.id]);
 
   // CONSENT: the box is the visitor's. A verbal answer locks it
   // to what they said (the proxy re-sends the strip); otherwise
@@ -146,7 +145,8 @@ export default function ContactCheckCard({ action, onAnswer, onDraftChange, pres
   // moving to a new field, means the check is being talked
   // through right now — the strip must not collapse under an
   // active check just because the visitor is answering by voice
-  // instead of touching the screen.
+  // instead of touching the screen. The line itself is never
+  // rendered (redesign, same day) — signal only.
   useEffect(() => { poke(); }, [presenterLine, highlight]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const finish = (contact: CheckedContactValues & { smsConsent?: boolean; consentSource?: 'verbal' }) => {
@@ -171,49 +171,29 @@ export default function ContactCheckCard({ action, onAnswer, onDraftChange, pres
   };
 
   return (
-    <section aria-label={t('card.titleCheck')} onPointerDown={poke} onKeyDown={poke} className="relative flex min-h-0 w-full flex-1 flex-col gap-3 rounded-2xl border border-primary/40 bg-card p-4 shadow-sm">
+    <section aria-label={t('card.titleCheck')} onPointerDown={poke} onKeyDown={poke} className="relative flex min-h-0 w-full flex-1 flex-col gap-2 rounded-2xl border border-primary/40 bg-card px-3.5 py-3 shadow-sm">
       <button type="button" aria-label={t('card.close')} onClick={dismiss} className="absolute right-2 top-2 flex h-10 w-10 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-accent hover:text-foreground">
         <X className="h-5 w-5" />
       </button>
-      {presenterLine?.trim() && (
-        <p className="shrink-0 pr-10 text-sm italic leading-snug text-muted-foreground">
-          <span className="font-semibold not-italic">{presenterName || 'Aspen'}:</span> {presenterLine.trim()}
-        </p>
-      )}
       <div className="shrink-0 space-y-1 pr-10">
         <h3 className="text-base font-bold leading-snug">{t('card.titleCheck')}</h3>
-        <p className="text-sm text-muted-foreground">{t('card.descCheck')}</p>
-        <p className="text-xs text-muted-foreground">{t('card.asHeardNote', { name: presenterName || 'Aspen' })}</p>
+        <p className="text-xs leading-snug text-muted-foreground">{t('card.descCheck')}</p>
       </div>
-      <div className="shrink-0 space-y-3">
-        <label ref={el => { fieldRefs.current.name = el; }} className={`block space-y-1 text-sm font-medium ${labelClass('name')}`}>{t('card.nameLabel')}
-          <Input aria-label={t('card.nameAria')} data-highlighted={highlight === 'name' || undefined} value={values.name} maxLength={100} autoComplete="name" onChange={e => set({ name: e.target.value })} className={`h-12 text-base ${fieldClass('name')}`} />
+      <div className="shrink-0 space-y-2">
+        <label className={`block space-y-1 text-xs font-medium ${labelClass('name')}`}>{t('card.nameLabel')}
+          <Input aria-label={t('card.nameAria')} data-highlighted={highlight === 'name' || undefined} value={values.name} maxLength={100} autoComplete="name" onChange={e => set({ name: e.target.value })} className={`h-10 text-base ${fieldClass('name')}`} />
         </label>
-        <label ref={el => { fieldRefs.current.phone = el; }} className={`block space-y-1 text-sm font-medium ${labelClass('phone')}`}>{t('card.phoneLabel')}
-          <Input aria-label={t('card.phoneAria')} data-highlighted={highlight === 'phone' || undefined} type="tel" value={values.phone} maxLength={30} autoComplete="tel" onChange={e => set({ phone: e.target.value })} className={`h-12 text-base ${fieldClass('phone')}`} />
+        <label className={`block space-y-1 text-xs font-medium ${labelClass('email')}`}>{t('card.emailLabel')}
+          <Input aria-label={t('card.emailAria')} data-highlighted={highlight === 'email' || undefined} type="email" value={values.email} maxLength={255} autoComplete="email" onChange={e => set({ email: e.target.value })} className={`h-10 text-base ${fieldClass('email')}`} />
         </label>
-        <label ref={el => { fieldRefs.current.email = el; }} className={`block space-y-1 text-sm font-medium ${labelClass('email')}`}>{t('card.emailLabel')}
-          <Input aria-label={t('card.emailAria')} data-highlighted={highlight === 'email' || undefined} type="email" value={values.email} maxLength={255} autoComplete="email" onChange={e => set({ email: e.target.value })} className={`h-12 text-base ${fieldClass('email')}`} />
+        <label className={`block space-y-1 text-xs font-medium ${labelClass('phone')}`}>{t('card.phoneLabel')}
+          <Input aria-label={t('card.phoneAria')} data-highlighted={highlight === 'phone' || undefined} type="tel" value={values.phone} maxLength={30} autoComplete="tel" onChange={e => set({ phone: e.target.value })} className={`h-10 text-base ${fieldClass('phone')}`} />
         </label>
-      </div>
-      <div ref={scrollRef} className="aspen-check-scroll relative h-32 min-h-0 shrink space-y-3 overflow-y-auto overscroll-contain pr-0.5" style={{ WebkitOverflowScrolling: 'touch' }}>
-        <label ref={el => { fieldRefs.current.website = el; }} className={`block space-y-1 text-sm font-medium ${labelClass('website')}`}>{t('card.urlLabel')}
-          <Input aria-label={t('card.urlAria')} data-highlighted={highlight === 'website' || undefined} type="url" inputMode="url" value={values.website} maxLength={255} autoComplete="url" onChange={e => set({ website: e.target.value })} className={`h-12 text-base ${fieldClass('website')}`} />
-        </label>
-        <label ref={el => { fieldRefs.current.company = el; }} className={`block space-y-1 text-sm font-medium ${labelClass('company')}`}>{t('card.companyLabel')}
-          <Input aria-label={t('card.companyAria')} data-highlighted={highlight === 'company' || undefined} value={values.company} maxLength={100} autoComplete="organization" onChange={e => set({ company: e.target.value })} className={`h-12 text-base ${fieldClass('company')}`} />
-        </label>
-        <div className="space-y-1 border-y border-border py-2 text-sm text-muted-foreground">
-          {spelling.name && <p className="break-words">{t('card.nameSpelling')} {spelling.name}</p>}
-          {spelling.email && <p className="break-words">{t('card.emailSpelling')} {spelling.email}</p>}
-          {spelling.phone && <p className="break-words">{t('card.phoneDigits')} {spelling.phone}</p>}
-          {values.company.trim() && <p className="break-words">{t('card.companyLabel')}: {values.company.trim()}</p>}
-        </div>
       </div>
       <div className="shrink-0 space-y-2">
         <div className="space-y-1">
-          <p className="text-sm font-medium">{t('card.textingQuestion')}</p>
-          <label className={`flex items-start gap-2 text-sm ${consentDisabled && verbal === undefined ? 'text-muted-foreground' : ''}`}>
+          <p className="text-xs font-medium">{t('card.textingQuestion')}</p>
+          <label className={`flex items-start gap-2 text-xs ${consentDisabled && verbal === undefined ? 'text-muted-foreground' : ''}`}>
             <input type="checkbox" aria-label={t('card.textingConsent')} checked={consentChecked} disabled={consentDisabled} onChange={e => { poke(); setTicked(e.target.checked); }} className="mt-0.5 h-5 w-5 shrink-0" />
             <span>{t('card.textingConsent')}</span>
           </label>
@@ -223,8 +203,8 @@ export default function ContactCheckCard({ action, onAnswer, onDraftChange, pres
         </div>
         {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
         <div className="flex gap-2">
-          <Button variant="outline" onClick={dismiss} className="h-11">{t('card.notNow')}</Button>
-          <Button onClick={confirmFields} className="h-11 flex-1">{t('card.confirmCheck')}</Button>
+          <Button variant="outline" onClick={dismiss} className="h-11 whitespace-nowrap">{t('card.notNow')}</Button>
+          <Button onClick={confirmFields} className="h-11 flex-1 whitespace-nowrap">{t('card.confirmCheck')}</Button>
         </div>
       </div>
     </section>
