@@ -97,7 +97,7 @@ describe("client demo routes", () => {
   // homepage plus the four top-nav landing pages, cross-linked so the
   // demo iframe navigates between them in place and the assistant
   // overlay (mounted in the parent page) follows the visitor. Every
-  // mirrored page carries the AiHiddenLeads demo banner. These read
+  // mirrored page carries the standard demo banner. These read
   // the shipped static files — a mirror rebuild that drops a page,
   // the banner, or the internal links fails here.
   describe("EMD Serono mirror files", () => {
@@ -119,15 +119,24 @@ describe("client demo routes", () => {
       }
     });
 
-    it("carries the AiHiddenLeads demo banner on every mirrored page", () => {
+    it("carries the standard demo banner on every mirrored page", () => {
       for (const page of pages) {
         const html = readPage(page);
         expect(html).toContain('class="aihl-demo-banner"');
-        expect(html).toContain("AiHiddenLeads");
-        expect(html).toContain("Not affiliated with or endorsed by EMD Serono");
-        // The banner pushes their fixed header down by its own height
-        // instead of covering it or being covered.
-        expect(html).toContain(".navigation-header{top:40px!important}");
+        // The STANDARD demo banner — the same bar the regular /demo
+        // flow's DemoSite header shows (Ron's direction, 2026-12-11):
+        // Simulation preview / the business's name / the unchanged-site
+        // line + Mock-up pill / the captured-copy note.
+        expect(html).toContain("Simulation preview");
+        expect(html).toContain("EMD Serono");
+        expect(html).toContain("Your real website is not changed.");
+        expect(html).toContain("Mock-up — site untouched");
+        expect(html).toContain("this demo runs on a captured copy");
+        // The banner pushes their fixed header down by its own measured
+        // height instead of covering it or being covered.
+        expect(html).toContain(".navigation-header{top:111px!important}");
+        expect(html).toContain(".navigation-header{top:132px!important}");
+        expect(html).toContain(".navigation-header{top:152px!important}");
       }
     });
 

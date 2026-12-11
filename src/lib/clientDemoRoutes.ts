@@ -65,9 +65,9 @@ export const CLIENT_DEMO_ROUTES: Record<string, ClientDemoRoute> = {
     // page, keyed on the demo's homepage URL, never on the iframe's
     // location — stays alive across the navigation. Links to pages
     // the mirror does not carry open the live site in a new tab.
-    // Every mirrored page carries the AiHiddenLeads demo banner at
-    // its top (in-flow, our branding, stating the page is a captured
-    // copy running a demonstration — no affiliation with EMD Serono).
+    // Every mirrored page carries the platform's standard demo banner
+    // at its top (in-flow — the same Simulation preview bar the
+    // regular /demo flow shows, reproduced in the mirror markup).
     mirrorUrl: "/mirrors/emd-serono/index.html",
   },
   "pro-car-auto-body-shop": {

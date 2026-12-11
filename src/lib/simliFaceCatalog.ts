@@ -8,6 +8,7 @@ import middleAgedProFace from '@/assets/simli/c0be182f-72a4-4be4-8c22-35d6db4c4a
 import jamesFace from '@/assets/simli/4712e83e-66a8-4c49-a8bf-6c8640207546.webp';
 import diegoFace from '@/assets/simli/1187df68-a4f2-41c8-8263-dcecd8f37669.webp';
 import frankCutout from '@/assets/simli/b3f85f7f-57ea-4f24-b1f6-a57229b4fae1-cutout.webp';
+import saraCutout from '@/assets/simli/f735e62c-dce7-4c0b-8e85-1c7e21774c45-cutout.webp';
 import latinaCutout from '@/assets/simli/e0d7b128-40a7-4d03-ac84-ef4c54b92450-cutout.webp';
 import blackProfessionalLadyCutout from '@/assets/simli/9344d4c1-6b69-43e7-a73f-ddc15d1a3f75-cutout.webp';
 import face0 from '@/assets/simli/bf13113a-355a-4d97-8b90-4edccd1da7b2.webp';
@@ -58,11 +59,17 @@ export const PRESENTER_CUTOUTS: Record<string, string> = {
   'b3f85f7f-57ea-4f24-b1f6-a57229b4fae1': frankCutout,
   'e0d7b128-40a7-4d03-ac84-ef4c54b92450': latinaCutout,
   '9344d4c1-6b69-43e7-a73f-ddc15d1a3f75': blackProfessionalLadyCutout,
+  // Sara joined 2026-12-11 (Ron's EMD demo test): her catalog portrait
+  // is an opaque studio photo, so the client-demo widget showed her in
+  // a visible rectangle while Aspen (cutout) floats clean. The cutout
+  // is background-removed from the EXACT catalog portrait (rembg u2net,
+  // same pipeline as the other cutouts) — same face, same framing.
+  'f735e62c-dce7-4c0b-8e85-1c7e21774c45': saraCutout,
 };
 
 /** The still a floating widget should show for a face: its transparent
- * cutout when one exists, else the catalog photo (Sara/Alex keep
- * their photos). */
+ * cutout when one exists, else the catalog photo (Alex keeps his
+ * photo; Sara has a cutout since 2026-12-11). */
 export const presenterPortraitImage = (faceId?: string | null): string | undefined =>
   faceId ? (PRESENTER_CUTOUTS[faceId] ?? SIMLI_FACE_CATALOG.find(f => f.id === faceId)?.image) : undefined;
 export const SIMLI_FACE_CATALOG: AvatarFace[] = [
