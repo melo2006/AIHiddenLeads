@@ -139,6 +139,15 @@ describe("client demo routes", () => {
         // single 44px offset applies — and the old multi-row offsets
         // must be gone.
         expect(html).toContain(".navigation-header{top:44px!important}");
+        // STICKY (Ron's direction, later 2026-12-11): like the regular
+        // /demo flow's shell bar, the banner must stay visible for the
+        // whole scroll — fixed at the top of the iframe viewport with
+        // an explicit 44px height (exact stack in every font
+        // environment), and a 44px body padding-top replacing the
+        // space the in-flow banner used to occupy, so the unscrolled
+        // layout is unchanged and nothing is covered.
+        expect(html).toContain(".aihl-demo-banner{position:fixed;top:0;left:0;right:0;height:44px;");
+        expect(html).toContain("body{padding-top:44px!important}");
         expect(html).not.toContain(".navigation-header{top:111px!important}");
         expect(html).not.toContain("aihl-demo-banner-row2");
       }
