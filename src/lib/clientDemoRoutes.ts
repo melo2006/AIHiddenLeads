@@ -29,6 +29,15 @@ export interface ClientDemoRoute {
 }
 
 export const CLIENT_DEMO_ROUTES: Record<string, ClientDemoRoute> = {
+  "emd-serono": {
+    // EMD Serono patient-support navigator demo (built 2026-12-10 for
+    // Ron's EMD Serono interview prep): lead created via the public
+    // create_demo_lead RPC and enriched by a scan-website run over
+    // emdserono.com, the same build path as the pinned examples.
+    leadId: "8e5c4aff-3c98-4a15-bbe8-b6e3fc445c48",
+    websiteUrl: "https://www.emdserono.com/us-en",
+    businessName: "EMD Serono",
+  },
   "pro-car-auto-body-shop": {
     leadId: "488bae46-10ef-48db-85b0-60fa0dd80449",
     websiteUrl: "https://procarautobodyshop.com/",
