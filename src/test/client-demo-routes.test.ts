@@ -1,3 +1,5 @@
+import { existsSync, readFileSync } from "node:fs";
+import { join, resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import {
   CLIENT_DEMO_ROUTES,
@@ -89,5 +91,63 @@ describe("client demo routes", () => {
         expect(route.mirrorUrl).toMatch(/^\/mirrors\/[a-z0-9-]+\/index\.html$/);
       }
     }
+  });
+
+  // The EMD mirror is a small site, not one page (2026-12-11): the
+  // homepage plus the four top-nav landing pages, cross-linked so the
+  // demo iframe navigates between them in place and the assistant
+  // overlay (mounted in the parent page) follows the visitor. Every
+  // mirrored page carries the AiHiddenLeads demo banner. These read
+  // the shipped static files — a mirror rebuild that drops a page,
+  // the banner, or the internal links fails here.
+  describe("EMD Serono mirror files", () => {
+    const mirrorDir = resolve(process.cwd(), "public/mirrors/emd-serono");
+    const pages = [
+      "index.html",
+      "company.html",
+      "expertise.html",
+      "research.html",
+      "patients-and-caregivers.html",
+    ];
+    const readPage = (name: string): string =>
+      readFileSync(join(mirrorDir, name), "utf8");
+
+    it("ships the homepage plus the four top-nav landing pages", () => {
+      for (const page of pages) {
+        expect(existsSync(join(mirrorDir, page))).toBe(true);
+        expect(readPage(page).length).toBeGreaterThan(50_000);
+      }
+    });
+
+    it("carries the AiHiddenLeads demo banner on every mirrored page", () => {
+      for (const page of pages) {
+        const html = readPage(page);
+        expect(html).toContain('class="aihl-demo-banner"');
+        expect(html).toContain("AiHiddenLeads");
+        expect(html).toContain("Not affiliated with or endorsed by EMD Serono");
+        // The banner pushes their fixed header down by its own height
+        // instead of covering it or being covered.
+        expect(html).toContain(".navigation-header{top:40px!important}");
+      }
+    });
+
+    it("keeps top-nav navigation inside the mirror on every page", () => {
+      for (const page of pages) {
+        const html = readPage(page);
+        for (const target of pages) {
+          expect(html).toContain(`href="${target}"`);
+        }
+        // No mirrored destination may still point at the live site
+        // (anchor tags only — the provenance comment quotes the
+        // original URLs in prose).
+        for (const target of pages.slice(1)) {
+          expect(html).not.toMatch(
+            new RegExp(
+              `<a[^>]*href="https://www\\.emdserono\\.com/us-en/${target}"`,
+            ),
+          );
+        }
+      }
+    });
   });
 });
