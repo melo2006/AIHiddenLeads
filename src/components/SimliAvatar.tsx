@@ -7,6 +7,7 @@ import { SimliClient, LogLevel } from "simli-client";
 import { FunctionsHttpError } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
 import { pcm24kTo16k, type VideoAvatar } from "../../supabase/functions/_shared/video-avatar";
+import { PERSONAS, type PersonaId } from "../../supabase/functions/_shared/personas";
 import { startChromaKey, chromaKeyProfileForPersona } from "@/lib/chromaKey";
 import { clampPlaybackVolume } from "@/lib/playbackVolume";
 import { applySinkIdToElement } from "@/lib/speakerOutput";
@@ -261,7 +262,7 @@ export async function sessionToken(body: Record<string, unknown>, cancel?: Abort
     cancel?.addEventListener('abort', onCancel);
     try {
       const { data, error } = await supabase.functions.invoke("simli-avatar", { body: { action: "session", ...body }, signal: controller.signal });
-      if (!error && data?.sessionToken) return { token: String(data.sessionToken), chromaKey: data.chromaKey === true };
+      if (!error && data?.sessionToken) return { token: String(data.sessionToken), chromaKey: data.chromaKey === true, faceId: typeof data.faceId === "string" && data.faceId ? data.faceId : undefined };
       if (error instanceof FunctionsHttpError) {
         const status = error.context?.status ?? 0;
         const detail = await error.context.json().catch(() => null);
@@ -284,6 +285,23 @@ export async function sessionToken(body: Record<string, unknown>, cancel?: Abort
   throw lastError;
 }
 
+/** The persona a server-resolved face belongs to, from the persona
+ *  registry (the single source of truth for persona → face bindings).
+ *  Surfaces that mount a face WITHOUT a persona prop — client demos,
+ *  whose face the simli-avatar function resolves from the lead's own
+ *  demo agent and returns in the token response — otherwise keyed a
+ *  profiled face (Sara above all) with the shared defaults and lost
+ *  her fringe mitigations: her shifted key band, narrowed black band,
+ *  dark-core fill, and the keyed backdrop (2026-12-11, Ron's EMD demo
+ *  screenshots: white rim on her hair/lashes, live). Aspen's binding
+ *  carries no constant faceId (snapshot-resolved), so her faces keep
+ *  the shared defaults exactly as before, as does any unknown face. */
+export function personaForResolvedFaceId(faceId?: string | null): PersonaId | undefined {
+  if (!faceId) return undefined;
+  for (const binding of Object.values(PERSONAS)) if (binding.faceId === faceId) return binding.id;
+  return undefined;
+}
+
 /** Owns one Simli session: the face lip-syncs Gemini's audio; Gemini remains the only conversation brain. */
 const SimliAvatar = forwardRef<SimliAvatarHandle, SimliAvatarProps>(({ avatar, agentId, shareToken, draft, faceOverride, inline = false, unboxed = false, onLiveChange, streamAudio, onPlayoutDiag, guide, persona, personaParentSessionId, personaVisitorKey, personaLeadId, leadId, clientDemo, concealed = false, layer }, ref) => {
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -291,6 +309,10 @@ const SimliAvatar = forwardRef<SimliAvatarHandle, SimliAvatarProps>(({ avatar, a
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const keyStopRef = useRef<(() => void) | null>(null);
   const [keyed, setKeyed] = useState(false);
+  // Persona resolved from the token response's faceId when no persona
+  // prop was given (client demos) — drives the keyed backdrop below;
+  // the key profile itself is resolved in runAttempt from the same id.
+  const [resolvedPersona, setResolvedPersona] = useState<PersonaId | undefined>(undefined);
   const pendingRef = useRef<Uint8Array>(new Uint8Array(0));
   const flushRef = useRef<ReturnType<typeof setTimeout>>();
   const sentBytesRef = useRef(0);
@@ -639,7 +661,7 @@ const SimliAvatar = forwardRef<SimliAvatarHandle, SimliAvatarProps>(({ avatar, a
             ? { persona, leadId: personaLeadId }
             : { persona, parentSessionId: personaParentSessionId, visitorKey: personaVisitorKey }
           : { agentId, shareToken, draft, faceId: faceOverride, guide, ...(clientDemo && leadId ? { leadId, clientDemo: true } : {}) };
-        const { token, chromaKey } = attemptIndex === 0
+        const { token, chromaKey, faceId: tokenFaceId } = attemptIndex === 0
           ? await sessionToken(tokenBody, tokenAbort.signal)
           : await sessionToken(tokenBody, tokenAbort.signal, 1, 8000);
         if (tokenAbortRef.current === tokenAbort) tokenAbortRef.current = null;
@@ -694,8 +716,12 @@ const SimliAvatar = forwardRef<SimliAvatarHandle, SimliAvatarProps>(({ avatar, a
         // Cut the green backdrop out so she floats over the page like her static photo.
         // Sara and Monica ('latina') key with their own measured profiles
         // (see SARA_/MONICA_CHROMA_KEY_PROFILE in lib/chromaKey); everyone
-        // else — Aspen included — uses the shared defaults.
-        if (chromaKey && canvasRef.current) { const stopFn = startChromaKey(videoRef.current, canvasRef.current, chromaKeyProfileForPersona(persona)); if (stopFn) { keyStopRef.current = stopFn; setKeyed(true); } }
+        // else — Aspen included — uses the shared defaults. The persona is
+        // the explicit prop when one was given (persona segments, example
+        // presenters); on surfaces without one (client demos) it resolves
+        // from the face the token response names, so a profiled face keeps
+        // its profile wherever it is mounted (2026-12-11 EMD fix).
+        if (chromaKey && canvasRef.current) { const keyPersona = persona ?? personaForResolvedFaceId(tokenFaceId); if (!persona) setResolvedPersona(keyPersona); const stopFn = startChromaKey(videoRef.current, canvasRef.current, chromaKeyProfileForPersona(keyPersona)); if (stopFn) { keyStopRef.current = stopFn; setKeyed(true); } }
         // Draw the first keyed frame before enabling the paired audio output.
         await new Promise<void>(resolve => requestAnimationFrame(() => resolve()));
         if (lifecycle !== lifecycleRef.current) return false;
@@ -949,8 +975,11 @@ const SimliAvatar = forwardRef<SimliAvatarHandle, SimliAvatarProps>(({ avatar, a
           behind EVERY keyed face it read on the homepage as a light
           translucent film/box around Aspen, who used to be fully
           transparent. The div now renders for persona==='sara' only —
-          every other face keeps true transparency. */}
-      {keyed && persona === 'sara' && <div aria-hidden className="simli-keyed-backdrop" />}
+          every other face keeps true transparency. The persona may
+          also arrive via the token response's resolved face (client
+          demos mount Sara's face with no persona prop — 2026-12-11),
+          which resolvedPersona carries. */}
+      {keyed && (persona ?? resolvedPersona) === 'sara' && <div aria-hidden className="simli-keyed-backdrop" />}
       <video ref={videoRef} data-live-face-source autoPlay playsInline muted className={`h-full w-full ${unboxed ? 'object-cover object-top aspen-person-live-media' : 'object-contain'} ${keyed || unboxed && state !== 'live' ? 'absolute inset-0 opacity-0 pointer-events-none' : ''}`} />
       <canvas ref={canvasRef} data-live-face-source aria-hidden className={`h-full w-full ${unboxed ? 'object-cover object-top aspen-person-live-media' : 'object-contain'} ${keyed ? 'relative' : 'hidden'}`} />
       <audio ref={audioRef} autoPlay muted />
