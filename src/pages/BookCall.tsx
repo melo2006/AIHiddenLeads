@@ -6,6 +6,8 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { supabase } from "@/integrations/supabase/client";
 import { type Slot } from "@/lib/bookingSlots";
+import LandingNavbar from "@/components/landing/LandingNavbar";
+import Footer from "@/components/landing/Footer";
 
 const dayLabel = (dateStr: string) =>
   new Date(`${dateStr}T12:00:00Z`).toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", timeZone: "UTC" });
@@ -64,6 +66,7 @@ export default function BookCall() {
 
   return (
     <div className="min-h-screen bg-background">
+      <LandingNavbar />
       <div className="max-w-3xl mx-auto px-4 py-8">
         <Button variant="ghost" size="sm" onClick={() => navigate("/")} className="mb-6">
           <ArrowLeft className="w-4 h-4 mr-2" /> Back to Home
@@ -148,6 +151,7 @@ export default function BookCall() {
           </>
         )}
       </div>
+      <Footer />
     </div>
   );
 }
