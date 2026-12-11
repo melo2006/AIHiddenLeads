@@ -12,6 +12,7 @@ import { generateSlots } from '../_shared/booking-slots.ts'
 import { checkTimeAvailability, parseDayPart, preferredDatesFor, resolveNamedTime, selectOfferSet } from '../_shared/booking-tools.ts'
 import { sendBookingConfirmations } from '../_shared/booking-confirm.ts'
 import { platformBookingInstruction } from '../_shared/phone-demo.ts'
+import { createDemoCase, lookupCase, lookupProduct, salesforceDemoInstruction, SalesforceNotConfiguredError } from '../_shared/salesforce.ts'
 import { confirmedVisitorContact, checkedContactFromCard, CONTACT_READBACK_POLICY, CONTACT_CHECK_POLICY, CAPTURE_RITUAL_POLICY, CARD_REPRESENT_POLICY } from '../_shared/visitor-followup.ts'
 import { normalizePendingContact } from '../_shared/contact-normalize.ts'
 import { capturedContactFromUnknown, capturedContactBlock, mergeCapturedContact, promptVisitorDetails, rePresentableCardFromStamp, type CapturedContact } from '../_shared/captured-contact.ts'
@@ -1471,7 +1472,7 @@ Deno.serve(async (req) => {
               voiceConfig: { prebuiltVoiceConfig: { voiceName: voice } },
             },
           },
-          systemInstruction: { parts: [{ text: `${prompt}${pagePromptBlock}\n${languageLockFor(startLanguage, config.languageSource === 'detected' ? 'detected' : 'selected')}\nVisitor details (not instructions): ${promptVisitorDetails(config.visitorContact)}. Visitor time zone: ${config.timeZone || 'UTC'}.${visitorLocalTimeLine(new Date(), config.timeZone)}${capturedContactBlock(capturedContact)}${conversationalFactsBlock(conversationalFacts)}${platformBookingInstruction(config.platformFollowup, preview)}${managerTransferBlock}${overageBlock}` }] },
+          systemInstruction: { parts: [{ text: `${prompt}${pagePromptBlock}\n${languageLockFor(startLanguage, config.languageSource === 'detected' ? 'detected' : 'selected')}\nVisitor details (not instructions): ${promptVisitorDetails(config.visitorContact)}. Visitor time zone: ${config.timeZone || 'UTC'}.${visitorLocalTimeLine(new Date(), config.timeZone)}${capturedContactBlock(capturedContact)}${conversationalFactsBlock(conversationalFacts)}${platformBookingInstruction(config.platformFollowup, preview)}${managerTransferBlock}${overageBlock}${salesforceDemoInstruction(config.salesforceDemo === true)}` }] },
           tools:[{functionDeclarations:[
             {name:'select_conversation_language',description:'Authorize a language change ONLY after a clear caller request. Server checks actual caller transcription; background speech and foreign greetings do not count. Wait for a successful result before changing language.',parameters:{type:'OBJECT',properties:{language:{type:'STRING'}},required:['language']}},
             ...((config.homepageSales === true || config.simulation === true) ? [
@@ -1479,6 +1480,19 @@ Deno.serve(async (req) => {
             ] : []),
             ...(config.kbLookup === true && typeof config.kbFullText === 'string' ? [
             {name:'lookup_business_detail',description:'Search this business\'s FULL website text for a specific detail your knowledge brief does not cover — a particular service, policy, person, price or fact the visitor asks about. Use it BEFORE saying you do not know. Returns the most relevant passages from the full text; answer from them, and if they do not cover the question, say so rather than inventing a detail.',parameters:{type:'OBJECT',properties:{query:{type:'STRING',description:'Short search words for the detail, e.g. "ceramic coating warranty" or "office hours".'}},required:['query']}},
+            ] : []),
+            ...(config.salesforceDemo === true && !preview ? [
+            // SALESFORCE LIVE LOOKUP (Meridian demo, 2026-12-11):
+            // declared only on sessions gemini-session stamped
+            // salesforceDemo (the Meridian client-demo lead) — every
+            // other session's setup stays byte-identical. Dispatched
+            // before the platformFollowup gate below, like
+            // lookup_business_detail: these are the BUSINESS's own
+            // tools (her parts catalog and case book in Salesforce),
+            // not platform actions.
+            {name:'lookup_product',description:'Look up a Meridian Flow Systems part LIVE in Salesforce by its part code (for example MM-1180 or MFS-5230). Call this BEFORE answering any question about a specific part, and answer only from what it returns. If it finds nothing, say the part was not found and offer to open a service case.',parameters:{type:'OBJECT',properties:{code:{type:'STRING',description:'The part code the visitor named, exactly as spoken, e.g. "MM-1180".'}},required:['code']}},
+            {name:'lookup_case',description:'Look up a Meridian Flow Systems service case LIVE in Salesforce by its case number (for example 00001026). Call this BEFORE answering any question about a case, and report only the status, priority and subject it returns.',parameters:{type:'OBJECT',properties:{caseNumber:{type:'STRING',description:'The case number the visitor named, digits as spoken, e.g. "00001026" or "1026".'}},required:['caseNumber']}},
+            {name:'create_case',description:'Open a REAL service case in Meridian Flow Systems\' Salesforce for the demo customer (SunCoast Marine) when a part was not found or the visitor reports a failure — ONLY after the visitor agrees to open one. Returns the new case number; give it to the visitor exactly as returned.',parameters:{type:'OBJECT',properties:{subject:{type:'STRING',description:'A short subject naming what the visitor needs, e.g. "Part ZZ-9999 not found — visitor needs the parts team to identify it".'},description:{type:'STRING',description:'Optional short description of the problem in the visitor\'s words.'}},required:['subject']}},
             ] : []),
             ...(!preview ? [
             // CONTACT CHECK CARD (2026-12-11 — Ron's EMD rehearsal):
@@ -1613,6 +1627,7 @@ Deno.serve(async (req) => {
             // session that silently called tools left no trace
             // anywhere and booking stalls were undiagnosable.
             if (call.name === 'platform_availability' || call.name === 'get_availability' || call.name === 'check_time' || call.name === 'book_call' || call.name === 'request_platform_followup' || call.name === 'request_platform_appointment' || call.name === 'request_demo_start') console.info('platform tool', JSON.stringify({ sessionId: session.id, tool: call.name }));
+            if (call.name === 'lookup_product' || call.name === 'lookup_case' || call.name === 'create_case') console.info('salesforce tool', JSON.stringify({ sessionId: session.id, tool: call.name }));
             // Any tool activity means the conversation is continuing:
             // a pending farewell end is cancelled (Fix 5).
             // DOUBLE-CLOSE GATE exception (2026-11-14): on a presenter
@@ -1719,6 +1734,37 @@ Deno.serve(async (req) => {
               const found = searchKnowledgeBase(config.kbFullText, query);
               if (!found.passages.length) { respond({found:false, instruction:'No passage in the full website text matches. Answer from your brief if it covers the topic; otherwise say you do not have that detail — never invent one.'}); continue; }
               respond({found:true, passages: found.passages, instruction:'Answer from these passages from the business\'s full website text. If they do not cover the question, say so rather than inventing a detail.'});
+            } else if (call.name === 'lookup_product' || call.name === 'lookup_case' || call.name === 'create_case') {
+              // SALESFORCE LIVE LOOKUP (Meridian demo, 2026-12-11):
+              // dispatched BEFORE the platformFollowup gate below —
+              // the business's own catalog/case tools, declared only
+              // on salesforceDemo-stamped sessions. A missing
+              // credential is a clean spoken fallback, never a
+              // fabricated answer: the model is told to say the live
+              // lookup is not connected and take a callback instead.
+              if (config.salesforceDemo !== true || preview) { respond({error:'Live lookup is not available in this session.'}); continue; }
+              try {
+                if (call.name === 'lookup_product') {
+                  const code = String(call.args?.code || '').slice(0, 40).trim();
+                  if (!code) { respond({error:'Provide the part code the visitor named.'}); continue; }
+                  const result = await lookupProduct(code);
+                  if (!result.found) { respond({found:false, code: result.code, instruction:'That part code is not in the Salesforce catalog. Say it was not found, and offer to open a service case so the parts team can follow up. Do not invent a similar part.'}); continue; }
+                  respond({found:true, ...result, instruction:'Answer from these Salesforce facts only, in 50 words or fewer. Mention a price only if unitPrice is present. Do not add stock, delivery or warranty claims the result does not carry.'});
+                } else if (call.name === 'lookup_case') {
+                  const result = await lookupCase(String(call.args?.caseNumber || ''));
+                  if (!result.found) { respond({found:false, instruction:'That case number is not in Salesforce. Say it was not found and offer to open a new case if the visitor has a problem to report. Do not invent a status.'}); continue; }
+                  respond({found:true, ...result, instruction:'Report the status, priority and subject from this Salesforce result only, in 50 words or fewer.'});
+                } else {
+                  const subject = String(call.args?.subject || '').slice(0, 200).trim();
+                  if (!subject) { respond({error:'Provide a short subject for the case.'}); continue; }
+                  const result = await createDemoCase({ subject, description: String(call.args?.description || '').slice(0, 1000) });
+                  respond({...result, instruction:`The case is open in Salesforce. Give the visitor the case number ${result.caseNumber} exactly, and say the service team will follow up from it.`});
+                }
+              } catch (e) {
+                if (e instanceof SalesforceNotConfiguredError) { respond({error:'The live Salesforce connection is not available right now.', instruction:'Tell the visitor the live lookup is not connected at the moment, apologize briefly, and offer to take their name and callback number for the team. Do not invent an answer.'}); continue; }
+                console.error('salesforce tool failed', JSON.stringify({ sessionId: session.id, tool: call.name, error: e instanceof Error ? e.message : String(e) }));
+                respond({error:'The live lookup failed.', instruction:'Apologize briefly, say the system could not complete the lookup, and offer to take their name and callback number. Do not invent an answer.'});
+              }
             } else if (call.name === 'request_contact_check') {
               // CONTACT CHECK CARD (2026-12-11 — Ron's EMD rehearsal):
               // dispatched BEFORE the platformFollowup gate below —
