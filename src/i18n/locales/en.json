@@ -862,6 +862,61 @@
     "transferConnecting": "Connecting you with {{owner}}... Your phone will ring shortly.",
     "transferHint": "Answer the incoming call to join the live conference."
   },
+  "integrationsFaq": {
+    "title": "Salesforce & integrations",
+    "sub": "How AiHiddenLeads connects to Salesforce and the rest of your stack — the questions integration-minded teams ask us most.",
+    "moreLink": "More questions? See the full FAQ",
+    "items": [
+      {
+        "q": "We already use Salesforce. How does AiHiddenLeads connect?",
+        "a": "Through Salesforce's own front doors: an External Client App secured with OAuth, or Salesforce's Hosted MCP server. The assistant works under your own users' permissions — it looks answers up live in your org during the conversation and writes back, for example opening a case when it can't find an answer."
+      },
+      {
+        "q": "Which Salesforce clouds do you work with?",
+        "a": "Sales Cloud (leads and opportunities), Service Cloud (case lookup by case number and case creation), Marketing Cloud (campaign journeys that send customers to the assistant, with results written back), Field Service (work orders and service-appointment status), and Data Cloud (customer context, where you use it)."
+      },
+      {
+        "q": "Can we keep our existing voice — for example Agentforce Voice — and just add your avatar?",
+        "a": "Yes — avatar-only is available. The face is a separate layer from the voice: it can run on our complete voice-and-avatar stack, or be layered onto the voice you already use. It is delivered as an integration package, and the exact handoff depends on how your voice is deployed — web first, phone by design."
+      },
+      {
+        "q": "How does the lip-sync stay in sync with a voice that isn't yours?",
+        "a": "The lip-sync is generated from the audio itself, in real time. Whatever voice produces the speech, our streaming avatar engine shapes the mouth to the actual sound, so the face stays matched to the words your customers hear."
+      },
+      {
+        "q": "What can the assistant look up live in Salesforce?",
+        "a": "Cases by case number, products by product code, orders, accounts and contacts, and service appointments — and only what the connected user's permissions allow it to see."
+      },
+      {
+        "q": "What happens when it can't find the answer?",
+        "a": "It never guesses. It opens a case in Salesforce — or routes the question to your team — with the caller's details and question attached, so a human follows up."
+      },
+      {
+        "q": "Can a Marketing Cloud campaign send customers to the avatar?",
+        "a": "Yes. A Journey Builder journey invites customers by email or message with a personal link or QR code — optionally through a CloudPage that confirms identity and consent first. The results of the conversation (booked, interested, the questions asked) are written back into Data Extensions, so the journey can continue automatically."
+      },
+      {
+        "q": "How much does integration cost?",
+        "a": "CRM and business-systems integration is a one-time package of $1,500–$2,500, depending on scope. The video avatar is an add-on: first month free, then $79/mo on Premium, $119/mo on Professional and $179/mo on Platinum. Avatar-only arrangements use the same add-on rates, plus the integration package."
+      },
+      {
+        "q": "What do you need from us to start?",
+        "a": "A short discovery and field-mapping workshop, a Salesforce admin contact on your side, and sandbox access first. A focused pilot typically goes live in a few weeks."
+      },
+      {
+        "q": "Is our Salesforce data used to train AI models?",
+        "a": "No. Your data stays in your org. The assistant reads and writes through the API under your permissions, and customer data is never used to train models."
+      },
+      {
+        "q": "Do you integrate with other CRMs and tools?",
+        "a": "Yes — Zoho, SAP, Oracle and NetSuite, using the same methodology: field mapping, a secure API connection, live lookup and write-back. Zapier bridges AiHiddenLeads to thousands of other apps, and booking connects to Google Calendar, Outlook and Calendly."
+      },
+      {
+        "q": "Can it work with WhatsApp and messaging?",
+        "a": "Conversations can start from your website, your phone line, or a message link or QR code from a campaign. Salesforce's own messaging channels keep running inside Salesforce, and the assistant connects to the same records — so every channel tells the same story."
+      }
+    ]
+  },
   "faqSection": {
     "badge": "HELP & FAQ",
     "title": "Questions? We have answers.",

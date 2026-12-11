@@ -4,7 +4,7 @@ import { Check, Sparkles, Zap, Crown, Info } from "lucide-react";
 import { Trans, useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { formatSetupWaiverEnd } from "@/lib/setupWaiver";
 
 const tiers = [
@@ -348,6 +348,12 @@ const PricingSection = ({ recommendedPlan }: { recommendedPlan?: string } = {}) 
             </p>
           </div>
         </motion.div>
+
+        <p className="mt-8 text-center text-sm">
+          <Link to="/help#faq-integrations" className="font-medium text-primary underline">
+            {t("integrationsFaq.moreLink")}
+          </Link>
+        </p>
       </div>
     </section>
   );

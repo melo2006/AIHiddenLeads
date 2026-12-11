@@ -862,6 +862,61 @@
     "transferConnecting": "Conectando você com {{owner}}... Seu telefone vai tocar em instantes.",
     "transferHint": "Atenda a ligação para entrar na conferência ao vivo."
   },
+  "integrationsFaq": {
+    "title": "Salesforce e integrações",
+    "sub": "Como a AiHiddenLeads se conecta ao Salesforce e ao restante da sua stack — as perguntas que as equipes de integração mais nos fazem.",
+    "moreLink": "Mais perguntas? Veja o FAQ completo",
+    "items": [
+      {
+        "q": "Já usamos Salesforce. Como a AiHiddenLeads se conecta?",
+        "a": "Pelas portas oficiais do Salesforce: um External Client App protegido com OAuth, ou o servidor Hosted MCP do Salesforce. O assistente trabalha com as permissões dos seus próprios usuários — ele busca respostas ao vivo na sua org durante a conversa e escreve de volta, por exemplo abrindo um caso quando não encontra uma resposta."
+      },
+      {
+        "q": "Com quais nuvens do Salesforce vocês trabalham?",
+        "a": "Sales Cloud (leads e oportunidades), Service Cloud (consulta de casos pelo número do caso e criação de casos), Marketing Cloud (jornadas de campanha que enviam clientes ao assistente, com os resultados escritos de volta), Field Service (ordens de serviço e status de agendamentos de serviço) e Data Cloud (contexto do cliente, onde você o utiliza)."
+      },
+      {
+        "q": "Podemos manter nossa voz atual — por exemplo o Agentforce Voice — e adicionar apenas o avatar de vocês?",
+        "a": "Sim — somente o avatar está disponível. O rosto é uma camada separada da voz: ele pode rodar com a nossa solução completa de voz e avatar, ou ser sobreposto à voz que você já usa. É entregue como um pacote de integração, e a conexão exata depende de como a sua voz está implantada — web primeiro, telefone por projeto."
+      },
+      {
+        "q": "Como a sincronização labial fica sincronizada com uma voz que não é a de vocês?",
+        "a": "A sincronização labial é gerada a partir do próprio áudio, em tempo real. Seja qual for a voz que produz a fala, nosso motor de avatar em streaming molda a boca ao som real, de modo que o rosto sempre acompanha as palavras que seus clientes ouvem."
+      },
+      {
+        "q": "O que o assistente pode consultar ao vivo no Salesforce?",
+        "a": "Casos pelo número do caso, produtos pelo código do produto, pedidos, contas e contatos, e agendamentos de serviço — e apenas o que as permissões do usuário conectado permitem que ele veja."
+      },
+      {
+        "q": "O que acontece quando ele não encontra a resposta?",
+        "a": "Ele nunca chuta. Abre um caso no Salesforce — ou encaminha a pergunta para a sua equipe — com os dados e a pergunta de quem ligou, para que uma pessoa faça o acompanhamento."
+      },
+      {
+        "q": "Uma campanha do Marketing Cloud pode enviar clientes ao avatar?",
+        "a": "Sim. Uma jornada do Journey Builder convida os clientes por e-mail ou mensagem com um link pessoal ou QR code — opcionalmente por uma CloudPage que confirma identidade e consentimento primeiro. Os resultados da conversa (agendou, demonstrou interesse, as perguntas feitas) são escritos de volta nas Data Extensions, para que a jornada continue automaticamente."
+      },
+      {
+        "q": "Quanto custa a integração?",
+        "a": "A integração de CRM e sistemas empresariais é um pacote único de US$ 1.500–2.500, conforme o escopo. O avatar em vídeo é um add-on: primeiro mês grátis, depois US$ 79/mês no Premium, US$ 119/mês no Professional e US$ 179/mês no Platinum. Arranjos somente com avatar usam as mesmas tarifas do add-on, mais o pacote de integração."
+      },
+      {
+        "q": "Do que vocês precisam da nossa parte para começar?",
+        "a": "Um workshop curto de descoberta e mapeamento de campos, um contato administrador do Salesforce do seu lado e acesso primeiro a um sandbox. Um piloto focado normalmente entra no ar em poucas semanas."
+      },
+      {
+        "q": "Nossos dados do Salesforce são usados para treinar modelos de IA?",
+        "a": "Não. Seus dados permanecem na sua org. O assistente lê e escreve pela API com as suas permissões, e os dados dos clientes nunca são usados para treinar modelos."
+      },
+      {
+        "q": "Vocês integram com outros CRMs e ferramentas?",
+        "a": "Sim — Zoho, SAP, Oracle e NetSuite, com a mesma metodologia: mapeamento de campos, uma conexão API segura, consulta ao vivo e escrita de volta. O Zapier conecta a AiHiddenLeads a milhares de outros aplicativos, e os agendamentos se conectam ao Google Calendar, Outlook e Calendly."
+      },
+      {
+        "q": "Funciona com WhatsApp e mensagens?",
+        "a": "As conversas podem começar pelo seu site, pela sua linha telefônica ou por um link ou QR code de uma campanha. Os canais de mensagens do próprio Salesforce continuam rodando dentro do Salesforce, e o assistente se conecta aos mesmos registros — para que todos os canais contem a mesma história."
+      }
+    ]
+  },
   "faqSection": {
     "badge": "AJUDA E PERGUNTAS",
     "title": "Perguntas? Temos respostas.",

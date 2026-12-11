@@ -1,6 +1,7 @@
 import { motion } from "framer-motion";
 import { Blocks, CalendarCheck2, DatabaseZap, MessageSquareText, ScanFace, Wrench, Zap } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import { Link } from "react-router-dom";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 
@@ -179,6 +180,12 @@ const AddOnPackages = () => {
             </motion.div>
           ))}
         </div>
+
+        <p className="mt-10 text-center text-sm">
+          <Link to="/help#faq-integrations" className="font-medium text-primary underline">
+            {t("integrationsFaq.moreLink")}
+          </Link>
+        </p>
 
       </div>
     </section>
