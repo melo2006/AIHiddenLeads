@@ -47,6 +47,7 @@ const INTENT_FIRES_CAP = 3;
 const COMPLETE_FIRES_CAP = 2;
 const ADVANCE_FIRES_CAP = 3;
 const OFFER_FIRES_CAP = 2;
+const PICK_FIRES_CAP = 2;
 
 export interface BookingGateState {
   /** The visitor asked to book / agreed to a callback or meeting
@@ -60,6 +61,16 @@ export interface BookingGateState {
   offerPending: boolean;
   /** 'offer' corrections injected. */
   offerFires: number;
+  /** The model has offered real slots from a check (the pending
+   * offer was consumed by an offer turn) and the visitor has not
+   * yet completed the booking — the open thread the 'pick' branch
+   * watches. Set when an offer turn lands; cleared when the thread
+   * resolves (booking completed or card presented). */
+  offerMade: boolean;
+  /** 'pick' corrections injected (the visitor picked or
+   * counter-picked a time after an offer and the model answered
+   * with a fresh greeting / a name re-ask instead of advancing). */
+  pickFires: number;
   /** Turn boundaries seen since the intent armed with no calendar
    * check — the drift counter behind the sterner repeat. */
   armedTurns: number;
@@ -85,6 +96,8 @@ export const freshBookingGateState = (): BookingGateState => ({
   completeFires: 0,
   advanceFires: 0,
   offerFires: 0,
+  offerMade: false,
+  pickFires: 0,
   fires: 0,
 });
 
@@ -121,6 +134,18 @@ export function turnCommitsToTime(text: string): boolean {
 const BOOKING_INTENT =
   /\b(?:book|schedule|set up|arrange)\b[^.!?]{0,40}\b(?:call|appointment|meeting|demo|consultation)\b|\bcall me\b|\bcall back\b|\bcallback\b|\bbook it\b|\bschedule it\b|\bbook (?:me|us)\b/i;
 
+// "Make an appointment" asks (homepage forensics, 2026-12-11,
+// session 1632a212): Ron asked twice — "Can you make an appointment
+// for me?" and "Can we make an appointment right now for tomorrow?"
+// — and the verb set above matched NEITHER (no book/schedule verb,
+// no clock time for the day+time fallback), so the gate never armed
+// and her /book deflection two turns later passed unguarded. These
+// are the plain-English shapes of the same ask. Carefully fenced:
+// "I have an appointment tomorrow" (a statement about the visitor's
+// own existing appointment) matches none of them.
+const MAKE_APPOINTMENT_INTENT =
+  /\bmake (?:an?|the) (?:appointment|meeting)\b|\bcan (?:i|we|you) (?:make|have|get) (?:an? )?(?:appointment|meeting)\b|\bappointment for (?:today|tomorrow|tonight|monday|tuesday|wednesday|thursday|friday)\b|\bneed (?:an?|the) appointment\b/i;
+
 const PT_ES_INTENT =
   /\bagendar\b|\bmarcar\b|\bme liga\b|\bpode (?:me )?ligar\b|\bme retorna\b|\bligação de retorno\b|\bpode ser (?:às|amanhã|hoje)\b|\bprogramar\b|\bllámame\b|\bllamame\b|\bdevuélveme la llamada\b/i;
 
@@ -128,7 +153,7 @@ const PT_ES_INTENT =
 export function detectBookingIntent(text: string): boolean {
   const t = String(text || '');
   if (!t) return false;
-  if (BOOKING_INTENT.test(t) || PT_ES_INTENT.test(t)) return true;
+  if (BOOKING_INTENT.test(t) || PT_ES_INTENT.test(t) || MAKE_APPOINTMENT_INTENT.test(t)) return true;
   // The visitor naming a day + time in reply to a booking offer is
   // intent even without a booking verb ("tomorrow at 3 is fine",
   // "amanhã às 15 está bom").
@@ -146,6 +171,62 @@ export function detectSlotAcceptance(text: string): boolean {
   const t = String(text || '');
   if (!t) return false;
   return ACCEPTANCE.test(t) && (TIME_MENTION.test(t) || SLOT_REFERENCE.test(t));
+}
+
+// SELF-SERVE DEFLECTION (homepage forensics, 2026-12-11, session
+// 1632a212): the session HELD the booking tools, yet Aspen answered
+// a booking ask with "I can't book the appointment directly right
+// now, but you can choose a time that works for you at
+// aihiddenleads.com/book." — the policy's last-resort fallback line
+// spoken with NO tool attempt behind it. A deflection to the
+// booking page or a "can't book" claim, while a booking thread is
+// armed and no calendar check has run for it, is the refusal the
+// 'intent' order exists to correct — immediately, not after the
+// drift counter comes due.
+const SELF_SERVE_DEFLECTION =
+  /aihiddenleads\.com\/book|\bbooking page\b|\bbook (?:it|that|this) (?:yourself|online)\b|\bcan(?:not|'t) book\b[^.!?]{0,50}\b(?:directly|myself|right now)\b|\bi can(?:not|'t) (?:book|schedule) (?:that|it|appointments?)\b/i;
+
+export function detectSelfServeDeflection(text: string): boolean {
+  const t = String(text || '');
+  if (!t) return false;
+  return SELF_SERVE_DEFLECTION.test(t);
+}
+
+// SLOT ENGAGEMENT after an offer: the visitor names a clock time
+// or a day — accepting the offered slot, counter-picking a
+// different one ("Let's try at 9:00"), or asking about one. A bare
+// day word counts only in a short reply, where it is plainly about
+// the slots on the table.
+export function detectSlotEngagement(text: string): boolean {
+  const t = String(text || '');
+  if (!t) return false;
+  if (TIME_MENTION.test(t)) return true;
+  return FUTURE_ANCHOR.test(t) && t.trim().length <= 90;
+}
+
+// A FRESH GREETING in the middle of a conversation: a greeting
+// opener plus an identity / start-over marker ("Hi, I'm Aspen, your
+// AI receptionist… what's your name?"). Session 1632a212's model
+// produced exactly this the turn after the visitor picked a time —
+// inside ONE provider session, no re-dial — and from the visitor's
+// chair it reads as a disconnect followed by a stranger.
+const REGREET_OPENER = /^\s*(?:hi|hello|hey|good (?:morning|afternoon|evening))\b/i;
+const REGREET_MARKER =
+  /\bi(?:'m| am) aspen\b|\byour ai receptionist\b|\bhow can i help you\b/i;
+const NAME_REASK =
+  /\bwhat(?:'s| is) your name\b|\bmay i have your name\b|\bwhat was your name\b/i;
+
+export function detectRegreet(text: string): boolean {
+  const t = String(text || '');
+  if (!t) return false;
+  return REGREET_OPENER.test(t) && (REGREET_MARKER.test(t) || NAME_REASK.test(t));
+}
+
+/** She asked for the visitor's name again, as if it were new. */
+export function detectNameReask(text: string): boolean {
+  const t = String(text || '');
+  if (!t) return false;
+  return NAME_REASK.test(t);
 }
 
 export function commitmentDirective(stern: boolean): string {
@@ -182,13 +263,18 @@ export function offerDirective(): string {
   return 'BOOKING GATE: You checked the real calendar and the visitor is still waiting for the times it returned — do not re-greet, do not change the subject, do not ask for their name again. In your next turn, offer ONLY the slots from the tool result — the three options (later today, tomorrow morning, tomorrow afternoon) by their spoken day-and-time labels — then continue the chain: put the confirmation card on screen with request_platform_followup and, once they confirm, request_platform_appointment with their slot (or book_call if they will not use the screen).';
 }
 
+export function pickDirective(visitorUtterance: string): string {
+  const pick = String(visitorUtterance || '').trim().slice(0, 80);
+  return `BOOKING GATE: The visitor just picked a time for their booking${pick ? ` — their words: "${pick}"` : ''} — and you answered with a fresh greeting / asked for their name again, as if the conversation were starting over. It is not: the booking thread is still open and they are waiting to be booked. Do not start over and do not re-introduce yourself. In your next turn, first acknowledge the booking ("Of course — let's finish booking that for you"), then call check_time for the exact time they named (or get_availability if they named no exact time), offer only the real slots it returns, and continue the chain: the contact confirmation card (request_platform_followup), then the appointment card (request_platform_appointment) with the slot they picked (or book_call if they will not use the screen).`;
+}
+
 export function advanceDirective(stern: boolean): string {
   return stern
     ? 'BOOKING GATE — FINAL ORDER. The visitor gave and confirmed their contact details and is waiting to be booked, and there is STILL no confirmation card on their screen. The booking cannot finish without it. In your next turn: if you have not checked the real calendar yet, call get_availability FIRST (check_time if they named an exact time); then call request_platform_followup NOW to put the contact confirmation card on screen. When the visitor confirms it, immediately call request_platform_appointment with the slot they picked. Do not say goodbye while this is unfinished.'
     : 'BOOKING GATE: The visitor has given and confirmed their contact details and wants the booking, but no confirmation card is on their screen — the booking cannot finish without it. In your next turn: if you have not checked the real calendar yet, call get_availability first (check_time if they named an exact time); then call request_platform_followup to put the contact confirmation card on screen with the details they confirmed. When they confirm it, immediately call request_platform_appointment with the slot they picked.';
 }
 
-export type BookingGateInjection = 'commitment' | 'intent' | 'complete' | 'advance' | 'offer' | null;
+export type BookingGateInjection = 'commitment' | 'intent' | 'complete' | 'advance' | 'offer' | 'pick' | null;
 
 export interface BookingGateTurnInput {
   state: BookingGateState;
@@ -245,12 +331,21 @@ export function bookingGateTurnDecision(input: BookingGateTurnInput): BookingGat
     state.intentArmed = false;
     state.armedTurns = 0;
     state.offerPending = false;
+    state.offerMade = false;
     return { state, inject: null, stern: false };
   }
 
   if (detectBookingIntent(input.visitorUtterance)) {
     state.intentArmed = true;
     state.armedTurns = 0;
+  }
+
+  // An offer turn lands the thread in 'offered' territory: from
+  // here the visitor's next move is a pick, and the 'pick' branch
+  // below watches what she does with it. (The pending-offer copy is
+  // consumed by branch 2b as before; this flag is the durable one.)
+  if (turnOffersSlot(input.modelTurnText) && (state.offerPending || state.intentArmed || state.offerMade)) {
+    state.offerMade = true;
   }
 
   const commits = turnCommitsToTime(input.modelTurnText);
@@ -268,6 +363,33 @@ export function bookingGateTurnDecision(input: BookingGateTurnInput): BookingGat
       state.commitmentFires += 1;
       state.fires += 1;
       return { state, inject: 'commitment', stern: state.commitmentFires >= 2 };
+    }
+    return { state, inject: null, stern: false };
+  }
+
+  // 1c) The self-serve deflection (homepage forensics, 2026-12-11,
+  //     session 1632a212): an armed booking thread, NO calendar
+  //     check behind it, and her turn sends the visitor off to book
+  //     it themselves on the website ("I can't book the appointment
+  //     directly right now, but you can choose a time… at
+  //     aihiddenleads.com/book"). The tools were in her hands; the
+  //     fallback line is only honest AFTER a failed attempt. Fire
+  //     the intent order at THIS boundary — the drift counter's
+  //     schedule is for drift, not for an outright refusal.
+  if (
+    (state.intentArmed || detectBookingIntent(input.visitorUtterance)) &&
+    !input.calendarChecked &&
+    detectSelfServeDeflection(input.modelTurnText)
+  ) {
+    state.intentArmed = true;
+    if (
+      !input.blocked &&
+      state.intentFires < INTENT_FIRES_CAP &&
+      state.fires < BOOKING_GATE_MAX_FIRES
+    ) {
+      state.intentFires += 1;
+      state.fires += 1;
+      return { state, inject: 'intent', stern: state.intentFires >= 2 };
     }
     return { state, inject: null, stern: false };
   }
@@ -329,6 +451,37 @@ export function bookingGateTurnDecision(input: BookingGateTurnInput): BookingGat
       state.fires += 1;
       return { state, inject: 'offer', stern: false };
     }
+  }
+
+  // 2c) The pick that met a stranger (homepage forensics,
+  //     2026-12-11, session 1632a212): the check landed, she offered
+  //     Monday 8 AM, the visitor counter-picked — "Let's try at
+  //     9:00" — and her next turn was a FRESH GREETING ("Hi, I'm
+  //     Aspen, your AI receptionist… what's your name?"). No branch
+  //     watched that boundary: branch 2 needs an acceptance word
+  //     (a bare counter-pick has none), 2b's debt was consumed by
+  //     the offer, and branch 3 stands down once the calendar was
+  //     checked. The journal proves there was no re-dial — one
+  //     provider session throughout — so the "reconnect" the
+  //     visitor felt was this re-greet. Fire only on the failure
+  //     shape itself: an open offered thread, a visitor engaging
+  //     with the slots, and her turn re-greeting or re-asking the
+  //     name instead of advancing the booking.
+  if (
+    state.offerMade &&
+    detectSlotEngagement(input.visitorUtterance) &&
+    (detectRegreet(input.modelTurnText) || detectNameReask(input.modelTurnText))
+  ) {
+    if (
+      !input.blocked &&
+      state.pickFires < PICK_FIRES_CAP &&
+      state.fires < BOOKING_GATE_MAX_FIRES
+    ) {
+      state.pickFires += 1;
+      state.fires += 1;
+      return { state, inject: 'pick', stern: false };
+    }
+    return { state, inject: null, stern: false };
   }
 
   // 3) An armed booking intent with no check yet: fire on the arming

@@ -29,6 +29,7 @@ import { voiceForLocaleSession } from '../_shared/locale-voices.ts';
 import { buildTranscriptRecap } from '../_shared/recap-builder.ts';
 import { capturedContactFromConfig, type CapturedContact } from '../_shared/captured-contact.ts';
 import { priorRowLookupKeys, shouldRecoverPriorSession } from '../_shared/memory-bridge.ts';
+import { openBookingThread } from '../_shared/booking-thread.ts';
 import { conversationalFactsFromConfig, extractConversationalFactsFromRecap, mergeConversationalFacts, type ConversationalFacts } from '../_shared/conversational-facts.ts';
 import { composeSessionKnowledge } from '../_shared/kb-distill.ts';
 import { extractVoiceIdentity, sanitizeVoiceIdentity, voiceIdentitySection } from '../_shared/voice-identity.ts';
@@ -978,6 +979,23 @@ Deno.serve(async req=>{
     const visitorHashForFacts=await hash(`${b.visitorKey}|${req.headers.get('x-forwarded-for')?.split(',')[0] || ''}`);
     const {data:explainerRow}=await db.from('gemini_voice_sessions').select('config').eq('visitor_hash',visitorHashForFacts).filter('config->>teamIntroEnabled','eq','true').order('created_at',{ascending:false}).limit(1).maybeSingle();
     if(explainerRow && (explainerRow.config as Record<string,unknown>)?.teamIntroSeen===true) config.teamIntroSeen=true;
+  }
+  // BOOKING THREAD RESUME (homepage forensics, 2026-12-11, session
+  // 1632a212): the proxy stamps an open booking thread onto its
+  // session row as the thread advances (config.bookingThread). When
+  // the connection — or the proxy process itself — dies mid-booking,
+  // the visitor's NEXT session on the same surface inherits the
+  // still-open, still-fresh stamp as config.resumeBooking, and the
+  // proxy opens by acknowledging the interruption and continuing the
+  // booking instead of a first-time greeting. Same-surface only: the
+  // prior row's lead/prospect must match this mint's, so a homepage
+  // thread can never leak into a client demo (or the reverse).
+  if(!b.personaSegment && !b.preview && !b.prewarm && !b.share && !b.draft && b.clientDemo!==true) {
+    const visitorHashForBooking=await hash(`${b.visitorKey}|${req.headers.get('x-forwarded-for')?.split(',')[0] || ''}`);
+    const {data:priorBookingRow}=await db.from('gemini_voice_sessions').select('config,lead_id,prospect_id').eq('visitor_hash',visitorHashForBooking).order('created_at',{ascending:false}).limit(1).maybeSingle();
+    const sameSurface=(priorBookingRow?.lead_id ?? null)===(b.leadId ?? null) && (priorBookingRow?.prospect_id ?? null)===(b.prospectId ?? null);
+    const priorThread=sameSurface ? openBookingThread((priorBookingRow?.config as Record<string,unknown>|undefined)?.bookingThread) : null;
+    if(priorThread) config.resumeBooking=priorThread;
   }
   if (!b.personaSegment && !b.preview && !b.consent && !b.prewarm) return json({error:'Agree to the recording notice before starting.'},400);
   if(requestedModel && (b.share || !(b.draft || b.preview) || !officialLivePricing(requestedModel))) return json({error:'Model comparison is available only for authorized draft tests and previews.'},400);

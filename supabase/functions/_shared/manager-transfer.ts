@@ -1,3 +1,5 @@
+import { detectBookingIntent } from './booking-gate.ts';
+
 // Voice-asked manager transfer (Batch 1, 2026-11-12): the Gemini Live
 // proxy declares a `request_manager_transfer` tool on exactly the
 // sessions gemini-session issues a browser-handoff capability for
@@ -29,7 +31,41 @@ export const MANAGER_HANDOFF_DELAY_MS = 4000;
  *  are unchanged: never call unprompted, never claim success before
  *  the tool result, and the button/callback fallback when the tool
  *  is absent. */
-export const MANAGER_TRANSFER_POLICY = `MANAGER TRANSFER TOOL: When the visitor asks to speak to a manager, the owner, or a real person, call request_manager_transfer. Say the announcement the tool result returns, exactly once, and then stop talking while the transfer connects. The announcement itself tells the visitor you will stay right here until they are through and then step away — do not repeat that promise in other words, and never say you have stepped away, or that anyone has answered, before the handoff actually connects. Never claim the transfer has happened, or that anyone has answered, before the tool succeeds. An explicit request to speak to a manager, the owner, or a real person is a direct instruction, not a preference to discuss: when request_manager_transfer is available in this session, you MUST call it before offering anything else — never say you cannot transfer, cannot connect them, or that no manager is available, and never substitute a booking, a callback or a web page for the transfer they asked for. If the visitor bundles a transfer request with another request in the same ask, handle the transfer FIRST — call request_manager_transfer and say its announcement — and only then address the other request, as far as you still can once the transfer is under way. If request_manager_transfer is not available in this session, do not promise a live transfer — offer the on-screen Manager button instead, and if there is no button either, take their name and number for a callback. A TRANSFER REQUEST OUTRANKS EVERY FAREWELL (Publish #63, 2026-11-15): it is never answered with a closing line, a goodbye, or a session wrap-up — if any closing or farewell instruction also seems to apply, the transfer wins and is handled first. A visitor who repeats a transfer request, or answers anything that sounded like a sign-off by asking again for a person, is still asking for the transfer: call the tool then.`;
+export const MANAGER_TRANSFER_POLICY = `MANAGER TRANSFER TOOL: When the visitor asks to speak to a manager, the owner, or a real person, call request_manager_transfer. Say the announcement the tool result returns, exactly once, and then stop talking while the transfer connects. The announcement itself tells the visitor you will stay right here until they are through and then step away — do not repeat that promise in other words, and never say you have stepped away, or that anyone has answered, before the handoff actually connects. Never claim the transfer has happened, or that anyone has answered, before the tool succeeds. An explicit request to speak to a manager, the owner, or a real person is a direct instruction, not a preference to discuss: when request_manager_transfer is available in this session, you MUST call it before offering anything else — never say you cannot transfer, cannot connect them, or that no manager is available, and never substitute a booking, a callback or a web page for the transfer they asked for. If the visitor bundles an EXPLICIT transfer demand (transfer me, connect me, put me through) with another request in the same ask, handle the transfer FIRST — call request_manager_transfer and say its announcement — and only then address the other request, as far as you still can once the transfer is under way. THE APPOINTMENT CARVE-OUT: a request that bundles an appointment or a callback with wanting to "speak to somebody" is a BOOKING request, not a transfer demand — the somebody is the person the appointment is with. "Make an appointment for me, I need to speak to somebody there" and "have someone call me back" both mean: book the callback (availability, offer, contact card, appointment card). Do NOT call request_manager_transfer for them; transfer live only when the visitor demands a person right now with no appointment attached, or insists on one after you have offered the booking. If request_manager_transfer is not available in this session, do not promise a live transfer — offer the on-screen Manager button instead, and if there is no button either, take their name and number for a callback. A TRANSFER REQUEST OUTRANKS EVERY FAREWELL (Publish #63, 2026-11-15): it is never answered with a closing line, a goodbye, or a session wrap-up — if any closing or farewell instruction also seems to apply, the transfer wins and is handled first. A visitor who repeats a transfer request, or answers anything that sounded like a sign-off by asking again for a person, is still asking for the transfer: call the tool then.`;
+
+/** An explicit live-transfer verb in the visitor's own words —
+ *  the demand the Nov-14 hardening protects. "Speak to somebody"
+ *  is deliberately NOT in this set: bundled with an appointment or
+ *  callback ask it names the person the appointment is with. */
+const EXPLICIT_TRANSFER_DEMAND =
+  /\btransfer(?: me| us)?\b|\bconnect me\b|\bput me through\b|\bpatch me through\b|\btransfere\b|\bme transfere\b|\bconecta(?:me|r)?\b|\bme conecta\b/i;
+
+const CALLBACK_ASK =
+  /\bcall me back\b|\bcall back\b|\bcallback\b|\bhave (?:someone|somebody) call\b|\bme liga de volta\b|\blig(?:ar|ue|uem) de volta\b|\bme ligu(?:e|em)\b|\bligação de retorno\b|\bme retorna\b|\bdevuélveme la llamada\b|\bllámame\b|\bllamame\b/i;
+
+/**
+ * TRANSFER CORROBORATION (homepage forensics, 2026-12-11, session
+ * 1632a212) — the same pattern as the end_conversation gate: the
+ * tool call is the MODEL's claim that the visitor wants a live
+ * transfer, and the claim is honored only when the visitor's own
+ * last utterance corroborates it. Ron's ask — "Can you make an
+ * appointment for me? I need to speak to somebody there." — bundled
+ * an appointment with "speak to somebody", the bundled-ask rule
+ * fired the transfer, and he was dialed to his own phone without
+ * ever asking to be transferred. The rule:
+ *   - booking/callback intent in the utterance AND no explicit
+ *     transfer verb → NOT corroborated: route to booking instead.
+ *   - anything else (a standalone person ask, an explicit transfer
+ *     demand — including "transfer me or book me", the Nov-14 case)
+ *     → corroborated, exactly the pre-fix behaviour.
+ */
+export function transferRequestCorroborated(utterance: string): boolean {
+  const t = String(utterance || '');
+  if (!t.trim()) return true;
+  if (EXPLICIT_TRANSFER_DEMAND.test(t)) return true;
+  if (detectBookingIntent(t) || CALLBACK_ASK.test(t)) return false;
+  return true;
+}
 
 function clean(value: unknown): string {
   return typeof value === 'string' ? value.trim() : '';

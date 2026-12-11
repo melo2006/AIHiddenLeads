@@ -16,6 +16,7 @@ import {
   MANAGER_HANDOFF_DELAY_MS,
   MANAGER_TRANSFER_POLICY,
   managerTransferAnnouncement,
+  transferRequestCorroborated,
 } from '../../supabase/functions/_shared/manager-transfer';
 
 const read = (rel: string) => fs.readFileSync(path.join(__dirname, '..', '..', rel), 'utf8');
@@ -199,5 +200,50 @@ describe('proxy wiring — declaration, gate and dispatch', () => {
 
   it('closeAll clears the scheduled handoff start', () => {
     expect(src).toContain('clearTimeout(handoffStartTimer); cancelFarewellEnd()');
+  });
+});
+
+describe('transferRequestCorroborated — the booking-intent refusal (homepage forensics, 2026-12-11)', () => {
+  // Session 1632a212: Ron asked "Can you make an appointment for me?
+  // I need to speak to somebody there." — an appointment ask bundled
+  // with "speak to somebody" — and was transferred to his own phone
+  // without ever asking for a transfer. The somebody was the person
+  // the appointment is WITH. The dispatch now corroborates the
+  // model's transfer claim against the visitor's own words, exactly
+  // like the end_conversation gate.
+  it("Ron's exact ask is NOT a transfer demand — it is a booking", () => {
+    expect(transferRequestCorroborated('Can you make an appointment for me? I need to speak to somebody there.')).toBe(false);
+    expect(transferRequestCorroborated('I want to talk to somebody that can call me back')).toBe(false);
+    expect(transferRequestCorroborated('Have someone call me back')).toBe(false);
+    expect(transferRequestCorroborated('Schedule a call with your manager for tomorrow')).toBe(false);
+  });
+
+  it('callback asks in PT / ES are not transfer demands either', () => {
+    expect(transferRequestCorroborated('Pode me ligar de volta?')).toBe(false);
+    expect(transferRequestCorroborated('Quero que me liguem de volta amanhã')).toBe(false);
+  });
+
+  it('explicit transfer demands still corroborate — the 2026-11-14 hardening is untouched', () => {
+    expect(transferRequestCorroborated('Transfer me to a manager')).toBe(true);
+    expect(transferRequestCorroborated('transfer me or book me')).toBe(true);
+    expect(transferRequestCorroborated('Please connect me to the owner')).toBe(true);
+    expect(transferRequestCorroborated('Put me through to a real person')).toBe(true);
+  });
+
+  it('a standalone person ask with no appointment attached still corroborates', () => {
+    expect(transferRequestCorroborated('I need to speak to somebody there')).toBe(true);
+    expect(transferRequestCorroborated('Let me speak to a manager')).toBe(true);
+    expect(transferRequestCorroborated('')).toBe(true);
+  });
+
+  it('the policy carries the appointment carve-out', () => {
+    expect(MANAGER_TRANSFER_POLICY).toContain('THE APPOINTMENT CARVE-OUT');
+    expect(MANAGER_TRANSFER_POLICY).toContain('is a BOOKING request, not a transfer demand');
+  });
+
+  it('the proxy refuses an uncorroborated transfer and routes to booking', () => {
+    const proxy = read('supabase/functions/gemini-live-proxy/index.ts');
+    expect(proxy).toContain('transferRequestCorroborated(lastCompletedCallerUtterance)');
+    expect(proxy).toContain('manager_transfer_refused_booking_intent');
   });
 });
