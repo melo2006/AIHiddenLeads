@@ -15,7 +15,7 @@ import { platformBookingInstruction } from '../_shared/phone-demo.ts'
 import { createDemoCase, lookupCase, lookupProduct, quoteShipping, salesforceDemoInstruction, SalesforceNotConfiguredError } from '../_shared/salesforce.ts'
 import { confirmedVisitorContact, checkedContactFromCard, CONTACT_READBACK_POLICY, CONTACT_CHECK_POLICY, CAPTURE_RITUAL_POLICY, CARD_REPRESENT_POLICY } from '../_shared/visitor-followup.ts'
 import { normalizeDictatedEmail, normalizePendingContact } from '../_shared/contact-normalize.ts'
-import { applySpelledSurname, emailDomainNearMiss, parseSpelledEmail, SPELLED_VALUE_POLICY } from '../_shared/spelled-value.ts'
+import { applySpelledSurname, emailDomainNearMiss, parseSpelledEmail, visitorRestatedEmailAfter, SPELLED_VALUE_POLICY } from '../_shared/spelled-value.ts'
 import { capturedContactFromUnknown, capturedContactBlock, mergeCapturedContact, promptVisitorDetails, rePresentableCardFromStamp, type CapturedContact } from '../_shared/captured-contact.ts'
 import { conversationalFactsFromUnknown, conversationalFactsFromUtterance, conversationalFactsBlock, mergeConversationalFacts, type ConversationalFacts } from '../_shared/conversational-facts.ts'
 import { freshConsentAskState, syncConsentAskState, consentAskTurnDecision, spokenTextingAnswer, CONSENT_ASK_TOOL_DIRECTIVE, CONSENT_ASK_NUDGE, CONSENT_RECORD_NUDGE, type ConsentAskState } from '../_shared/consent-ask.ts'
@@ -1869,7 +1869,7 @@ Deno.serve(async (req) => {
               // is one grep from its evidence.
               const spelledEmail = parseSpelledEmail(spelledScanText);
               let heardEmail = typeof call.args?.email === 'string' ? call.args.email.slice(0,255) : '';
-              if (spelledEmail && normalizeDictatedEmail(heardEmail) !== spelledEmail.email) {
+              if (spelledEmail && !visitorRestatedEmailAfter(spelledScanText, spelledEmail.end) && normalizeDictatedEmail(heardEmail) !== spelledEmail.email) {
                 console.info('spelled email override', JSON.stringify({ sessionId: session.id, tool: call.name, from: heardEmail, to: spelledEmail.email }));
                 heardEmail = spelledEmail.email;
               }
@@ -1989,7 +1989,7 @@ Deno.serve(async (req) => {
               // surname repairs the recorded name.
               let recordEmail: unknown = call.args?.email;
               const recordSpelled = parseSpelledEmail(spelledScanText);
-              if (recordSpelled && normalizeDictatedEmail(typeof recordEmail === 'string' ? recordEmail : '') !== recordSpelled.email) {
+              if (recordSpelled && !visitorRestatedEmailAfter(spelledScanText, recordSpelled.end) && normalizeDictatedEmail(typeof recordEmail === 'string' ? recordEmail : '') !== recordSpelled.email) {
                 console.info('spelled email override', JSON.stringify({ sessionId: session.id, tool: call.name, from: typeof recordEmail === 'string' ? recordEmail : null, to: recordSpelled.email }));
                 recordEmail = recordSpelled.email;
               }
