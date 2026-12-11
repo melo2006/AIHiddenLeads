@@ -21,8 +21,10 @@
   .site-header nav{display:flex;gap:20px;flex-wrap:wrap;margin-left:auto}
   .site-header nav a{color:#dcebf2;text-decoration:none;font-size:14px;font-weight:600}
   .site-header nav a:hover{color:#fff}
-  .hero{background:linear-gradient(135deg,#0d6a8c 0%,#083f54 72%);color:#fff}
-  .hero .in{max-width:1160px;margin:0 auto;padding:66px 20px 0}
+  .hero{color:#fff;background-color:#083f54;background-image:linear-gradient(100deg,rgba(5,38,54,.88) 0%,rgba(5,38,54,.62) 52%,rgba(5,38,54,.34) 100%),url('img/banner.jpg');background-size:cover;background-position:center 38%}
+  .hero .in{max-width:1160px;margin:0 auto;padding:56px 20px 0;min-height:392px}
+  .hero h1,.hero .sub,.hero .hq{text-shadow:0 1px 10px rgba(3,25,36,.45)}
+  @media (max-width:720px){.hero .in{min-height:0;padding-top:40px}.hero{background-image:linear-gradient(180deg,rgba(5,38,54,.82) 0%,rgba(5,38,54,.66) 100%),url('img/banner.jpg')}}
   .eyebrow{font-size:12.5px;font-weight:700;letter-spacing:2.2px;text-transform:uppercase;color:#f2b57e;margin:0 0 14px}
   .hero h1{font-size:44px;line-height:1.08;margin:0 0 16px;max-width:760px}
   .hero .sub{font-size:17.5px;line-height:1.55;color:#d7e9f1;max-width:680px;margin:0 0 10px}
