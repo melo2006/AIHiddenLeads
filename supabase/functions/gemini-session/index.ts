@@ -2,6 +2,7 @@ import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { z } from 'npm:zod@3';
 import { DEFAULT_AGENT, VOICES, openingFor, renderOpeningTemplate, businessDemoConfig, businessDemoConfigSwapParent, businessInstalledConfig, businessLeanDemoConfig, businessLeanInstalledConfig, applyAdminTransferOverride, demoAgentIdentity, storedReceptionistGreeting, SIMULATION_GREETING_LEGACY_SLIM, hourInTimeZone, sanitizeVisitorName, segmentTimeZone } from '../_shared/voice-config.ts';
+import { isSalesforceDemoLead } from '../_shared/salesforce.ts';
 
 import { DEFAULT_LIVE_MODEL, officialLivePricing } from '../_shared/live-models.ts';
 import { voiceQuotaClass, voiceLimitResponse } from '../_shared/voice-session-limit.ts';
@@ -710,6 +711,14 @@ Deno.serve(async req=>{
     // confirmed on screen, and never made in the simulated
     // business's name.
     if(installedMode) { config.visitorContact={}; config.platformFollowup=true; }
+    // SALESFORCE LIVE LOOKUP (Meridian Flow Systems demo, 2026-12-11):
+    // the one client demo whose receptionist answers part and case
+    // questions from a live Salesforce org instead of stored
+    // knowledge. The stamp is resolved from the lead id THIS function
+    // fetched (the isSalesforceDemoLead map in _shared/salesforce.ts)
+    // — never from the client — and the proxy declares the lookup
+    // tools only on sessions carrying it.
+    if(installedMode && isSalesforceDemoLead(b.leadId)) config.salesforceDemo=true;
     // ADMIN LIVE-TRANSFER OVERRIDE, post-composition: the installed
     // session carries the audit stamp (its target already rode in
     // through the composition above); a SALES-mode composition is

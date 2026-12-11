@@ -70,6 +70,25 @@ export const CLIENT_DEMO_ROUTES: Record<string, ClientDemoRoute> = {
     // regular /demo flow shows, reproduced in the mirror markup).
     mirrorUrl: "/mirrors/emd-serono/index.html",
   },
+  "meridian-flow-systems": {
+    // Meridian Flow Systems manufacturer demo (built 2026-12-11 for
+    // Ron's EMD Serono interview): a FICTIONAL manufacturer, so there
+    // is no real site to capture — the backdrop is a purpose-built
+    // demonstration page served from public/mirrors/meridian-flow-
+    // systems/ (same mirror mechanics as EMD: same-origin static
+    // page in the backdrop iframe, standard demo banner on top).
+    // Aspen fronts it (the lead carries no demo agent, so the
+    // installed composition keeps the default Aspen identity), and
+    // her sessions are stamped salesforceDemo server-side: her part
+    // and case answers come from LIVE lookups into the Salesforce
+    // Developer Edition org seeded with Meridian's catalog and
+    // cases, and she can open a real case there (see
+    // _shared/salesforce.ts).
+    leadId: "7b1da97b-afb0-4ebe-b919-353cdac9280d",
+    websiteUrl: "https://www.meridianflowsystems.com/",
+    businessName: "Meridian Flow Systems",
+    mirrorUrl: "/mirrors/meridian-flow-systems/index.html",
+  },
   "pro-car-auto-body-shop": {
     leadId: "488bae46-10ef-48db-85b0-60fa0dd80449",
     websiteUrl: "https://procarautobodyshop.com/",

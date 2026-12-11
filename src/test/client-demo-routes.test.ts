@@ -19,6 +19,21 @@ describe("client demo routes", () => {
     expect(route?.businessName).toBe("Pro Car Auto Body Shop");
   });
 
+  it("resolves the Meridian Flow Systems slug to its stored lead and purpose-built page", () => {
+    const route = clientDemoForSlug("meridian-flow-systems");
+    expect(route).toBeDefined();
+    expect(route?.leadId).toBe("7b1da97b-afb0-4ebe-b919-353cdac9280d");
+    expect(route?.websiteUrl).toBe("https://www.meridianflowsystems.com/");
+    expect(route?.businessName).toBe("Meridian Flow Systems");
+    // Fictional manufacturer: no real site to capture, so the
+    // backdrop is the purpose-built demonstration page, served
+    // through the same same-origin mirror mechanics as EMD's.
+    expect(route?.mirrorUrl).toBe("/mirrors/meridian-flow-systems/index.html");
+    expect(
+      clientDemoMirrorUrl(clientDemoForSlug("meridian-flow-systems")),
+    ).toBe("/mirrors/meridian-flow-systems/index.html");
+  });
+
   it("returns undefined for unknown, empty and missing slugs", () => {
     expect(clientDemoForSlug("no-such-client")).toBeUndefined();
     expect(clientDemoForSlug("")).toBeUndefined();
