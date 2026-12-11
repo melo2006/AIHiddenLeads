@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { AudioLines, HeartHandshake, LifeBuoy, MessagesSquare } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { homepageSalesCopy } from "@/data/homepageSalesCopy";
-import aspenHero from "@/assets/aspen-idle-wave.webp";
+import aspenHero from "@/assets/aspen-video-frame-final.webp";
 
 // Supporting points folded in from the former WhyUsSection (PR: slim homepage).
 // The "put a face to the conversation" point was dropped — this whole section
