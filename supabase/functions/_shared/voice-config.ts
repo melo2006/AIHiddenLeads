@@ -1,5 +1,6 @@
 import { sanitizeVoiceIdentity, isEmptyVoiceIdentity, voiceIdentitySection } from './voice-identity.ts';
 import type { LeadTransferTarget } from './language-offer.ts';
+import { validFaceId } from './video-avatar.ts';
 
 export const VOICES = ['Zephyr','Puck','Charon','Kore','Fenrir','Leda','Orus','Aoede','Callirrhoe','Autonoe','Enceladus','Iapetus','Umbriel','Algieba','Despina','Erinome','Algenib','Rasalgethi','Laomedeia','Achernar','Alnilam','Schedar','Gacrux','Pulcherrima','Achird','Zubenelgenubi','Vindemiatrix','Sadachbia','Sadaltager','Sulafat'];
 export const DEMO_NOT_TOUCHED_REASSURANCE = 'Before we start: this is a mock-up layered over a copy of your site — we haven\'t touched your website or your server.';
@@ -632,6 +633,45 @@ export function businessLeanDemoConfig(businessName: string, knowledge: string, 
     lean: true,
     systemPrompt: `You are ${agentName}, the virtual assistant for ${businessName}. You are showing a visitor how an AI receptionist answers for this business, using only the facts below.\nBUSINESS FACTS: ${businessName}.${voiceSection ? `\n${voiceSection}` : ''}\nYOUR OPENING: your first line is the greeting served to you as this session's opening — say it exactly as given, once, and then help the visitor.\n${TRANSFER_ANNOUNCEMENT_RULE}\n${LEAN_BASIC_BEHAVIOR}`,
   };
+}
+
+/** PER-LEAD DEMO IDENTITY (2026-12-11 — Ron's Sara test on the EMD
+ *  Serono client demo): a client-demo lead can carry its OWN demo
+ *  agent (leads.demo_agent_id — the same row whose draft already
+ *  supplies the installed transfer target). When that agent's draft
+ *  names a DIFFERENT presenter than the published homepage snapshot
+ *  (Sara fronting EMD Serono instead of Aspen), the installed
+ *  composition takes its identity — name, voice, avatarPath and an
+ *  enabled videoAvatar with a real face — from the DRAFT, so the
+ *  business's chosen person fronts its demo end to end: the session
+ *  config, the Simli face (simli-avatar resolves the same draft)
+ *  and the widget's name/portrait (voice-agent-public's lead mode
+ *  reads the same draft).
+ *
+ *  The name gate is the safety: a draft naming the SAME person as
+ *  the snapshot (Pro Car's demo agent IS Aspen) earns NOTHING here —
+ *  the published snapshot stays the single source of truth for that
+ *  person (her canonical voice/face live there and in the admin
+ *  Demo Voices override), so an Aspen-fronted demo composes
+ *  byte-identically to before even though its draft happens to
+ *  carry its own stale voice/face copies. A draft with no usable
+ *  name, or no draft at all, likewise earns nothing. Fields the
+ *  draft does not carry stay the snapshot's: an empty avatarPath
+ *  never erases the snapshot's, and a disabled or faceless
+ *  videoAvatar never replaces an enabled one. Returns the override
+ *  fields, or null. */
+export function demoAgentIdentity(draft: unknown, snapshotName?: unknown): Record<string, unknown> | null {
+  if (!draft || typeof draft !== 'object') return null;
+  const d = draft as Record<string, unknown>;
+  const name = typeof d.name === 'string' ? d.name.trim() : '';
+  if (!name) return null;
+  if (typeof snapshotName === 'string' && snapshotName.trim() && name === snapshotName.trim()) return null;
+  const out: Record<string, unknown> = { name };
+  if (typeof d.voice === 'string' && d.voice.trim()) out.voice = d.voice.trim();
+  if (typeof d.avatarPath === 'string' && d.avatarPath.trim()) out.avatarPath = d.avatarPath;
+  const va = d.videoAvatar as Record<string, unknown> | undefined;
+  if (va && typeof va === 'object' && va.enabled === true && validFaceId(va.faceId)) out.videoAvatar = va;
+  return out;
 }
 
 /** ADMIN LIVE-TRANSFER OVERRIDE (2026-12-03): stamp a resolved

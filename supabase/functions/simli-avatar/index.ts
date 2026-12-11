@@ -14,7 +14,7 @@ const SIMLI = 'https://api.simli.ai';
 const json = (data: unknown, status = 200) => new Response(JSON.stringify(data), { status, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
 async function sha256Hex(value: string) { return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(value)))).map(b => b.toString(16).padStart(2, '0')).join(''); }
 const body = z.discriminatedUnion('action', [
-  z.object({ action: z.literal('session'), agentId: z.string().max(80).optional(), shareToken: z.string().max(80).optional(), draft: z.boolean().optional(), faceId: z.string().max(80).optional(), guide: z.enum(['alex']).optional(), persona: z.enum(['aspen', 'sara', 'alex', 'frank', 'latina', 'black-professional-lady', 'james', 'diego']).optional(), parentSessionId: z.string().uuid().optional(), visitorKey: z.string().min(16).max(100).optional(), leadId: z.string().uuid().optional() }),
+  z.object({ action: z.literal('session'), agentId: z.string().max(80).optional(), shareToken: z.string().max(80).optional(), draft: z.boolean().optional(), faceId: z.string().max(80).optional(), guide: z.enum(['alex']).optional(), persona: z.enum(['aspen', 'sara', 'alex', 'frank', 'latina', 'black-professional-lady', 'james', 'diego']).optional(), parentSessionId: z.string().uuid().optional(), visitorKey: z.string().min(16).max(100).optional(), leadId: z.string().uuid().optional(), clientDemo: z.boolean().optional() }),
   z.object({ action: z.literal('faces') }),
   z.object({ action: z.literal('createFace'), agentId: z.string().uuid().optional(), name: z.string().min(1).max(60), imageBase64: z.string().min(100).max(14_000_000), mimeType: z.enum(['image/png', 'image/jpeg', 'image/webp']) }),
   z.object({ action: z.literal('avatarCredit'), agentId: z.string().uuid() }),
@@ -52,6 +52,28 @@ Deno.serve(async (req) => {
     if (b.action === 'session') {
       let faceId = '';
       let publicSession = true;
+      // PER-LEAD DEMO FACE (2026-12-11): a client-demo token mint
+      // (clientDemo + leadId — the same pair the gemini-session mint
+      // carries) resolves its face from the lead's OWN demo agent
+      // draft (leads.demo_agent_id → voice_agents.draft.videoAvatar),
+      // so a business whose demo is fronted by a different presenter
+      // (Sara for EMD Serono) gets HER face instead of the homepage
+      // snapshot's. Resolved server-side from the lead id — the
+      // client names a lead, never a face. Any gap (no lead, no demo
+      // agent, avatar disabled) leaves leadFaceId empty and the
+      // request falls through to the default resolution below,
+      // byte-identical to before; a draft face equal to the
+      // snapshot's (Pro Car's Aspen) resolves to the same face the
+      // default branch would have served.
+      let leadFaceId = '';
+      if (b.clientDemo === true && b.leadId) {
+        const { data: lead } = await db.from('leads').select('demo_agent_id').eq('id', b.leadId).maybeSingle();
+        if (lead?.demo_agent_id) {
+          const { data: demoAgent } = await db.from('voice_agents').select('draft').eq('id', lead.demo_agent_id).maybeSingle();
+          const v = normalizeVideoAvatar((demoAgent?.draft as Record<string, unknown> | undefined)?.videoAvatar);
+          if (demoAgent && v.enabled) leadFaceId = v.faceId;
+        }
+      }
       if (b.guide === 'alex') {
         // Platform guide: the face is fixed server-side (the Lukas preset);
         // a signed-in user is required — never an anonymous avatar session.
@@ -115,6 +137,12 @@ Deno.serve(async (req) => {
         publicSession = false;
       } else if (admin && validFaceId(b.faceId)) {
         faceId = b.faceId; publicSession = false;
+      } else if (leadFaceId) {
+        // Client-demo lead resolution (see above): the lead's demo
+        // agent draft face. A public demo surface, like the default
+        // branch — no tenant entitlement gate: the demo agent is a
+        // platform-owned demo record, not a tenant's live agent.
+        faceId = leadFaceId;
       } else {
         const id = b.agentId;
         if (id && !/^[a-z0-9]+(?:-[a-z0-9]+)*$/i.test(id)) return json({ error: 'Invalid agent' }, 400);

@@ -83,6 +83,11 @@ function AspenDemoWidgetContent({ voiceRequested = false, framePosition = 'botto
   const [chatVisited, setChatVisited] = useState(false);
   const [recommendedPlan, setRecommendedPlan] = useState<string | null>(null);
   const [videoAvatar, setVideoAvatar] = useState<VideoAvatar | undefined>();
+  // Client-demo identity (2026-12-11): the lead's own demo-agent
+  // identity when it fronts a DIFFERENT presenter than the homepage
+  // Aspen (Sara for EMD Serono) — her name, portrait and video
+  // settings then drive the frame. Null on every other surface.
+  const [leadIdentity, setLeadIdentity] = useState<{ name: string; avatarUrl: string; videoAvatar?: VideoAvatar } | null>(null);
   // Stage 3 shell wiring (declared early: close() clears the snapshot).
   const shellControlsRef = useRef<GeminiShellControls | null>(null);
   const [shellState, setShellState] = useState<GeminiShellState | null>(null);
@@ -92,7 +97,26 @@ function AspenDemoWidgetContent({ voiceRequested = false, framePosition = 'botto
   // panel stays open until the pop-up resolves back through close().
   // Minimize never consults it.
   const chatCloseGuardRef = useRef<(() => boolean) | null>(null);
-  useEffect(() => { let active = true; void preloadVoiceIdentity().then(d => { if (active) { setVideoAvatar(d?.videoAvatar); setIdentityLoaded(true); } }, () => { if (active) setIdentityLoaded(true); }); return () => { active = false; }; }, []);
+  useEffect(() => { let active = true; void (async () => {
+    const home = await preloadVoiceIdentity();
+    if (!active) return;
+    // CLIENT DEMO IDENTITY (2026-12-11): on a client route, the
+    // lead's OWN demo-agent identity wins when it fronts a different
+    // presenter than the homepage Aspen (a different name or a
+    // different video face) — the same draft gemini-session composes
+    // the session from and simli-avatar resolves the face from. A
+    // lead with no demo agent, or one fronted by Aspen herself
+    // (Pro Car), keeps the homepage identity exactly as before:
+    // same name, same portrait assets, same video settings.
+    if (clientDemo && chatProps.leadId) {
+      const lead = await preloadVoiceIdentity(undefined, chatProps.leadId);
+      if (!active) return;
+      if (lead && (lead.name !== home?.name || lead.videoAvatar?.faceId !== home?.videoAvatar?.faceId)) {
+        setLeadIdentity(lead); setVideoAvatar(lead.videoAvatar); setIdentityLoaded(true); return;
+      }
+    }
+    setVideoAvatar(home?.videoAvatar); setIdentityLoaded(true);
+  })().catch(() => { if (active) setIdentityLoaded(true); }); return () => { active = false; }; }, []);
   // Never hold the website more than 25s, even if preparation stalls.
   useEffect(() => { const t = window.setTimeout(() => onAssistantReady?.(), 25000); return () => window.clearTimeout(t); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (voiceRequested) { setHasOpened(true); setMinimized(false); } }, [voiceRequested]);
@@ -109,6 +133,14 @@ function AspenDemoWidgetContent({ voiceRequested = false, framePosition = 'botto
   const presenter = sample ? presenterForExampleLeadId(chatProps.leadId) : null;
   const presenterName = presenter ? PERSONAS[presenter].displayName : undefined;
   const presenterPortrait = presenter ? presenterPortraitFor(presenter) : undefined;
+  // The client-demo identity supplies the frame name + still
+  // portrait the same way a pinned presenter does (a presenter still
+  // wins — the two never coexist: presenters are sample-path only,
+  // the lead identity is client-route only). The portrait is the
+  // identity's own photo when it carries one, else the catalogue
+  // still for its video face (the presenter pattern).
+  const demoName = presenterName ?? (leadIdentity?.name || undefined);
+  const demoPortrait = presenterPortrait ?? (leadIdentity ? (leadIdentity.avatarUrl || presenterPortraitImage(leadIdentity.videoAvatar?.faceId)) : undefined);
   const presenterKnowledge = presenter ? presenterChatKnowledge(chatProps.websiteUrl) : undefined;
   // Stage 3 (minimized while talking): the frame's slim bar drives the live
   // Gemini session through its shell command surface.
@@ -125,7 +157,7 @@ function AspenDemoWidgetContent({ voiceRequested = false, framePosition = 'botto
     onReplay: () => shellControlsRef.current?.replay(),
   } : undefined;
   return <DraggableFloating initialX={12} initialY={12} anchorRight={framePosition === 'bottom-right'} anchorBottom resetKey={expanded ? 'open' : 'closed'} dragHandlePlacement={expanded ? 'chest' : minimized ? 'top' : 'below'}>
-    <FloatingPersonFrame name={presenterName} avatarUrl={presenterPortrait} open={expanded} minimized={minimized} mode={mode} onOpen={() => { setHasOpened(true); setMinimized(false); setOpen(true); }} onMinimize={minimize} onClose={close} onMode={next => { setMode(next); if (next === 'chat') setChatVisited(true); }} keepRendered={prewarm} stage3={stage3} inviteArrival={!!invite} focus={mode === 'voice' ? (shellState?.focus ?? false) : false}>
+    <FloatingPersonFrame name={demoName} avatarUrl={demoPortrait} open={expanded} minimized={minimized} mode={mode} onOpen={() => { setHasOpened(true); setMinimized(false); setOpen(true); }} onMinimize={minimize} onClose={close} onMode={next => { setMode(next); if (next === 'chat') setChatVisited(true); }} keepRendered={prewarm} stage3={stage3} inviteArrival={!!invite} focus={mode === 'voice' ? (shellState?.focus ?? false) : false}>
       {mounted && mode === 'voice' && <>
         {gateWaiting && <div className="aspen-panel flex flex-col items-center gap-2 px-4 py-3 text-center" role="status">
           <div className="h-20 w-20 overflow-hidden rounded-full border border-primary/50">
@@ -135,7 +167,7 @@ function AspenDemoWidgetContent({ voiceRequested = false, framePosition = 'botto
           <p className="text-[11px] leading-snug text-muted-foreground">{t("gate.waitingBody")}</p>
         </div>}
         <div className={gateWaiting ? 'hidden' : 'flex min-h-0 flex-1 flex-col'} aria-hidden={gateWaiting || undefined}>
-          <GeminiConversation compact faceFirst avatarInline autoStart={expanded} consentOnOpen={expanded} prewarm={prewarm} onPrewarmed={() => onAssistantReady?.()} leadId={chatProps.leadId} prospectId={chatProps.prospectId} name={presenterName} avatarUrl={presenterPortrait} visitorName={chatProps.callerName} onRecommendedPlan={setRecommendedPlan} videoAvatar={matchingAspenVideo(videoAvatar)} verification={verification} invite={invite} sample={sample} clientDemo={clientDemo} lean={lean} transferOverride={transferOverride} onUserTranscript={onUserTranscript} shellControlsRef={shellControlsRef} onShellState={setShellState} belowAvatar={<AspenModeToggle compact mode={mode} onMode={next => { setMode(next); if (next === 'chat') setChatVisited(true); }} />} windowControls={<AspenWindowControls onMinimize={minimize} onClose={close} />} />
+          <GeminiConversation compact faceFirst avatarInline autoStart={expanded} consentOnOpen={expanded} prewarm={prewarm} onPrewarmed={() => onAssistantReady?.()} leadId={chatProps.leadId} prospectId={chatProps.prospectId} name={demoName} avatarUrl={demoPortrait} visitorName={chatProps.callerName} onRecommendedPlan={setRecommendedPlan} videoAvatar={matchingAspenVideo(videoAvatar)} verification={verification} invite={invite} sample={sample} clientDemo={clientDemo} lean={lean} transferOverride={transferOverride} onUserTranscript={onUserTranscript} shellControlsRef={shellControlsRef} onShellState={setShellState} belowAvatar={<AspenModeToggle compact mode={mode} onMode={next => { setMode(next); if (next === 'chat') setChatVisited(true); }} />} windowControls={<AspenWindowControls onMinimize={minimize} onClose={close} />} />
         </div>
       </>}
       {chatVisited && <div className={mode === 'chat' ? 'aspen-panel min-h-80 overflow-hidden rounded-lg border border-border bg-card' : 'hidden'}><div className="aspen-chat-content"><ChatWidget {...chatProps} presenterName={presenterName} presenterKnowledge={presenterKnowledge} embedded active={expanded && mode === 'chat'} memoryKey="homepage" onVoiceMode={() => setMode('voice')} closeGuardRef={chatCloseGuardRef} onRequestClose={close} /></div></div>}
