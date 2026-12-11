@@ -238,7 +238,10 @@ describe('proxy wiring — request_contact_check', () => {
   });
 
   it('saves on Confirm through the card validator + history-only save', () => {
-    expect(proxySource).toContain('checkedContactFromCard(msg.contact)');
+    // 2026-12-11: the Confirm save passes the near-miss re-confirmation
+    // flag (a domain flagged once saves as shown on the second Confirm —
+    // see spelled-value.test.ts); the validator call is the same one.
+    expect(proxySource).toContain('checkedContactFromCard(msg.contact, { allowNearMissDomain: !!cardNearMiss })');
     expect(proxySource).toContain('saveCheckedContact(');
     expect(proxySource).toContain('confirmedOnScreen:true');
   });
