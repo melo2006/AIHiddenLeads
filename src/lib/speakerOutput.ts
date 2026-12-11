@@ -142,8 +142,24 @@ export interface SpeakerMenuOption {
   kind: SpeakerOutputKind | "platform" | "mute";
   /** Synthetic rows are translated by the component; raw device labels are shown as-is. */
   synthetic?: SpeakerMenuSynthetic;
-  /** The device's own label, for unknown / Bluetooth / headset rows. */
+  /**
+   * The device's own OS-exposed name (e.g. "Speakers (Realtek)"), for EVERY
+   * device row — the component shows it as the row's primary label so two
+   * outputs of the same kind are distinguishable by name, not just by an
+   * identical icon. Suppressed for the "default" / "communications" pseudo
+   * devices, whose browser-given names ("Default", "Communications") would
+   * confuse a visitor; those rows fall back to the plain kind word.
+   */
   rawLabel?: string;
+  /**
+   * Duplicate disambiguation: when 2+ device rows would otherwise present
+   * the SAME primary label (same kind and same/no OS name), duplicateCount
+   * is the size of that group and duplicateIndex this row's 1-based place
+   * in it, so the component can number them ("Speakerphone 1", "… 2").
+   * duplicateCount is 1 (and index 1) when the row is unique.
+   */
+  duplicateIndex: number;
+  duplicateCount: number;
   selected: boolean;
 }
 
@@ -170,26 +186,49 @@ export function buildSpeakerMenuOptions(input: {
     const earpieceId = devices.find((d) => d.kind === "earpiece")?.deviceId ?? devices.find((d) => d.deviceId === "communications")?.deviceId;
     for (const device of devices) {
       const selected = !muted && selectedDeviceId === device.deviceId;
+      // The OS name is the row's primary label whenever the platform
+      // exposes one — except on the pseudo devices, whose browser names
+      // ("Default" / "Communications") are jargon, not device names.
+      const rawLabel = device.deviceId === "default" || device.deviceId === "communications" ? undefined : device.label || undefined;
       if (device.deviceId === speakerId) {
-        options.push({ id: `device:${device.deviceId}`, deviceId: device.deviceId, kind: "speaker", synthetic: "loudspeaker", selected });
+        options.push({ id: `device:${device.deviceId}`, deviceId: device.deviceId, kind: "speaker", synthetic: "loudspeaker", rawLabel, duplicateIndex: 1, duplicateCount: 1, selected });
       } else if (device.deviceId === earpieceId) {
-        options.push({ id: `device:${device.deviceId}`, deviceId: device.deviceId, kind: "earpiece", synthetic: "earpiece", selected });
+        options.push({ id: `device:${device.deviceId}`, deviceId: device.deviceId, kind: "earpiece", synthetic: "earpiece", rawLabel, duplicateIndex: 1, duplicateCount: 1, selected });
       } else if (device.kind === "bluetooth" || device.kind === "headset") {
         options.push({
           id: `device:${device.deviceId}`,
           deviceId: device.deviceId,
           kind: device.kind,
-          rawLabel: device.label || undefined,
+          rawLabel,
           synthetic: device.label ? undefined : "bluetoothFallback",
+          duplicateIndex: 1,
+          duplicateCount: 1,
           selected,
         });
       } else {
-        options.push({ id: `device:${device.deviceId}`, deviceId: device.deviceId, kind: device.kind, rawLabel: device.label || undefined, selected });
+        options.push({ id: `device:${device.deviceId}`, deviceId: device.deviceId, kind: device.kind, rawLabel, duplicateIndex: 1, duplicateCount: 1, selected });
       }
     }
+    // Number rows whose presented identity (kind + OS name) collides, so
+    // two same-kind outputs with no distinguishing name still read as two
+    // different choices ("Speakerphone 1" / "Speakerphone 2").
+    const groups = new Map<string, SpeakerMenuOption[]>();
+    for (const option of options) {
+      const key = `${option.synthetic ?? option.kind}|${option.rawLabel ?? ""}`;
+      const group = groups.get(key) ?? [];
+      group.push(option);
+      groups.set(key, group);
+    }
+    for (const group of groups.values()) {
+      if (group.length < 2) continue;
+      group.forEach((option, index) => {
+        option.duplicateIndex = index + 1;
+        option.duplicateCount = group.length;
+      });
+    }
   } else {
-    options.push({ id: "platform", kind: "platform", synthetic: "platform", selected: !muted && selectedDeviceId === null });
+    options.push({ id: "platform", kind: "platform", synthetic: "platform", duplicateIndex: 1, duplicateCount: 1, selected: !muted && selectedDeviceId === null });
   }
-  options.push({ id: "mute", kind: "mute", synthetic: "mute", selected: muted });
+  options.push({ id: "mute", kind: "mute", synthetic: "mute", duplicateIndex: 1, duplicateCount: 1, selected: muted });
   return options;
 }
