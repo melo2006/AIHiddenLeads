@@ -36,7 +36,8 @@ import {campaignVisit, trackCampaignEvent} from '@/lib/campaignTracking';
 import { currentPageContext, type PageContext } from '@/lib/pageContext';
 import { samePageContext, sanitizePageContext } from '../../supabase/functions/_shared/page-context';
 import { salesPlans, type SalesPlan } from '@/lib/salesActions';
-import SimliAvatar, { SOUND_BLOCKED, isVideoStartFailure, type SimliAvatarHandle } from '@/components/SimliAvatar';
+import SimliAvatar, { SOUND_BLOCKED, classifyFaceStartFailure, isVideoStartFailure, type SimliAvatarHandle } from '@/components/SimliAvatar';
+import { faceDiagPayload, faceDiagSignature, faceSettleDiag, runFaceWatchdog } from '@/lib/faceWatchdog';
 import { BOUNDARY_TARGET, boundaryTargetFor, boundedSettle, boundaryForAssistantLine, buildSwapRecap, chainIsMidSegment, chainStashTarget, cutoverAudioSync, cutoverMode, cutoverReady, dequeueSwapExecution, dropApologyVariant, enqueueSwapExecution, faceLivenessOnLive, faceLivenessOnNotLive, faceLivenessOnStartSettled, gateWaitContinues, INITIAL_SWAP_STATE, introYieldOnVisitorLine, isHandbackBoundary, lineAnnouncesDoorway, micAudioPasses, noteAlexIntent, noteAspenIntent, noteDoorwayEngagement, noteOfferIntent, noteSaraIntent, noteSegmentFailure, otherFaceSlot, pendingExecutionBoundary, pendingRetryBoundary, PHASE_AFTER_BOUNDARY, PHASE_ENTRY, PRESTAGE_START_TIMEOUT_MS, prestageWatchDecision, reconnectTarget, recordSwapDiag, revivalHoldContinues, runFaceRevivalStart, retryArmStamp, segmentAttemptsFor, segmentConnectRetryAllowed, segmentTokenStale, SEGMENT_TOKEN_TTL_MS, swapBridgeDue, swapDiagPersistPayload, swapFallbackLine, swapWatchdogAction, SWAP_CROSSFADE_MS, SWAP_GATE_POLL_MS, SWAP_GATE_WAIT_MS, swapRecapFacts, SWAP_DIAG_PERSIST_EVENTS, visitorSignalsStepOut, type ChainStash, type FaceSlot, type PersonaBoundary, type PersonaId, type StagedFaceLiveness, type SwapDiagEntry, type SwapPhase, type SwapState } from '@/lib/personaSwap';
 import { PERSONAS, SARA_FACE_ID } from '../../supabase/functions/_shared/personas';
 import { presenterForExampleLeadId } from '@/data/realtorExamplePinnedLeads';
@@ -459,6 +460,18 @@ const GeminiConversation = ({ agentId, leadId, prospectId, draft = false, compac
    *  alongside segmentFacePendingRef so a stale pending can never
    *  leak into a later session. */
   const parentFacePendingRef = useRef(false);
+  /** PARENT-FACE WATCHDOG (2026-12-11, lib/faceWatchdog): the
+   *  establishment watch armed when a parent start goes voice-first
+   *  with the face unsettled, or when a late settle lands fallback —
+   *  the two states session 517f14d2 proved could otherwise run a
+   *  whole session over a still portrait with nothing ever looking
+   *  at the face again. faceWatchdogTokenRef is the arm/disarm
+   *  token (arming supersedes, teardown bumps it); the arm itself
+   *  is assigned next to the handoff probe below (it needs
+   *  activeFaceHandle) and reached through this mirror, the same
+   *  pattern as handoffFaceProbeRef. */
+  const faceWatchdogTokenRef = useRef(0);
+  const armFaceWatchdogRef = useRef<(generation: number) => void>(() => {});
   /** TAKEOVER RE-SYNC LEDGER (2026-11-20): how many chunks the
    *  CURRENT voice-first segment has already scheduled locally
    *  (playPcmChunk counts them at its schedule commit, where the
@@ -2146,6 +2159,47 @@ const GeminiConversation = ({ agentId, leadId, prospectId, draft = false, compac
       } catch { /* diagnostics never break the call */ }
     })();
   }, []);
+  // Face diag (parent-face watchdog, 2026-12-11): memoryDiag's
+  // sibling through the same gemini-session diag channel, landing
+  // on the session row at config.faceDiag. It carries the parent
+  // face's settlement (ev=face-settle — attach / fallback + the
+  // classified failure reason) and the establishment watchdog's
+  // kicks and terminal outcome (ev=face-watchdog), so a session
+  // whose face never landed explains itself from the record.
+  // Fire-and-forget, signature-deduped — diagnostics never break
+  // the call, and nothing here is visitor-visible.
+  const lastFaceDiagRef = useRef('');
+  const stampFaceDiag = useCallback((detail: string) => {
+    const target = diagStampTarget();
+    if (!target) return;
+    const { sessionId, visitorKey } = target;
+    const payload = faceDiagPayload(sessionId, detail, Date.now());
+    const signature = faceDiagSignature(payload);
+    if (signature === lastFaceDiagRef.current) return;
+    lastFaceDiagRef.current = signature;
+    void (async () => {
+      try {
+        const headers = await voiceSessionHeaders();
+        await supabase.functions.invoke('gemini-session', { headers, body: { visitorKey, faceDiag: payload } });
+      } catch { /* diagnostics never break the call */ }
+    })();
+  }, []);
+  // Teardown and the watchdog reach the stamp through this mirror
+  // (same pattern as stampHandoffDiagRef above).
+  const stampFaceDiagRef = useRef(stampFaceDiag); stampFaceDiagRef.current = stampFaceDiag;
+  // The face settlement is decided at the start gate (or at a late
+  // settle racing it) — BEFORE this start's authorization assigns
+  // the diag target (the stampMemoryDiag block below). A settlement
+  // noted with no target yet is parked here and flushed by that
+  // same authorization block, so the gate's verdict lands on the
+  // session's own row instead of evaporating. Cleared at every
+  // fresh start and in teardown: a parked verdict belongs to the
+  // start that produced it, never to a later session.
+  const pendingFaceSettleRef = useRef<string | null>(null);
+  const noteFaceSettlement = useCallback((detail: string) => {
+    if (diagStampTarget()) stampFaceDiag(detail);
+    else pendingFaceSettleRef.current = detail;
+  }, [stampFaceDiag]);
   /** Arm the startup watch at the session's first locally-routed
    *  chunk: baseline the terminal, stamp 'first', and schedule the
    *  two checks — the pill decision at 1.5 s (audio delivered but
@@ -2699,6 +2753,13 @@ const GeminiConversation = ({ agentId, leadId, prospectId, draft = false, compac
     // later session's face attach into a dead segment.
     segmentFacePendingRef.current = null;
     parentFacePendingRef.current = false;
+    // Parent-face watchdog (2026-12-11): teardown disarms the
+    // establishment watch (token bump — its isWatching also keys
+    // on this teardown's generation bump below) and drops any
+    // parked face-settlement stamp, which belonged to the start
+    // that produced it.
+    faceWatchdogTokenRef.current += 1;
+    pendingFaceSettleRef.current = null;
     faceTakeoverBusyRef.current = false;
     attemptSessionRef.current = {};
     walkthroughRef.current = {text:'', continued:false};
@@ -3593,6 +3654,11 @@ const GeminiConversation = ({ agentId, leadId, prospectId, draft = false, compac
     const reconnecting = reconnectRef.current.pending; reconnectRef.current.pending = false;
     if (!reconnecting) reconnectRef.current.count = 0;
     if (startingRef.current || liveRef.current) return;
+    // Parent-face watchdog (2026-12-11): a face-settlement stamp
+    // parked by a previous start that died before its authorization
+    // never rides into this session — each start's settlement is
+    // noted fresh at its own gate below.
+    pendingFaceSettleRef.current = null;
     if (!preview && !warm && !consentReadyRef.current) { setConsentReady(false); return; }
     startingRef.current = true;
     let resolveWarm: (ok: boolean) => void = () => {};
@@ -3755,13 +3821,34 @@ const GeminiConversation = ({ agentId, leadId, prospectId, draft = false, compac
       let faceGatePassed = false;
       let markFaceSettled: () => void = () => {};
       const faceSettled = new Promise<void>((resolve) => { markFaceSettled = resolve; });
+      // The classified reason a fallback settlement carries on the
+      // record: the rejection itself when the start threw (the
+      // classifier's vocabulary), else the face instance's own
+      // mirrored failure reason, else the plain fact of it.
+      const faceSettleReason = (): string => {
+        if (faceSettlement.error != null) return classifyFaceStartFailure(faceSettlement.error);
+        return (mainSlotRef.current ?? avatarRef.current)?.liveness?.()?.failureReason ?? 'video-start-failure';
+      };
       const applyLateFaceSettle = () => {
         if (generation !== generationRef.current) return;
         parentFacePendingRef.current = false;
-        if (lateFaceAction(faceSettlement) === 'fallback') engageVideoFallback();
+        if (lateFaceAction(faceSettlement) === 'fallback') {
+          // PARENT-FACE SETTLEMENT + WATCHDOG (2026-12-11): the
+          // face failed after the gate — stamp the settlement with
+          // its classified reason, engage the voice-only fallback
+          // as before, and arm the establishment watch: the face
+          // instance is still mounted, and a bounded revival may
+          // yet land it instead of leaving the portrait frozen
+          // for the whole session.
+          if (avatarRequestedRef.current) noteFaceSettlement(faceSettleDiag('fallback', faceSettleReason()));
+          engageVideoFallback();
+          armFaceWatchdogRef.current(generation);
+          return;
+        }
         // 'attach': startFace already latched avatarLiveRef and the
         // avatar's own live report drives the shell's faceLive
         // state; chunk routing flips paired from the next chunk.
+        if (avatarRequestedRef.current) noteFaceSettlement(faceSettleDiag('attach', null));
       };
       void faceReady.then(
         (outcome) => { faceSettlement.settled = true; faceSettlement.outcome = outcome; markFaceSettled(); if (faceGatePassed) applyLateFaceSettle(); },
@@ -3852,8 +3939,29 @@ const GeminiConversation = ({ agentId, leadId, prospectId, draft = false, compac
         if (faceSettlement.error != null) throw tagStartupError(faceSettlement.error, 'face-refusal');
         throw tagStartupError(new Error('The moving face could not connect. Please press play to try again.'), 'face-refusal');
       }
-      if (faceGate === 'fallback') engageVideoFallback();
-      if (faceGate === 'voice-first' && avatarRequestedRef.current) parentFacePendingRef.current = true;
+      // PARENT-FACE SETTLEMENT STAMP (2026-12-11): a face that
+      // settled by the gate leaves its verdict on the session
+      // record (config.faceDiag) — attach, or fallback with the
+      // classified reason — so a voice-only session says WHY from
+      // its own row. Noted through noteFaceSettlement: this start's
+      // diag target is only assigned by the authorization below,
+      // so the stamp parks and flushes there. A still-starting
+      // face stamps nothing here; its late settle stamps (and
+      // arms the watchdog on fallback) when it lands.
+      if (faceGate === 'proceed' && avatarRequestedRef.current) noteFaceSettlement(faceSettleDiag('attach', null));
+      if (faceGate === 'fallback') {
+        if (avatarRequestedRef.current) noteFaceSettlement(faceSettleDiag('fallback', faceSettleReason()));
+        engageVideoFallback();
+      }
+      if (faceGate === 'voice-first' && avatarRequestedRef.current) {
+        parentFacePendingRef.current = true;
+        // PARENT-FACE WATCHDOG (2026-12-11): the gate just passed
+        // voice-first with the face unsettled — arm the
+        // establishment watch, so a face that never settles earns
+        // bounded revival kicks (each stamped) instead of running
+        // the whole session as a still portrait (517f14d2).
+        armFaceWatchdogRef.current(generation);
+      }
       let session = initialSession;
       if (session.data?.allowed === false && session.data?.code === 'VISITOR_DAILY_LIMIT') {
         visitorKey = crypto.randomUUID();
@@ -3901,6 +4009,15 @@ const GeminiConversation = ({ agentId, leadId, prospectId, draft = false, compac
         // recap char length — onto the NEW session's own row, so a
         // shrink-to-tail recap is identifiable from the record.
         stampMemoryDiag({ turns: memoryTurns.length, recapChars: resumeContext ? resumeContext.length : 0 });
+        // Parent-face settlement flush (2026-12-11): the start
+        // gate's verdict was decided before this authorization
+        // assigned the diag target, so noteFaceSettlement parked
+        // it — land it on this session's own row now.
+        if (pendingFaceSettleRef.current) {
+          const parkedFaceSettle = pendingFaceSettleRef.current;
+          pendingFaceSettleRef.current = null;
+          stampFaceDiag(parkedFaceSettle);
+        }
       }
       // Avatar swap arming (Stage 1): only a parent business-demo
       // authorization can enable the flow, and only when the server says
@@ -5070,6 +5187,30 @@ const GeminiConversation = ({ agentId, leadId, prospectId, draft = false, compac
       });
       stampHandoffDiag("face-revival", handoffFaceProbeOutcomeRef.current, handoffMicState(), handoffFaceRevivalDiag(outcome));
     })();
+  };
+  /* PARENT-FACE ESTABLISHMENT WATCHDOG (2026-12-11 — session
+   * 517f14d2: the parent face start never settled, the gate had
+   * passed voice-first, and NOTHING ever looked at the face again;
+   * the whole session ran over the still portrait). Armed from
+   * startConversation at the voice-first gate and at a late
+   * fallback settle (see armFaceWatchdogRef's declaration). The
+   * watch samples the ACTIVE face's liveness every ~10 s and spends
+   * up to 3 revival starts through the same shared machinery the
+   * probe above uses — never during a connected handoff leg (the
+   * probe owns that window; handoffRef is the leg's own flag), and
+   * never past this start's generation: teardown bumps the
+   * generation and the arm token, either of which stops the watch
+   * at its next sample. Every kick and the terminal outcome land
+   * on the session row at config.faceDiag. */
+  armFaceWatchdogRef.current = (generation: number) => {
+    const token = ++faceWatchdogTokenRef.current;
+    void runFaceWatchdog({
+      readLiveness: () => activeFaceHandle()?.liveness?.() ?? null,
+      kickRevival: () => runFaceRevivalStart(activeFaceHandle()),
+      isWatching: () => faceWatchdogTokenRef.current === token && generationRef.current === generation,
+      inHandoffLeg: () => handoffRef.current,
+      stamp: (detail) => stampFaceDiagRef.current(detail),
+    });
   };
   /* FACE RESET ON HAND-BACK (2026-12-03): the swap-path twin of the
    * handoff-return reset (handoffRecovery §5). Lives OUTSIDE

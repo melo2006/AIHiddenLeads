@@ -87,7 +87,12 @@ describe("voice-first wiring in GeminiConversation", () => {
 
   it("chunks route locally while the parent face is pending", () => {
     expect(conversation).toContain("segmentFacePendingRef.current != null || parentFacePendingRef.current");
-    expect(conversation).toContain("if (faceGate === 'voice-first' && avatarRequestedRef.current) parentFacePendingRef.current = true;");
+    // Parent-face watchdog, 2026-12-11: the voice-first branch is a
+    // block now — it also arms the establishment watch (the pin
+    // previously held the one-line form).
+    expect(conversation).toContain("if (faceGate === 'voice-first' && avatarRequestedRef.current) {");
+    expect(conversation).toContain("parentFacePendingRef.current = true;");
+    expect(conversation).toContain("armFaceWatchdogRef.current(generation);");
   });
 
   it("teardown clears the parent pending flag with the segment one", () => {

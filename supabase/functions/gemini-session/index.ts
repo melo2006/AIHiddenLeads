@@ -75,7 +75,18 @@ const startupDiagSchema=z.object({sessionId:z.string().uuid(),detail:z.string().
 // 264-char stub where the designed first-6 + last-30 recap belonged)
 // is identifiable from the session record instead of guesswork.
 const memoryDiagSchema=z.object({sessionId:z.string().uuid(),detail:z.string().max(400),at:z.number().optional()});
-const schema=z.object({ visitorKey:z.string().min(16).max(100), model:z.string().max(100).optional(), agentId:z.string().uuid().optional(), leadId:z.string().uuid().optional(), prospectId:z.string().uuid().optional(), draft:z.boolean().default(false), preview:z.boolean().default(false), voice:z.enum(VOICES as [string,...string[]]).optional(), hour:z.number().int().min(0).max(23).optional(), visitorName:z.string().max(100).default(''), timeZone:z.string().max(100).default('UTC'), locale:z.string().max(10).optional(), campaign:z.object({visitId:z.string().uuid(),source:z.string().max(100),campaign:z.string().max(100),entryPath:z.enum(PUBLIC_PATHS).optional()}).nullable().optional(), page:z.object({path:z.string().max(100),section:z.string().max(40).optional(),title:z.string().max(160).optional()}).nullable().optional(), consent:z.boolean().default(false), verification:z.enum(['pending','verified']).optional(), invite:z.boolean().optional(), sample:z.boolean().optional(), clientDemo:z.boolean().optional(), lean:z.boolean().optional(), transferOverride:z.object({phone:z.string().max(32),name:z.string().max(100).optional()}).optional(), guide:z.enum(['alex']).optional(), guideSurface:z.enum(['help','setup']).optional(), share:z.string().max(100).optional(), resumeContext:z.string().max(16000).optional(), reconnect:z.boolean().default(false), prewarm:z.boolean().default(false), personaSegment:personaSegmentSchema.optional(), swapDiag:swapDiagSchema.optional(), playoutDiag:playoutDiagSchema.optional(), micDiag:micDiagSchema.optional(), handoffDiag:handoffDiagSchema.optional(), startupDiag:startupDiagSchema.optional(), memoryDiag:memoryDiagSchema.optional() });
+// FACE DIAG (parent-face watchdog, 2026-12-11): startupDiag's
+// sibling through the same diag channel — the client stamps the
+// PARENT face's settlement at the start gate (attach / fallback +
+// the classified failure reason) and every revival kick and
+// terminal outcome of the establishment watchdog, so a session
+// whose face never landed (517f14d2: voice-only over a still
+// portrait, no face trace on the record at all) explains itself
+// from the record. Same channel, same ownership, same shape as
+// memoryDiag; sessions whose face was never watched simply never
+// stamp.
+const faceDiagSchema=z.object({sessionId:z.string().uuid(),detail:z.string().max(400),at:z.number().optional()});
+const schema=z.object({ visitorKey:z.string().min(16).max(100), model:z.string().max(100).optional(), agentId:z.string().uuid().optional(), leadId:z.string().uuid().optional(), prospectId:z.string().uuid().optional(), draft:z.boolean().default(false), preview:z.boolean().default(false), voice:z.enum(VOICES as [string,...string[]]).optional(), hour:z.number().int().min(0).max(23).optional(), visitorName:z.string().max(100).default(''), timeZone:z.string().max(100).default('UTC'), locale:z.string().max(10).optional(), campaign:z.object({visitId:z.string().uuid(),source:z.string().max(100),campaign:z.string().max(100),entryPath:z.enum(PUBLIC_PATHS).optional()}).nullable().optional(), page:z.object({path:z.string().max(100),section:z.string().max(40).optional(),title:z.string().max(160).optional()}).nullable().optional(), consent:z.boolean().default(false), verification:z.enum(['pending','verified']).optional(), invite:z.boolean().optional(), sample:z.boolean().optional(), clientDemo:z.boolean().optional(), lean:z.boolean().optional(), transferOverride:z.object({phone:z.string().max(32),name:z.string().max(100).optional()}).optional(), guide:z.enum(['alex']).optional(), guideSurface:z.enum(['help','setup']).optional(), share:z.string().max(100).optional(), resumeContext:z.string().max(16000).optional(), reconnect:z.boolean().default(false), prewarm:z.boolean().default(false), personaSegment:personaSegmentSchema.optional(), swapDiag:swapDiagSchema.optional(), playoutDiag:playoutDiagSchema.optional(), micDiag:micDiagSchema.optional(), handoffDiag:handoffDiagSchema.optional(), startupDiag:startupDiagSchema.optional(), memoryDiag:memoryDiagSchema.optional(), faceDiag:faceDiagSchema.optional() });
 
 const json=(data:unknown,status=200)=>new Response(JSON.stringify(data),{status,headers:{...corsHeaders,'Content-Type':'application/json'}});
 export async function hash(value:string) { return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(value)))).map(b=>b.toString(16).padStart(2,'0')).join(''); }
@@ -217,6 +228,19 @@ Deno.serve(async req=>{
     const memoryConfig=(memoryRow.config ?? {}) as Record<string,unknown>;
     const memoryEntry={detail:b.memoryDiag.detail,at:b.memoryDiag.at ?? Date.now()};
     await appendDiagEntry(db, memoryRow.id, 'memoryDiag', memoryEntry, memoryConfig);
+    return json({ok:true});
+  }
+  // Face telemetry (parent-face watchdog, 2026-12-11): appended to
+  // the session row at config.faceDiag (bounded — the last 30),
+  // same visitor-hash ownership as memoryDiag. Best-effort: a
+  // failed stamp loses only the trace, never the call.
+  if(b.faceDiag) {
+    const faceVisitor=await hash(`${b.visitorKey}|${req.headers.get('x-forwarded-for')?.split(',')[0] || ''}`);
+    const {data:faceRow}=await db.from('gemini_voice_sessions').select('id,config,visitor_hash').eq('id',b.faceDiag.sessionId).maybeSingle();
+    if(!faceRow || faceRow.visitor_hash!==faceVisitor) return json({error:'Session not found'},404);
+    const faceConfig=(faceRow.config ?? {}) as Record<string,unknown>;
+    const faceEntry={detail:b.faceDiag.detail,at:b.faceDiag.at ?? Date.now()};
+    await appendDiagEntry(db, faceRow.id, 'faceDiag', faceEntry, faceConfig);
     return json({ok:true});
   }
   const bearer=req.headers.get('Authorization')?.replace(/^Bearer\s+/i,'') || '';
