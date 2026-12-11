@@ -192,17 +192,59 @@ export const JAMES_CHROMA_KEY_PROFILE = { low: CHROMA_LOW, high: CHROMA_HIGH, bl
  *
  * NOT the Sara backdrop: the keyed-backdrop div stays Sara-only —
  * painted behind Aspen it read as a translucent film (2026-11-21)
- * — this profile is her whole fix. Persona-less surfaces still key
- * her with the shared defaults (her faceId is snapshot-resolved,
- * so personaForResolvedFaceId cannot name her — the pre-#176 Sara
- * limitation); the homepage and persona segments pass 'aspen'.
+ * — this profile is her whole fix.
+ *
+ * ROUND 2 — HAIR FILL + ROUTING (2026-12-11, Ron's live Meridian
+ * retest the same afternoon: white specks and green-tinted dots in
+ * her hair, salt-and-pepper at the neck notch, on the light page).
+ * Two causes, both convicted:
+ *
+ * (a) ROUTING: the profile never reached the Meridian surface at
+ * all. Client demos mount SimliAvatar with no persona prop, and
+ * personaForResolvedFaceId matched only registry faceIds — Aspen's
+ * binding carries none (snapshot-resolved) — so her stream there
+ * keyed on the SHARED defaults: the rim band, the wide black band
+ * and no fill, i.e. every pre-profile defect at once. Her portrait
+ * face IS a constant (ASPEN_PORTRAIT_FACE_ID), and wherever that
+ * exact face renders the face on screen is Aspen, so the resolver
+ * now names her from it (SimliAvatar). The homepage and persona
+ * segments already passed 'aspen' explicitly.
+ *
+ * (b) THE HAIR BAND itself, under any per-pixel key: sub-pixel
+ * strands mix her blonde with the key green at every density, so
+ * neighbouring strand pixels sweep the whole alpha range on
+ * encoder noise alone — the stipple. The pixels that stay visible
+ * are despilled to olive (R=G — Ron's "green dots"), and the ones
+ * that go semi-transparent show the page through the silhouette
+ * (the white specks). No threshold fixes a per-pixel coin flip;
+ * the remedy is spatial, the dark-core fill generalised — Ron's
+ * own prescription ("fill the gaps with blonde"): a fractional
+ * pixel whose ring neighbourhood is PREDOMINANTLY solid subject
+ * (≥5 of 8 taps) is interior, not edge, so the fill pushes its
+ * alpha to ~opaque and recolours it from the solid neighbours'
+ * average (see the HAIR_FILL_* constants and chromaKeyedPixel).
+ * The gate needs the centre pixel itself green-mixed (fractional
+ * chroma factor), so it can only fire where the backdrop is truly
+ * behind the pixel. Two tiers, split by ring support (the summed
+ * chroma factors of the 8 neighbours): an INTERIOR pixel (support
+ * ≥ 5.2 — embedded in the hair mass) is filled toward opaque in
+ * the neighbours' colour; a BOUNDARY pixel (lower support — the
+ * silhouette outline, jaw included) keeps round 1's alpha exactly
+ * and is only recoloured toward that same average, so the outline
+ * renders as soft hair-toned fuzz instead of alternating
+ * page-white / olive / dark stipple. Pure-green gap centres
+ * (factor 0) stay open either way.
  */
-export const ASPEN_CHROMA_KEY_PROFILE = { low: 0.16, high: 0.30, blackLow: 0.002, blackHigh: 0.012, darkFillRadius: 2 } as const;
+export const ASPEN_CHROMA_KEY_PROFILE = { low: 0.16, high: 0.30, blackLow: 0.002, blackHigh: 0.012, darkFillRadius: 2, hairFillRadius: 2 } as const;
 /** Optional per-call key thresholds (CbCr distance band + near-black padding band).
  *  `darkFillRadius` (texels; Monica 2, Denise 8, Sara 2, Aspen 2) turns on the dark-core fill:
  *  the black factor then reads the ring-neighbourhood max channel —
- *  see the round-2 note on MONICA_CHROMA_KEY_PROFILE. */
-export interface ChromaKeyProfile { low: number; high: number; blackLow?: number; blackHigh?: number; darkFillRadius?: number; }
+ *  see the round-2 note on MONICA_CHROMA_KEY_PROFILE.
+ *  `hairFillRadius` (texels; Aspen 2) turns on the hair repair:
+ *  green-mixed (fractional-alpha) pixels are filled (interior) or
+ *  recoloured (boundary) toward their subject neighbours' colour —
+ *  see the round-2 note on ASPEN_CHROMA_KEY_PROFILE. */
+export interface ChromaKeyProfile { low: number; high: number; blackLow?: number; blackHigh?: number; darkFillRadius?: number; hairFillRadius?: number; }
 /** The per-persona key profile: Sara, Monica ('latina'), Denise
  *  ('black-professional-lady'), Diego, James and Aspen carry their
  *  own measured profiles (see above); every other persona — Frank
@@ -252,8 +294,146 @@ export function chromaAlpha(r: number, g: number, b: number, low: number = CHROM
 
 const RING_OFFSETS = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]] as const;
 
+/** Hair repair tuning (Aspen round 2, see ASPEN_CHROMA_KEY_PROFILE).
+ *  Support = the sum of the 8 ring taps' own chroma factors (0–8):
+ *  how much solid subject surrounds a pixel. Codec chroma smear
+ *  pulls even a strand core's factor under 0.9, so support sums the
+ *  factors instead of counting only near-solid taps. Calibrated on
+ *  a synthesised strand field (2026-12-11): pixels embedded in the
+ *  hair mass sit at support ≈8 (10th percentile), silhouette fringe
+ *  at ≈4 (median) — HAIR_FILL_MIN_SUPPORT separates them with ~3%
+ *  of fringe pixels firing, each one ringed by subject on most
+ *  sides (a notch closing, not a halo). A gated INTERIOR pixel's
+ *  alpha is pushed to HAIR_FILL_ALPHA (scaled by its black factor,
+ *  so a near-black pixel the black band still rejects is never
+ *  lifted) and its colour mixed HAIR_FILL_MIX of the way to the
+ *  neighbours' average. A gated BOUNDARY pixel (support below the
+ *  interior bar) keeps its alpha exactly — the silhouette shape is
+ *  never the fill's to change — and is only recoloured
+ *  HAIR_FILL_EDGE_MIX of the way to that average, so the outline
+ *  renders as soft hair-toned fuzz instead of olive/dirt stipple. */
+export const HAIR_FILL_MIN_SUPPORT = 5.2;
+export const HAIR_FILL_ALPHA = 0.95;
+export const HAIR_FILL_MIX = 0.9;
+export const HAIR_FILL_EDGE_MIX = 0.75;
+/** The centre pixel's own chroma factor must sit inside this window:
+ *  above ~0, so a pure backdrop pixel (factor exactly 0 — even the
+ *  encoded green sits at 0 under her band) never fills and genuine
+ *  gaps stay open; the floor is deliberately a hair above zero
+ *  because an 80%-green strand pixel — the worst white speck — sits
+ *  at factor ≈0.016 and must still fill (Ron's prescription: fill
+ *  the gaps with hair colour). Below 0.98, so solid subject pixels
+ *  are never recoloured. */
+export const HAIR_FILL_CF_MIN = 0.004;
+export const HAIR_FILL_CF_MAX = 0.98;
+/** What makes a pixel a repair candidate at all: it must be
+ *  DEMONSTRABLY green-contaminated — its raw green channel exceeds
+ *  both other channels by more than encoder noise (the exact excess
+ *  despill exists to clamp). Every blend of her subject with the
+ *  backdrop qualifies at any density: in-band blends (fractional
+ *  factor), past-the-band blends (a ~50% strand sits at distance
+ *  ≈0.31, just past her 0.30 band top, and keys fully opaque as an
+ *  olive dot), and chroma-bleed fringe (a backdrop pixel whose
+ *  chroma the codec smeared hair-ward solves back to a sage tone
+ *  with green still on top). Genuine subject colours never
+ *  qualify: her measured palette sits ≥0.53 from the key with green
+ *  never the largest channel (blonde and skin are red-led, the
+ *  blazer is blue-led). The distance cap keeps a hypothetical
+ *  saturated green-teal subject colour — none in her palette —
+ *  out of reach. The alpha LIFT stays narrower: only in-band
+ *  pixels (factor inside the CF window) at interior support. */
+export const HAIR_FILL_MAX_DIST = 0.5;
+export const HAIR_FILL_GREEN_EXCESS = 0.02;
+
+export interface KeyedPixel { r: number; g: number; b: number; a: number; }
+
+/** The full keyed output — despilled (and, under a hair-fill profile,
+ *  filled) colour plus alpha — for the pixel at (x, y) of an RGBA
+ *  buffer, mirroring the shader sample-for-sample. The dark-core
+ *  fill (profile.darkFillRadius) reads the ring max channel into the
+ *  black factor exactly as chromaAlphaSpatial always did; the hair
+ *  repair (profile.hairFillRadius, Aspen) additionally reads the
+ *  ring's chroma factors (support) and subject-side colour average:
+ *  a demonstrably green-contaminated centre pixel (see
+ *  HAIR_FILL_GREEN_EXCESS) whose factor is fractional and whose
+ *  support reaches HAIR_FILL_MIN_SUPPORT is interior — a strand
+ *  gap — and is pushed toward opaque and recoloured from the
+ *  neighbours' despilled,
+ *  factor²-weighted average; below that support it is boundary and
+ *  only recoloured, its alpha untouched. Either tier requires the
+ *  average to be warm (hair/skin, r > b + 0.03), so a pocket inside
+ *  the navy blazer or a green pocket can never be repaired into
+ *  subject colour.
+ *  Without either radius this reduces exactly to chromaAlpha +
+ *  despill. */
+export function chromaKeyedPixel(data: Uint8ClampedArray, w: number, h: number, x: number, y: number, profile?: ChromaKeyProfile): KeyedPixel {
+  const low = profile?.low ?? CHROMA_LOW;
+  const high = profile?.high ?? CHROMA_HIGH;
+  const blackLow = profile?.blackLow ?? BLACK_LOW;
+  const blackHigh = profile?.blackHigh ?? BLACK_HIGH;
+  const darkRadius = profile?.darkFillRadius ?? 0;
+  const hairRadius = profile?.hairFillRadius ?? 0;
+  const i = (y * w + x) * 4;
+  const r = data[i] / 255, g = data[i + 1] / 255, b = data[i + 2] / 255;
+  const [cb, cr] = cbcr(r, g, b);
+  const dist = Math.hypot(cb - KCB, cr - KCR);
+  const cf = smooth(low, high, dist);
+  let mx = Math.max(r, g, b);
+  if (darkRadius) {
+    for (const [dx, dy] of RING_OFFSETS) {
+      const nx = Math.min(w - 1, Math.max(0, x + dx * darkRadius));
+      const ny = Math.min(h - 1, Math.max(0, y + dy * darkRadius));
+      const j = (ny * w + nx) * 4;
+      mx = Math.max(mx, data[j] / 255, data[j + 1] / 255, data[j + 2] / 255);
+    }
+  }
+  const bf = smooth(blackLow, blackHigh, mx);
+  let a = cf * bf;
+  let col: [number, number, number] = [r, Math.min(g, Math.max(r, b)), b];
+  const greenContaminated = g - Math.max(r, b) > HAIR_FILL_GREEN_EXCESS && dist < HAIR_FILL_MAX_DIST;
+  if (hairRadius && greenContaminated) {
+    // Ring support + the subject-side neighbours' colour (despilled,
+    // weighted by factor² so solid cores dominate and fellow blends
+    // barely tint it). Near-black taps still vote support (a dark
+    // strand core is subject) but carry no colour into the average.
+    let support = 0, sr = 0, sg = 0, sb = 0, cw = 0;
+    for (const [dx, dy] of RING_OFFSETS) {
+      const nx = Math.min(w - 1, Math.max(0, x + dx * hairRadius));
+      const ny = Math.min(h - 1, Math.max(0, y + dy * hairRadius));
+      const j = (ny * w + nx) * 4;
+      const tr = data[j] / 255, tg = data[j + 1] / 255, tb = data[j + 2] / 255;
+      const [tcb, tcr] = cbcr(tr, tg, tb);
+      const ncf = smooth(low, high, Math.hypot(tcb - KCB, tcr - KCR));
+      support += ncf;
+      if (ncf > 0.5 && Math.max(tr, tg, tb) > blackHigh) {
+        const wgt = ncf * ncf;
+        sr += tr * wgt; sg += Math.min(tg, Math.max(tr, tb)) * wgt; sb += tb * wgt; cw += wgt;
+      }
+    }
+    if (cw > 0) {
+      const hr = sr / cw, hg = sg / cw, hb = sb / cw;
+      if (hr > hb + 0.03) {
+        // The alpha lift is the interior tier only: in-band factor AND
+        // interior support. A factor-0 pixel (pure backdrop showing
+        // through a real gap) is recoloured — invisibly, at alpha 0 —
+        // but never lifted: genuine gaps stay open.
+        const interior = support >= HAIR_FILL_MIN_SUPPORT && cf > HAIR_FILL_CF_MIN && cf < HAIR_FILL_CF_MAX;
+        const mixAmt = interior ? HAIR_FILL_MIX : HAIR_FILL_EDGE_MIX;
+        if (interior) a = Math.max(a, HAIR_FILL_ALPHA * bf);
+        col = [
+          col[0] + (hr - col[0]) * mixAmt,
+          col[1] + (hg - col[1]) * mixAmt,
+          col[2] + (hb - col[2]) * mixAmt,
+        ];
+      }
+    }
+  }
+  return { r: col[0], g: col[1], b: col[2], a };
+}
+
 /** Alpha for the pixel at (x, y) of an RGBA buffer under a profile,
- *  mirroring the shader exactly. With the profile's `darkFillRadius`
+ *  mirroring the shader exactly — the alpha projection of
+ *  chromaKeyedPixel. With the profile's `darkFillRadius`
  *  (Monica, Denise, Sara, Aspen), the black factor reads the brightest channel over the
  *  ring neighbourhood at that radius (clamp-to-edge, like the
  *  shader's CLAMP_TO_EDGE sampling) instead of the pixel's own —
@@ -262,23 +442,7 @@ const RING_OFFSETS = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1]
  *  edge blends are untouched. Without a fill radius this reduces
  *  exactly to chromaAlpha. */
 export function chromaAlphaSpatial(data: Uint8ClampedArray, w: number, h: number, x: number, y: number, profile?: ChromaKeyProfile): number {
-  const low = profile?.low ?? CHROMA_LOW;
-  const high = profile?.high ?? CHROMA_HIGH;
-  const blackLow = profile?.blackLow ?? BLACK_LOW;
-  const blackHigh = profile?.blackHigh ?? BLACK_HIGH;
-  const radius = profile?.darkFillRadius ?? 0;
-  const i = (y * w + x) * 4;
-  const r = data[i] / 255, g = data[i + 1] / 255, b = data[i + 2] / 255;
-  if (!radius) return chromaAlpha(r, g, b, low, high, blackLow, blackHigh);
-  let mx = Math.max(r, g, b);
-  for (const [dx, dy] of RING_OFFSETS) {
-    const nx = Math.min(w - 1, Math.max(0, x + dx * radius));
-    const ny = Math.min(h - 1, Math.max(0, y + dy * radius));
-    const j = (ny * w + nx) * 4;
-    mx = Math.max(mx, data[j] / 255, data[j + 1] / 255, data[j + 2] / 255);
-  }
-  const [cb, cr] = cbcr(r, g, b);
-  return smooth(low, high, Math.hypot(cb - KCB, cr - KCR)) * smooth(blackLow, blackHigh, mx);
+  return chromaKeyedPixel(data, w, h, x, y, profile).a;
 }
 
 /** Removes green spill from hair and shoulder edges. */
@@ -287,24 +451,38 @@ export function despill(r: number, g: number, b: number): number {
 }
 
 const VERT = `attribute vec2 p;varying vec2 uv;void main(){uv=vec2((p.x+1.)/2.,(1.-p.y)/2.);gl_Position=vec4(p,0.,1.);}`;
-const fragSource = (low: number, high: number, blackLow: number = BLACK_LOW, blackHigh: number = BLACK_HIGH, darkFillRadius: number = 0) => {
-  if (!darkFillRadius) return `precision mediump float;varying vec2 uv;uniform sampler2D t;
+const fragSource = (low: number, high: number, blackLow: number = BLACK_LOW, blackHigh: number = BLACK_HIGH, darkFillRadius: number = 0, hairFillRadius: number = 0) => {
+  if (!darkFillRadius && !hairFillRadius) return `precision mediump float;varying vec2 uv;uniform sampler2D t;
 vec2 cc(vec3 c){return vec2(-0.168736*c.r-0.331264*c.g+0.5*c.b,0.5*c.r-0.418688*c.g-0.081312*c.b);}
 void main(){vec4 c=texture2D(t,uv);float d=distance(cc(c.rgb),cc(vec3(0.,1.,0.)));float a=smoothstep(${low.toFixed(3)},${high.toFixed(3)},d);float mx=max(c.r,max(c.g,c.b));a*=smoothstep(${blackLow.toFixed(3)},${blackHigh.toFixed(3)},mx);
 c.g=min(c.g,max(c.r,c.b));gl_FragColor=vec4(c.rgb*a,a);}`;
-  // Dark-core fill variant (Monica, Denise, Sara, Aspen): the black factor reads the ring
-  // neighbourhood's brightest channel (radius in texels via uTexel);
-  // the chroma factor still reads the centre pixel only. Mirrors
-  // chromaAlphaSpatial sample-for-sample.
-  return `precision mediump float;varying vec2 uv;uniform sampler2D t;uniform vec2 uTexel;
-vec2 cc(vec3 c){return vec2(-0.168736*c.r-0.331264*c.g+0.5*c.b,0.5*c.r-0.418688*c.g-0.081312*c.b);}
-float ringMx(vec2 o){vec3 s=texture2D(t,uv+o).rgb;return max(s.r,max(s.g,s.b));}
-void main(){vec4 c=texture2D(t,uv);float d=distance(cc(c.rgb),cc(vec3(0.,1.,0.)));float a=smoothstep(${low.toFixed(3)},${high.toFixed(3)},d);float mx=max(c.r,max(c.g,c.b));
+  // Spatial variant (dark-core fill: Monica, Denise, Sara, Aspen;
+  // hair fill: Aspen). The black factor reads the ring neighbourhood's
+  // brightest channel at darkFillRadius (radius in texels via uTexel);
+  // the chroma factor still reads the centre pixel only. With a hair
+  // repair radius, the ring's chroma factors are summed (support)
+  // and its subject-side taps averaged (despilled, factor²-weighted);
+  // a green-mixed centre pixel is then filled (interior support) or
+  // recoloured (boundary) toward that average. Mirrors
+  // chromaKeyedPixel sample-for-sample.
+  const darkTaps = darkFillRadius ? `
 vec2 o=uTexel*${darkFillRadius.toFixed(1)};
 mx=max(mx,ringMx(vec2(o.x,0.)));mx=max(mx,ringMx(vec2(-o.x,0.)));mx=max(mx,ringMx(vec2(0.,o.y)));mx=max(mx,ringMx(vec2(0.,-o.y)));
-mx=max(mx,ringMx(vec2(o.x,o.y)));mx=max(mx,ringMx(vec2(o.x,-o.y)));mx=max(mx,ringMx(vec2(-o.x,o.y)));mx=max(mx,ringMx(vec2(-o.x,-o.y)));
-a*=smoothstep(${blackLow.toFixed(3)},${blackHigh.toFixed(3)},mx);
-c.g=min(c.g,max(c.r,c.b));gl_FragColor=vec4(c.rgb*a,a);}`;
+mx=max(mx,ringMx(vec2(o.x,o.y)));mx=max(mx,ringMx(vec2(o.x,-o.y)));mx=max(mx,ringMx(vec2(-o.x,o.y)));mx=max(mx,ringMx(vec2(-o.x,-o.y)));` : '';
+  const hairFn = hairFillRadius ? `
+void hairTap(vec2 o,inout float sup,inout vec3 csum,inout float cw){vec3 s=texture2D(t,uv+o).rgb;float ncf=smoothstep(${low.toFixed(3)},${high.toFixed(3)},distance(cc(s),cc(vec3(0.,1.,0.))));sup+=ncf;if(ncf>0.5&&max(s.r,max(s.g,s.b))>${blackHigh.toFixed(3)}){s.g=min(s.g,max(s.r,s.b));float wgt=ncf*ncf;csum+=s*wgt;cw+=wgt;}}` : '';
+  const hairMain = hairFillRadius ? `
+float hsup=0.;vec3 hsum=vec3(0.);float hcw=0.;vec2 ho=uTexel*${hairFillRadius.toFixed(1)};
+hairTap(vec2(ho.x,0.),hsup,hsum,hcw);hairTap(vec2(-ho.x,0.),hsup,hsum,hcw);hairTap(vec2(0.,ho.y),hsup,hsum,hcw);hairTap(vec2(0.,-ho.y),hsup,hsum,hcw);
+hairTap(vec2(ho.x,ho.y),hsup,hsum,hcw);hairTap(vec2(ho.x,-ho.y),hsup,hsum,hcw);hairTap(vec2(-ho.x,ho.y),hsup,hsum,hcw);hairTap(vec2(-ho.x,-ho.y),hsup,hsum,hcw);
+if(hcw>0.&&c.g-max(c.r,c.b)>${HAIR_FILL_GREEN_EXCESS}&&d<${HAIR_FILL_MAX_DIST}){vec3 hc=hsum/hcw;if(hc.r>hc.b+0.03){if(hsup>=${HAIR_FILL_MIN_SUPPORT}&&cf>${HAIR_FILL_CF_MIN}&&cf<${HAIR_FILL_CF_MAX}){a=max(a,${HAIR_FILL_ALPHA}*bf);col=mix(col,hc,${HAIR_FILL_MIX});}else{col=mix(col,hc,${HAIR_FILL_EDGE_MIX});}}}` : '';
+  return `precision mediump float;varying vec2 uv;uniform sampler2D t;uniform vec2 uTexel;
+vec2 cc(vec3 c){return vec2(-0.168736*c.r-0.331264*c.g+0.5*c.b,0.5*c.r-0.418688*c.g-0.081312*c.b);}
+float ringMx(vec2 o){vec3 s=texture2D(t,uv+o).rgb;return max(s.r,max(s.g,s.b));}${hairFn}
+void main(){vec4 c=texture2D(t,uv);float d=distance(cc(c.rgb),cc(vec3(0.,1.,0.)));float cf=smoothstep(${low.toFixed(3)},${high.toFixed(3)},d);float a=cf;float mx=max(c.r,max(c.g,c.b));${darkTaps}
+float bf=smoothstep(${blackLow.toFixed(3)},${blackHigh.toFixed(3)},mx);a*=bf;
+vec3 col=c.rgb;col.g=min(col.g,max(col.r,col.b));${hairMain}
+gl_FragColor=vec4(col*a,a);}`;
 };
 const FRAG = fragSource(CHROMA_LOW, CHROMA_HIGH);
 
@@ -331,7 +509,7 @@ export function startChromaKey(video: HTMLVideoElement, canvas: HTMLCanvasElemen
   const shader = (type: number, src: string) => { const s = gl.createShader(type)!; gl.shaderSource(s, src); gl.compileShader(s); return s; };
   const prog = gl.createProgram()!;
   gl.attachShader(prog, shader(gl.VERTEX_SHADER, VERT));
-  gl.attachShader(prog, shader(gl.FRAGMENT_SHADER, profile ? fragSource(profile.low, profile.high, profile.blackLow, profile.blackHigh, profile.darkFillRadius) : FRAG));
+  gl.attachShader(prog, shader(gl.FRAGMENT_SHADER, profile ? fragSource(profile.low, profile.high, profile.blackLow, profile.blackHigh, profile.darkFillRadius, profile.hairFillRadius) : FRAG));
   gl.linkProgram(prog);
   if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return null;
   gl.useProgram(prog);

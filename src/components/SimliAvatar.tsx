@@ -7,7 +7,7 @@ import { SimliClient, LogLevel } from "simli-client";
 import { FunctionsHttpError } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
 import { pcm24kTo16k, type VideoAvatar } from "../../supabase/functions/_shared/video-avatar";
-import { PERSONAS, type PersonaId } from "../../supabase/functions/_shared/personas";
+import { PERSONAS, ASPEN_PORTRAIT_FACE_ID, type PersonaId } from "../../supabase/functions/_shared/personas";
 import { startChromaKey, chromaKeyProfileForPersona } from "@/lib/chromaKey";
 import { clampPlaybackVolume } from "@/lib/playbackVolume";
 import { applySinkIdToElement } from "@/lib/speakerOutput";
@@ -294,13 +294,19 @@ export async function sessionToken(body: Record<string, unknown>, cancel?: Abort
  *  her fringe mitigations: her shifted key band, narrowed black band,
  *  dark-core fill, and the keyed backdrop (2026-12-11, Ron's EMD demo
  *  screenshots: white rim on her hair/lashes, live). Aspen's binding
- *  carries no constant faceId (snapshot-resolved), so her faces on
- *  persona-less surfaces keep the shared defaults — her own profile
- *  (2026-12-11) reaches her only where a surface passes the persona
- *  prop — as does any unknown face. */
+ *  carries no constant faceId (snapshot-resolved), so the registry
+ *  loop cannot name her — but her portrait face IS a constant, and
+ *  wherever that exact face renders the face on screen is Aspen:
+ *  the portrait match below routes her measured key profile (and
+ *  only hers — the keyed backdrop stays Sara-only) to her on
+ *  persona-less surfaces too. Without it her live Meridian session
+ *  keyed on the shared defaults and showed every pre-profile defect
+ *  at once (2026-12-11, Ron's Meridian retest: rim, notch sparkle,
+ *  hair stipple). Unknown faces keep the shared defaults. */
 export function personaForResolvedFaceId(faceId?: string | null): PersonaId | undefined {
   if (!faceId) return undefined;
   for (const binding of Object.values(PERSONAS)) if (binding.faceId === faceId) return binding.id;
+  if (faceId === ASPEN_PORTRAIT_FACE_ID) return 'aspen';
   return undefined;
 }
 
