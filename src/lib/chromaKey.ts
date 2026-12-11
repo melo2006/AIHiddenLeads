@@ -153,25 +153,71 @@ export const DIEGO_CHROMA_KEY_PROFILE = { low: CHROMA_LOW, high: CHROMA_HIGH, bl
  * stream (edges 0% near-black).
  */
 export const JAMES_CHROMA_KEY_PROFILE = { low: CHROMA_LOW, high: CHROMA_HIGH, blackLow: 0.002, blackHigh: 0.012 } as const;
+/**
+ * Aspen-scoped key profile (2026-12-11 — Ron's live homepage
+ * screenshots, light theme: a jagged dark rim along her jaw/neck and
+ * hair, circled in red). The 2026-11-22 audit left Aspen on the
+ * shared defaults because her leak then measured sub-visible
+ * (0.06%); at homepage float size on a light page it is not. Pixel
+ * forensics on Ron's screenshots (page background (248,250,252)) —
+ * TWO defects, both in her marked jaw/neck region:
+ *
+ * (1) THE RIM is a CHROMA-band defect, the opposite end of the band
+ * from Sara's halo. Her hair's outer blend rows sample as
+ * (127,127,76), (81,81,62), (78,78,76) — R=G exactly, the despill
+ * fingerprint. Blends of her blonde (CbCr distance ≈0.55 from the
+ * key) with the encoded key green (0, 0.847, 0) at 60–75% green sit
+ * at distance 0.195–0.265: the strongest of them land ABOVE the
+ * shared band's high (0.22), key ~opaque, and despill strips their
+ * green to dark olive-grey — a 1–2px dark stair-stepped line around
+ * her hair and along the jaw. Her profile raises the band to
+ * 0.16–0.30: those rows fall to alpha 0.16–0.62 and wash out over a
+ * light page, the 50% row stays ~opaque in a hair tone, and her
+ * whole palette (skin, blonde, navy, white — all ≥0.53) keeps a
+ * 0.23 margin above the band, twice Sara's. The backdrop (distance
+ * 0.082) still keys to 0 exactly.
+ *
+ * (2) THE SPARKLE STRIP where her hair falls behind the jaw/neck:
+ * dark strand/shadow pixels crushed to max-channel 3–7/255
+ * semi-key on the SHARED black band (the audit's "neck-shadow
+ * sliver", measured on her frames in November) while the encoder's
+ * bright ringing pixels beside them key opaque — salt-and-pepper
+ * over light pages. The roster remedy applies unchanged: the black
+ * band narrows to 0.002–0.012 (the sliver class goes from alpha
+ * 0.09–0.62 to 1) and the radius-2 dark-core fill closes crushed
+ * cores. Her stream is the same Simli pipeline as the five
+ * profiled personas — backdrop edge-to-edge, no letterbox padding
+ * observed on her audit frames — and true black still keys fully
+ * transparent.
+ *
+ * NOT the Sara backdrop: the keyed-backdrop div stays Sara-only —
+ * painted behind Aspen it read as a translucent film (2026-11-21)
+ * — this profile is her whole fix. Persona-less surfaces still key
+ * her with the shared defaults (her faceId is snapshot-resolved,
+ * so personaForResolvedFaceId cannot name her — the pre-#176 Sara
+ * limitation); the homepage and persona segments pass 'aspen'.
+ */
+export const ASPEN_CHROMA_KEY_PROFILE = { low: 0.16, high: 0.30, blackLow: 0.002, blackHigh: 0.012, darkFillRadius: 2 } as const;
 /** Optional per-call key thresholds (CbCr distance band + near-black padding band).
- *  `darkFillRadius` (texels; Monica 2, Denise 8, Sara 2) turns on the dark-core fill:
+ *  `darkFillRadius` (texels; Monica 2, Denise 8, Sara 2, Aspen 2) turns on the dark-core fill:
  *  the black factor then reads the ring-neighbourhood max channel —
  *  see the round-2 note on MONICA_CHROMA_KEY_PROFILE. */
 export interface ChromaKeyProfile { low: number; high: number; blackLow?: number; blackHigh?: number; darkFillRadius?: number; }
 /** The per-persona key profile: Sara, Monica ('latina'), Denise
- *  ('black-professional-lady'), Diego and James carry their own
- *  measured profiles (see above); every other persona — Aspen and
- *  Frank included — keys with the shared defaults (undefined). The
- *  2026-11-22 all-avatar audit measured Frank at zero leak and
- *  Aspen's blonde hair entirely clear of the black band (her only
- *  sub-0.5 pixels are a sub-visible neck-shadow sliver and earring
- *  specks, 0.06% — not the hair defect), so neither is touched. */
+ *  ('black-professional-lady'), Diego, James and Aspen carry their
+ *  own measured profiles (see above); every other persona — Frank
+ *  included — keys with the shared defaults (undefined). The
+ *  2026-11-22 all-avatar audit measured Frank at zero leak, and
+ *  Aspen's sub-0.5 pixels at 0.06% (a neck-shadow sliver and
+ *  earring specks) — sub-visible then, but the defect Ron circled
+ *  on the live homepage on 2026-12-11, so she is profiled now. */
 export function chromaKeyProfileForPersona(persona?: string): ChromaKeyProfile | undefined {
   if (persona === 'sara') return SARA_CHROMA_KEY_PROFILE;
   if (persona === 'latina') return MONICA_CHROMA_KEY_PROFILE;
   if (persona === 'black-professional-lady') return DENISE_CHROMA_KEY_PROFILE;
   if (persona === 'diego') return DIEGO_CHROMA_KEY_PROFILE;
   if (persona === 'james') return JAMES_CHROMA_KEY_PROFILE;
+  if (persona === 'aspen') return ASPEN_CHROMA_KEY_PROFILE;
   return undefined;
 }
 /** Simli may pad the frame with pure black outside the backdrop; treat near-black padding as transparent too.
@@ -208,7 +254,7 @@ const RING_OFFSETS = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1]
 
 /** Alpha for the pixel at (x, y) of an RGBA buffer under a profile,
  *  mirroring the shader exactly. With the profile's `darkFillRadius`
- *  (Monica, Denise, Sara), the black factor reads the brightest channel over the
+ *  (Monica, Denise, Sara, Aspen), the black factor reads the brightest channel over the
  *  ring neighbourhood at that radius (clamp-to-edge, like the
  *  shader's CLAMP_TO_EDGE sampling) instead of the pixel's own —
  *  the dark-core fill documented on MONICA_CHROMA_KEY_PROFILE.
@@ -246,7 +292,7 @@ const fragSource = (low: number, high: number, blackLow: number = BLACK_LOW, bla
 vec2 cc(vec3 c){return vec2(-0.168736*c.r-0.331264*c.g+0.5*c.b,0.5*c.r-0.418688*c.g-0.081312*c.b);}
 void main(){vec4 c=texture2D(t,uv);float d=distance(cc(c.rgb),cc(vec3(0.,1.,0.)));float a=smoothstep(${low.toFixed(3)},${high.toFixed(3)},d);float mx=max(c.r,max(c.g,c.b));a*=smoothstep(${blackLow.toFixed(3)},${blackHigh.toFixed(3)},mx);
 c.g=min(c.g,max(c.r,c.b));gl_FragColor=vec4(c.rgb*a,a);}`;
-  // Dark-core fill variant (Monica, Denise, Sara): the black factor reads the ring
+  // Dark-core fill variant (Monica, Denise, Sara, Aspen): the black factor reads the ring
   // neighbourhood's brightest channel (radius in texels via uTexel);
   // the chroma factor still reads the centre pixel only. Mirrors
   // chromaAlphaSpatial sample-for-sample.

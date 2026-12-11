@@ -16,7 +16,7 @@ describe("live face background cut-out", () => {
   });
 });
 
-import { opaqueBounds, centeringShift, SARA_CHROMA_KEY_PROFILE, MONICA_CHROMA_KEY_PROFILE, DENISE_CHROMA_KEY_PROFILE, DIEGO_CHROMA_KEY_PROFILE, JAMES_CHROMA_KEY_PROFILE, chromaKeyProfileForPersona, chromaAlphaSpatial } from '@/lib/chromaKey';
+import { opaqueBounds, centeringShift, SARA_CHROMA_KEY_PROFILE, MONICA_CHROMA_KEY_PROFILE, DENISE_CHROMA_KEY_PROFILE, DIEGO_CHROMA_KEY_PROFILE, JAMES_CHROMA_KEY_PROFILE, ASPEN_CHROMA_KEY_PROFILE, chromaKeyProfileForPersona, chromaAlphaSpatial } from '@/lib/chromaKey';
 
 describe("Monica's dark hair is subject, not padding (2026-11-22 see-through hair fix)", () => {
   const M = MONICA_CHROMA_KEY_PROFILE;
@@ -45,13 +45,13 @@ describe("Monica's dark hair is subject, not padding (2026-11-22 see-through hai
     const a = alphaM(0.020, 0.012, 0.008);
     expect(Math.max(0.020 * a + (1 - a), 0.012 * a + (1 - a), 0.008 * a + (1 - a))).toBeLessThan(0.3);
   });
-  it("routes the measured personas to their profiles; Aspen, Frank and Alex keep the shared defaults", () => {
+  it("routes the measured personas to their profiles; Frank and Alex keep the shared defaults", () => {
     expect(chromaKeyProfileForPersona('latina')).toBe(MONICA_CHROMA_KEY_PROFILE);
     expect(chromaKeyProfileForPersona('sara')).toBe(SARA_CHROMA_KEY_PROFILE);
     expect(chromaKeyProfileForPersona('black-professional-lady')).toBe(DENISE_CHROMA_KEY_PROFILE);
     expect(chromaKeyProfileForPersona('diego')).toBe(DIEGO_CHROMA_KEY_PROFILE);
     expect(chromaKeyProfileForPersona('james')).toBe(JAMES_CHROMA_KEY_PROFILE);
-    expect(chromaKeyProfileForPersona('aspen')).toBeUndefined();
+    expect(chromaKeyProfileForPersona('aspen')).toBe(ASPEN_CHROMA_KEY_PROFILE);
     expect(chromaKeyProfileForPersona('frank')).toBeUndefined();
     expect(chromaKeyProfileForPersona('alex')).toBeUndefined();
     expect(chromaKeyProfileForPersona(undefined)).toBeUndefined();
@@ -170,7 +170,7 @@ describe("Monica round 2 — the dark-core fill closes the crushed-black holes (
     d[c] = 0; d[c + 1] = 216; d[c + 2] = 0; // her encoded key green (0, 0.847, 0)
     expect(chromaAlphaSpatial(d, 5, 5, 2, 2, M)).toBe(0);
   });
-  it("without a fill profile the spatial alpha is exactly the per-pixel alpha (Aspen/James untouched by the fill)", () => {
+  it("without a fill profile the spatial alpha is exactly the per-pixel alpha (no-profile and James runs untouched by the fill)", () => {
     for (const [x, y] of [[0, 0], [5, 5], [3, 7], [10, 10]] as const) {
       const [r, g, b] = PATCH[y][x];
       expect(chromaAlphaSpatial(patchData, PW, PH, x, y)).toBe(chromaAlpha(r / 255, g / 255, b / 255));
@@ -296,5 +296,89 @@ describe("All-avatar audit (2026-11-22) — Denise, Diego and James had the Moni
     const c = (10 * 21 + 10) * 4;
     d[c] = 0; d[c + 1] = 216; d[c + 2] = 0; // encoded key green (0, 0.847, 0)
     expect(chromaAlphaSpatial(d, 21, 21, 10, 10, D)).toBe(0);
+  });
+});
+
+describe("Aspen's live edge on light pages (2026-12-11 — Ron's homepage screenshots: dark rim + sparkle strip at the jaw/neck)", () => {
+  const A = ASPEN_CHROMA_KEY_PROFILE;
+  const alphaA = (r: number, g: number, b: number) => chromaAlpha(r, g, b, A.low, A.high, A.blackLow, A.blackHigh);
+  // Her encoded backdrop and blonde, as measured on the roster's
+  // streams (backdrop uniformly (0, 0.847, 0) after encoding; her
+  // hair interior sampled from her own frame grab).
+  const GREEN: readonly [number, number, number] = [0, 0.847, 0];
+  const HAIR: readonly [number, number, number] = [0.85, 0.70, 0.45];
+  const blend = (f: number): [number, number, number] =>
+    HAIR.map((v, i) => (1 - f) * v + f * GREEN[i]) as [number, number, number];
+  // The homepage's light background in Ron's screenshots.
+  const PAGE: readonly [number, number, number] = [248 / 255, 250 / 255, 252 / 255];
+  const overPage = (px: readonly [number, number, number], a: number) =>
+    [px[0], despill(px[0], px[1], px[2]), px[2]].map((c, i) => c * a + (1 - a) * PAGE[i]);
+
+  it("carries the raised chroma band, the narrowed black band and the radius-2 fill", () => {
+    expect(A.low).toBe(0.16);
+    expect(A.high).toBe(0.30);
+    expect(A.blackLow).toBe(0.002);
+    expect(A.blackHigh).toBe(0.012);
+    expect(A.darkFillRadius).toBe(2);
+  });
+  it("keys her encoded backdrop and true black fully transparent", () => {
+    expect(alphaA(0, 0.847, 0)).toBe(0);
+    expect(alphaA(0, 0, 0)).toBe(0);
+    expect(alphaA(0.002, 0.002, 0.002)).toBe(0);
+    expect(alphaA(0.004, 0.004, 0.004)).toBeLessThan(0.15);
+  });
+  it("keeps her whole palette fully opaque — skin, blonde, hair shadow, jaw shadow, navy, white", () => {
+    expect(alphaA(0.93, 0.76, 0.66)).toBe(1); // skin
+    expect(alphaA(0.85, 0.70, 0.45)).toBe(1); // blonde interior
+    expect(alphaA(0.45, 0.36, 0.22)).toBe(1); // dark hair shadow
+    expect(alphaA(0.72, 0.52, 0.40)).toBe(1); // jaw shadow on skin
+    expect(alphaA(57 / 255, 25 / 255, 6 / 255)).toBe(1); // deepest neck shadow sampled in her frame grab
+    expect(alphaA(0.1, 0.12, 0.25)).toBe(1); // navy blazer
+    expect(alphaA(1, 1, 1)).toBe(1); // white shirt
+  });
+  it("fades the hair-edge blend rows that printed as the dark rim under the shared band", () => {
+    // Ron's rim pixels sample as (127,127,76), (81,81,62), (78,78,76)
+    // over the page — R=G, the despill fingerprint of blonde×green
+    // blends at 60–75% green keying ~opaque under the shared band.
+    for (const f of [0.65, 0.7]) {
+      expect(chromaAlpha(...blend(f))).toBeGreaterThan(0.99);
+    }
+    expect(chromaAlpha(...blend(0.75))).toBeGreaterThan(0.8);
+    expect(alphaA(...blend(0.65))).toBeLessThan(0.7);
+    expect(alphaA(...blend(0.7))).toBeLessThan(0.5);
+    expect(alphaA(...blend(0.75))).toBeLessThan(0.25);
+    // The 50% row stays ~opaque — in a hair tone, as the silhouette's edge.
+    expect(alphaA(...blend(0.5))).toBeGreaterThan(0.99);
+  });
+  it("composites the worst rim row over the light page as a soft edge, not a dark line", () => {
+    const px = blend(0.7);
+    const before = overPage(px, chromaAlpha(...px));
+    const after = overPage(px, alphaA(...px));
+    expect(Math.max(...before)).toBeLessThan(0.3); // the dark line Ron circled
+    expect(Math.max(...after)).toBeGreaterThan(0.65); // washed toward the page
+  });
+  it("keeps the neck-shadow sliver class opaque — it semi-keyed on the shared black band", () => {
+    // The audit's Aspen leak class (2026-11-22): strand/shadow cores
+    // at max-channel 3–7/255 in the strip where her hair falls
+    // behind the jaw/neck, sparkling against the encoder's bright
+    // ringing pixels beside them.
+    for (const px of [[6, 5, 2], [4, 3, 1], [7, 6, 3]] as const) {
+      expect(chromaAlpha(px[0] / 255, px[1] / 255, px[2] / 255)).toBeLessThan(0.65);
+      expect(alphaA(px[0] / 255, px[1] / 255, px[2] / 255)).toBe(1);
+    }
+  });
+  it("the fill closes a crushed core inside her hair, and the chroma factor still gates it", () => {
+    const W = 5, H = 5;
+    const d = new Uint8ClampedArray(W * H * 4);
+    for (let i = 0; i < W * H; i++) { d[i * 4] = 30; d[i * 4 + 1] = 18; d[i * 4 + 2] = 10; d[i * 4 + 3] = 255; }
+    const c = (2 * W + 2) * 4;
+    d[c] = 1; d[c + 1] = 0; d[c + 2] = 0; // encoder-crushed core
+    expect(alphaA(1 / 255, 0, 0)).toBeLessThan(0.15); // per-pixel residue is real
+    expect(chromaAlphaSpatial(d, W, H, 2, 2, A)).toBe(1); // the ring rescues it
+    d[c] = 0; d[c + 1] = 216; d[c + 2] = 0; // encoded key green inside subject
+    expect(chromaAlphaSpatial(d, W, H, 2, 2, A)).toBe(0); // still keys out
+    const crushed = new Uint8ClampedArray(9 * 9 * 4);
+    for (let i = 0; i < 9 * 9; i++) { crushed[i * 4] = 1; crushed[i * 4 + 3] = 255; }
+    expect(chromaAlphaSpatial(crushed, 9, 9, 4, 4, A)).toBeLessThan(0.15); // no floor lift
   });
 });
