@@ -20,7 +20,7 @@ import { freshConsentAskState, syncConsentAskState, consentAskTurnDecision, spok
 import { armCaptureGateFromRecap, captureGateDirective, captureGateRecordDirective, captureGateTurnDecision, freshCaptureGateState, noteVisitorUtterance, spellbackCorrectionNudge, type CaptureGateState } from '../_shared/capture-gate.ts'
 import { armDiscoveryGate, budgetBracketDirective, budgetRangeDirective, budgetRecapDirective, discoveryGateTurnDecision, entryRerunDirective, freshDiscoveryGateState, gateViolationDirective, greetingOnceDirective, nameKnownDirective, namePreemptDirective, nameReleaseDirective, noMatchCloseDirective, recapCompletenessDirective, seedNameFromFacts, settledReaskDirective, shortGateDirective, shortGatePurposeDirective, transferFallbackDirective, type DiscoveryGateState } from '../_shared/discovery-gate.ts'
 import { armSalesGateFromRecap, bundledOfferDirective, earlyAskDirective, earlyOfferDirective, endAskDirective, endAskPreArmDirective, freshSalesGateState, noRepeatDirective, salesGatePreAnswerDecision, salesGateTurnDecision, salesSilenceHoldText, shareAngleCompletionDirective, type SalesGateState } from '../_shared/sales-gate.ts'
-import { advanceDirective, bookingGateTurnDecision, commitmentDirective, completeDirective, freshBookingGateState, intentDirective, type BookingGateState } from '../_shared/booking-gate.ts'
+import { advanceDirective, bookingGateTurnDecision, commitmentDirective, completeDirective, freshBookingGateState, intentDirective, offerDirective, type BookingGateState } from '../_shared/booking-gate.ts'
 import { followupAlert, visitorFollowup, trySend } from '../_shared/hostinger-mail.ts'
 import { DEFAULT_LIVE_MODEL, officialLivePricing } from '../_shared/live-models.ts'
 import { callReview } from '../_shared/call-review.ts'
@@ -621,7 +621,7 @@ Deno.serve(async (req) => {
   // ledger the dispatch below stamps — a calendar tool called, a
   // booking completed, an appointment card presented.
   let bookingGate: BookingGateState = freshBookingGateState()
-  const bookingGateTools = { calendarChecked: false, bookingCompleted: false, cardPresented: false }
+  const bookingGateTools = { calendarChecked: false, bookingCompleted: false, cardPresented: false, offerPending: false, offerArrivedThisTurn: false }
   // Stamp the merged facts back onto this session's row config (the
   // teamIntroSeen pattern): a successor session — reconnect, swap
   // segment, return — reads them from the row, so a dropped call
@@ -1491,7 +1491,7 @@ Deno.serve(async (req) => {
             {name:'request_platform_appointment',description:'Request on-screen confirmation of a real AI Hidden Leads appointment in an available ISO slot. Requires contact confirmation first.',parameters:{type:'OBJECT',properties:{slotStart:{type:'STRING'}},required:['slotStart']}},
             {name:'record_captured_contact',description:'Record contact details the visitor just gave and confirmed through the capture ritual (email spelled back, phone read back in groups, "Did I get that right?") so they survive a dropped or reconnected session. Pass only what was actually given and confirmed; smsConsent is the visitor answer to the texting ask at that same moment — omit it when texting was not asked. If the result carries consentAskRequired, the texting ask is still owed: your next spoken turn must be that question, and when the visitor answers it, call this tool again with smsConsent set to record the answer. This notes the details for this visit only: it never saves, books or sends anything by itself, and platform saves still need the on-screen confirmation.',parameters:{type:'OBJECT',properties:{name:{type:'STRING'},email:{type:'STRING'},phone:{type:'STRING'},smsConsent:{type:'BOOLEAN'}}}},
             {name:'re_present_confirmation_card',description:'Put the most recent on-screen confirmation form (follow-up, appointment or conversation copy) back on the visitor screen with the same details, when the visitor asks to see it again after closing it. Never re-ask for details they already gave. Errors when no form was shown yet in this session or one is already on screen.'},
-            {name:'get_availability',description:'Read real AI Hidden Leads sales-calendar availability for the slot-offer close. Returns the raw slots plus an offer set of up to 3 real slots (each with spokenLabel; one marked recommended) picked for the visitor preference. Offer ONLY slots from a tool result; never invent a time.',parameters:{type:'OBJECT',properties:{day:{type:'STRING',enum:['today','tomorrow','day_after'],description:"The visitor's stated day preference from the preference-first ask."},dayPart:{type:'STRING',enum:['morning','midday','afternoon','evening'],description:"The visitor's stated part of day, if any."}}}},
+            {name:'get_availability',description:'Read real AI Hidden Leads sales-calendar availability for the slot-offer close. Returns the raw slots plus an offer set of up to 3 real slots (each with spokenLabel; one marked recommended) picked for the visitor preference, and the three-option offerOptions bands (later today / tomorrow morning / tomorrow afternoon, each with its true day label and spokenLabel). Offer ONLY slots from a tool result; never invent a time.',parameters:{type:'OBJECT',properties:{day:{type:'STRING',enum:['today','tomorrow','day_after'],description:"The visitor's stated day preference from the preference-first ask."},dayPart:{type:'STRING',enum:['morning','midday','afternoon','evening'],description:"The visitor's stated part of day, if any."}}}},
             {name:'check_time',description:'Check the exact time the visitor named for an AI Hidden Leads appointment. Returns bookable true with the slot, or bookable false with a reason and nearest real alternatives.',parameters:{type:'OBJECT',properties:{date:{type:'STRING',description:'ET calendar date the visitor named, YYYY-MM-DD.'},time:{type:'STRING',description:'ET wall time the visitor named, e.g. "2:30 PM".'},iso:{type:'STRING',description:'Full ISO datetime instead of date+time, when known.'}}}},
             {name:'book_call',description:'Book the AI Hidden Leads implementation call server-side in an exact slot from get_availability or check_time, using contact details ALREADY confirmed on this session (request_platform_followup) — never re-ask for them. Use ONLY when the visitor will not use the on-screen confirmation. The result reports per-channel confirmation outcomes; claim only what it confirms.',parameters:{type:'OBJECT',properties:{slotStart:{type:'STRING'},smsConsent:{type:'BOOLEAN',description:"The visitor's answer to the confirmation-text permission ask; omit when the demo form already recorded one (the server then uses the stored answer)."}},required:['slotStart']}},
             ] : []),
@@ -1713,8 +1713,16 @@ Deno.serve(async (req) => {
               bookingGateTools.calendarChecked = true;
               try {
                 const slots = await platformAvailability(db);
+                const now = new Date();
                 const preference = { preferredDates: preferredDatesFor(call.args?.day), dayPart: parseDayPart(call.args?.dayPart) };
-                respond({ platform:'AI Hidden Leads', timeZone:'America/New_York', durationMinutes:30, slots, offer: selectOfferSet(slots, preference) });
+                respond({ platform:'AI Hidden Leads', timeZone:'America/New_York', durationMinutes:30, slots, offer: selectOfferSet(slots, preference), offerOptions: offerOptions(slots, now) });
+                // BOOKING GATE 'offer' arm (2026-12-11): the result
+                // just landed — the model's NEXT turn must offer one
+                // of these slots, and the gate corrects it if it
+                // re-greets or drifts instead. offerArrivedThisTurn
+                // keeps the tool-call turn itself from triggering.
+                bookingGateTools.offerPending = true;
+                bookingGateTools.offerArrivedThisTurn = true;
               } catch(e) { respond({error:e instanceof Error?e.message:'Availability unavailable',slots:[],offer:[]}); }
             } else if (call.name === 'check_time') {
               bookingGateTools.calendarChecked = true;
@@ -1751,7 +1759,7 @@ Deno.serve(async (req) => {
               bookingGateTools.calendarChecked = true;
               const requestedSlot = call.args?.requestedSlot;
               if (requestedSlot !== undefined && (typeof requestedSlot !== 'string' || requestedSlot.length > 100 || !/^\d{4}-\d{2}-\d{2}T.*(?:Z|[+-]\d{2}:\d{2})$/.test(requestedSlot) || !Number.isFinite(Date.parse(requestedSlot)))) { respond({error:'Provide a valid requested ISO date and time with its UTC offset.'}); continue; }
-              try { const slots = await platformAvailability(db); const now = new Date(); respond({ ...voiceAvailability(slots, now, requestedSlot), offerOptions: offerOptions(slots, now) }); }
+              try { const slots = await platformAvailability(db); const now = new Date(); respond({ ...voiceAvailability(slots, now, requestedSlot), offerOptions: offerOptions(slots, now) }); bookingGateTools.offerPending = true; bookingGateTools.offerArrivedThisTurn = true; }
               catch(e) { respond({error:e instanceof Error?e.message:'Availability unavailable',slots:[]}); }
             } else if (call.name === 'record_captured_contact') {
               // CAPTURE RITUAL (Publish #68): the presenter confirmed
@@ -2314,12 +2322,20 @@ Deno.serve(async (req) => {
                 modelTurnText: completedModelTurn,
                 visitorUtterance: completedUtterance,
                 calendarChecked: bookingGateTools.calendarChecked,
+                offerPending: bookingGateTools.offerPending,
+                offerFresh: bookingGateTools.offerArrivedThisTurn,
                 bookingCompleted: bookingGateTools.bookingCompleted,
                 contactHeld: Boolean(capturedContact?.email && capturedContact?.phone),
                 cardPresented: bookingGateTools.cardPresented,
                 blocked: preview || farewellHandled || farewellTimer !== undefined || managerTransferRequested || pendingActions.size > 0 || gateInjected || consentInjected || salesGateInjected,
               })
               bookingGate = bookingDecision.state
+              // The decision owns the pending offer from here; the
+              // fresh flag lives for exactly one boundary — the
+              // tool-call turn's — so the next boundary judges the
+              // model's post-result turn.
+              bookingGateTools.offerPending = bookingDecision.state.offerPending
+              bookingGateTools.offerArrivedThisTurn = false
               if (bookingDecision.inject && !visitorRequestedEnd) {
                 bookingInjected = true
                 console.info('booking gate', JSON.stringify({ sessionId: session.id, inject: bookingDecision.inject, stern: bookingDecision.stern }));
@@ -2329,7 +2345,9 @@ Deno.serve(async (req) => {
                     ? intentDirective(bookingDecision.stern)
                     : bookingDecision.inject === 'advance'
                       ? advanceDirective(bookingDecision.stern)
-                      : completeDirective()
+                      : bookingDecision.inject === 'offer'
+                        ? offerDirective()
+                        : completeDirective()
                 geminiWs?.send(JSON.stringify({clientContent:{turns:[{role:'user',parts:[{text}]}],turnComplete:true}}))
               }
             }

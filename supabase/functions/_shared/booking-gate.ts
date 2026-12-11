@@ -46,11 +46,20 @@ const COMMITMENT_FIRES_CAP = 3;
 const INTENT_FIRES_CAP = 3;
 const COMPLETE_FIRES_CAP = 2;
 const ADVANCE_FIRES_CAP = 3;
+const OFFER_FIRES_CAP = 2;
 
 export interface BookingGateState {
   /** The visitor asked to book / agreed to a callback or meeting
    * and the thread has not been resolved by a check or a booking. */
   intentArmed: boolean;
+  /** A real calendar check returned slots the model has not offered
+   * yet — the pending offer the 'offer' branch watches. Set by the
+   * proxy when it answers an availability tool; cleared when the
+   * model offers a slot, the booking completes, or a card is on
+   * screen. */
+  offerPending: boolean;
+  /** 'offer' corrections injected. */
+  offerFires: number;
   /** Turn boundaries seen since the intent armed with no calendar
    * check — the drift counter behind the sterner repeat. */
   armedTurns: number;
@@ -69,11 +78,13 @@ export interface BookingGateState {
 
 export const freshBookingGateState = (): BookingGateState => ({
   intentArmed: false,
+  offerPending: false,
   armedTurns: 0,
   commitmentFires: 0,
   intentFires: 0,
   completeFires: 0,
   advanceFires: 0,
+  offerFires: 0,
   fires: 0,
 });
 
@@ -153,13 +164,31 @@ export function completeDirective(): string {
   return 'BOOKING GATE: The visitor accepted that slot, but the booking is still not completed — accepting is not booking. In your next turn, complete it now: if their contact details are not yet confirmed on screen, call request_platform_followup first; then present the appointment card (request_platform_appointment) with that exact slot, or call book_call with it once the contact is confirmed. Confirm the booking to the visitor only after the tool or the card confirms it.';
 }
 
+/**
+ * The model just spoke a turn that offers one of the checked slots:
+ * it names a clock time, a day, or offers slots in so many words.
+ * A turn that merely says "let me check" names nothing, and a
+ * fresh greeting names nothing either — neither consumes the
+ * pending offer.
+ */
+export function turnOffersSlot(text: string): boolean {
+  const t = String(text || '');
+  if (!t) return false;
+  if (TIME_MENTION.test(t) || FUTURE_ANCHOR.test(t)) return true;
+  return /\bhow about\b|\bavailable\b/i.test(t);
+}
+
+export function offerDirective(): string {
+  return 'BOOKING GATE: You checked the real calendar and the visitor is still waiting for the times it returned — do not re-greet, do not change the subject, do not ask for their name again. In your next turn, offer ONLY the slots from the tool result — the three options (later today, tomorrow morning, tomorrow afternoon) by their spoken day-and-time labels — then continue the chain: put the confirmation card on screen with request_platform_followup and, once they confirm, request_platform_appointment with their slot (or book_call if they will not use the screen).';
+}
+
 export function advanceDirective(stern: boolean): string {
   return stern
     ? 'BOOKING GATE — FINAL ORDER. The visitor gave and confirmed their contact details and is waiting to be booked, and there is STILL no confirmation card on their screen. The booking cannot finish without it. In your next turn: if you have not checked the real calendar yet, call get_availability FIRST (check_time if they named an exact time); then call request_platform_followup NOW to put the contact confirmation card on screen. When the visitor confirms it, immediately call request_platform_appointment with the slot they picked. Do not say goodbye while this is unfinished.'
     : 'BOOKING GATE: The visitor has given and confirmed their contact details and wants the booking, but no confirmation card is on their screen — the booking cannot finish without it. In your next turn: if you have not checked the real calendar yet, call get_availability first (check_time if they named an exact time); then call request_platform_followup to put the contact confirmation card on screen with the details they confirmed. When they confirm it, immediately call request_platform_appointment with the slot they picked.';
 }
 
-export type BookingGateInjection = 'commitment' | 'intent' | 'complete' | 'advance' | null;
+export type BookingGateInjection = 'commitment' | 'intent' | 'complete' | 'advance' | 'offer' | null;
 
 export interface BookingGateTurnInput {
   state: BookingGateState;
@@ -170,6 +199,15 @@ export interface BookingGateTurnInput {
   /** A real calendar tool (platform_availability / get_availability
    * / check_time) has been called at any point this session. */
   calendarChecked: boolean;
+  /** A real availability tool answered with slots and the model has
+   * not offered them yet — the proxy sets this the moment it
+   * responds, and the decision clears it when the model offers a
+   * slot, the booking completes, or a card is on screen. */
+  offerPending: boolean;
+  /** The availability answer arrived during the turn just
+   * completed — the model has not seen the result yet, so nothing
+   * it said in that turn can be an offer of the returned slots. */
+  offerFresh: boolean;
   /** A booking has completed (book_call ok, or the appointment card
    * was confirmed). */
   bookingCompleted: boolean;
@@ -196,11 +234,17 @@ export function bookingGateTurnDecision(input: BookingGateTurnInput): BookingGat
   const state: BookingGateState = { ...input.state };
   const done = input.bookingCompleted || input.cardPresented;
 
+  // The proxy arms the pending offer the moment an availability
+  // tool answers; the decision owns it from here — consumed by an
+  // offer, fired once as a correction, or retired by a done thread.
+  if (input.offerPending) state.offerPending = true;
+
   // A completed booking or a live card resolves any armed thread,
   // permanently for this session's booking flow.
   if (done) {
     state.intentArmed = false;
     state.armedTurns = 0;
+    state.offerPending = false;
     return { state, inject: null, stern: false };
   }
 
@@ -260,6 +304,31 @@ export function bookingGateTurnDecision(input: BookingGateTurnInput): BookingGat
       return { state, inject: 'complete', stern: false };
     }
     return { state, inject: null, stern: false };
+  }
+
+  // 2b) The check landed but the model never offered a slot —
+  //     Ron's 2026-12-11 homepage session: get_availability
+  //     returned, and the model's next turn was a fresh greeting
+  //     instead of the offer, so the visitor's "today at 5:00"
+  //     pick was silently swallowed. Fires only on a boundary AFTER
+  //     the boundary where the result arrived (offerFresh), so the
+  //     tool-call turn itself never triggers it; a turn that names
+  //     a time/day or offers slots consumes the pending offer
+  //     instead. Blocked boundaries leave the debt in place for
+  //     the next free boundary.
+  if (state.offerPending && !input.offerFresh) {
+    if (turnOffersSlot(input.modelTurnText)) {
+      state.offerPending = false;
+    } else if (
+      !input.blocked &&
+      state.offerFires < OFFER_FIRES_CAP &&
+      state.fires < BOOKING_GATE_MAX_FIRES
+    ) {
+      state.offerPending = false;
+      state.offerFires += 1;
+      state.fires += 1;
+      return { state, inject: 'offer', stern: false };
+    }
   }
 
   // 3) An armed booking intent with no check yet: fire on the arming
