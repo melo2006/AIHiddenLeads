@@ -16,8 +16,13 @@ import {
   lookupCase,
   lookupProduct,
   normalizeCaseNumber,
+  quoteShipping,
   SalesforceNotConfiguredError,
   salesforceDemoInstruction,
+  shippingOptionsFor,
+  tierPrices,
+  warehouseForState,
+  type ShippingRateRow,
 } from "../../supabase/functions/_shared/salesforce";
 
 const MERIDIAN_LEAD = "7b1da97b-afb0-4ebe-b919-353cdac9280d";
@@ -43,15 +48,94 @@ describe("salesforce demo gate", () => {
     expect(block).toContain("never invent");
   });
 
-  it("the instruction frames stock honestly (2026-12-11 live-test fix)", () => {
+  it("the instruction carries the inventory, pricing and shipping discipline (2026-12-11 inventory build)", () => {
     const block = salesforceDemoInstruction(true);
-    // Salesforce holds catalog + cases, never inventory: she must not
-    // promise live stock checks, and a stock question is answered by
-    // confirming the catalog find, not by sounding disconnected.
-    expect(block).toContain("STOCK AND AVAILABILITY");
-    expect(block).toContain("stock counts are not tracked in Salesforce");
-    expect(block).toContain("Never claim, promise or imply that you check stock levels");
-    expect(block).toContain("aren't provided in the system lookup");
+    // Stock IS tracked now (two warehouses): quote the real counts.
+    expect(block).toContain("INVENTORY, PRICING AND SHIPPING");
+    expect(block).toContain("stock IS tracked now");
+    expect(block).toContain("stockAtlanta");
+    expect(block).toContain("stockDallas");
+    // Partner tiers: reseller 25% off, distributor 40% off, refurb a
+    // further 30% off — always from the precomputed result fields.
+    expect(block).toContain("resellerPrice (25% off retail)");
+    expect(block).toContain("distributorPrice (40% off retail)");
+    expect(block).toContain("additional 30% off");
+    // Shipping: state first, then quote_shipping; free postal at $499+.
+    expect(block).toContain("quote_shipping");
+    expect(block).toContain("Standard Postal is free when the part's retail price is $499 or more");
+    expect(block).toContain("restockDate");
+    // The superseded PR #193 "no stock" framing must be GONE — it
+    // would contradict the live inventory in the same prompt.
+    expect(block).not.toContain("stock counts are not tracked in Salesforce");
+    expect(block).not.toContain("aren't provided in the system lookup");
+    expect(block).not.toContain("does NOT hold inventory");
+  });
+});
+
+describe("partner pricing math (server-side, never the model's)", () => {
+  it("computes reseller −25%, distributor −40%, refurb a further −30% off the tier", () => {
+    const t = tierPrices(189);
+    expect(t.retail).toBe(189);
+    expect(t.reseller).toBe(141.75);
+    expect(t.distributor).toBe(113.4);
+    expect(t.refurbRetail).toBe(132.3);
+    expect(t.refurbReseller).toBe(99.23);
+    expect(t.refurbDistributor).toBe(79.38);
+  });
+  it("rounds to cents", () => {
+    expect(tierPrices(95).distributor).toBe(57);
+    expect(tierPrices(96).refurbReseller).toBe(50.4);
+  });
+});
+
+describe("warehouse routing by destination state", () => {
+  it("routes the East/Southeast/Northeast to Atlanta", () => {
+    for (const s of ["Florida", "FL", "Georgia", "New York", "Pennsylvania", "Maine", "Kentucky", "Virginia"]) {
+      expect(warehouseForState(s)).toBe("Atlanta");
+    }
+  });
+  it("routes Central/West/Midwest to Dallas", () => {
+    for (const s of ["California", "CA", "Texas", "Illinois", "Ohio", "Colorado", "Washington", "Missouri"]) {
+      expect(warehouseForState(s)).toBe("Dallas");
+    }
+  });
+  it("returns null for anything unrecognized instead of guessing", () => {
+    expect(warehouseForState("")).toBeNull();
+    expect(warehouseForState("Ontario")).toBeNull();
+    expect(warehouseForState("XX")).toBeNull();
+  });
+});
+
+describe("shipping options from the org's rate rows", () => {
+  const rows: ShippingRateRow[] = [
+    { service: "Standard Postal", maxWeightLbs: 30, price: 14.95, transit: "5 business days" },
+    { service: "FedEx Ground", maxWeightLbs: 2, price: 15, transit: "1-3 business days" },
+    { service: "FedEx Ground", maxWeightLbs: 8, price: 20, transit: "1-3 business days" },
+    { service: "FedEx Ground", maxWeightLbs: 30, price: 40, transit: "1-3 business days" },
+    { service: "FedEx 2Day", maxWeightLbs: 2, price: 35, transit: "2 business days" },
+    { service: "FedEx 2Day", maxWeightLbs: 30, price: 150, transit: "2 business days" },
+    { service: "FedEx Standard Overnight", maxWeightLbs: 8, price: 130, transit: "Next business day" },
+  ];
+  it("picks the smallest band that fits the weight", () => {
+    const opts = shippingOptionsFor(rows, 1.2, 189);
+    expect(opts.find((o) => o.service === "FedEx Ground")?.price).toBe(15);
+    expect(opts.find((o) => o.service === "FedEx 2Day")?.price).toBe(35);
+  });
+  it("a heavier part lands in the heavier band", () => {
+    const opts = shippingOptionsFor(rows, 24, 1150);
+    expect(opts.find((o) => o.service === "FedEx Ground")?.price).toBe(40);
+  });
+  it("drops a service with no band big enough", () => {
+    const opts = shippingOptionsFor(rows, 24, 1150);
+    expect(opts.find((o) => o.service === "FedEx Standard Overnight")).toBeUndefined();
+  });
+  it("Standard Postal is free at a $499+ retail price, and only then", () => {
+    const free = shippingOptionsFor(rows, 7.5, 645).find((o) => o.service === "Standard Postal");
+    expect(free?.price).toBe(0);
+    expect(free?.free).toBe(true);
+    const paid = shippingOptionsFor(rows, 1.2, 189).find((o) => o.service === "Standard Postal");
+    expect(paid?.price).toBe(14.95);
+    expect(paid?.free).toBeUndefined();
   });
 });
 
@@ -94,10 +178,74 @@ describe("salesforce lookups (mocked org)", () => {
               ProductCode: "MM-1180",
               Description: null,
               IsActive: true,
+              Retail_Price__c: 189,
+              Weight_Lbs__c: 1.2,
+              Size__c: "Kit — fits 3.5 in raw-water pumps",
+              Stock_Atlanta__c: 8,
+              Stock_Dallas__c: 6,
+              Refurb_Stock_Atlanta__c: 1,
+              Refurb_Stock_Dallas__c: 0,
+              Restock_Date__c: null,
             }],
           });
         }
-        if (q.includes("FROM PricebookEntry")) return jsonResponse({ records: [] });
+        if (q.includes("FROM Product2") && q.includes("'MM-5090'")) {
+          return jsonResponse({
+            records: [{
+              Id: "01tXX0000002",
+              Name: "Seacock Valve 1.5in",
+              ProductCode: "MM-5090",
+              Description: "Bronze seacock valve, 1.5 inch through-hull fitting.",
+              IsActive: true,
+              Retail_Price__c: 95,
+              Weight_Lbs__c: 2,
+              Size__c: "1.5 in NPT",
+              Stock_Atlanta__c: 0,
+              Stock_Dallas__c: 7,
+              Refurb_Stock_Atlanta__c: 0,
+              Refurb_Stock_Dallas__c: 1,
+              Restock_Date__c: null,
+            }],
+          });
+        }
+        if (q.includes("FROM Product2") && q.includes("'MFS-6100'")) {
+          return jsonResponse({
+            records: [{
+              Id: "01tXX0000003",
+              Name: "Industrial Transfer Pump 5HP",
+              ProductCode: "MFS-6100",
+              Description: null,
+              IsActive: true,
+              Retail_Price__c: 1450,
+              Weight_Lbs__c: 28,
+              Size__c: "3 in ports",
+              Stock_Atlanta__c: 0,
+              Stock_Dallas__c: 0,
+              Refurb_Stock_Atlanta__c: 0,
+              Refurb_Stock_Dallas__c: 0,
+              Restock_Date__c: "2026-12-26",
+            }],
+          });
+        }
+        if (q.includes("FROM Shipping_Rate__c")) {
+          const row = (service: string, max: number, price: number, transit: string) => ({
+            Service__c: service, Max_Weight_Lbs__c: max, Price__c: price, Transit__c: transit,
+          });
+          return jsonResponse({
+            records: [
+              row("Standard Postal", 30, 14.95, "5 business days"),
+              row("FedEx Ground", 2, 15, "1-3 business days"),
+              row("FedEx Ground", 8, 20, "1-3 business days"),
+              row("FedEx Ground", 30, 40, "1-3 business days"),
+              row("FedEx 2Day", 2, 35, "2 business days"),
+              row("FedEx 2Day", 8, 60, "2 business days"),
+              row("FedEx 2Day", 30, 150, "2 business days"),
+              row("FedEx Standard Overnight", 2, 75, "Next business day"),
+              row("FedEx Standard Overnight", 8, 130, "Next business day"),
+              row("FedEx Standard Overnight", 30, 275, "Next business day"),
+            ],
+          });
+        }
         if (q.includes("FROM Case") && q.includes("'00001026'")) {
           return jsonResponse({
             records: [{
@@ -139,14 +287,73 @@ describe("salesforce lookups (mocked org)", () => {
     } as Response;
   }
 
-  it("returns the org's real product row for MM-1180", async () => {
+  it("returns the org's real product row for MM-1180, with inventory and tier prices", async () => {
     const result = await lookupProduct("mm-1180");
     expect(result.found).toBe(true);
     expect(result.name).toBe("Raw-Water Impeller Kit");
     expect(result.code).toBe("MM-1180");
-    // No price book entry in the org response → no price is carried,
-    // so none can be spoken.
-    expect(result.unitPrice).toBeUndefined();
+    // Prices come from the org's Retail_Price__c; the partner tiers
+    // are computed server-side from it.
+    expect(result.retailPrice).toBe(189);
+    expect(result.resellerPrice).toBe(141.75);
+    expect(result.distributorPrice).toBe(113.4);
+    // Real stock, both warehouses, new and refurbished.
+    expect(result.stockAtlanta).toBe(8);
+    expect(result.stockDallas).toBe(6);
+    expect(result.refurbStockAtlanta).toBe(1);
+    expect(result.weightLbs).toBe(1.2);
+    // Refurb stock exists (1 in Atlanta) → refurb tier prices ride along.
+    expect(result.refurbRetailPrice).toBe(132.3);
+    expect(result.refurbDistributorPrice).toBe(79.38);
+    expect(result.restockDate).toBeUndefined();
+  });
+
+  it("carries no refurb prices when no refurb stock exists anywhere", async () => {
+    const result = await lookupProduct("MFS-6100");
+    expect(result.found).toBe(true);
+    expect(result.refurbRetailPrice).toBeUndefined();
+    expect(result.stockAtlanta).toBe(0);
+    expect(result.stockDallas).toBe(0);
+    expect(result.restockDate).toBe("2026-12-26");
+  });
+
+  it("quotes shipping from the nearest warehouse with stock (California → Dallas)", async () => {
+    const quote = await quoteShipping("MM-1180", "California");
+    expect(quote.found).toBe(true);
+    expect(quote.stateRecognized).toBe(true);
+    expect(quote.nearestWarehouse).toBe("Dallas");
+    expect(quote.shipFrom).toBe("Dallas");
+    expect(quote.routing).toBe("nearest_in_stock");
+    // 1.2 lb part → the ≤2 lb band of every FedEx service, postal at list.
+    expect(quote.options?.find((o) => o.service === "FedEx Ground")?.price).toBe(15);
+    expect(quote.options?.find((o) => o.service === "FedEx 2Day")?.price).toBe(35);
+    expect(quote.options?.find((o) => o.service === "FedEx Standard Overnight")?.price).toBe(75);
+    expect(quote.options?.find((o) => o.service === "Standard Postal")?.price).toBe(14.95);
+  });
+
+  it("ships from the other warehouse when the nearest is out (Florida caller, MM-5090)", async () => {
+    const quote = await quoteShipping("MM-5090", "Florida");
+    expect(quote.nearestWarehouse).toBe("Atlanta");
+    expect(quote.shipFrom).toBe("Dallas");
+    expect(quote.routing).toBe("nearest_out_ships_other");
+    expect(quote.stockAtlanta).toBe(0);
+    expect(quote.stockDallas).toBe(7);
+    expect(quote.options?.length).toBeGreaterThan(0);
+  });
+
+  it("answers a both-warehouses-out part with the restock date and no rates", async () => {
+    const quote = await quoteShipping("MFS-6100", "Texas");
+    expect(quote.routing).toBe("both_out");
+    expect(quote.shipFrom).toBeNull();
+    expect(quote.restockDate).toBe("2026-12-26");
+    expect(quote.options).toBeUndefined();
+  });
+
+  it("refuses to quote for an unrecognized state instead of guessing", async () => {
+    const quote = await quoteShipping("MM-1180", "Ontario");
+    expect(quote.found).toBe(true);
+    expect(quote.stateRecognized).toBe(false);
+    expect(quote.options).toBeUndefined();
   });
 
   it("reports a nonexistent part as not found", async () => {
@@ -201,13 +408,14 @@ describe("session + proxy wiring (source pins)", () => {
     expect(sessionSrc).toContain("config.salesforceDemo=true");
   });
 
-  it("the proxy declares and dispatches the three Salesforce tools behind the stamp", () => {
+  it("the proxy declares and dispatches the four Salesforce tools behind the stamp", () => {
     expect(proxySrc).toContain("config.salesforceDemo === true");
-    for (const name of ["lookup_product", "lookup_case", "create_case"]) {
+    for (const name of ["lookup_product", "lookup_case", "create_case", "quote_shipping"]) {
       expect(proxySrc).toContain(`name:'${name}'`);
       expect(proxySrc).toContain(`call.name === '${name}'`);
     }
     expect(proxySrc).toContain("salesforceDemoInstruction(config.salesforceDemo === true)");
+    expect(proxySrc).toContain("await quoteShipping(code, state)");
   });
 
   it("the diagnosis guards are logged (session stamp + credential source)", () => {

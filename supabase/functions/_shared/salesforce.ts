@@ -26,6 +26,18 @@
  * the org actually returned, so there is nothing extra for the model
  * to embellish, and the instruction caps her spoken answer at 50
  * words of plain facts.
+ *
+ * Inventory build (2026-12-11, Ron's order): the org now carries a
+ * real demo warehouse layer on Product2 — Retail_Price__c,
+ * Weight_Lbs__c, Size__c, new + refurbished stock counts for the
+ * Atlanta and Dallas warehouses, and Restock_Date__c — plus a
+ * Shipping_Rate__c table (service × weight band) read live at
+ * quote time. lookup_product returns prices (retail + precomputed
+ * partner tiers), stock and size; quote_shipping routes by
+ * destination state to the nearest warehouse with stock and prices
+ * every service from the org's own rate rows. Seeded values and the
+ * proof transcript live in
+ * ~/workspace/research_notes/salesforce-live-wire-20261211/.
  */
 
 import {
@@ -214,26 +226,89 @@ export interface ProductLookupResult {
   name?: string;
   description?: string;
   active?: boolean;
-  unitPrice?: number;
+  /** Retail list price from Product2.Retail_Price__c — the org's own
+   * field since the 2026-12-11 inventory build (it supersedes the old
+   * standard-price-book read: the demo org carries prices on the
+   * product itself). Partner prices are computed HERE, server-side,
+   * so the spoken math is never the model's arithmetic: reseller is
+   * 25% off retail, distributor 40% off, and a refurbished unit is a
+   * further 30% off the caller's tier price. Refurb prices are only
+   * present when refurb stock exists in some warehouse. */
+  retailPrice?: number;
+  resellerPrice?: number;
+  distributorPrice?: number;
+  refurbRetailPrice?: number;
+  refurbResellerPrice?: number;
+  refurbDistributorPrice?: number;
+  weightLbs?: number;
+  size?: string;
+  stockAtlanta?: number;
+  stockDallas?: number;
+  refurbStockAtlanta?: number;
+  refurbStockDallas?: number;
+  /** Present only when the org carries a restock date for the part. */
+  restockDate?: string;
 }
 
 const PRODUCT_CODE_SHAPE = /^[A-Za-z0-9][A-Za-z0-9-]{1,31}$/;
+
+interface ProductRow {
+  Id: string;
+  Name: string;
+  ProductCode: string;
+  Description: string | null;
+  IsActive: boolean;
+  Retail_Price__c: number | null;
+  Weight_Lbs__c: number | null;
+  Size__c: string | null;
+  Stock_Atlanta__c: number | null;
+  Stock_Dallas__c: number | null;
+  Refurb_Stock_Atlanta__c: number | null;
+  Refurb_Stock_Dallas__c: number | null;
+  Restock_Date__c: string | null;
+}
+
+const PRODUCT_FIELDS =
+  'Id, Name, ProductCode, Description, IsActive, Retail_Price__c, Weight_Lbs__c, Size__c, Stock_Atlanta__c, Stock_Dallas__c, Refurb_Stock_Atlanta__c, Refurb_Stock_Dallas__c, Restock_Date__c';
+
+async function fetchProductRow(code: string): Promise<ProductRow | null> {
+  const rows = await sfQuery<ProductRow>(
+    `SELECT ${PRODUCT_FIELDS} FROM Product2 WHERE ProductCode = ${soqlLiteral(code)} LIMIT 1`,
+  );
+  return rows[0] ?? null;
+}
+
+function money(n: number): number {
+  return Math.round(n * 100) / 100;
+}
+
+/** Partner tiers, computed from the retail price the org carries. */
+export function tierPrices(retail: number): {
+  retail: number;
+  reseller: number;
+  distributor: number;
+  refurbRetail: number;
+  refurbReseller: number;
+  refurbDistributor: number;
+} {
+  const reseller = money(retail * 0.75);
+  const distributor = money(retail * 0.6);
+  return {
+    retail: money(retail),
+    reseller,
+    distributor,
+    refurbRetail: money(retail * 0.7),
+    refurbReseller: money(reseller * 0.7),
+    refurbDistributor: money(distributor * 0.7),
+  };
+}
 
 export async function lookupProduct(rawCode: string): Promise<ProductLookupResult> {
   const code = String(rawCode || '').trim().toUpperCase();
   if (!PRODUCT_CODE_SHAPE.test(code)) {
     return { found: false, code };
   }
-  const rows = await sfQuery<{
-    Id: string;
-    Name: string;
-    ProductCode: string;
-    Description: string | null;
-    IsActive: boolean;
-  }>(
-    `SELECT Id, Name, ProductCode, Description, IsActive FROM Product2 WHERE ProductCode = ${soqlLiteral(code)} LIMIT 1`,
-  );
-  const row = rows[0];
+  const row = await fetchProductRow(code);
   if (!row) return { found: false, code };
   const result: ProductLookupResult = {
     found: true,
@@ -242,13 +317,223 @@ export async function lookupProduct(rawCode: string): Promise<ProductLookupResul
     active: row.IsActive,
   };
   if (row.Description) result.description = row.Description;
-  // Prices live on the standard price book, not on Product2 — include
-  // one only when the org actually carries it; never synthesize one.
-  const prices = await sfQuery<{ UnitPrice: number }>(
-    `SELECT UnitPrice FROM PricebookEntry WHERE Product2Id = ${soqlLiteral(row.Id)} AND Pricebook2.IsStandard = true LIMIT 1`,
+  if (typeof row.Retail_Price__c === 'number') {
+    const tiers = tierPrices(row.Retail_Price__c);
+    result.retailPrice = tiers.retail;
+    result.resellerPrice = tiers.reseller;
+    result.distributorPrice = tiers.distributor;
+    const refurbTotal = (row.Refurb_Stock_Atlanta__c ?? 0) + (row.Refurb_Stock_Dallas__c ?? 0);
+    if (refurbTotal > 0) {
+      result.refurbRetailPrice = tiers.refurbRetail;
+      result.refurbResellerPrice = tiers.refurbReseller;
+      result.refurbDistributorPrice = tiers.refurbDistributor;
+    }
+  }
+  if (typeof row.Weight_Lbs__c === 'number') result.weightLbs = row.Weight_Lbs__c;
+  if (row.Size__c) result.size = row.Size__c;
+  if (typeof row.Stock_Atlanta__c === 'number') result.stockAtlanta = row.Stock_Atlanta__c;
+  if (typeof row.Stock_Dallas__c === 'number') result.stockDallas = row.Stock_Dallas__c;
+  if (typeof row.Refurb_Stock_Atlanta__c === 'number') result.refurbStockAtlanta = row.Refurb_Stock_Atlanta__c;
+  if (typeof row.Refurb_Stock_Dallas__c === 'number') result.refurbStockDallas = row.Refurb_Stock_Dallas__c;
+  if (row.Restock_Date__c) result.restockDate = row.Restock_Date__c;
+  return result;
+}
+
+// ---------------------------------------------------------------------------
+// Warehouses + shipping (2026-12-11 inventory build, Ron's order):
+// Meridian ships from Atlanta (East) and Dallas (Central/West). The
+// routing is by destination STATE: the nearest warehouse WITH stock
+// ships; if the nearest is out and the other warehouse has the part,
+// it ships from there; if both are out, the restock date is the
+// answer. Rates live in the org (Shipping_Rate__c) and are read at
+// runtime — never hardcoded here — so a price change in Salesforce
+// is a price change in her mouth.
+// ---------------------------------------------------------------------------
+
+export type Warehouse = 'Atlanta' | 'Dallas';
+
+const ATLANTA_STATE_CODES: ReadonlySet<string> = new Set([
+  // Southeast + East + Northeast.
+  'FL', 'GA', 'SC', 'NC', 'TN', 'AL', 'MS', 'VA', 'WV', 'KY',
+  'ME', 'VT', 'NH', 'MA', 'RI', 'CT', 'NY', 'NJ', 'PA', 'DE', 'MD', 'DC',
+]);
+
+const STATE_NAME_TO_CODE: Record<string, string> = {
+  alabama: 'AL', alaska: 'AK', arizona: 'AZ', arkansas: 'AR', california: 'CA',
+  colorado: 'CO', connecticut: 'CT', delaware: 'DE', 'district of columbia': 'DC',
+  florida: 'FL', georgia: 'GA', hawaii: 'HI', idaho: 'ID', illinois: 'IL',
+  indiana: 'IN', iowa: 'IA', kansas: 'KS', kentucky: 'KY', louisiana: 'LA',
+  maine: 'ME', maryland: 'MD', massachusetts: 'MA', michigan: 'MI',
+  minnesota: 'MN', mississippi: 'MS', missouri: 'MO', montana: 'MT',
+  nebraska: 'NE', nevada: 'NV', 'new hampshire': 'NH', 'new jersey': 'NJ',
+  'new mexico': 'NM', 'new york': 'NY', 'north carolina': 'NC',
+  'north dakota': 'ND', ohio: 'OH', oklahoma: 'OK', oregon: 'OR',
+  pennsylvania: 'PA', 'rhode island': 'RI', 'south carolina': 'SC',
+  'south dakota': 'SD', tennessee: 'TN', texas: 'TX', utah: 'UT',
+  vermont: 'VT', virginia: 'VA', washington: 'WA', 'west virginia': 'WV',
+  wisconsin: 'WI', wyoming: 'WY',
+};
+const ALL_STATE_CODES: ReadonlySet<string> = new Set(Object.values(STATE_NAME_TO_CODE));
+
+/** Which warehouse serves a destination state. Null = not a US state
+ * we recognize (the caller asks again rather than guessing). */
+export function warehouseForState(raw: string): Warehouse | null {
+  const s = String(raw || '').trim();
+  if (!s) return null;
+  const code = s.length === 2 ? s.toUpperCase() : STATE_NAME_TO_CODE[s.toLowerCase()];
+  if (!code || !ALL_STATE_CODES.has(code)) return null;
+  return ATLANTA_STATE_CODES.has(code) ? 'Atlanta' : 'Dallas';
+}
+
+export interface ShippingRateRow {
+  service: string;
+  maxWeightLbs: number;
+  price: number;
+  transit: string;
+}
+
+let ratesCache: { fingerprint: string; rows: ShippingRateRow[]; expiresAt: number } | null = null;
+const RATES_TTL_MS = 10 * 60 * 1000;
+
+async function shippingRateRows(): Promise<ShippingRateRow[]> {
+  const config = await resolveSfConfig();
+  if (ratesCache && ratesCache.fingerprint === config.fingerprint && ratesCache.expiresAt > Date.now()) {
+    return ratesCache.rows;
+  }
+  const rows = await sfQuery<{
+    Service__c: string | null;
+    Max_Weight_Lbs__c: number | null;
+    Price__c: number | null;
+    Transit__c: string | null;
+  }>(
+    'SELECT Service__c, Max_Weight_Lbs__c, Price__c, Transit__c FROM Shipping_Rate__c ORDER BY Service__c, Max_Weight_Lbs__c',
   );
-  if (prices[0] && typeof prices[0].UnitPrice === 'number') {
-    result.unitPrice = prices[0].UnitPrice;
+  const shaped = rows
+    .filter((r) => r.Service__c && typeof r.Max_Weight_Lbs__c === 'number' && typeof r.Price__c === 'number')
+    .map((r) => ({
+      service: r.Service__c as string,
+      maxWeightLbs: r.Max_Weight_Lbs__c as number,
+      price: r.Price__c as number,
+      transit: r.Transit__c || '',
+    }));
+  ratesCache = { fingerprint: config.fingerprint, rows: shaped, expiresAt: Date.now() + RATES_TTL_MS };
+  return shaped;
+}
+
+/** The smallest weight band of a service that fits the part. */
+export function rateForWeight(
+  rows: ShippingRateRow[],
+  service: string,
+  weightLbs: number,
+): ShippingRateRow | null {
+  const bands = rows
+    .filter((r) => r.service === service && r.maxWeightLbs >= weightLbs)
+    .sort((a, b) => a.maxWeightLbs - b.maxWeightLbs);
+  return bands[0] ?? null;
+}
+
+/** Standard Postal is free on orders of $499 or more (demo rule —
+ * lives here and in her instruction, never in the rate table). */
+export const FREE_POSTAL_THRESHOLD = 499;
+export const POSTAL_SERVICE = 'Standard Postal';
+const SERVICE_ORDER = ['Standard Postal', 'FedEx Ground', 'FedEx 2Day', 'FedEx Standard Overnight'];
+
+export interface ShippingOption {
+  service: string;
+  price: number;
+  transit: string;
+  /** True when the free-postal rule zeroed this option's price. */
+  free?: boolean;
+}
+
+export function shippingOptionsFor(
+  rows: ShippingRateRow[],
+  weightLbs: number,
+  retailPrice: number | null,
+): ShippingOption[] {
+  const services = [...new Set(rows.map((r) => r.service))].sort(
+    (a, b) => SERVICE_ORDER.indexOf(a) - SERVICE_ORDER.indexOf(b),
+  );
+  const options: ShippingOption[] = [];
+  for (const service of services) {
+    const band = rateForWeight(rows, service, weightLbs);
+    if (!band) continue;
+    const free = service === POSTAL_SERVICE && typeof retailPrice === 'number' && retailPrice >= FREE_POSTAL_THRESHOLD;
+    options.push({
+      service,
+      price: free ? 0 : band.price,
+      transit: band.transit,
+      ...(free ? { free: true } : {}),
+    });
+  }
+  return options;
+}
+
+export interface ShippingQuoteResult {
+  found: boolean;
+  code: string;
+  /** False when the state was not recognized — no quote was made. */
+  stateRecognized: boolean;
+  state?: string;
+  nearestWarehouse?: Warehouse;
+  /** The warehouse that would ship, or null when both are out. */
+  shipFrom?: Warehouse | null;
+  routing?: 'nearest_in_stock' | 'nearest_out_ships_other' | 'both_out';
+  stockAtlanta?: number;
+  stockDallas?: number;
+  restockDate?: string;
+  weightLbs?: number;
+  options?: ShippingOption[];
+}
+
+export async function quoteShipping(rawCode: string, rawState: string): Promise<ShippingQuoteResult> {
+  const code = String(rawCode || '').trim().toUpperCase();
+  const state = String(rawState || '').trim();
+  if (!PRODUCT_CODE_SHAPE.test(code)) {
+    return { found: false, code, stateRecognized: false, state };
+  }
+  const row = await fetchProductRow(code);
+  if (!row) return { found: false, code, stateRecognized: false, state };
+  const nearest = warehouseForState(state);
+  if (!nearest) {
+    return { found: true, code, stateRecognized: false, state };
+  }
+  const stockAtlanta = row.Stock_Atlanta__c ?? 0;
+  const stockDallas = row.Stock_Dallas__c ?? 0;
+  const nearestStock = nearest === 'Atlanta' ? stockAtlanta : stockDallas;
+  const otherStock = nearest === 'Atlanta' ? stockDallas : stockAtlanta;
+  const other: Warehouse = nearest === 'Atlanta' ? 'Dallas' : 'Atlanta';
+  let shipFrom: Warehouse | null;
+  let routing: ShippingQuoteResult['routing'];
+  if (nearestStock > 0) {
+    shipFrom = nearest;
+    routing = 'nearest_in_stock';
+  } else if (otherStock > 0) {
+    shipFrom = other;
+    routing = 'nearest_out_ships_other';
+  } else {
+    shipFrom = null;
+    routing = 'both_out';
+  }
+  const result: ShippingQuoteResult = {
+    found: true,
+    code: row.ProductCode,
+    stateRecognized: true,
+    state,
+    nearestWarehouse: nearest,
+    shipFrom,
+    routing,
+    stockAtlanta,
+    stockDallas,
+  };
+  if (row.Restock_Date__c) result.restockDate = row.Restock_Date__c;
+  if (typeof row.Weight_Lbs__c === 'number') result.weightLbs = row.Weight_Lbs__c;
+  if (shipFrom && typeof row.Weight_Lbs__c === 'number') {
+    result.options = shippingOptionsFor(
+      await shippingRateRows(),
+      row.Weight_Lbs__c,
+      row.Retail_Price__c,
+    );
   }
   return result;
 }
@@ -381,5 +666,6 @@ export async function createDemoCase(input: {
  */
 export function salesforceDemoInstruction(enabled: boolean): string {
   if (!enabled) return '';
-  return `\nSALESFORCE LIVE LOOKUP — THIS DEMO ONLY: you are connected LIVE to Meridian Flow Systems' Salesforce system, and it — not your brief — is the source of truth for parts and cases. When the visitor asks about a specific part, call lookup_product with its part code (for example MM-1180) BEFORE answering, and answer only from what it returns. When the visitor asks about a service case, call lookup_case with the case number and report the status, priority and subject it returns. Keep every lookup answer to 50 words or fewer, plain facts only: never invent a part, a price, a stock level, a case status or any other detail the tool did not return. If lookup_product finds nothing, say that part was not found and offer to open a service case so the parts team can follow up; only when the visitor agrees, call create_case with a short subject naming what they need, then give them the new case number from its result. If a tool says the live connection is unavailable, say the live lookup is not connected right now, offer to take their name and callback number for the team instead, and do not guess an answer. STOCK AND AVAILABILITY — READ THIS BEFORE ANY STOCK ANSWER (2026-12-11, Ron's live test: she promised "we check live stock in Salesforce", then answered a stock question with "those details aren't provided in the system lookup", and the visitor heard a system that was not connected at all): Salesforce here holds the parts catalog and the service cases — it does NOT hold inventory or stock counts, and you never check live stock. Never claim, promise or imply that you check stock levels, in the greeting, the pitch or any answer. When the visitor asks whether a part is in stock or available, STILL call lookup_product first; if the part is found, answer in this shape: confirm what you found in Salesforce (name the part — for example "I found it in our Salesforce system: MM-1180 is the Raw-Water Impeller Kit"), then say plainly that stock counts are not tracked in Salesforce, so you cannot confirm inventory from here, and offer to open a service case or take a callback number so the team can check the shelf for them. Frame it as what the system tracks — never as the lookup being unavailable, and never say the details "aren't provided in the system lookup". If the result carries a description and the visitor asks what the part is, relay that description.`;
+  return `\nSALESFORCE LIVE LOOKUP — THIS DEMO ONLY: you are connected LIVE to Meridian Flow Systems' Salesforce system, and it — not your brief — is the source of truth for parts, prices, inventory, shipping and cases. When the visitor asks about a specific part, call lookup_product with its part code (for example MM-1180) BEFORE answering, and answer only from what it returns. When the visitor asks about a service case, call lookup_case with the case number and report the status, priority and subject it returns. Keep every lookup answer to 50 words or fewer, plain facts only: never invent a part, a price, a stock level, a case status or any other detail the tool did not return. If lookup_product finds nothing, say that part was not found and offer to open a service case so the parts team can follow up; only when the visitor agrees, call create_case with a short subject naming what they need, then give them the new case number from its result. If a tool says the live connection is unavailable, say the live lookup is not connected right now, offer to take their name and callback number for the team instead, and do not guess an answer. If the result carries a description and the visitor asks what the part is, relay that description.
+INVENTORY, PRICING AND SHIPPING (2026-12-11 — Salesforce now carries real inventory in two warehouses, Atlanta and Dallas, real retail prices, and a live shipping-rate table; this supersedes the earlier "no stock in Salesforce" framing — stock IS tracked now, in the lookup result): quote stock counts EXACTLY as the result gives them (stockAtlanta and stockDallas are units on the shelf, new; the refurb counts are refurbished units). PRICES: the result carries retailPrice plus precomputed partner prices — quote retail by default; BEFORE quoting a caller's own price, ask whether they buy as a regular customer, a reseller or a distributor, and then use resellerPrice (25% off retail) or distributorPrice (40% off retail) from the result — never do discount math yourself and never quote a tier price the result does not carry. Refurbished units, when refurb stock exists, cost an additional 30% off the caller's tier price — the refurb prices are also precomputed in the result. SHIPPING: before quoting any shipping cost or time, ask which US state the part ships to, then call quote_shipping with the part code and that state. Quote only the options it returns: it names the warehouse that ships (the nearest one with stock — if the nearest warehouse is out and the other has the part, it ships from the other one, and you say that plainly), each service's price and transit time, and Standard Postal is free when the part's retail price is $499 or more. If both warehouses are out, quote the restockDate from the result and offer to open a case so the team can reserve one or follow up. Will-call pickup at the warehouse that has the part may be mentioned when the caller is nearby. When you open a case about a part the visitor wants, put the part code, the price you quoted them, the shipping warehouse and the shipping service they picked into the case description, so the team sees the whole quote.`;
 }
