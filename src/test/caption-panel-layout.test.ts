@@ -102,8 +102,10 @@ describe("caption panel — manager transfer is a compact pill in the Voice/Type
     // that also embeds it) — slice only that definition.
     const row = conversation.slice(rowStart, conversation.indexOf("const landscapeControlRow", rowStart));
     expect(row).not.toContain("{transferPill}");
-    // The control row keeps its 44px minimum targets ([&_button]:min-h-11).
-    expect(row).toContain("[&_button]:min-h-11");
+    // The control row keeps its 44px minimum targets — since 2026-12-11
+    // scoped to the transport buttons ([&_.aspen-transport-btn]:min-h-11)
+    // so the speaker menu inside the row is no longer distorted by them.
+    expect(row).toContain("[&_.aspen-transport-btn]:min-h-11");
   });
 
   it("the toggle row keeps the Voice/Type toggle centered with flex-1 spacers and parks the pill at the right", () => {

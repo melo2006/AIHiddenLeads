@@ -301,9 +301,28 @@
     .aspen-person-expanded .aspen-person-portrait { width: 187px; height: 150px; }
     .aspen-person-livebox { width: 187px; height: 150px; }
   }
+  /* Small-viewport iconification (scoped 2026-12-11): the label-hiding
+     and 36px sizing below apply ONLY to the transport buttons
+     (.aspen-transport-btn). The speaker chooser menu renders INSIDE
+     .voice-controls, and the old blanket `.voice-controls span` /
+     `.voice-controls button` reach erased the menu's word labels in
+     any window ≤1024px wide or ≤700px tall (Ron's Chrome) while a
+     larger window showed them (Ron's Edge) — one media query, two
+     browsers, two different menus. The menu's rows are not transport
+     buttons and never carry the marker class, so their labels now
+     render identically at every viewport. */
   @media (max-width: 1024px), (max-height: 700px) {
-    .aspen-person-shell .voice-controls span { display: none; }
-    .aspen-person-shell .voice-controls button { min-width: 36px; min-height: 36px; padding: 8px; }
+    .aspen-person-shell .voice-controls .aspen-transport-btn span { display: none; }
+    .aspen-person-shell .voice-controls .aspen-transport-btn { min-width: 36px; min-height: 36px; padding: 8px; }
+  }
+  /* Sales actions (Try your website / Book a quick call / Start now)
+     hide only on phone-width shells (2026-12-11): they used to ride
+     the 1024px/700px block above, which made the demo's three action
+     buttons vanish in ANY non-maximized desktop window (Ron's Chrome)
+     while a full-size window showed them (Ron's Edge). Desktop and
+     tablet windows now always show them; the phone-width space saving
+     is preserved. */
+  @media (max-width: 639px) {
     .aspen-person-shell .aspen-sales-actions { display: none; }
   }
   /* The six voice controls stay in ONE horizontal row at every panel

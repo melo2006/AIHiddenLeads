@@ -2282,6 +2282,35 @@ const GeminiConversation = ({ agentId, leadId, prospectId, draft = false, compac
       }
     }, 250);
   }, [stampStartupDiag, startupProbe]);
+  /** Self-heal watcher for the pill (2026-12-11): the pill used to
+   *  clear ONLY through primeSound's tap-driven poll, so when the
+   *  engines' own stall ladder healed a frozen/blocked start on its
+   *  own — Ron's Dec 11 sessions: frozen at the 2 s check, audibly
+   *  speaking a minute later — the pill sat on screen for the whole
+   *  call next to a working conversation and read as broken. While
+   *  the pill is up in a live session this watcher samples the same
+   *  terminal clock the startup watch baselined: once the clock is
+   *  demonstrably advancing NOW (past the baseline AND still moving
+   *  between samples) the block is gone, so the pill hides and the
+   *  same 'healed' stamp lands as the tap path writes. A genuinely
+   *  blocked terminal never advances, so the pill stays for it.
+   *  Observe-only, like the startup watch itself: no engine,
+   *  speaker or volume state is touched here. */
+  useEffect(() => {
+    if (!soundBlocked || phase !== "live") return;
+    let lastClock: number | null = null;
+    const poll = window.setInterval(() => {
+      const probe = startupProbe();
+      const clock = probe.clockSec;
+      if (clock !== null && lastClock !== null && clock > lastClock && startupWatchRef.current.advanced(probe)) {
+        window.clearInterval(poll);
+        setSoundBlocked(false);
+        stampStartupDiag('healed', 'advancing', true);
+      }
+      if (clock !== null) lastClock = clock;
+    }, 500);
+    return () => window.clearInterval(poll);
+  }, [soundBlocked, phase, stampStartupDiag, startupProbe]);
   // Acquisition-time track check (Publish #56): permission granted
   // is not a working mic — Publish #53's records showed the track
   // STARTING muted in 3 of 4 sessions, and those sessions then ran
@@ -6559,14 +6588,25 @@ const GeminiConversation = ({ agentId, leadId, prospectId, draft = false, compac
   // toggle's Type segment (leaving a stray clipped letter) and Replay
   // hung off the panel's right edge. Constrained to its slot, the
   // buttons shrink inside it instead (they carry shrink + min-w-0).
-  <div className="voice-controls flex w-full min-w-0 flex-nowrap items-center justify-center gap-1 [&_button]:h-auto [&_button]:min-h-11 [&_button]:w-auto [&_button]:min-w-0 [&_button]:shrink [&_button]:flex-col [&_button]:gap-1 [&_button]:px-1.5 [&_button]:py-1.5 [&_span]:text-[10px] [&_span]:leading-tight [&_span]:truncate">
+  // SCOPED VARIANTS (2026-12-11, Ron's two-browser screenshots): the
+  // descendant variants below target ONLY the transport buttons
+  // (.aspen-transport-btn). The speaker chooser menu renders INSIDE
+  // this row (inside the Sound button's relative wrapper), and the
+  // old blanket [&_button]/[&_span] variants leaked into it: its rows
+  // were forced flex-col + w-auto + 10px truncated spans, so the menu
+  // read as staggered centred icon columns in a large window — and
+  // the small-viewport span-hiding in index.css (same blanket reach)
+  // erased its word labels entirely in a smaller window. Every
+  // transport <Button> in this row carries .aspen-transport-btn; the
+  // menu's own row buttons never do.
+  <div className="voice-controls flex w-full min-w-0 flex-nowrap items-center justify-center gap-1 [&_.aspen-transport-btn]:h-auto [&_.aspen-transport-btn]:min-h-11 [&_.aspen-transport-btn]:w-auto [&_.aspen-transport-btn]:min-w-0 [&_.aspen-transport-btn]:shrink [&_.aspen-transport-btn]:flex-col [&_.aspen-transport-btn]:gap-1 [&_.aspen-transport-btn]:px-1.5 [&_.aspen-transport-btn]:py-1.5 [&_.aspen-transport-btn_span]:text-[10px] [&_.aspen-transport-btn_span]:leading-tight [&_.aspen-transport-btn_span]:truncate">
     {phase === "idle" ? (
-      <Button size="icon" onClick={() => void startConversation()} title={t("voice.playToConnect", { name })} aria-label={t("voice.startConversation")}>
+      <Button size="icon" className="aspen-transport-btn" onClick={() => void startConversation()} title={t("voice.playToConnect", { name })} aria-label={t("voice.startConversation")}>
         <Play className="h-4 w-4" />
         <span>{t("voice.play")}</span>
       </Button>
     ) : (
-      <Button size="icon" variant="destructive" onClick={endByVisitor} title={t("voice.endConversation")} aria-label={t("voice.endConversation")}>
+      <Button size="icon" variant="destructive" className="aspen-transport-btn" onClick={endByVisitor} title={t("voice.endConversation")} aria-label={t("voice.endConversation")}>
         <PhoneOff className="h-4 w-4" />
         <span>{t("voice.end")}</span>
       </Button>
@@ -6582,7 +6622,7 @@ const GeminiConversation = ({ agentId, leadId, prospectId, draft = false, compac
         size="icon"
         disabled={handoffActive}
         variant={muted ? "warning" : "outline"}
-        className={muted ? undefined : "aspen-panel-btn hover:bg-muted hover:text-foreground"}
+        className={muted ? "aspen-transport-btn" : "aspen-transport-btn aspen-panel-btn hover:bg-muted hover:text-foreground"}
         aria-pressed={muted}
         title={muted ? t("voice.unmuteMic") : t("voice.muteMic")}
         aria-label={muted ? t("voice.unmuteMic") : t("voice.muteMic")}
@@ -6596,7 +6636,7 @@ const GeminiConversation = ({ agentId, leadId, prospectId, draft = false, compac
       <Button
         size="icon"
         variant={paused ? "default" : "outline"}
-        className={paused ? undefined : "aspen-panel-btn hover:bg-muted hover:text-foreground"}
+        className={paused ? "aspen-transport-btn" : "aspen-transport-btn aspen-panel-btn hover:bg-muted hover:text-foreground"}
         aria-pressed={paused}
         title={paused ? t("voice.resumeConversation") : t("voice.pauseConversation")}
         aria-label={paused ? t("voice.resumeConversation") : t("voice.pauseConversation")}
@@ -6611,7 +6651,7 @@ const GeminiConversation = ({ agentId, leadId, prospectId, draft = false, compac
         <Button
           size="icon"
           variant={speakerMuted ? "warning" : "outline"}
-          className={speakerMuted ? undefined : "aspen-panel-btn hover:bg-muted hover:text-foreground"}
+          className={speakerMuted ? "aspen-transport-btn" : "aspen-transport-btn aspen-panel-btn hover:bg-muted hover:text-foreground"}
           aria-haspopup="menu"
           aria-expanded={speakerMenuOpen}
           title={t("voice.speakerOutputChoose")}
@@ -6690,7 +6730,7 @@ const GeminiConversation = ({ agentId, leadId, prospectId, draft = false, compac
     <Button
       size="icon"
       variant="outline"
-      className="aspen-panel-btn hover:bg-muted hover:text-foreground"
+      className="aspen-transport-btn aspen-panel-btn hover:bg-muted hover:text-foreground"
       disabled={!hasReplay || paused || replaying || aspenSpeaking || phase === "connecting" || phase === "preview"}
       onClick={() => void replayLastMessage()}
       title={t("voice.replayLastTitle")}
@@ -6700,7 +6740,7 @@ const GeminiConversation = ({ agentId, leadId, prospectId, draft = false, compac
       <span>{t("voice.replay")}</span>
     </Button>
     {replaying && (
-      <Button size="icon" variant="outline" className="aspen-panel-btn hover:bg-muted hover:text-foreground" onClick={clearPlayback} title={t("voice.stopReplayTitle")} aria-label={t("voice.stopReplayTitle")}>
+      <Button size="icon" variant="outline" className="aspen-transport-btn aspen-panel-btn hover:bg-muted hover:text-foreground" onClick={clearPlayback} title={t("voice.stopReplayTitle")} aria-label={t("voice.stopReplayTitle")}>
         <PhoneOff className="h-4 w-4" />
         <span>{t("voice.stopReplay")}</span>
       </Button>
@@ -6708,7 +6748,7 @@ const GeminiConversation = ({ agentId, leadId, prospectId, draft = false, compac
     {phase === "live" && captureMode === "hold" && (
       <Button
         size="icon"
-        className="touch-none select-none"
+        className="aspen-transport-btn touch-none select-none"
         variant={held ? "default" : "secondary"}
         disabled={muted || paused || replaying || handoffActive}
         aria-pressed={held}
@@ -6734,7 +6774,7 @@ const GeminiConversation = ({ agentId, leadId, prospectId, draft = false, compac
     <Button
       size="icon"
       variant="ghost"
-      className="aspen-panel-btn hover:bg-muted hover:text-foreground"
+      className="aspen-transport-btn aspen-panel-btn hover:bg-muted hover:text-foreground"
       onClick={() => setShowSettings((s) => !s)}
       title={t("voice.voiceSettings")}
       aria-label={t("voice.voiceSettings")}
@@ -6929,7 +6969,9 @@ const GeminiConversation = ({ agentId, leadId, prospectId, draft = false, compac
             but the terminal never started moving (a session that
             auto-started without a fresh tap gesture) — the pill's
             tap re-primes playout inside the gesture. It hides the
-            moment the terminal clock advances (see primeSound). */}
+            moment the terminal clock demonstrably advances, whether
+            the tap healed it (see primeSound) or the engines' stall
+            ladder did (see the self-heal watcher, 2026-12-11). */}
         {soundBlocked && phase === "live" && (
           <button type="button" onClick={primeSound} className="flex w-fit items-center gap-1.5 rounded-full border border-warning/60 bg-warning/15 px-3 py-1.5 text-[11px] font-semibold text-foreground shadow-sm transition-colors hover:bg-warning/25">
             <Volume2 className="h-3.5 w-3.5" />{t("panel.tapForSound")}
