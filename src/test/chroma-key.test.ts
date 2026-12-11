@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { chromaAlpha, despill } from "@/lib/chromaKey";
+import { chromaAlpha, despill, chromaKeyedPixel, HAIR_FILL_ALPHA } from "@/lib/chromaKey";
 
 describe("live face background cut-out", () => {
   it("makes Simli's key-green backdrop fully transparent", () => {
@@ -320,6 +320,7 @@ describe("Aspen's live edge on light pages (2026-12-11 — Ron's homepage screen
     expect(A.blackLow).toBe(0.002);
     expect(A.blackHigh).toBe(0.012);
     expect(A.darkFillRadius).toBe(2);
+    expect(A.hairFillRadius).toBe(2);
   });
   it("keys her encoded backdrop and true black fully transparent", () => {
     expect(alphaA(0, 0.847, 0)).toBe(0);
@@ -380,5 +381,125 @@ describe("Aspen's live edge on light pages (2026-12-11 — Ron's homepage screen
     const crushed = new Uint8ClampedArray(9 * 9 * 4);
     for (let i = 0; i < 9 * 9; i++) { crushed[i * 4] = 1; crushed[i * 4 + 3] = 255; }
     expect(chromaAlphaSpatial(crushed, 9, 9, 4, 4, A)).toBeLessThan(0.15); // no floor lift
+  });
+});
+
+describe("Aspen round 2 — the hair fill closes strand gaps in hair colour (2026-12-11 Meridian retest)", () => {
+  const A = ASPEN_CHROMA_KEY_PROFILE;
+  const NOFILL = { ...A, hairFillRadius: undefined } as const;
+  // Her measured colours (0–255): blonde interior and the encoded key green.
+  const HAIR: readonly [number, number, number] = [217, 179, 115];
+  const SKIN: readonly [number, number, number] = [237, 194, 168];
+  const NAVY: readonly [number, number, number] = [26, 31, 64];
+  const GREEN: readonly [number, number, number] = [0, 216, 0];
+  const blend = (fg: readonly [number, number, number], f: number): [number, number, number] =>
+    fg.map((v, i) => Math.round((1 - f) * v + f * GREEN[i])) as [number, number, number];
+  const patch = (fill: readonly [number, number, number], centre: readonly [number, number, number], size = 9) => {
+    const d = new Uint8ClampedArray(size * size * 4);
+    for (let i = 0; i < size * size; i++) { d[i * 4] = fill[0]; d[i * 4 + 1] = fill[1]; d[i * 4 + 2] = fill[2]; d[i * 4 + 3] = 255; }
+    const c = ((size >> 1) * size + (size >> 1)) * 4;
+    d[c] = centre[0]; d[c + 1] = centre[1]; d[c + 2] = centre[2];
+    return { d, mid: size >> 1, size };
+  };
+  const PAGE: readonly [number, number, number] = [248 / 255, 250 / 255, 252 / 255];
+  const overPage = (px: { r: number; g: number; b: number; a: number }) =>
+    [px.r, px.g, px.b].map((c, i) => c * px.a + (1 - px.a) * PAGE[i]);
+
+  it("a 65%-green strand pixel inside her hair mass reads as an olive dot before, and as blonde after", () => {
+    const { d, mid, size } = patch(HAIR, blend(HAIR, 0.65));
+    const before = chromaKeyedPixel(d, size, size, mid, mid, NOFILL);
+    // The defect, for the record: mid alpha, and despill leaves R=G —
+    // the olive fingerprint Ron called "green dots".
+    expect(before.a).toBeGreaterThan(0.4);
+    expect(before.a).toBeLessThan(0.8);
+    expect(Math.abs(before.r - before.g)).toBeLessThan(0.02);
+    const after = chromaKeyedPixel(d, size, size, mid, mid, A);
+    expect(after.a).toBeGreaterThanOrEqual(HAIR_FILL_ALPHA - 0.01);
+    // Recoloured from the surrounding hair: within 0.10 of her blonde per channel.
+    expect(Math.abs(after.r - HAIR[0] / 255)).toBeLessThan(0.1);
+    expect(Math.abs(after.g - HAIR[1] / 255)).toBeLessThan(0.1);
+    expect(Math.abs(after.b - HAIR[2] / 255)).toBeLessThan(0.1);
+    // Over the light page the after pixel is far closer to hair than to page.
+    const comp = overPage(after);
+    const dHair = Math.abs(comp[0] - HAIR[0] / 255) + Math.abs(comp[1] - HAIR[1] / 255) + Math.abs(comp[2] - HAIR[2] / 255);
+    const dPage = Math.abs(comp[0] - PAGE[0]) + Math.abs(comp[1] - PAGE[1]) + Math.abs(comp[2] - PAGE[2]);
+    expect(dHair).toBeLessThan(dPage);
+  });
+  it("an 80%-green strand pixel inside her hair mass is a page-coloured speck before, and blonde after", () => {
+    const { d, mid, size } = patch(HAIR, blend(HAIR, 0.8));
+    const before = chromaKeyedPixel(d, size, size, mid, mid, NOFILL);
+    expect(before.a).toBeLessThan(0.1); // the white speck: page shows through the silhouette
+    const after = chromaKeyedPixel(d, size, size, mid, mid, A);
+    expect(after.a).toBeGreaterThanOrEqual(HAIR_FILL_ALPHA - 0.01);
+    expect(Math.abs(after.r - HAIR[0] / 255)).toBeLessThan(0.1);
+  });
+  it("a pure-green gap centre inside her hair still keys fully transparent — real gaps stay open", () => {
+    const { d, mid, size } = patch(HAIR, GREEN);
+    expect(chromaKeyedPixel(d, size, size, mid, mid, A).a).toBe(0);
+  });
+  it("a silhouette-edge blend pixel keeps its alpha EXACTLY and is only recoloured toward the hair beside it", () => {
+    // Straight vertical boundary: hair columns 0..4, green 5..8; the
+    // blend pixel sits on the green side of the edge — support 3 of 8,
+    // below the interior bar, so the boundary tier applies: round 1's
+    // alpha (the silhouette shape is never the fill's to change), but
+    // the olive blend colour is pulled toward the neighbouring hair
+    // so the outline reads as soft blonde fuzz, not dirt stipple.
+    const size = 9;
+    const d = new Uint8ClampedArray(size * size * 4);
+    for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
+      const i = (y * size + x) * 4;
+      const px = x <= 4 ? HAIR : GREEN;
+      d[i] = px[0]; d[i + 1] = px[1]; d[i + 2] = px[2]; d[i + 3] = 255;
+    }
+    const c = (4 * size + 5) * 4;
+    const b = blend(HAIR, 0.5);
+    d[c] = b[0]; d[c + 1] = b[1]; d[c + 2] = b[2];
+    const before = chromaKeyedPixel(d, size, size, 5, 4, NOFILL);
+    const after = chromaKeyedPixel(d, size, size, 5, 4, A);
+    // The defect, for the record: a 50% blend lands just past her band
+    // top, so it keys FULLY OPAQUE — an olive dot sitting on the outline.
+    expect(before.a).toBe(1);
+    expect(Math.abs(before.r - before.g)).toBeLessThan(0.02);
+    expect(after.a).toBe(before.a);
+    const dist = (px: { r: number; g: number; b: number }) =>
+      Math.abs(px.r - HAIR[0] / 255) + Math.abs(px.g - HAIR[1] / 255) + Math.abs(px.b - HAIR[2] / 255);
+    expect(dist(after)).toBeLessThan(dist(before));
+    // And over the light page the recoloured pixel is warmer (R-B spread grows).
+    const warm = (px: { r: number; g: number; b: number; a: number }) => {
+      const [cr, , cb] = overPage(px);
+      return cr - cb;
+    };
+    expect(warm(after)).toBeGreaterThan(warm(before));
+  });
+  it("a skin-edge blend pixel likewise keeps its alpha — the jaw line cannot smear, only de-olive", () => {
+    const size = 9;
+    const d = new Uint8ClampedArray(size * size * 4);
+    for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
+      const i = (y * size + x) * 4;
+      const px = x <= 4 ? SKIN : GREEN;
+      d[i] = px[0]; d[i + 1] = px[1]; d[i + 2] = px[2]; d[i + 3] = 255;
+    }
+    const c = (4 * size + 5) * 4;
+    const b = blend(SKIN, 0.6);
+    d[c] = b[0]; d[c + 1] = b[1]; d[c + 2] = b[2];
+    const before = chromaKeyedPixel(d, size, size, 5, 4, NOFILL);
+    const after = chromaKeyedPixel(d, size, size, 5, 4, A);
+    expect(after.a).toBe(before.a); // PR #186's jaw wash-out is an alpha property — untouched
+    const dist = (px: { r: number; g: number; b: number }) =>
+      Math.abs(px.r - SKIN[0] / 255) + Math.abs(px.g - SKIN[1] / 255) + Math.abs(px.b - SKIN[2] / 255);
+    expect(dist(after)).toBeLessThan(dist(before));
+  });
+  it("a green-mixed pixel inside the navy blazer never fills — the neighbours' average is not warm", () => {
+    const { d, mid, size } = patch(NAVY, blend(NAVY, 0.6));
+    expect(chromaKeyedPixel(d, size, size, mid, mid, A)).toEqual(chromaKeyedPixel(d, size, size, mid, mid, NOFILL));
+  });
+  it("profiles without a hair fill are untouched: the keyed pixel reduces to the spatial alpha + despill", () => {
+    const { d, mid, size } = patch([30, 18, 10], [1, 0, 0], 5);
+    const keyed = chromaKeyedPixel(d, size, size, mid, mid, MONICA_CHROMA_KEY_PROFILE);
+    expect(keyed.a).toBe(chromaAlphaSpatial(d, size, size, mid, mid, MONICA_CHROMA_KEY_PROFILE));
+    expect(keyed.a).toBe(1); // Monica's dark-core fill still closes her crushed core
+    const plain = chromaKeyedPixel(d, size, size, mid, mid, JAMES_CHROMA_KEY_PROFILE);
+    expect(plain.a).toBe(chromaAlpha(1 / 255, 0, 0, JAMES_CHROMA_KEY_PROFILE.low, JAMES_CHROMA_KEY_PROFILE.high, JAMES_CHROMA_KEY_PROFILE.blackLow, JAMES_CHROMA_KEY_PROFILE.blackHigh));
+    expect(plain.g).toBe(despill(1 / 255, 0, 0));
   });
 });

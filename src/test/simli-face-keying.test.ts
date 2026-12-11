@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 vi.mock('@/integrations/supabase/client', () => ({ supabase: { functions: { invoke: vi.fn() } } }));
 vi.mock('simli-client', () => ({ LogLevel: { ERROR: 0 }, SimliClient: class {} }));
 import { personaForResolvedFaceId } from '@/components/SimliAvatar';
-import { chromaAlpha, chromaKeyProfileForPersona, SARA_CHROMA_KEY_PROFILE, MONICA_CHROMA_KEY_PROFILE, DENISE_CHROMA_KEY_PROFILE, DIEGO_CHROMA_KEY_PROFILE, JAMES_CHROMA_KEY_PROFILE } from '@/lib/chromaKey';
+import { chromaAlpha, chromaKeyProfileForPersona, SARA_CHROMA_KEY_PROFILE, MONICA_CHROMA_KEY_PROFILE, DENISE_CHROMA_KEY_PROFILE, DIEGO_CHROMA_KEY_PROFILE, JAMES_CHROMA_KEY_PROFILE, ASPEN_CHROMA_KEY_PROFILE } from '@/lib/chromaKey';
 import { SARA_FACE_ID, LATINA_FACE_ID, BLACK_PROFESSIONAL_LADY_FACE_ID, JAMES_FACE_ID, DIEGO_FACE_ID, FRANK_FACE_ID, ASPEN_PORTRAIT_FACE_ID } from '../../supabase/functions/_shared/personas';
 
 // 2026-12-11 — Ron's EMD demo screenshots: a white rim on Sara's hair
@@ -23,22 +23,26 @@ describe('keying persona resolves from the token face (client demos carry no per
     expect(personaForResolvedFaceId(DIEGO_FACE_ID)).toBe('diego');
     expect(personaForResolvedFaceId(FRANK_FACE_ID)).toBe('frank');
   });
-  it("leaves Aspen's snapshot face and unknown faces on the shared defaults", () => {
+  it("names Aspen from her portrait face — wherever that exact face renders, it is Aspen (2026-12-11 Meridian retest)", () => {
     // Aspen's registry binding has no constant faceId (snapshot-resolved),
-    // so her portrait face must NOT resolve to a profiled persona.
-    expect(personaForResolvedFaceId(ASPEN_PORTRAIT_FACE_ID)).toBeUndefined();
+    // so the registry loop cannot name her. Her portrait face IS a
+    // constant, though, and it is the face her client demos render:
+    // before this match, her live Meridian session keyed on the shared
+    // defaults and showed every pre-profile defect at once (rim, notch
+    // sparkle, hair stipple — Ron's screenshots, 2026-12-11).
+    expect(personaForResolvedFaceId(ASPEN_PORTRAIT_FACE_ID)).toBe('aspen');
     expect(personaForResolvedFaceId('99126e69-c224-404c-9aed-80805c1c9a94')).toBeUndefined(); // Sophie, a stock face with no profile
     expect(personaForResolvedFaceId(undefined)).toBeUndefined();
     expect(personaForResolvedFaceId(null)).toBeUndefined();
     expect(personaForResolvedFaceId('')).toBeUndefined();
   });
-  it("routes Sara's resolved face to her measured key profile — the EMD payoff", () => {
+  it("routes the resolved faces to their measured key profiles — the EMD payoff, Aspen included now", () => {
     expect(chromaKeyProfileForPersona(personaForResolvedFaceId(SARA_FACE_ID))).toBe(SARA_CHROMA_KEY_PROFILE);
     expect(chromaKeyProfileForPersona(personaForResolvedFaceId(LATINA_FACE_ID))).toBe(MONICA_CHROMA_KEY_PROFILE);
     expect(chromaKeyProfileForPersona(personaForResolvedFaceId(BLACK_PROFESSIONAL_LADY_FACE_ID))).toBe(DENISE_CHROMA_KEY_PROFILE);
     expect(chromaKeyProfileForPersona(personaForResolvedFaceId(DIEGO_FACE_ID))).toBe(DIEGO_CHROMA_KEY_PROFILE);
     expect(chromaKeyProfileForPersona(personaForResolvedFaceId(JAMES_FACE_ID))).toBe(JAMES_CHROMA_KEY_PROFILE);
-    expect(chromaKeyProfileForPersona(personaForResolvedFaceId(ASPEN_PORTRAIT_FACE_ID))).toBeUndefined();
+    expect(chromaKeyProfileForPersona(personaForResolvedFaceId(ASPEN_PORTRAIT_FACE_ID))).toBe(ASPEN_CHROMA_KEY_PROFILE);
   });
   it("under Sara's profile her measured dark-hair pixels stay opaque; under the shared defaults they leaked as bright specks", () => {
     // Pixel sampled from RAW live frames in the 2026-11-22 audit (dark
