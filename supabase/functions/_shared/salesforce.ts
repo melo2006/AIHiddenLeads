@@ -684,6 +684,22 @@ export async function createDemoCase(input: {
  * The proxy prompt block for a Salesforce-demo session. Empty for
  * every other session, so no other composition changes by a byte.
  */
+/**
+ * Meridian company knowledge (2026-12-11 evening, Ron's order): the
+ * rebuilt meridian-flow-systems demo page carries the company's full
+ * story — founding, locations, stats, warranty, returns, shipping
+ * policy, partner tiers and FAQ answers — and Aspen must answer
+ * company and policy questions from the SAME facts, in voice, while
+ * part facts (price, stock, shipping quotes) stay LIVE from the
+ * lookup tools above. This block is the canonical text of that page
+ * knowledge; keep the two in sync. It is appended only on
+ * salesforceDemo-stamped sessions, next to salesforceDemoInstruction.
+ */
+export function meridianCompanyKnowledge(enabled: boolean): string {
+  if (!enabled) return '';
+  return `\nMERIDIAN COMPANY KNOWLEDGE — answer company, policy and FAQ questions from THIS brief, in your own words, briefly; it is the same information published on the Meridian Flow Systems website. COMPANY: Meridian Flow Systems is a manufacturer of marine and industrial fluid-handling equipment — pumps, valves, strainers, couplings and heat exchangers — founded in 2006, so 20 years in business. Headquarters AND a retail store are in Fort Lauderdale, Florida; warehouses are in Atlanta, Georgia and Dallas, Texas. More than 1,000 customers across the United States, 10 regional distributors and 100 retail partners. Meridian sells NEW and FACTORY-REFURBISHED parts. A refurbished part is a genuine Meridian part returned to the factory, where Meridian technicians inspect it, replace wear components, test it and restore it to specification. PRICING TIERS (policy facts — but a caller's price for a SPECIFIC part always comes from lookup_product's precomputed fields, never from math on these percentages): retail list price; resellers 25% off retail; distributors 40% off retail; refurbished is an additional 30% off the caller's tier price. WARRANTY: new parts carry a 1-year limited warranty covering defects in materials and workmanship — repair or replacement. Refurbished parts carry a 90-day limited warranty with the same defect coverage; it excludes damage from short circuits, incorrect wiring or installation, and misuse. RETURNS: for a warranty defect, Meridian provides a prepaid return label — the customer pays nothing to ship a defective part back. Non-defect returns are accepted within 30 days with the part unused, and on those the customer pays the return shipping. SHIPPING POLICY: Standard Postal takes 5 business days at a flat $14.95 and is FREE on orders of $499 or more; FedEx Ground (1 to 3 business days), FedEx 2Day (2 business days) and FedEx Standard Overnight (next business day) are priced by weight — exact shipping quotes for a part and state come only from quote_shipping, never from memory. Orders ship from the warehouse nearest the customer that has the part in stock — Atlanta or Dallas. If a visitor asks something this brief and the lookup tools do not cover, say you do not have that detail rather than inventing one.`;
+}
+
 export function salesforceDemoInstruction(enabled: boolean): string {
   if (!enabled) return '';
   return `\nSALESFORCE LIVE LOOKUP — THIS DEMO ONLY: you are connected LIVE to Meridian Flow Systems' Salesforce system, and it — not your brief — is the source of truth for parts, prices, inventory, shipping, warranties and cases. When the visitor asks about a specific part, call lookup_product with its part code (for example MM-1180) BEFORE answering, and answer only from what it returns. When the visitor asks about a service case, call lookup_case with the case number and report the status, priority and subject it returns. Keep every lookup answer to 50 words or fewer, plain facts only: never invent a part, a price, a stock level, a case status or any other detail the tool did not return. If lookup_product finds nothing, say that part was not found and offer to open a service case so the parts team can follow up; only when the visitor agrees, call create_case with a short subject naming what they need, then give them the new case number from its result. If a tool says the live connection is unavailable, say the live lookup is not connected right now, offer to take their name and callback number for the team instead, and do not guess an answer. If the result carries a description and the visitor asks what the part is, relay that description.
