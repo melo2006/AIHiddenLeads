@@ -108,6 +108,11 @@ async function savedConnectionCached(): Promise<ResolvedSalesforceConnection | n
 async function resolveSfConfig(): Promise<SfConfig> {
   const saved = await savedConnectionCached();
   if (saved) {
+    // Durable diagnosis guard (2026-12-11, Ron's live-test forensics):
+    // every resolution names its credential source, so the next
+    // "not connected" report is one journal grep away from its cause
+    // — saved-connection vs env fallback is never again a guess.
+    console.info('salesforce config resolved', JSON.stringify({ source: 'saved-connection', instanceUrl: saved.instanceUrl }));
     return {
       key: saved.consumerKey,
       secret: saved.consumerSecret,
@@ -119,6 +124,7 @@ async function resolveSfConfig(): Promise<SfConfig> {
   const secret = envGet('SF_CONSUMER_SECRET') || '';
   if (!key || !secret) throw new SalesforceNotConfiguredError();
   const instanceUrl = (envGet('SF_INSTANCE_URL') || DEFAULT_INSTANCE_URL).replace(/\/+$/, '');
+  console.info('salesforce config resolved', JSON.stringify({ source: 'env', instanceUrl }));
   return { key, secret, instanceUrl, fingerprint: fingerprintFor(key, instanceUrl) };
 }
 
@@ -375,5 +381,5 @@ export async function createDemoCase(input: {
  */
 export function salesforceDemoInstruction(enabled: boolean): string {
   if (!enabled) return '';
-  return `\nSALESFORCE LIVE LOOKUP — THIS DEMO ONLY: you are connected LIVE to Meridian Flow Systems' Salesforce system, and it — not your brief — is the source of truth for parts and cases. When the visitor asks about a specific part, call lookup_product with its part code (for example MM-1180) BEFORE answering, and answer only from what it returns. When the visitor asks about a service case, call lookup_case with the case number and report the status, priority and subject it returns. Keep every lookup answer to 50 words or fewer, plain facts only: never invent a part, a price, a stock level, a case status or any other detail the tool did not return. If lookup_product finds nothing, say that part was not found and offer to open a service case so the parts team can follow up; only when the visitor agrees, call create_case with a short subject naming what they need, then give them the new case number from its result. If a tool says the live connection is unavailable, say the live lookup is not connected right now, offer to take their name and callback number for the team instead, and do not guess an answer.`;
+  return `\nSALESFORCE LIVE LOOKUP — THIS DEMO ONLY: you are connected LIVE to Meridian Flow Systems' Salesforce system, and it — not your brief — is the source of truth for parts and cases. When the visitor asks about a specific part, call lookup_product with its part code (for example MM-1180) BEFORE answering, and answer only from what it returns. When the visitor asks about a service case, call lookup_case with the case number and report the status, priority and subject it returns. Keep every lookup answer to 50 words or fewer, plain facts only: never invent a part, a price, a stock level, a case status or any other detail the tool did not return. If lookup_product finds nothing, say that part was not found and offer to open a service case so the parts team can follow up; only when the visitor agrees, call create_case with a short subject naming what they need, then give them the new case number from its result. If a tool says the live connection is unavailable, say the live lookup is not connected right now, offer to take their name and callback number for the team instead, and do not guess an answer. STOCK AND AVAILABILITY — READ THIS BEFORE ANY STOCK ANSWER (2026-12-11, Ron's live test: she promised "we check live stock in Salesforce", then answered a stock question with "those details aren't provided in the system lookup", and the visitor heard a system that was not connected at all): Salesforce here holds the parts catalog and the service cases — it does NOT hold inventory or stock counts, and you never check live stock. Never claim, promise or imply that you check stock levels, in the greeting, the pitch or any answer. When the visitor asks whether a part is in stock or available, STILL call lookup_product first; if the part is found, answer in this shape: confirm what you found in Salesforce (name the part — for example "I found it in our Salesforce system: MM-1180 is the Raw-Water Impeller Kit"), then say plainly that stock counts are not tracked in Salesforce, so you cannot confirm inventory from here, and offer to open a service case or take a callback number so the team can check the shelf for them. Frame it as what the system tracks — never as the lookup being unavailable, and never say the details "aren't provided in the system lookup". If the result carries a description and the visitor asks what the part is, relay that description.`;
 }

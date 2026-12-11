@@ -1469,6 +1469,13 @@ Deno.serve(async (req) => {
       providerDialAt = Date.now()
       const providerImpl = Deno.env.get('VOICE_PROVIDER_WS') === 'frag' ? 'frag' : 'std'
       console.info('provider-diag', JSON.stringify({ ev: 'dial', sessionId: session.id, resume: !!handle, impl: providerImpl }))
+      // Durable diagnosis guard (2026-12-11, Ron's live-test forensics):
+      // every dial records whether this session carries the Salesforce
+      // demo stamp, so a "she can't see Salesforce" report is one
+      // journal grep away from its first fact. Pairs with the
+      // 'salesforce config resolved' line in _shared/salesforce.ts,
+      // which names the credential source the lookups actually used.
+      console.info('salesforce demo session', JSON.stringify({ sessionId: session.id, stamped: config.salesforceDemo === true }))
       geminiWs = providerImpl === 'frag'
         ? new FragmentingWsClient(`${GEMINI_WS}?key=${apiKey}`)
         : new WebSocket(`${GEMINI_WS}?key=${apiKey}`)

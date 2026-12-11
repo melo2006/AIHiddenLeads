@@ -42,6 +42,17 @@ describe("salesforce demo gate", () => {
     expect(block).toContain("50 words or fewer");
     expect(block).toContain("never invent");
   });
+
+  it("the instruction frames stock honestly (2026-12-11 live-test fix)", () => {
+    const block = salesforceDemoInstruction(true);
+    // Salesforce holds catalog + cases, never inventory: she must not
+    // promise live stock checks, and a stock question is answered by
+    // confirming the catalog find, not by sounding disconnected.
+    expect(block).toContain("STOCK AND AVAILABILITY");
+    expect(block).toContain("stock counts are not tracked in Salesforce");
+    expect(block).toContain("Never claim, promise or imply that you check stock levels");
+    expect(block).toContain("aren't provided in the system lookup");
+  });
 });
 
 describe("case number normalization", () => {
@@ -197,5 +208,17 @@ describe("session + proxy wiring (source pins)", () => {
       expect(proxySrc).toContain(`call.name === '${name}'`);
     }
     expect(proxySrc).toContain("salesforceDemoInstruction(config.salesforceDemo === true)");
+  });
+
+  it("the diagnosis guards are logged (session stamp + credential source)", () => {
+    expect(proxySrc).toContain("salesforce demo session");
+    expect(proxySrc).toContain("stamped: config.salesforceDemo === true");
+    const sfSrc = readFileSync(
+      resolve(process.cwd(), "supabase/functions/_shared/salesforce.ts"),
+      "utf8",
+    );
+    expect(sfSrc).toContain("salesforce config resolved");
+    expect(sfSrc).toContain("source: 'saved-connection'");
+    expect(sfSrc).toContain("source: 'env'");
   });
 });
