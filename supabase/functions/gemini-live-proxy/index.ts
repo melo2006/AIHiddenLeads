@@ -7,7 +7,7 @@ import { openingText } from '../_shared/session-opening.ts'
 import { goAwayReconnectDelayMs, goAwayTimeLeftSeconds, providerResumeAllowed, resumptionHandleFromUpdate, sessionResumptionConfig } from '../_shared/session-resumption.ts'
 import { COMPRESSION_SETUP_SUFFIX_CHARS, COMPRESSION_TOOLS_ALLOWANCE_TOKENS, contextCompressionEnabled, contextWindowCompressionConfig, estimateTokensFromChars, type ContextWindowCompressionConfig } from '../_shared/context-compression.ts'
 import { pcmSeconds, audioCost, validPricing } from '../_shared/voice-usage.ts'
-import { platformAvailability, bookPlatformCall, voiceAvailability } from '../_shared/platform-calendar.ts'
+import { platformAvailability, bookPlatformCall, voiceAvailability, offerOptions } from '../_shared/platform-calendar.ts'
 import { generateSlots } from '../_shared/booking-slots.ts'
 import { checkTimeAvailability, parseDayPart, preferredDatesFor, resolveNamedTime, selectOfferSet } from '../_shared/booking-tools.ts'
 import { sendBookingConfirmations } from '../_shared/booking-confirm.ts'
@@ -1751,7 +1751,7 @@ Deno.serve(async (req) => {
               bookingGateTools.calendarChecked = true;
               const requestedSlot = call.args?.requestedSlot;
               if (requestedSlot !== undefined && (typeof requestedSlot !== 'string' || requestedSlot.length > 100 || !/^\d{4}-\d{2}-\d{2}T.*(?:Z|[+-]\d{2}:\d{2})$/.test(requestedSlot) || !Number.isFinite(Date.parse(requestedSlot)))) { respond({error:'Provide a valid requested ISO date and time with its UTC offset.'}); continue; }
-              try { respond(voiceAvailability(await platformAvailability(db), new Date(), requestedSlot)); }
+              try { const slots = await platformAvailability(db); const now = new Date(); respond({ ...voiceAvailability(slots, now, requestedSlot), offerOptions: offerOptions(slots, now) }); }
               catch(e) { respond({error:e instanceof Error?e.message:'Availability unavailable',slots:[]}); }
             } else if (call.name === 'record_captured_contact') {
               // CAPTURE RITUAL (Publish #68): the presenter confirmed

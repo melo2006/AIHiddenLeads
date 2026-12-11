@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
-import { slotIsFree, slotConflictsWithReservation, timedBusyIntervals, voiceAvailability, platformAvailability, bookPlatformCall, buildBookingInviteIcs, escapeIcsText, icsUtcStamp } from '../../supabase/functions/_shared/platform-calendar';
+import { slotIsFree, slotConflictsWithReservation, timedBusyIntervals, voiceAvailability, offerOptions, platformAvailability, bookPlatformCall, buildBookingInviteIcs, escapeIcsText, icsUtcStamp } from '../../supabase/functions/_shared/platform-calendar';
 import { etWallToUtc, generateSlots } from '@/lib/bookingSlots';
 import { vi } from 'vitest';
 
@@ -112,6 +112,69 @@ describe('platform calendar booking policy', () => {
       expect(day).not.toContain(iso('2026-10-26', 9, 30));
       expect(day).toContain(iso('2026-10-26', 10));
     } finally { vi.unstubAllGlobals(); vi.useRealTimers(); }
+  });
+});
+describe('offerOptions — the three-option callback offer (2026-12-11)', () => {
+  const slot = (dateStr: string, hour: number, minute: number, label: string) => ({ iso: iso(dateStr, hour, minute), dateStr, label });
+  it('on a Friday the tomorrow bands skip the weekend and land on Monday, labeled Monday', () => {
+    const now = new Date('2026-12-11T15:00:00.000Z'); // Friday Dec 11 2026, 10:00 AM ET
+    const slots = [
+      slot('2026-12-11', 13, 0, '1:00 PM'), slot('2026-12-11', 14, 30, '2:30 PM'),
+      slot('2026-12-14', 8, 0, '8:00 AM'), slot('2026-12-14', 9, 30, '9:30 AM'),
+      slot('2026-12-14', 12, 0, '12:00 PM'), slot('2026-12-14', 15, 0, '3:00 PM'),
+    ];
+    const offer = offerOptions(slots, now);
+    expect(offer.laterToday).toMatchObject({ band: 'later_today', iso: iso('2026-12-11', 13, 0), dayLabel: 'Friday, December 11', spokenLabel: 'Friday, December 11 at 1 PM Eastern' });
+    expect(offer.tomorrowMorning).toMatchObject({ band: 'tomorrow_morning', iso: iso('2026-12-14', 8, 0), dayLabel: 'Monday, December 14', spokenLabel: 'Monday, December 14 at 8 AM Eastern' });
+    expect(offer.tomorrowAfternoon).toMatchObject({ band: 'tomorrow_afternoon', iso: iso('2026-12-14', 12, 0), dayLabel: 'Monday, December 14', spokenLabel: 'Monday, December 14 at 12 PM Eastern' });
+    // No option ever names the weekend days.
+    for (const option of [offer.laterToday, offer.tomorrowMorning, offer.tomorrowAfternoon]) {
+      expect(option?.dateStr).not.toBe('2026-12-12');
+      expect(option?.dateStr).not.toBe('2026-12-13');
+    }
+  });
+  it('with a real tomorrow available, the bands name that actual next day', () => {
+    const now = new Date('2026-12-09T15:00:00.000Z'); // Wednesday Dec 9 2026, 10:00 AM ET
+    const slots = [
+      slot('2026-12-09', 16, 0, '4:00 PM'),
+      slot('2026-12-10', 9, 0, '9:00 AM'), slot('2026-12-10', 10, 30, '10:30 AM'), slot('2026-12-10', 13, 0, '1:00 PM'),
+    ];
+    const offer = offerOptions(slots, now);
+    expect(offer.laterToday).toMatchObject({ iso: iso('2026-12-09', 16, 0), dayLabel: 'Wednesday, December 9' });
+    expect(offer.tomorrowMorning).toMatchObject({ iso: iso('2026-12-10', 9, 0), dayLabel: 'Thursday, December 10', spokenLabel: 'Thursday, December 10 at 9 AM Eastern' });
+    expect(offer.tomorrowAfternoon).toMatchObject({ iso: iso('2026-12-10', 13, 0), dayLabel: 'Thursday, December 10' });
+  });
+  it('an empty band falls forward to the next real slot in that band, with its true day label', () => {
+    const now = new Date('2026-12-11T15:00:00.000Z'); // Friday Dec 11 2026
+    const slots = [
+      slot('2026-12-11', 13, 0, '1:00 PM'),
+      // Monday Dec 14 has NO morning opening — its first slot is noon.
+      slot('2026-12-14', 12, 0, '12:00 PM'), slot('2026-12-14', 15, 0, '3:00 PM'),
+      slot('2026-12-15', 8, 0, '8:00 AM'), slot('2026-12-15', 12, 30, '12:30 PM'),
+    ];
+    const offer = offerOptions(slots, now);
+    expect(offer.tomorrowMorning).toMatchObject({ iso: iso('2026-12-15', 8, 0), dayLabel: 'Tuesday, December 15', spokenLabel: 'Tuesday, December 15 at 8 AM Eastern' });
+    expect(offer.tomorrowAfternoon).toMatchObject({ iso: iso('2026-12-14', 12, 0), dayLabel: 'Monday, December 14' });
+  });
+  it('when today is exhausted, later_today falls forward too and no slot is offered twice', () => {
+    const now = new Date('2026-12-11T23:00:00.000Z'); // Friday Dec 11 2026, 6:00 PM ET
+    const slots = [
+      slot('2026-12-14', 8, 0, '8:00 AM'), slot('2026-12-14', 8, 30, '8:30 AM'), slot('2026-12-14', 12, 0, '12:00 PM'),
+    ];
+    const offer = offerOptions(slots, now);
+    expect(offer.laterToday).toMatchObject({ iso: iso('2026-12-14', 8, 0), dayLabel: 'Monday, December 14' });
+    expect(offer.tomorrowMorning).toMatchObject({ iso: iso('2026-12-14', 8, 30), spokenLabel: 'Monday, December 14 at 8:30 AM Eastern' });
+    expect(offer.tomorrowAfternoon).toMatchObject({ iso: iso('2026-12-14', 12, 0) });
+    const isos = [offer.laterToday?.iso, offer.tomorrowMorning?.iso, offer.tomorrowAfternoon?.iso];
+    expect(new Set(isos).size).toBe(3);
+  });
+  it('returns null bands when the calendar has nothing in them', () => {
+    const now = new Date('2026-12-11T15:00:00.000Z');
+    const offer = offerOptions([slot('2026-12-11', 13, 0, '1:00 PM')], now);
+    expect(offer.laterToday?.iso).toBe(iso('2026-12-11', 13, 0));
+    expect(offer.tomorrowMorning).toBeNull();
+    expect(offer.tomorrowAfternoon).toBeNull();
+    expect(offerOptions([], now)).toEqual({ laterToday: null, tomorrowMorning: null, tomorrowAfternoon: null });
   });
 });
 describe('booking invite .ics builder', () => {
