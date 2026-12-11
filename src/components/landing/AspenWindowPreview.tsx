@@ -3,7 +3,7 @@ import { Mic, MessageSquare } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { MessageResponse } from '@/components/ai-elements/message';
 import { displayNumbers } from '@/lib/displayNumbers';
-import avatar from '@/assets/aspen-idle-wave.gif';
+import avatar from '@/assets/aspen-idle-wave.webp';
 import AspenSalesActions from '@/components/AspenSalesActions';
 import { HOMEPAGE_GREETING } from '../../../supabase/functions/_shared/homepage-knowledge';
 import { greeting } from '../../../supabase/functions/_shared/voice-config';

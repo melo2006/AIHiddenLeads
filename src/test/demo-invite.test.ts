@@ -288,7 +288,7 @@ describe('invite arrival UX (autoplay-safe, one tap)', () => {
     // Publish #71: the label comes from the frame.* catalog (frame.hearNamePlay, "▶ Hear {{name}}") so /demo/br renders it in Portuguese.
     expect(frame).toContain('frame.hearNamePlay');
     expect(frame).toContain('<Play');
-    // The animated idle (beckon GIF) remains the bubble face.
+    // The animated idle (beckon animation) remains the bubble face.
     expect(frame).toContain('aspenIdleBeckon');
     // The generic label is untouched for non-invite surfaces.
     expect(frame).toContain("'Tap to talk'");

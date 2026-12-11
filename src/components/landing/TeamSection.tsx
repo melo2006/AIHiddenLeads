@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 import { Mic } from "lucide-react";
-import aspenWave from "@/assets/aspen-idle-wave.gif";
+import aspenWave from "@/assets/aspen-idle-wave.webp";
 import aspenPortrait from "@/assets/aspen-transparent-512.webp";
 import saraStill from "@/assets/simli/f735e62c-dce7-4c0b-8e85-1c7e21774c45.webp";
 import alexStill from "@/assets/simli/a36d66df-a23d-4569-996b-d0e990019857.webp";

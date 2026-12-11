@@ -294,8 +294,10 @@ export async function sessionToken(body: Record<string, unknown>, cancel?: Abort
  *  her fringe mitigations: her shifted key band, narrowed black band,
  *  dark-core fill, and the keyed backdrop (2026-12-11, Ron's EMD demo
  *  screenshots: white rim on her hair/lashes, live). Aspen's binding
- *  carries no constant faceId (snapshot-resolved), so her faces keep
- *  the shared defaults exactly as before, as does any unknown face. */
+ *  carries no constant faceId (snapshot-resolved), so her faces on
+ *  persona-less surfaces keep the shared defaults — her own profile
+ *  (2026-12-11) reaches her only where a surface passes the persona
+ *  prop — as does any unknown face. */
 export function personaForResolvedFaceId(faceId?: string | null): PersonaId | undefined {
   if (!faceId) return undefined;
   for (const binding of Object.values(PERSONAS)) if (binding.faceId === faceId) return binding.id;
@@ -714,9 +716,9 @@ const SimliAvatar = forwardRef<SimliAvatarHandle, SimliAvatarProps>(({ avatar, a
           check();
         })]);
         // Cut the green backdrop out so she floats over the page like her static photo.
-        // Sara and Monica ('latina') key with their own measured profiles
-        // (see SARA_/MONICA_CHROMA_KEY_PROFILE in lib/chromaKey); everyone
-        // else — Aspen included — uses the shared defaults. The persona is
+        // Sara, Monica ('latina') and Aspen key with their own measured
+        // profiles (see the *_CHROMA_KEY_PROFILE notes in lib/chromaKey);
+        // everyone else uses the shared defaults. The persona is
         // the explicit prop when one was given (persona segments, example
         // presenters); on surfaces without one (client demos) it resolves
         // from the face the token response names, so a profiled face keeps

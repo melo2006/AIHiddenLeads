@@ -835,7 +835,7 @@ describe("realtor landing page — shared template + pricing rules", () => {
     expect(templateSource).toContain("PricingSection");
     expect(templateSource).toContain("Footer");
     // Current approved Aspen portrait asset, same as the homepage hero.
-    expect(templateSource).toContain("@/assets/aspen-idle-wave.gif");
+    expect(templateSource).toContain("@/assets/aspen-idle-wave.webp");
   });
 
   it("leads with the free try-your-website demo CTA", () => {

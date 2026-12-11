@@ -21,7 +21,7 @@ const tryDemo = read("../pages/TryDemo.tsx");
 
 describe("meet the team section", () => {
   it("Aspen's card uses the shipped wave GIF — the real face, never a redraw", () => {
-    expect(section).toContain('from "@/assets/aspen-idle-wave.gif"');
+    expect(section).toContain('from "@/assets/aspen-idle-wave.webp"');
     // The widget's own usage of the same GIF is untouched (FloatingPersonFrame
     // pin lives in demo-invite.test.ts).
     expect(section).not.toContain("FloatingPersonFrame");

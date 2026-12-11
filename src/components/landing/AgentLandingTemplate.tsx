@@ -44,7 +44,7 @@ import {
   TOLL_FREE_DISPLAY,
 } from "@/lib/phoneDisplay";
 import { pinnedLeadIdForExampleUrl } from "@/data/realtorExamplePinnedLeads";
-import aspenPortrait from "@/assets/aspen-idle-wave.gif";
+import aspenPortrait from "@/assets/aspen-idle-wave.webp";
 // Final hero photos — the 8-slide set Ron approved in chat
 // (2026-11-11), sourced from ~/workspace/hero-approved/.
 import realtorSoldPhoto from "@/assets/realtor-hero-sold.jpg";
