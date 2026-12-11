@@ -201,38 +201,6 @@
      scroll. Captions return to the 86px home the moment the
      strip collapses. */
   .aspen-voice-panel > .aspen-caption-region.aspen-caption-region-check { height: auto; min-height: 0; overflow: visible; }
-  /* CONTACT CHECK REDESIGN — the shell makes room (2026-12-11
-     evening, Ron's second Meridian run): the grown strip still
-     clipped, because the strip alone was ~700px and the SHELL
-     is a bounded column (max-height min(80dvh, available)) whose
-     children wrapper snaps its scroll back to 0 — the strip's
-     bottom (phone field, Confirm) sat below the shell's clip.
-     The strip is now a short ~470px form (no presenter line, no
-     internal scroll column, three fields), and while it is up
-     the shell yields on three sides at once, keyed on the check
-     region's presence:
-     (a) the shell's cap rises from the 80dvh ration to the FULL
-         available height (viewport − 56px of chrome);
-     (b) the portrait yields to the compact framing pair
-         (150×120 — the same 234:188 proportion, per the framing
-         invariant: smaller, never differently framed);
-     (c) the sales actions (Try your website / Book a quick
-         call / Start now) hide — they return the moment the
-         strip closes.
-     Budget: strip ~470 + panel siblings ~140 + livebox 120
-     ≈ 730px, inside both caps (1440×900 desktop, Fold
-     portrait). On a SHORT visual viewport (keyboard open,
-     landscape), the livebox steps aside entirely — the form is
-     the task; her face returns with the captions. */
-  .aspen-person-shell:has(.aspen-caption-region-check) { max-height: var(--aspen-available-height, calc(100dvh - 56px)); }
-  /* (The doubled .aspen-person-shell below is a deliberate
-     specificity lift: the focus view's livebox pair carries the
-     same weight and sits later in this file, and the compact
-     pair must win even if a check opens mid-focus.) */
-  .aspen-person-shell.aspen-person-shell:has(.aspen-caption-region-check) .aspen-person-livebox { width: 150px; height: 120px; }
-  .aspen-person-shell:has(.aspen-caption-region-check) .aspen-person-portrait { width: 150px; height: 120px; }
-  .aspen-person-shell:has(.aspen-caption-region-check) .aspen-sales-actions { display: none; }
-  .aspen-vv-short .aspen-person-shell:has(.aspen-caption-region-check) .aspen-person-livebox { display: none; }
   /* Stage 3 (minimized while talking) keeps a safe-area clearance at the
      bottom edge on top of DraggableFloating's visual-viewport fit. (Resolves
      to 0 today — the page meta does not opt into viewport-fit=cover — and
@@ -341,6 +309,41 @@
     .aspen-person-expanded .aspen-person-portrait { width: 187px; height: 150px; }
     .aspen-person-livebox { width: 187px; height: 150px; }
   }
+  /* CONTACT CHECK REDESIGN — the shell makes room (2026-12-11
+     evening, Ron's second Meridian run): the grown strip still
+     clipped, because the strip alone was ~700px and the SHELL
+     is a bounded column (max-height min(80dvh, available)) whose
+     children wrapper snaps its scroll back to 0 — the strip's
+     bottom (phone field, Confirm) sat below the shell's clip.
+     The strip is now a short ~520px form (no presenter line, no
+     internal scroll column, three fields), and while it is up
+     the shell yields on three sides at once, keyed on the check
+     region's presence:
+     (a) the shell's cap rises from the 80dvh ration to the FULL
+         available height (viewport − 56px of chrome);
+     (b) the portrait yields to the compact framing pair
+         (150×120 — the same 234:188 proportion, per the framing
+         invariant: smaller, never differently framed);
+     (c) the sales actions (Try your website / Book a quick
+         call / Start now) hide — they return the moment the
+         strip closes.
+     Budget (harness-measured): strip ~520 + panel siblings ~140
+     + livebox 120 ≈ 780px, inside both caps (1440×900 desktop,
+     Fold portrait). On a SHORT visual viewport (keyboard open,
+     landscape), the livebox steps aside entirely — the form is
+     the task; her face returns with the captions.
+     Placement note: this block sits AFTER the base portrait /
+     livebox rules and their compact + focus variants on purpose
+     — the layout pin suites read the FIRST rule matching a
+     selector, and the established base sizes must stay first. */
+  .aspen-person-shell:has(.aspen-caption-region-check) { max-height: var(--aspen-available-height, calc(100dvh - 56px)); }
+  /* (The doubled .aspen-person-shell below is a deliberate
+     specificity lift over the focus view's livebox pair: the
+     compact pair must win even if a check opens mid-focus.) */
+  .aspen-person-shell.aspen-person-shell:has(.aspen-caption-region-check) .aspen-person-livebox { width: 150px; height: 120px; }
+  .aspen-person-shell:has(.aspen-caption-region-check) .aspen-person-portrait { width: 150px; height: 120px; }
+  .aspen-person-shell:has(.aspen-caption-region-check) .aspen-sales-actions { display: none; }
+  .aspen-vv-short .aspen-person-shell:has(.aspen-caption-region-check) .aspen-person-livebox { display: none; }
   /* Small-viewport iconification (scoped 2026-12-11): the label-hiding
      and 36px sizing below apply ONLY to the transport buttons
      (.aspen-transport-btn). The speaker chooser menu renders INSIDE
