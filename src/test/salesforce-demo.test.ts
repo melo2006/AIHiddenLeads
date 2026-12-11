@@ -12,14 +12,18 @@ const envMap: Record<string, string> = {};
 
 import {
   createDemoCase,
+  distinctiveNameToken,
   isSalesforceDemoLead,
+  lookupAccount,
   lookupCase,
   lookupProduct,
   meridianCompanyKnowledge,
+  normalizeAccountNumber,
   normalizeCaseNumber,
   quoteShipping,
   SalesforceNotConfiguredError,
   salesforceDemoInstruction,
+  shapeAccountLookup,
   shippingOptionsFor,
   tierPrices,
   warehouseForState,
@@ -121,6 +125,110 @@ describe("salesforce demo gate", () => {
     expect(block).toContain("Meridian pays the return shipping on warranty defects");
     expect(block).toContain("within 30 days, unused and in its original condition");
     expect(block).toContain("the customer pays the return shipping");
+  });
+
+  it("the instruction gates partner prices behind trade-account verification (2026-12-11 evening)", () => {
+    const block = salesforceDemoInstruction(true);
+    expect(block).toContain("TRADE ACCOUNT VERIFICATION");
+    expect(block).toContain("lookup_account");
+    // Partner prices are confidential: never quoted on a claim.
+    expect(block).toContain("CONFIDENTIAL trade pricing");
+    expect(block).toContain("NEVER quote resellerPrice");
+    expect(block).toContain("a claimed tier never unlocks a partner price");
+    // The tier comes from the ACCOUNT RECORD, never the caller.
+    expect(block).toContain("the tier the ACCOUNT RECORD carries");
+    expect(block).toContain("never the tier the caller claimed");
+    // Verification flow: ask for company name or account number,
+    // greet the verified contact by name.
+    expect(block).toContain("account number (retailer account numbers start with R, distributor account numbers with D)");
+    expect(block).toContain("I see your account here, Mr. Callahan");
+    // Not found after a genuine attempt: retail price only + the
+    // trade-account case offer.
+    expect(block).toContain("quote the RETAIL price only");
+    expect(block).toContain("set up a trade account for them");
+    // The superseded claim-based flow ("identifies as a reseller")
+    // must be GONE — it would contradict the gate in the same prompt.
+    expect(block).not.toContain("ask whether they buy as a regular customer");
+    // The company-knowledge block points at the same gate.
+    const kb = meridianCompanyKnowledge(true);
+    expect(kb).toContain("lookup_account verifies their trade account");
+    expect(kb).toContain("an unverified caller hears the retail price");
+  });
+});
+
+describe("trade account verification helpers", () => {
+  it("normalizes spoken account numbers to the stored shape", () => {
+    expect(normalizeAccountNumber("R10010")).toBe("R10010");
+    expect(normalizeAccountNumber("r 10010")).toBe("R10010");
+    expect(normalizeAccountNumber("D-50010")).toBe("D50010");
+    expect(normalizeAccountNumber("d50050")).toBe("D50050");
+  });
+  it("rejects anything that is not an R/D account number", () => {
+    expect(normalizeAccountNumber("SunCoast Marine")).toBeNull();
+    expect(normalizeAccountNumber("R1001")).toBeNull();
+    expect(normalizeAccountNumber("X10010")).toBeNull();
+    expect(normalizeAccountNumber("")).toBeNull();
+  });
+  it("picks the distinctive token of a company name, skipping trade generics", () => {
+    expect(distinctiveNameToken("SunCoast Marine")).toBe("suncoast");
+    expect(distinctiveNameToken("Gulf Coast Distributors")).toBe("coast");
+    expect(distinctiveNameToken("Marine Supply")).toBeNull();
+    expect(distinctiveNameToken("")).toBeNull();
+  });
+  it("shapes a retailer row with its contact into a verified retailer result", () => {
+    const result = shapeAccountLookup(
+      {
+        Id: "001ACC0000001",
+        Name: "SunCoast Marine",
+        AccountNumber: "R10010",
+        Trade_Tier__c: "Retailer",
+        BillingCity: "Fort Lauderdale",
+        BillingState: "FL",
+      },
+      { FirstName: "Dave", LastName: "Callahan", Name: "Dave Callahan" },
+      "R10010",
+    );
+    expect(result.found).toBe(true);
+    expect(result.tier).toBe("retailer");
+    expect(result.tradeTier).toBe("Retailer");
+    expect(result.accountNumber).toBe("R10010");
+    expect(result.contactFirstName).toBe("Dave");
+    expect(result.contactLastName).toBe("Callahan");
+    expect(result.city).toBe("Fort Lauderdale");
+    expect(result.state).toBe("FL");
+  });
+  it("shapes a distributor row into a verified distributor result", () => {
+    const result = shapeAccountLookup(
+      {
+        Id: "001ACC0000002",
+        Name: "Gulf Coast Distributors",
+        AccountNumber: "D50010",
+        Trade_Tier__c: "Distributor",
+        BillingCity: "Houston",
+        BillingState: "TX",
+      },
+      { FirstName: "Ray", LastName: "Delgado", Name: "Ray Delgado" },
+      "D50010",
+    );
+    expect(result.found).toBe(true);
+    expect(result.tier).toBe("distributor");
+    expect(result.contactName).toBe("Ray Delgado");
+  });
+  it("a plain customer account (blank Trade_Tier__c) never verifies", () => {
+    const result = shapeAccountLookup(
+      {
+        Id: "001ACC0000099",
+        Name: "Walk-In Customer",
+        AccountNumber: null,
+        Trade_Tier__c: null,
+        BillingCity: null,
+        BillingState: null,
+      },
+      null,
+      "Walk-In Customer",
+    );
+    expect(result.found).toBe(false);
+    expect(result.tier).toBeUndefined();
   });
 });
 
@@ -316,6 +424,67 @@ describe("salesforce lookups (mocked org)", () => {
             }],
           });
         }
+        if (q.includes("FROM Account") && q.includes("AccountNumber =")) {
+          const suncoast = {
+            Id: "001ACC0000001",
+            Name: "SunCoast Marine",
+            AccountNumber: "R10010",
+            Trade_Tier__c: "Retailer",
+            BillingCity: "Fort Lauderdale",
+            BillingState: "FL",
+          };
+          const gulf = {
+            Id: "001ACC0000002",
+            Name: "Gulf Coast Distributors",
+            AccountNumber: "D50010",
+            Trade_Tier__c: "Distributor",
+            BillingCity: "Houston",
+            BillingState: "TX",
+          };
+          if (q.includes("'R10010'")) return jsonResponse({ records: [suncoast] });
+          if (q.includes("'D50010'")) return jsonResponse({ records: [gulf] });
+          return jsonResponse({ records: [] });
+        }
+        if (q.includes("FROM Account") && q.includes("LIKE '%suncoast%'")) {
+          return jsonResponse({
+            records: [{
+              Id: "001ACC0000001",
+              Name: "SunCoast Marine",
+              AccountNumber: "R10010",
+              Trade_Tier__c: "Retailer",
+              BillingCity: "Fort Lauderdale",
+              BillingState: "FL",
+            }],
+          });
+        }
+        if (q.includes("FROM Account") && q.includes("LIKE '%coast%'")) {
+          return jsonResponse({
+            records: [{
+              Id: "001ACC0000002",
+              Name: "Gulf Coast Distributors",
+              AccountNumber: "D50010",
+              Trade_Tier__c: "Distributor",
+              BillingCity: "Houston",
+              BillingState: "TX",
+            }],
+          });
+        }
+        if (q.includes("FROM Account") && q.includes("LIKE")) {
+          return jsonResponse({ records: [] });
+        }
+        if (q.includes("FROM Contact") && q.includes("ORDER BY CreatedDate")) {
+          if (q.includes("'001ACC0000001'")) {
+            return jsonResponse({
+              records: [{ FirstName: "Dave", LastName: "Callahan", Name: "Dave Callahan" }],
+            });
+          }
+          if (q.includes("'001ACC0000002'")) {
+            return jsonResponse({
+              records: [{ FirstName: "Ray", LastName: "Delgado", Name: "Ray Delgado" }],
+            });
+          }
+          return jsonResponse({ records: [] });
+        }
         if (q.includes("FROM Account")) return jsonResponse({ records: [{ Id: "001XX0000001" }] });
         if (q.includes("FROM Contact")) return jsonResponse({ records: [{ Id: "003XX0000001" }] });
         return jsonResponse({ records: [] });
@@ -442,6 +611,48 @@ describe("salesforce lookups (mocked org)", () => {
     expect(result.accountName).toBe("SunCoast Marine");
   });
 
+  it("verifies SunCoast Marine by account number as a RETAILER with contact Dave Callahan", async () => {
+    const result = await lookupAccount("r 10010");
+    expect(result.found).toBe(true);
+    expect(result.accountName).toBe("SunCoast Marine");
+    expect(result.accountNumber).toBe("R10010");
+    // The tier comes from the record's Trade_Tier__c — the caller in
+    // the proof scenario CLAIMS distributor and still gets retailer.
+    expect(result.tier).toBe("retailer");
+    expect(result.tradeTier).toBe("Retailer");
+    expect(result.contactFirstName).toBe("Dave");
+    expect(result.contactLastName).toBe("Callahan");
+    expect(result.city).toBe("Fort Lauderdale");
+    expect(result.state).toBe("FL");
+  });
+
+  it("verifies Gulf Coast Distributors by account number as a DISTRIBUTOR", async () => {
+    const result = await lookupAccount("D50010");
+    expect(result.found).toBe(true);
+    expect(result.accountName).toBe("Gulf Coast Distributors");
+    expect(result.tier).toBe("distributor");
+    expect(result.tradeTier).toBe("Distributor");
+    expect(result.contactName).toBe("Ray Delgado");
+  });
+
+  it("verifies by company name through the distinctive-token match", async () => {
+    const byRetailerName = await lookupAccount("SunCoast Marine");
+    expect(byRetailerName.found).toBe(true);
+    expect(byRetailerName.tier).toBe("retailer");
+    const byDistributorName = await lookupAccount("gulf coast distributors");
+    expect(byDistributorName.found).toBe(true);
+    expect(byDistributorName.tier).toBe("distributor");
+  });
+
+  it("reports a made-up trade account as not found — no tier, no prices unlocked", async () => {
+    const byNumber = await lookupAccount("R99990");
+    expect(byNumber.found).toBe(false);
+    expect(byNumber.tier).toBeUndefined();
+    const byName = await lookupAccount("Acme Boats");
+    expect(byName.found).toBe(false);
+    expect(byName.tier).toBeUndefined();
+  });
+
   it("creates a real TEST case on the SunCoast account and reads its number back", async () => {
     const result = await createDemoCase({ subject: "Part ZZ-9999 not found" });
     expect(result.created).toBe(true);
@@ -473,17 +684,25 @@ describe("session + proxy wiring (source pins)", () => {
     expect(sessionSrc).toContain("config.salesforceDemo=true");
   });
 
-  it("the proxy declares and dispatches the four Salesforce tools behind the stamp", () => {
+  it("the proxy declares and dispatches the five Salesforce tools behind the stamp", () => {
     expect(proxySrc).toContain("config.salesforceDemo === true");
-    for (const name of ["lookup_product", "lookup_case", "create_case", "quote_shipping"]) {
+    for (const name of ["lookup_product", "lookup_case", "create_case", "quote_shipping", "lookup_account"]) {
       expect(proxySrc).toContain(`name:'${name}'`);
       expect(proxySrc).toContain(`call.name === '${name}'`);
     }
     expect(proxySrc).toContain("salesforceDemoInstruction(config.salesforceDemo === true)");
     expect(proxySrc).toContain("await quoteShipping(code, state)");
+    expect(proxySrc).toContain("await lookupAccount(query)");
     // The lookup_product declaration tells the model warranty terms
     // ride in the result (2026-12-11 warranty build).
     expect(proxySrc).toContain("plus the warranty terms for new and refurbished units");
+    // Trade verification (2026-12-11 evening): the declaration says
+    // the tier comes from the account record, and the lookup_product
+    // result instruction no longer unlocks partner prices on a
+    // caller's claim.
+    expect(proxySrc).toContain("the tier ALWAYS comes from the account record");
+    expect(proxySrc).toContain("lookup_account has verified in this conversation");
+    expect(proxySrc).not.toContain("identifies as that account type");
   });
 
   it("the diagnosis guards are logged (session stamp + credential source)", () => {

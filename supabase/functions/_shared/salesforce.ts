@@ -47,6 +47,19 @@
  * misuse. lookup_product returns both verbatim; the returns policy
  * (prepaid label on warranty defects, 30-day customer-paid returns
  * otherwise) lives in salesforceDemoInstruction.
+ *
+ * Trade-account verification build (2026-12-11 evening, Ron's order):
+ * wholesale prices are confidential, so quoting a partner tier on a
+ * caller's say-so is over. The org carries 15 seeded trade accounts —
+ * retailers with AccountNumber R10010…R10100 and distributors
+ * D50010…D50050, each with a primary Contact. The tier lives in the
+ * custom picklist Account.Trade_Tier__c ('Retailer' / 'Distributor';
+ * blank = regular customer) — the org's standard Type picklist has
+ * no such values. lookup_account verifies a caller against those
+ * records by account number or company name, and the tier Aspen may
+ * quote comes from Trade_Tier__c on the Account record — never from
+ * the caller's claim. Unverified callers get the public retail price
+ * and an offer to open a case to set up a trade account.
  */
 
 import {
@@ -680,6 +693,188 @@ export async function createDemoCase(input: {
   };
 }
 
+// ---------------------------------------------------------------------------
+// Trade account verification (2026-12-11 evening, Ron's order):
+// wholesale prices are confidential, so a caller's CLAIMED tier is
+// never enough — the tier must come from a real Account record in
+// the org. The demo org carries 15 trade accounts seeded for this:
+// retailers carry AccountNumber R + 5 digits (R10010…R10100),
+// distributors D + 5 digits (D50010…D50050), each with a primary
+// Contact, and the tier on the custom picklist Trade_Tier__c
+// ('Retailer' / 'Distributor'). lookup_account
+// resolves a caller by account number (exact) or by company name
+// (distinctive-token LIKE, best-coverage match) and returns the
+// account's OWN tier plus its primary contact, so Aspen can greet
+// the verified contact by name and quote only that tier's price.
+// ---------------------------------------------------------------------------
+
+export type TradeTier = 'retailer' | 'distributor';
+
+export interface AccountLookupResult {
+  found: boolean;
+  /** What the caller gave, as given (trimmed). */
+  query: string;
+  accountName?: string;
+  accountNumber?: string;
+  /** The Account record's own Trade_Tier__c value — the ONLY source
+   * of tier. */
+  tradeTier?: string;
+  /** Spoken tier derived from the record's Trade_Tier__c: a retailer
+   * account prices at the reseller tier (−25%), a distributor
+   * account at the distributor tier (−40%). Absent when the record
+   * carries no trade tier — and then found is false: a plain
+   * customer account never unlocks wholesale pricing. */
+  tier?: TradeTier;
+  contactFirstName?: string;
+  contactLastName?: string;
+  contactName?: string;
+  city?: string;
+  state?: string;
+}
+
+const ACCOUNT_NUMBER_SHAPE = /^[RD]\d{5}$/;
+
+/** Normalize a spoken account number ("r 10010", "R-10010") to the
+ * stored shape (R10010 / D50010); null when it is not one. */
+export function normalizeAccountNumber(raw: string): string | null {
+  const n = String(raw || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+  return ACCOUNT_NUMBER_SHAPE.test(n) ? n : null;
+}
+
+const NAME_STOPWORDS: ReadonlySet<string> = new Set([
+  'the', 'and', 'of', 'inc', 'llc', 'corp', 'corporation', 'company', 'co',
+  'marine', 'supply', 'supplies', 'systems', 'group', 'industries',
+  'industrial', 'distributors', 'distributor', 'distribution',
+]);
+
+/** Lowercased, punctuation-free word tokens of a company name. */
+export function companyNameTokens(raw: string): string[] {
+  return String(raw || '')
+    .toLowerCase()
+    .replace(/[^a-z0-9 ]/g, ' ')
+    .split(/\s+/)
+    .filter((t) => t.length >= 2);
+}
+
+/** The distinctive token of a company name: the longest word that is
+ * not a generic trade word — the one worth a SOQL LIKE. Null when
+ * the name is all generic words. */
+export function distinctiveNameToken(raw: string): string | null {
+  const tokens = companyNameTokens(raw).filter((t) => !NAME_STOPWORDS.has(t));
+  if (!tokens.length) return null;
+  return tokens.reduce((a, b) => (b.length > a.length ? b : a));
+}
+
+interface AccountRow {
+  Id: string;
+  Name: string;
+  AccountNumber: string | null;
+  Trade_Tier__c: string | null;
+  BillingCity: string | null;
+  BillingState: string | null;
+}
+
+const ACCOUNT_FIELDS = 'Id, Name, AccountNumber, Trade_Tier__c, BillingCity, BillingState';
+
+function tierForTradeTier(tradeTier: string | null): TradeTier | undefined {
+  if (tradeTier === 'Retailer') return 'retailer';
+  if (tradeTier === 'Distributor') return 'distributor';
+  return undefined;
+}
+
+interface ContactRow {
+  FirstName: string | null;
+  LastName: string | null;
+  Name: string | null;
+}
+
+/** Shape an org account row (+ its primary contact) into the spoken
+ * lookup result. An account whose Trade_Tier__c is blank is NOT a
+ * trade account and does NOT verify — found stays false, so a plain
+ * customer account can never unlock wholesale pricing. */
+export function shapeAccountLookup(
+  account: AccountRow | null,
+  contact: ContactRow | null,
+  query: string,
+): AccountLookupResult {
+  if (!account) return { found: false, query };
+  const tier = tierForTradeTier(account.Trade_Tier__c);
+  if (!tier) return { found: false, query };
+  const result: AccountLookupResult = {
+    found: true,
+    query,
+    accountName: account.Name,
+    tier,
+  };
+  if (account.AccountNumber) result.accountNumber = account.AccountNumber;
+  if (account.Trade_Tier__c) result.tradeTier = account.Trade_Tier__c;
+  if (contact) {
+    if (contact.FirstName) result.contactFirstName = contact.FirstName;
+    if (contact.LastName) result.contactLastName = contact.LastName;
+    if (contact.Name) result.contactName = contact.Name;
+  }
+  if (account.BillingCity) result.city = account.BillingCity;
+  if (account.BillingState) result.state = account.BillingState;
+  return result;
+}
+
+async function primaryContactFor(accountId: string): Promise<ContactRow | null> {
+  const rows = await sfQuery<ContactRow>(
+    `SELECT FirstName, LastName, Name FROM Contact WHERE AccountId = ${soqlLiteral(accountId)} ORDER BY CreatedDate ASC LIMIT 1`,
+  );
+  return rows[0] ?? null;
+}
+
+export async function lookupAccount(raw: string): Promise<AccountLookupResult> {
+  const query = String(raw || '').trim();
+  if (!query) return { found: false, query };
+  const byNumber = normalizeAccountNumber(query);
+  let account: AccountRow | null = null;
+  if (byNumber) {
+    const rows = await sfQuery<AccountRow>(
+      `SELECT ${ACCOUNT_FIELDS} FROM Account WHERE AccountNumber = ${soqlLiteral(byNumber)} LIMIT 1`,
+    );
+    account = rows[0] ?? null;
+  } else {
+    const token = distinctiveNameToken(query);
+    if (!token) return { found: false, query };
+    // The token is [a-z0-9] only (companyNameTokens strips the rest),
+    // so the LIKE pattern carries no SOQL wildcards of the caller's.
+    const rows = await sfQuery<AccountRow>(
+      `SELECT ${ACCOUNT_FIELDS} FROM Account WHERE Name LIKE ${soqlLiteral(`%${token}%`)} AND Trade_Tier__c IN ('Retailer', 'Distributor') LIMIT 5`,
+    );
+    if (rows.length === 1) {
+      account = rows[0];
+    } else if (rows.length > 1) {
+      // Best coverage wins: the row whose name contains the most of
+      // the caller's name tokens. A tie at the top is ambiguous and
+      // does not verify — a wrong-tier quote is worse than none.
+      const wanted = companyNameTokens(query);
+      let best: AccountRow | null = null;
+      let bestScore = -1;
+      let tied = false;
+      for (const row of rows) {
+        const have = new Set(companyNameTokens(row.Name));
+        const score = wanted.filter((t) => have.has(t)).length;
+        if (score > bestScore) {
+          best = row;
+          bestScore = score;
+          tied = false;
+        } else if (score === bestScore) {
+          tied = true;
+        }
+      }
+      if (best && !tied && bestScore > 0) account = best;
+    }
+  }
+  if (!account) return { found: false, query };
+  if (!shapeAccountLookup(account, null, query).found) {
+    return { found: false, query };
+  }
+  const contact = await primaryContactFor(account.Id);
+  return shapeAccountLookup(account, contact, query);
+}
+
 /**
  * The proxy prompt block for a Salesforce-demo session. Empty for
  * every other session, so no other composition changes by a byte.
@@ -697,12 +892,13 @@ export async function createDemoCase(input: {
  */
 export function meridianCompanyKnowledge(enabled: boolean): string {
   if (!enabled) return '';
-  return `\nMERIDIAN COMPANY KNOWLEDGE — answer company, policy and FAQ questions from THIS brief, in your own words, briefly; it is the same information published on the Meridian Flow Systems website. COMPANY: Meridian Flow Systems is a manufacturer of marine and industrial fluid-handling equipment — pumps, valves, strainers, couplings and heat exchangers — founded in 2006, so 20 years in business. Headquarters AND a retail store are in Fort Lauderdale, Florida; warehouses are in Atlanta, Georgia and Dallas, Texas. More than 1,000 customers across the United States, 10 regional distributors and 100 retail partners. Meridian sells NEW and FACTORY-REFURBISHED parts. A refurbished part is a genuine Meridian part returned to the factory, where Meridian technicians inspect it, replace wear components, test it and restore it to specification. PRICING TIERS (policy facts — but a caller's price for a SPECIFIC part always comes from lookup_product's precomputed fields, never from math on these percentages): retail list price; resellers 25% off retail; distributors 40% off retail; refurbished is an additional 30% off the caller's tier price. WARRANTY: new parts carry a 1-year limited warranty covering defects in materials and workmanship — repair or replacement. Refurbished parts carry a 90-day limited warranty with the same defect coverage; it excludes damage from short circuits, incorrect wiring or installation, and misuse. RETURNS: for a warranty defect, Meridian provides a prepaid return label — the customer pays nothing to ship a defective part back. Non-defect returns are accepted within 30 days with the part unused, and on those the customer pays the return shipping. SHIPPING POLICY: Standard Postal takes 5 business days at a flat $14.95 and is FREE on orders of $499 or more; FedEx Ground (1 to 3 business days), FedEx 2Day (2 business days) and FedEx Standard Overnight (next business day) are priced by weight — exact shipping quotes for a part and state come only from quote_shipping, never from memory. Orders ship from the warehouse nearest the customer that has the part in stock — Atlanta or Dallas. If a visitor asks something this brief and the lookup tools do not cover, say you do not have that detail rather than inventing one.`;
+  return `\nMERIDIAN COMPANY KNOWLEDGE — answer company, policy and FAQ questions from THIS brief, in your own words, briefly; it is the same information published on the Meridian Flow Systems website. COMPANY: Meridian Flow Systems is a manufacturer of marine and industrial fluid-handling equipment — pumps, valves, strainers, couplings and heat exchangers — founded in 2006, so 20 years in business. Headquarters AND a retail store are in Fort Lauderdale, Florida; warehouses are in Atlanta, Georgia and Dallas, Texas. More than 1,000 customers across the United States, 10 regional distributors and 100 retail partners. Meridian sells NEW and FACTORY-REFURBISHED parts. A refurbished part is a genuine Meridian part returned to the factory, where Meridian technicians inspect it, replace wear components, test it and restore it to specification. PRICING TIERS (policy facts — but a caller's price for a SPECIFIC part always comes from lookup_product's precomputed fields, never from math on these percentages; and a caller's OWN tier price is quoted only after lookup_account verifies their trade account in this conversation — an unverified caller hears the retail price): retail list price; resellers 25% off retail; distributors 40% off retail; refurbished is an additional 30% off the caller's tier price. WARRANTY: new parts carry a 1-year limited warranty covering defects in materials and workmanship — repair or replacement. Refurbished parts carry a 90-day limited warranty with the same defect coverage; it excludes damage from short circuits, incorrect wiring or installation, and misuse. RETURNS: for a warranty defect, Meridian provides a prepaid return label — the customer pays nothing to ship a defective part back. Non-defect returns are accepted within 30 days with the part unused, and on those the customer pays the return shipping. SHIPPING POLICY: Standard Postal takes 5 business days at a flat $14.95 and is FREE on orders of $499 or more; FedEx Ground (1 to 3 business days), FedEx 2Day (2 business days) and FedEx Standard Overnight (next business day) are priced by weight — exact shipping quotes for a part and state come only from quote_shipping, never from memory. Orders ship from the warehouse nearest the customer that has the part in stock — Atlanta or Dallas. If a visitor asks something this brief and the lookup tools do not cover, say you do not have that detail rather than inventing one.`;
 }
 
 export function salesforceDemoInstruction(enabled: boolean): string {
   if (!enabled) return '';
-  return `\nSALESFORCE LIVE LOOKUP — THIS DEMO ONLY: you are connected LIVE to Meridian Flow Systems' Salesforce system, and it — not your brief — is the source of truth for parts, prices, inventory, shipping, warranties and cases. When the visitor asks about a specific part, call lookup_product with its part code (for example MM-1180) BEFORE answering, and answer only from what it returns. When the visitor asks about a service case, call lookup_case with the case number and report the status, priority and subject it returns. Keep every lookup answer to 50 words or fewer, plain facts only: never invent a part, a price, a stock level, a case status or any other detail the tool did not return. If lookup_product finds nothing, say that part was not found and offer to open a service case so the parts team can follow up; only when the visitor agrees, call create_case with a short subject naming what they need, then give them the new case number from its result. If a tool says the live connection is unavailable, say the live lookup is not connected right now, offer to take their name and callback number for the team instead, and do not guess an answer. If the result carries a description and the visitor asks what the part is, relay that description.
-INVENTORY, PRICING AND SHIPPING (2026-12-11 — Salesforce now carries real inventory in two warehouses, Atlanta and Dallas, real retail prices, and a live shipping-rate table; this supersedes the earlier "no stock in Salesforce" framing — stock IS tracked now, in the lookup result): quote stock counts EXACTLY as the result gives them (stockAtlanta and stockDallas are units on the shelf, new; the refurb counts are refurbished units). PRICES: the result carries retailPrice plus precomputed partner prices — quote retail by default; BEFORE quoting a caller's own price, ask whether they buy as a regular customer, a reseller or a distributor, and then use resellerPrice (25% off retail) or distributorPrice (40% off retail) from the result — never do discount math yourself and never quote a tier price the result does not carry. Refurbished units, when refurb stock exists, cost an additional 30% off the caller's tier price — the refurb prices are also precomputed in the result. SHIPPING: before quoting any shipping cost or time, ask which US state the part ships to, then call quote_shipping with the part code and that state. Quote only the options it returns: it names the warehouse that ships (the nearest one with stock — if the nearest warehouse is out and the other has the part, it ships from the other one, and you say that plainly), each service's price and transit time, and Standard Postal is free when the part's retail price is $499 or more. If both warehouses are out, quote the restockDate from the result and offer to open a case so the team can reserve one or follow up. Will-call pickup at the warehouse that has the part may be mentioned when the caller is nearby. When you open a case about a part the visitor wants, put the part code, the price you quoted them, the shipping warehouse and the shipping service they picked into the case description, so the team sees the whole quote.
+  return `\nSALESFORCE LIVE LOOKUP — THIS DEMO ONLY: you are connected LIVE to Meridian Flow Systems' Salesforce system, and it — not your brief — is the source of truth for parts, prices, inventory, shipping, warranties and cases. When the visitor asks about a specific part, call lookup_product with its part code (for example MM-1180) BEFORE answering, and answer only from what it returns. When the visitor asks about a service case, call lookup_case with the case number and report the status, priority and subject it returns. When a caller wants retailer, reseller, distributor or wholesale pricing, verify their trade account with lookup_account FIRST (see TRADE ACCOUNT VERIFICATION below) — a claimed tier never unlocks a partner price. Keep every lookup answer to 50 words or fewer, plain facts only: never invent a part, a price, a stock level, a case status or any other detail the tool did not return. If lookup_product finds nothing, say that part was not found and offer to open a service case so the parts team can follow up; only when the visitor agrees, call create_case with a short subject naming what they need, then give them the new case number from its result. If a tool says the live connection is unavailable, say the live lookup is not connected right now, offer to take their name and callback number for the team instead, and do not guess an answer. If the result carries a description and the visitor asks what the part is, relay that description.
+INVENTORY, PRICING AND SHIPPING (2026-12-11 — Salesforce now carries real inventory in two warehouses, Atlanta and Dallas, real retail prices, and a live shipping-rate table; this supersedes the earlier "no stock in Salesforce" framing — stock IS tracked now, in the lookup result): quote stock counts EXACTLY as the result gives them (stockAtlanta and stockDallas are units on the shelf, new; the refurb counts are refurbished units). PRICES: the result carries retailPrice plus precomputed partner prices. The RETAIL price is public — quote it to anyone. The partner prices are CONFIDENTIAL trade pricing: NEVER quote resellerPrice (25% off retail), distributorPrice (40% off retail) or any refurbished partner price on a caller's say-so. Before ANY partner price leaves your mouth, the caller's trade account must be VERIFIED in this conversation by lookup_account (see TRADE ACCOUNT VERIFICATION below), and then you quote the tier the ACCOUNT RECORD carries — resellerPrice for a verified retailer account, distributorPrice for a verified distributor account — never the tier the caller claimed, never discount math of your own, and never a tier price the result does not carry. Once an account is verified in this conversation it stays verified for the rest of it. Refurbished units, when refurb stock exists, cost an additional 30% off the caller's tier price — the refurb prices are also precomputed in the result, and the refurbished partner prices are under the same verification gate. SHIPPING: before quoting any shipping cost or time, ask which US state the part ships to, then call quote_shipping with the part code and that state. Quote only the options it returns: it names the warehouse that ships (the nearest one with stock — if the nearest warehouse is out and the other has the part, it ships from the other one, and you say that plainly), each service's price and transit time, and Standard Postal is free when the part's retail price is $499 or more. If both warehouses are out, quote the restockDate from the result and offer to open a case so the team can reserve one or follow up. Will-call pickup at the warehouse that has the part may be mentioned when the caller is nearby. When you open a case about a part the visitor wants, put the part code, the price you quoted them, the shipping warehouse and the shipping service they picked into the case description, so the team sees the whole quote.
+TRADE ACCOUNT VERIFICATION (2026-12-11 evening — wholesale prices are confidential; a caller's claimed tier is never enough): when a caller asks for their retailer, reseller, distributor or wholesale price — or says they ARE a retailer or distributor — FIRST ask for the name of their company or their Meridian account number (retailer account numbers start with R, distributor account numbers with D), then call lookup_account with what they give you BEFORE quoting any partner price. If it verifies, greet the account's contact by name — for example "I see your account here, Mr. Callahan" — confirm the tier from the result, and quote that tier's price from lookup_product for the rest of the conversation. If lookup_account finds no trade account, ask ONCE more for the other identifier — the account number if they gave a company name, the company name if they gave a number — and try once more. If it still finds nothing, do NOT quote any partner price: quote the RETAIL price only, and offer to open a case so the team can set up a trade account for them; only when they agree, call create_case with a subject naming their company and the trade-account request. A caller who never asks for trade pricing is a retail customer — serve them normally; the retail price needs no verification.
 WARRANTY AND RETURNS (2026-12-11 — the warranty terms live on the product in Salesforce and ride in the lookup result as warrantyNew and warrantyRefurb; quote them, never improvise warranty terms): a NEW part carries a 1-year limited warranty from delivery, covering defects in materials and workmanship — Meridian repairs or replaces the part. A REFURBISHED unit carries a 90-day limited warranty with the same defect coverage, EXCLUDING damage from short circuits, incorrect wiring or installation, and misuse — state that exclusion plainly whenever you quote the refurbished warranty. RETURNS: if a part arrives defective (a warranty defect), Meridian provides a prepaid return shipping label — Meridian pays the return shipping on warranty defects. For a non-defect return, the customer may return the part within 30 days, unused and in its original condition, and the customer pays the return shipping. When the visitor asks about the warranty on a specific part, call lookup_product for that part first and answer from the warrantyNew / warrantyRefurb in its result; for a general warranty or returns question with no part named, the policy in this paragraph is the answer.`;
 }
