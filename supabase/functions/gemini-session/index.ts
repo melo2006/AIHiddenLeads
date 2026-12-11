@@ -1,7 +1,7 @@
 import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { z } from 'npm:zod@3';
-import { DEFAULT_AGENT, VOICES, openingFor, renderOpeningTemplate, businessDemoConfig, businessDemoConfigSwapParent, businessInstalledConfig, businessLeanDemoConfig, businessLeanInstalledConfig, applyAdminTransferOverride, storedReceptionistGreeting, SIMULATION_GREETING_LEGACY_SLIM, hourInTimeZone, sanitizeVisitorName, segmentTimeZone } from '../_shared/voice-config.ts';
+import { DEFAULT_AGENT, VOICES, openingFor, renderOpeningTemplate, businessDemoConfig, businessDemoConfigSwapParent, businessInstalledConfig, businessLeanDemoConfig, businessLeanInstalledConfig, applyAdminTransferOverride, demoAgentIdentity, storedReceptionistGreeting, SIMULATION_GREETING_LEGACY_SLIM, hourInTimeZone, sanitizeVisitorName, segmentTimeZone } from '../_shared/voice-config.ts';
 
 import { DEFAULT_LIVE_MODEL, officialLivePricing } from '../_shared/live-models.ts';
 import { voiceQuotaClass, voiceLimitResponse } from '../_shared/voice-session-limit.ts';
@@ -636,9 +636,28 @@ Deno.serve(async req=>{
     // wins over the map; the map stays the fallback (see
     // resolveInstalledTransferTarget in _shared/language-offer.ts).
     let installedTransferTarget=installedMode ? transferTargetForLead(b.leadId) : null;
+    // PER-LEAD DEMO IDENTITY (2026-12-11): the identity the installed
+    // composition is built with — the homepage snapshot identity by
+    // default (installedIdentity IS demoIdentity, so every lead
+    // without a qualifying demo agent composes byte-identically),
+    // replaced field-by-field by the lead's demo-agent draft when
+    // that draft fronts a DIFFERENT presenter (demoAgentIdentity in
+    // voice-config.ts — Sara fronting EMD Serono). Resolved from the
+    // same draft fetch as the transfer target, from the id on the
+    // lead row THIS function read — never from the client.
+    // demoAgentVoiceApplied records that the session's voice came
+    // from that draft, so the Aspen persona-voice override below (an
+    // Aspen-only setting) never stomps another presenter's voice;
+    // without a draft voice it applies exactly as before.
+    let installedIdentity=demoIdentity;
+    let demoAgentVoiceApplied=false;
     if(installedMode && leadDemoAgentId) {
       const {data:demoAgent}=await db.from('voice_agents').select('draft').eq('id',leadDemoAgentId).maybeSingle();
-      if(demoAgent) installedTransferTarget=resolveInstalledTransferTarget(b.leadId, demoAgent.draft);
+      if(demoAgent) {
+        installedTransferTarget=resolveInstalledTransferTarget(b.leadId, demoAgent.draft);
+        const identityOverride=demoAgentIdentity(demoAgent.draft, demoIdentity.name);
+        if(identityOverride) { installedIdentity={...demoIdentity,...identityOverride}; demoAgentVoiceApplied=typeof identityOverride.voice==='string'; }
+      }
     }
     // ADMIN LIVE-TRANSFER OVERRIDE (2026-12-03): a resolved admin
     // override (platform admins only — resolved once, above) wins
@@ -648,7 +667,7 @@ Deno.serve(async req=>{
     // the override's name (or the generic-name rule when it names
     // nobody), exactly as if the business's own settings carried it.
     if(installedMode && adminTransferOverride) installedTransferTarget=adminTransferOverride;
-    config={...(installedMode ? (leanMode ? businessLeanInstalledConfig(businessName,kbSlim.sessionKnowledge,demoIdentity,storedReceptionistGreeting(knowledge),installedTransferTarget) : businessInstalledConfig(businessName,kbSlim.sessionKnowledge,demoIdentity,storedReceptionistGreeting(knowledge),installedTransferTarget)) : presenter ? businessDemoConfig(businessName,kbSlim.sessionKnowledge,{...demoIdentity,name:presenter.displayName,voice:presenterVoice ?? presenter.voiceName,simulationPrompt:presenterSimulationPrompt(presenter, seededVisitorName)}) : leanMode ? businessLeanDemoConfig(businessName,kbSlim.sessionKnowledge,demoIdentity) : swapEnabled ? businessDemoConfigSwapParent(businessName,kbSlim.sessionKnowledge,demoIdentity) : businessDemoConfig(businessName,kbSlim.sessionKnowledge,demoIdentity)), visitorContact, platformFollowup:true};
+    config={...(installedMode ? (leanMode ? businessLeanInstalledConfig(businessName,kbSlim.sessionKnowledge,installedIdentity,storedReceptionistGreeting(knowledge),installedTransferTarget) : businessInstalledConfig(businessName,kbSlim.sessionKnowledge,installedIdentity,storedReceptionistGreeting(knowledge),installedTransferTarget)) : presenter ? businessDemoConfig(businessName,kbSlim.sessionKnowledge,{...demoIdentity,name:presenter.displayName,voice:presenterVoice ?? presenter.voiceName,simulationPrompt:presenterSimulationPrompt(presenter, seededVisitorName)}) : leanMode ? businessLeanDemoConfig(businessName,kbSlim.sessionKnowledge,demoIdentity) : swapEnabled ? businessDemoConfigSwapParent(businessName,kbSlim.sessionKnowledge,demoIdentity) : businessDemoConfig(businessName,kbSlim.sessionKnowledge,demoIdentity)), visitorContact, platformFollowup:true};
 
     if(installedMode) { config.visitorContact={}; config.platformFollowup=false; }
     // ADMIN LIVE-TRANSFER OVERRIDE, post-composition: the installed
@@ -675,7 +694,10 @@ Deno.serve(async req=>{
     // exists; with no row this branch stays byte-identical. (The
     // homepage/agent branch is untouched: that voice stays the Voice
     // Agents editor's published snapshot.)
-    if(!presenter) { const aspenVoiceOverride=await fetchPersonaVoiceOverride(db,'aspen'); if(aspenVoiceOverride) config.voice=aspenVoiceOverride; }
+    // PER-LEAD DEMO IDENTITY (2026-12-11): an installed session whose
+    // voice came from the lead's own demo-agent draft is fronted by
+    // THAT presenter, not Aspen — the Aspen override never reaches it.
+    if(!presenter && !demoAgentVoiceApplied) { const aspenVoiceOverride=await fetchPersonaVoiceOverride(db,'aspen'); if(aspenVoiceOverride) config.voice=aspenVoiceOverride; }
     if(b.verification==='pending') { config.greeting=DEMO_VERIFICATION_GREETING; config.greetings=[]; config.systemPrompt=`${DEMO_VERIFICATION_ACT1}\n\n${String(config.systemPrompt)}`; config.verificationGate=true; }
     // Invite arrivals (cold-email personal link): the host phase replaces
     // the code gate. Honored ONLY when the demo-invite resolve stamped the
