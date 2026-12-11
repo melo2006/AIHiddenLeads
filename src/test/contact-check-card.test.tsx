@@ -200,6 +200,24 @@ describe('ContactCheckCard — the redesigned layout (2026-12-11 evening)', () =
     expect(css).not.toContain('.aspen-check-scroll');
   });
 
+  it('density pass — compact fields and buttons (Ron, 2026-12-11 late)', () => {
+    // Ron's word on the old card: too much empty space inside
+    // each field and between them. The strip's inputs ride h-9
+    // (never the old h-12), the section padding is py-2.5, and
+    // the answer buttons are h-10 — pinned so the airy layout
+    // cannot creep back.
+    const { container } = renderStrip();
+    const section = container.querySelector('section');
+    expect(section?.className).toContain('py-2.5');
+    expect(section?.className).toContain('gap-1.5');
+    for (const input of container.querySelectorAll('input[type="text"], input:not([type]), input[type="email"], input[type="tel"]')) {
+      expect(input.className).toContain('h-9');
+      expect(input.className).not.toContain('h-12');
+    }
+    expect(screen.getByRole('button', { name: "Yes, it's correct" }).className).toContain('h-10');
+    expect(screen.getByRole('button', { name: 'Not now' }).className).toContain('h-10');
+  });
+
   it('the shell makes room while the strip is up — the four :has() rules', () => {
     // (a) the shell cap rises to the full available height
     expect(css).toContain('.aspen-person-shell:has(.aspen-caption-region-check) { max-height: var(--aspen-available-height, calc(100dvh - 56px)); }');

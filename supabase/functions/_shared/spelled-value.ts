@@ -136,10 +136,16 @@ function assembleSide(tokens: Token[]): { text: string; letters: number } {
     if (token.kind === 'digits' || token.kind === 'word' || token.kind === 'literal') { text += token.value; continue; }
     if (token.kind === 'dotword' || token.kind === 'hyphenword' || token.kind === 'underscoreword') { text += token.value; continue; }
     // Bare punctuation: an address character only between whole
-    // words on both sides.
+    // words on both sides AND glued to both in the source text.
+    // The glue requirement is the sentence-boundary rule (live
+    // trap, 2026-12-11): "…gmail.com. Yes, that is right" — the
+    // sentence's period sits between two words but is followed
+    // by a space, and counting it assembled the domain
+    // "gmail.com.yes". A real address dot ("gmail.com" as ASR
+    // typed it) touches both neighbours with no gap.
     const prev = tokens[i - 1];
     const next = tokens[i + 1];
-    if (prev?.kind === 'word' && next?.kind === 'word') text += token.value;
+    if (prev?.kind === 'word' && next?.kind === 'word' && token.start === prev.end && next.start === token.end) text += token.value;
   }
   return { text, letters };
 }
@@ -166,11 +172,27 @@ export function parseSpelledEmail(text: string): SpelledEmail | null {
     for (let i = at - 1; i >= 0 && LOCAL_TOKENS.has(tokens[i].kind); i--) localTokens.unshift(tokens[i]);
     // Domain: whole-word chunks are the domain's natural shape
     // (gmail, com), but two ADJACENT words end the run — the
-    // second is the prose that follows the address.
+    // second is the prose that follows the address. Bare
+    // punctuation is held to the sentence-boundary rule: a '.'
+    // or '-' that is not glued to the previous chunk is the
+    // previous sentence ending, not an address character (stop
+    // before it), and one that is not glued to what follows
+    // ends the address WITH it — the next word is a new
+    // sentence. Without this, "…at gmail.com. Yes, that is
+    // right" assembled "gmail.com.yes" in the live trap and the
+    // override wrote that corruption into the session stamp.
     const domainTokens: Token[] = [];
     for (let i = at + 1; i < tokens.length && DOMAIN_TOKENS.has(tokens[i].kind); i++) {
       const token = tokens[i];
       if (token.kind === 'word' && domainTokens[domainTokens.length - 1]?.kind === 'word') break;
+      if (token.kind === 'dotpunct' || token.kind === 'hyphenpunct') {
+        const prev = domainTokens[domainTokens.length - 1];
+        if (!prev || token.start !== prev.end) break;
+        domainTokens.push(token);
+        const next = tokens[i + 1];
+        if (!next || next.start !== token.end) break;
+        continue;
+      }
       domainTokens.push(token);
     }
     if (!localTokens.length || !domainTokens.length) continue;
@@ -187,6 +209,26 @@ export function parseSpelledEmail(text: string): SpelledEmail | null {
     found = { email, start: localTokens[0].start, end: domainTokens[domainTokens.length - 1].end };
   }
   return found;
+}
+
+/**
+ * Did the visitor state a complete email address as one typed
+ * whole AFTER the given offset — i.e. after a spelled run ended?
+ * FRESHNESS for the proxy's override (live trap, 2026-12-11):
+ * when a visitor corrects a spelling, ASR often renders the
+ * correction as the finished address ("…one L. melo@gmail.com"),
+ * which forms no spelled run at all. That whole-address
+ * restatement is the visitor's latest word on the address; a
+ * spelled run from BEFORE it is stale evidence and must not
+ * override the model's updated value back to the old spelling.
+ * A restatement BEFORE the run (the visitor quoting an old
+ * address, then spelling the new one) does not count — position
+ * is the whole rule.
+ */
+export function visitorRestatedEmailAfter(text: string, offset: number): boolean {
+  if (!text) return false;
+  const rest = text.slice(Math.max(0, offset));
+  return /[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}/i.test(rest);
 }
 
 // ---------------------------------------------------------------------------
@@ -229,14 +271,20 @@ export function applySpelledSurname(name: string, text: string): string {
   const email = parseSpelledEmail(text);
   const runs = spelledLetterRuns(tokens).filter((run) => !email || run.end <= email.start || run.start >= email.end);
   if (!runs.length) return name;
-  const run = runs[runs.length - 1].letters;
+  const run = runs[runs.length - 1];
   const words = trimmed.split(/\s+/);
   const last = words[words.length - 1];
   const lastLetters = last.replace(/[^a-z]/gi, '').toLowerCase();
-  if (lastLetters.length !== run.length) return name;
-  if (!lastLetters.startsWith(run[0])) return name;
-  if (lastLetters === run) return name;
-  const replacement = run[0].toUpperCase() + run.slice(1);
+  if (lastLetters.length !== run.letters.length) return name;
+  if (!lastLetters.startsWith(run.letters[0])) return name;
+  if (lastLetters === run.letters) return name;
+  // FRESHNESS (same live-trap lesson as the email override): if
+  // the visitor later stated this surname whole — "no, it's
+  // Mello" — AFTER the spelled run, the whole-word statement is
+  // the correction and the stale run must not repair it back.
+  const restated = (text || '').toLowerCase().slice(run.end);
+  if (new RegExp(`\\b${lastLetters}\\b`).test(restated)) return name;
+  const replacement = run.letters[0].toUpperCase() + run.letters.slice(1);
   words[words.length - 1] = last.replace(/[a-z]+/i, replacement);
   return words.join(' ');
 }

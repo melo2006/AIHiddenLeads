@@ -38,6 +38,15 @@
  * every service from the org's own rate rows. Seeded values and the
  * proof transcript live in
  * ~/workspace/research_notes/salesforce-live-wire-20261211/.
+ *
+ * Warranty build (2026-12-11, Ron's order after his live test caught
+ * Aspen with nothing to say on warranty): Product2 also carries
+ * Warranty_New__c and Warranty_Refurb__c — the canonical terms are
+ * Ron's: new parts 1-year limited warranty, refurbished parts 90
+ * days excluding short circuits, incorrect wiring/installation and
+ * misuse. lookup_product returns both verbatim; the returns policy
+ * (prepaid label on warranty defects, 30-day customer-paid returns
+ * otherwise) lives in salesforceDemoInstruction.
  */
 
 import {
@@ -248,6 +257,13 @@ export interface ProductLookupResult {
   refurbStockDallas?: number;
   /** Present only when the org carries a restock date for the part. */
   restockDate?: string;
+  /** Warranty terms for a NEW unit, verbatim from
+   * Product2.Warranty_New__c (2026-12-11 warranty build). */
+  warrantyNew?: string;
+  /** Warranty terms for a REFURBISHED unit, verbatim from
+   * Product2.Warranty_Refurb__c — carries the short-circuit /
+   * incorrect-wiring / misuse exclusion. */
+  warrantyRefurb?: string;
 }
 
 const PRODUCT_CODE_SHAPE = /^[A-Za-z0-9][A-Za-z0-9-]{1,31}$/;
@@ -266,10 +282,12 @@ interface ProductRow {
   Refurb_Stock_Atlanta__c: number | null;
   Refurb_Stock_Dallas__c: number | null;
   Restock_Date__c: string | null;
+  Warranty_New__c: string | null;
+  Warranty_Refurb__c: string | null;
 }
 
 const PRODUCT_FIELDS =
-  'Id, Name, ProductCode, Description, IsActive, Retail_Price__c, Weight_Lbs__c, Size__c, Stock_Atlanta__c, Stock_Dallas__c, Refurb_Stock_Atlanta__c, Refurb_Stock_Dallas__c, Restock_Date__c';
+  'Id, Name, ProductCode, Description, IsActive, Retail_Price__c, Weight_Lbs__c, Size__c, Stock_Atlanta__c, Stock_Dallas__c, Refurb_Stock_Atlanta__c, Refurb_Stock_Dallas__c, Restock_Date__c, Warranty_New__c, Warranty_Refurb__c';
 
 async function fetchProductRow(code: string): Promise<ProductRow | null> {
   const rows = await sfQuery<ProductRow>(
@@ -336,6 +354,8 @@ export async function lookupProduct(rawCode: string): Promise<ProductLookupResul
   if (typeof row.Refurb_Stock_Atlanta__c === 'number') result.refurbStockAtlanta = row.Refurb_Stock_Atlanta__c;
   if (typeof row.Refurb_Stock_Dallas__c === 'number') result.refurbStockDallas = row.Refurb_Stock_Dallas__c;
   if (row.Restock_Date__c) result.restockDate = row.Restock_Date__c;
+  if (row.Warranty_New__c) result.warrantyNew = row.Warranty_New__c;
+  if (row.Warranty_Refurb__c) result.warrantyRefurb = row.Warranty_Refurb__c;
   return result;
 }
 
@@ -682,6 +702,7 @@ export function meridianCompanyKnowledge(enabled: boolean): string {
 
 export function salesforceDemoInstruction(enabled: boolean): string {
   if (!enabled) return '';
-  return `\nSALESFORCE LIVE LOOKUP — THIS DEMO ONLY: you are connected LIVE to Meridian Flow Systems' Salesforce system, and it — not your brief — is the source of truth for parts, prices, inventory, shipping and cases. When the visitor asks about a specific part, call lookup_product with its part code (for example MM-1180) BEFORE answering, and answer only from what it returns. When the visitor asks about a service case, call lookup_case with the case number and report the status, priority and subject it returns. Keep every lookup answer to 50 words or fewer, plain facts only: never invent a part, a price, a stock level, a case status or any other detail the tool did not return. If lookup_product finds nothing, say that part was not found and offer to open a service case so the parts team can follow up; only when the visitor agrees, call create_case with a short subject naming what they need, then give them the new case number from its result. If a tool says the live connection is unavailable, say the live lookup is not connected right now, offer to take their name and callback number for the team instead, and do not guess an answer. If the result carries a description and the visitor asks what the part is, relay that description.
-INVENTORY, PRICING AND SHIPPING (2026-12-11 — Salesforce now carries real inventory in two warehouses, Atlanta and Dallas, real retail prices, and a live shipping-rate table; this supersedes the earlier "no stock in Salesforce" framing — stock IS tracked now, in the lookup result): quote stock counts EXACTLY as the result gives them (stockAtlanta and stockDallas are units on the shelf, new; the refurb counts are refurbished units). PRICES: the result carries retailPrice plus precomputed partner prices — quote retail by default; BEFORE quoting a caller's own price, ask whether they buy as a regular customer, a reseller or a distributor, and then use resellerPrice (25% off retail) or distributorPrice (40% off retail) from the result — never do discount math yourself and never quote a tier price the result does not carry. Refurbished units, when refurb stock exists, cost an additional 30% off the caller's tier price — the refurb prices are also precomputed in the result. SHIPPING: before quoting any shipping cost or time, ask which US state the part ships to, then call quote_shipping with the part code and that state. Quote only the options it returns: it names the warehouse that ships (the nearest one with stock — if the nearest warehouse is out and the other has the part, it ships from the other one, and you say that plainly), each service's price and transit time, and Standard Postal is free when the part's retail price is $499 or more. If both warehouses are out, quote the restockDate from the result and offer to open a case so the team can reserve one or follow up. Will-call pickup at the warehouse that has the part may be mentioned when the caller is nearby. When you open a case about a part the visitor wants, put the part code, the price you quoted them, the shipping warehouse and the shipping service they picked into the case description, so the team sees the whole quote.`;
+  return `\nSALESFORCE LIVE LOOKUP — THIS DEMO ONLY: you are connected LIVE to Meridian Flow Systems' Salesforce system, and it — not your brief — is the source of truth for parts, prices, inventory, shipping, warranties and cases. When the visitor asks about a specific part, call lookup_product with its part code (for example MM-1180) BEFORE answering, and answer only from what it returns. When the visitor asks about a service case, call lookup_case with the case number and report the status, priority and subject it returns. Keep every lookup answer to 50 words or fewer, plain facts only: never invent a part, a price, a stock level, a case status or any other detail the tool did not return. If lookup_product finds nothing, say that part was not found and offer to open a service case so the parts team can follow up; only when the visitor agrees, call create_case with a short subject naming what they need, then give them the new case number from its result. If a tool says the live connection is unavailable, say the live lookup is not connected right now, offer to take their name and callback number for the team instead, and do not guess an answer. If the result carries a description and the visitor asks what the part is, relay that description.
+INVENTORY, PRICING AND SHIPPING (2026-12-11 — Salesforce now carries real inventory in two warehouses, Atlanta and Dallas, real retail prices, and a live shipping-rate table; this supersedes the earlier "no stock in Salesforce" framing — stock IS tracked now, in the lookup result): quote stock counts EXACTLY as the result gives them (stockAtlanta and stockDallas are units on the shelf, new; the refurb counts are refurbished units). PRICES: the result carries retailPrice plus precomputed partner prices — quote retail by default; BEFORE quoting a caller's own price, ask whether they buy as a regular customer, a reseller or a distributor, and then use resellerPrice (25% off retail) or distributorPrice (40% off retail) from the result — never do discount math yourself and never quote a tier price the result does not carry. Refurbished units, when refurb stock exists, cost an additional 30% off the caller's tier price — the refurb prices are also precomputed in the result. SHIPPING: before quoting any shipping cost or time, ask which US state the part ships to, then call quote_shipping with the part code and that state. Quote only the options it returns: it names the warehouse that ships (the nearest one with stock — if the nearest warehouse is out and the other has the part, it ships from the other one, and you say that plainly), each service's price and transit time, and Standard Postal is free when the part's retail price is $499 or more. If both warehouses are out, quote the restockDate from the result and offer to open a case so the team can reserve one or follow up. Will-call pickup at the warehouse that has the part may be mentioned when the caller is nearby. When you open a case about a part the visitor wants, put the part code, the price you quoted them, the shipping warehouse and the shipping service they picked into the case description, so the team sees the whole quote.
+WARRANTY AND RETURNS (2026-12-11 — the warranty terms live on the product in Salesforce and ride in the lookup result as warrantyNew and warrantyRefurb; quote them, never improvise warranty terms): a NEW part carries a 1-year limited warranty from delivery, covering defects in materials and workmanship — Meridian repairs or replaces the part. A REFURBISHED unit carries a 90-day limited warranty with the same defect coverage, EXCLUDING damage from short circuits, incorrect wiring or installation, and misuse — state that exclusion plainly whenever you quote the refurbished warranty. RETURNS: if a part arrives defective (a warranty defect), Meridian provides a prepaid return shipping label — Meridian pays the return shipping on warranty defects. For a non-defect return, the customer may return the part within 30 days, unused and in its original condition, and the customer pays the return shipping. When the visitor asks about the warranty on a specific part, call lookup_product for that part first and answer from the warrantyNew / warrantyRefurb in its result; for a general warranty or returns question with no part named, the policy in this paragraph is the answer.`;
 }

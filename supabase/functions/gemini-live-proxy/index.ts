@@ -15,7 +15,7 @@ import { platformBookingInstruction } from '../_shared/phone-demo.ts'
 import { createDemoCase, lookupCase, lookupProduct, meridianCompanyKnowledge, quoteShipping, salesforceDemoInstruction, SalesforceNotConfiguredError } from '../_shared/salesforce.ts'
 import { confirmedVisitorContact, checkedContactFromCard, CONTACT_READBACK_POLICY, CONTACT_CHECK_POLICY, CAPTURE_RITUAL_POLICY, CARD_REPRESENT_POLICY } from '../_shared/visitor-followup.ts'
 import { normalizeDictatedEmail, normalizePendingContact } from '../_shared/contact-normalize.ts'
-import { applySpelledSurname, emailDomainNearMiss, parseSpelledEmail, SPELLED_VALUE_POLICY } from '../_shared/spelled-value.ts'
+import { applySpelledSurname, emailDomainNearMiss, parseSpelledEmail, visitorRestatedEmailAfter, SPELLED_VALUE_POLICY } from '../_shared/spelled-value.ts'
 import { capturedContactFromUnknown, capturedContactBlock, mergeCapturedContact, promptVisitorDetails, rePresentableCardFromStamp, type CapturedContact } from '../_shared/captured-contact.ts'
 import { conversationalFactsFromUnknown, conversationalFactsFromUtterance, conversationalFactsBlock, mergeConversationalFacts, type ConversationalFacts } from '../_shared/conversational-facts.ts'
 import { freshConsentAskState, syncConsentAskState, consentAskTurnDecision, spokenTextingAnswer, CONSENT_ASK_TOOL_DIRECTIVE, CONSENT_ASK_NUDGE, CONSENT_RECORD_NUDGE, type ConsentAskState } from '../_shared/consent-ask.ts'
@@ -1540,7 +1540,7 @@ Deno.serve(async (req) => {
             // lookup_business_detail: these are the BUSINESS's own
             // tools (her parts catalog and case book in Salesforce),
             // not platform actions.
-            {name:'lookup_product',description:'Look up a Meridian Flow Systems part LIVE in Salesforce by its part code (for example MM-1180 or MFS-5230). Call this BEFORE answering any question about a specific part, and answer only from what it returns: name, description, size, retail price plus reseller and distributor prices, and the real stock counts in the Atlanta and Dallas warehouses (new and refurbished). If it finds nothing, say the part was not found and offer to open a service case.',parameters:{type:'OBJECT',properties:{code:{type:'STRING',description:'The part code the visitor named, exactly as spoken, e.g. "MM-1180".'}},required:['code']}},
+            {name:'lookup_product',description:'Look up a Meridian Flow Systems part LIVE in Salesforce by its part code (for example MM-1180 or MFS-5230). Call this BEFORE answering any question about a specific part, and answer only from what it returns: name, description, size, retail price plus reseller and distributor prices, and the real stock counts in the Atlanta and Dallas warehouses (new and refurbished), plus the warranty terms for new and refurbished units. If it finds nothing, say the part was not found and offer to open a service case.',parameters:{type:'OBJECT',properties:{code:{type:'STRING',description:'The part code the visitor named, exactly as spoken, e.g. "MM-1180".'}},required:['code']}},
             {name:'quote_shipping',description:'Quote shipping for a Meridian Flow Systems part to a US state, priced LIVE from Salesforce\'s shipping-rate table by the part\'s weight. Returns which warehouse ships it — Atlanta or Dallas, the nearest one WITH stock (if the nearest is out of stock and the other warehouse has it, it ships from there; if both are out, it returns the restock date instead of rates) — and the price and transit time of each service: Standard Postal, FedEx Ground, FedEx 2Day and FedEx Standard Overnight. Call this only after lookup_product, once the visitor has named their destination state.',parameters:{type:'OBJECT',properties:{code:{type:'STRING',description:'The part code, e.g. "MM-1180".'},state:{type:'STRING',description:'The destination US state the visitor named, as a name or two-letter code, e.g. "California" or "CA".'}},required:['code','state']}},
             {name:'lookup_case',description:'Look up a Meridian Flow Systems service case LIVE in Salesforce by its case number (for example 00001026). Call this BEFORE answering any question about a case, and report only the status, priority and subject it returns.',parameters:{type:'OBJECT',properties:{caseNumber:{type:'STRING',description:'The case number the visitor named, digits as spoken, e.g. "00001026" or "1026".'}},required:['caseNumber']}},
             {name:'create_case',description:'Open a REAL service case in Meridian Flow Systems\' Salesforce for the demo customer (SunCoast Marine) when a part was not found or the visitor reports a failure — ONLY after the visitor agrees to open one. Returns the new case number; give it to the visitor exactly as returned.',parameters:{type:'OBJECT',properties:{subject:{type:'STRING',description:'A short subject naming what the visitor needs, e.g. "Part ZZ-9999 not found — visitor needs the parts team to identify it".'},description:{type:'STRING',description:'Optional short description of the problem in the visitor\'s words.'}},required:['subject']}},
@@ -1869,7 +1869,7 @@ Deno.serve(async (req) => {
               // is one grep from its evidence.
               const spelledEmail = parseSpelledEmail(spelledScanText);
               let heardEmail = typeof call.args?.email === 'string' ? call.args.email.slice(0,255) : '';
-              if (spelledEmail && normalizeDictatedEmail(heardEmail) !== spelledEmail.email) {
+              if (spelledEmail && !visitorRestatedEmailAfter(spelledScanText, spelledEmail.end) && normalizeDictatedEmail(heardEmail) !== spelledEmail.email) {
                 console.info('spelled email override', JSON.stringify({ sessionId: session.id, tool: call.name, from: heardEmail, to: spelledEmail.email }));
                 heardEmail = spelledEmail.email;
               }
@@ -1989,7 +1989,7 @@ Deno.serve(async (req) => {
               // surname repairs the recorded name.
               let recordEmail: unknown = call.args?.email;
               const recordSpelled = parseSpelledEmail(spelledScanText);
-              if (recordSpelled && normalizeDictatedEmail(typeof recordEmail === 'string' ? recordEmail : '') !== recordSpelled.email) {
+              if (recordSpelled && !visitorRestatedEmailAfter(spelledScanText, recordSpelled.end) && normalizeDictatedEmail(typeof recordEmail === 'string' ? recordEmail : '') !== recordSpelled.email) {
                 console.info('spelled email override', JSON.stringify({ sessionId: session.id, tool: call.name, from: typeof recordEmail === 'string' ? recordEmail : null, to: recordSpelled.email }));
                 recordEmail = recordSpelled.email;
               }

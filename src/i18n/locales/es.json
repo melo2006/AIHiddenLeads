@@ -1413,7 +1413,30 @@
     "openDemo": "Ejecutar la demo en vivo en el sitio web de {{name}}",
     "cardAltDesktop": "Sitio web de {{name}} con la recepcionista de IA respondiendo en él — vista de computadora",
     "cardAltMobile": "Sitio web de {{name}} con la recepcionista de IA respondiendo en él — vista de teléfono",
-    "presenterLine": "Responde {{name}}"
+    "presenterLine": "Responde {{name}}",
+    "featured": {
+      "badge": "Nuevo — conectado en vivo a Salesforce",
+      "title": "Meridian Flow Systems",
+      "oneLiner": "Un fabricante de piezas marinas e industriales — Aspen responde desde su CRM de Salesforce en vivo.",
+      "cta": "Probar la demo en vivo",
+      "waveAlt": "Aspen saludando",
+      "tryTitle": "Pruebe estas — dígalas en voz alta",
+      "tryItems": [
+        "¿Tienen la pieza MM-1180 — y está en stock?",
+        "Soy distribuidor — ¿cuál es mi precio?",
+        "Envíenla a California — ¿cuánto cuesta y qué tan rápido llega?",
+        "¿Qué garantía tengo en una pieza reacondicionada?",
+        "Abra un caso para mí sobre un problema con una bomba."
+      ],
+      "points": [
+        "Catálogo de piezas en vivo en Salesforce — 22 piezas con fotos",
+        "Existencias reales en dos almacenes — Atlanta y Dallas",
+        "Precios según el tipo de cliente — minorista, revendedor, distribuidor",
+        "Envío cotizado desde el almacén más cercano con existencias",
+        "Ella abre un caso real de Salesforce mientras usted habla"
+      ],
+      "closing": "Podemos conectar a Aspen con el CRM de su empresa de la misma manera."
+    }
   },
   "cta": {
     "tryWebsite": "Prueba tu sitio",

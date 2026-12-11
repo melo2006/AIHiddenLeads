@@ -35,6 +35,7 @@ import {
   applySpelledSurname,
   emailDomainNearMiss,
   parseSpelledEmail,
+  visitorRestatedEmailAfter,
   NearMissDomainError,
 } from '../../supabase/functions/_shared/spelled-value';
 import {
@@ -91,6 +92,42 @@ describe('parseSpelledEmail — deterministic assembly from spelled letters', ()
   it('a spelled near-miss domain is assembled verbatim — flagged later, never fixed here', () => {
     expect(parseSpelledEmail('m e l o at gmial dot com')?.email).toBe('melo@gmial.com');
   });
+
+  it('sentence-boundary rule: prose after a typed domain never joins it (the live ".yes" corruption)', () => {
+    // Convicted live (audio trap session a197e5a5, 2026-12-11): the
+    // scan buffer held "…m e l l o.at gmail.com. Yes, that is right"
+    // and the domain walk assembled "gmail.com.yes" — the override
+    // then wrote that corruption into the session stamp. A sentence
+    // period is not glued to the word that follows it; an address
+    // dot is.
+    expect(parseSpelledEmail('my email is m e l l o.at gmail.com. Yes, that is right, please note it down')?.email)
+      .toBe('mello@gmail.com');
+    expect(parseSpelledEmail('m e l o at gmail.com. Yes')?.email).toBe('melo@gmail.com');
+    expect(parseSpelledEmail('m e l o at gmail dot com')?.email).toBe('melo@gmail.com');
+  });
+});
+
+describe('visitorRestatedEmailAfter — the freshness rule for the override', () => {
+  it('a whole-address restatement after the spelled run supersedes it', () => {
+    const text = 'my email is m e l l o at gmail dot com. No, one L: melo@gmail.com';
+    const spelled = parseSpelledEmail(text);
+    expect(spelled?.email).toBe('mello@gmail.com');
+    expect(visitorRestatedEmailAfter(text, spelled!.end)).toBe(true);
+  });
+
+  it('a restatement BEFORE the run (quoting an old address) does not supersede it', () => {
+    const text = 'my old email was mello@gmail.com, my new one is m e l o at gmail dot com';
+    const spelled = parseSpelledEmail(text);
+    expect(spelled?.email).toBe('melo@gmail.com');
+    expect(visitorRestatedEmailAfter(text, spelled!.end)).toBe(false);
+  });
+
+  it('no restatement at all — the spelled run stands', () => {
+    const text = 'my email is m e l o at gmail dot com, please note it down';
+    const spelled = parseSpelledEmail(text);
+    expect(visitorRestatedEmailAfter(text, spelled!.end)).toBe(false);
+    expect(visitorRestatedEmailAfter('', 0)).toBe(false);
+  });
 });
 
 describe('applySpelledSurname — the conservative "Meld" repair', () => {
@@ -107,6 +144,12 @@ describe('applySpelledSurname — the conservative "Meld" repair', () => {
 
   it('leaves an already-correct name untouched', () => {
     expect(applySpelledSurname('Ron Melo', 'm e l o')).toBe('Ron Melo');
+  });
+
+  it('does not repair a surname the visitor later restated whole', () => {
+    // The visitor spelled M-E-L-O, then corrected himself in whole
+    // words — the whole-word statement is fresher than the run.
+    expect(applySpelledSurname('Ron Mello', 'm e l o — no wait, it is Mello, Ron Mello')).toBe('Ron Mello');
   });
 
   it('ignores the letter run that belongs to a spelled email', () => {
@@ -224,6 +267,11 @@ describe('gemini-live-proxy wiring — the deterministic layer actually override
     expect(overrides.length).toBe(2);
     expect(proxy).toContain("tool: call.name, from: heardEmail, to: spelledEmail.email");
     expect(proxy).toContain('parseSpelledEmail(spelledScanText)');
+  });
+
+  it('both override sites stand down when the visitor restated the address whole after the run', () => {
+    const guards = proxy.match(/!visitorRestatedEmailAfter\(spelledScanText, (spelledEmail|recordSpelled)\.end\)/g) ?? [];
+    expect(guards.length).toBe(2);
   });
 
   it('repairs spelled surnames at both capture tools, with the evidence logged', () => {

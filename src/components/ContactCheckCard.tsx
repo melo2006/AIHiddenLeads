@@ -65,6 +65,26 @@ const CHECK_FIELDS: CheckField[] = ['name', 'email', 'phone'];
  * The validator (checkedContactFromCard) needs the name plus an
  * email OR a phone — the form says exactly that.
  *
+ * ONE CARD FOR EVERY FLOW (forensics, 2026-12-11 late): Ron's
+ * evening Meridian re-test showed the OLD five-field card inside
+ * a BOOKING flow and it was natural to suspect a second,
+ * booking-specific check component. There is none: the proxy has
+ * exactly one request_contact_check tool and this strip is its
+ * only renderer — the booking gate issues the same action. What
+ * Ron saw was the pre-redesign bundle still running in a tab
+ * loaded before the redesign's deploy (a voice session never
+ * reloads the page). The booking path was re-proven in the
+ * real-shell harness: old card = Confirm outside shell AND
+ * viewport on desktop and phone; this card = fully inside both.
+ *
+ * DENSITY PASS (same night, Ron's word on the card he saw: too
+ * much empty space inside each field and between them): inputs
+ * h-10 → h-9 with py-1, label gaps space-y-1 → space-y-0.5,
+ * field stack space-y-2 → space-y-1.5, section padding py-3 →
+ * py-2.5, buttons h-11 → h-10. Input text stays text-base —
+ * below 16px iPhones auto-zoom on focus, which would cost more
+ * room than the tighter padding saves.
+ *
  * CONSENT ROW: always at the bottom of the strip, a checkbox with
  * the texting-consent wording — and it starts UNCHECKED, always
  * (pre-ticked consent is not valid consent; Ron's platform rule).
@@ -171,26 +191,26 @@ export default function ContactCheckCard({ action, onAnswer, onDraftChange, pres
   };
 
   return (
-    <section aria-label={t('card.titleCheck')} onPointerDown={poke} onKeyDown={poke} className="relative flex min-h-0 w-full flex-1 flex-col gap-2 rounded-2xl border border-primary/40 bg-card px-3.5 py-3 shadow-sm">
+    <section aria-label={t('card.titleCheck')} onPointerDown={poke} onKeyDown={poke} className="relative flex min-h-0 w-full flex-1 flex-col gap-1.5 rounded-2xl border border-primary/40 bg-card px-3.5 py-2.5 shadow-sm">
       <button type="button" aria-label={t('card.close')} onClick={dismiss} className="absolute right-2 top-2 flex h-10 w-10 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-accent hover:text-foreground">
         <X className="h-5 w-5" />
       </button>
-      <div className="shrink-0 space-y-1 pr-10">
+      <div className="shrink-0 space-y-0.5 pr-10">
         <h3 className="text-base font-bold leading-snug">{t('card.titleCheck')}</h3>
         <p className="text-xs leading-snug text-muted-foreground">{t('card.descCheck')}</p>
       </div>
-      <div className="shrink-0 space-y-2">
-        <label className={`block space-y-1 text-xs font-medium ${labelClass('name')}`}>{t('card.nameLabel')}
-          <Input aria-label={t('card.nameAria')} data-highlighted={highlight === 'name' || undefined} value={values.name} maxLength={100} autoComplete="name" onChange={e => set({ name: e.target.value })} className={`h-10 text-base ${fieldClass('name')}`} />
+      <div className="shrink-0 space-y-1.5">
+        <label className={`block space-y-0.5 text-xs font-medium ${labelClass('name')}`}>{t('card.nameLabel')}
+          <Input aria-label={t('card.nameAria')} data-highlighted={highlight === 'name' || undefined} value={values.name} maxLength={100} autoComplete="name" onChange={e => set({ name: e.target.value })} className={`h-9 py-1 text-base ${fieldClass('name')}`} />
         </label>
-        <label className={`block space-y-1 text-xs font-medium ${labelClass('email')}`}>{t('card.emailLabel')}
-          <Input aria-label={t('card.emailAria')} data-highlighted={highlight === 'email' || undefined} type="email" value={values.email} maxLength={255} autoComplete="email" onChange={e => set({ email: e.target.value })} className={`h-10 text-base ${fieldClass('email')}`} />
+        <label className={`block space-y-0.5 text-xs font-medium ${labelClass('email')}`}>{t('card.emailLabel')}
+          <Input aria-label={t('card.emailAria')} data-highlighted={highlight === 'email' || undefined} type="email" value={values.email} maxLength={255} autoComplete="email" onChange={e => set({ email: e.target.value })} className={`h-9 py-1 text-base ${fieldClass('email')}`} />
         </label>
-        <label className={`block space-y-1 text-xs font-medium ${labelClass('phone')}`}>{t('card.phoneLabel')}
-          <Input aria-label={t('card.phoneAria')} data-highlighted={highlight === 'phone' || undefined} type="tel" value={values.phone} maxLength={30} autoComplete="tel" onChange={e => set({ phone: e.target.value })} className={`h-10 text-base ${fieldClass('phone')}`} />
+        <label className={`block space-y-0.5 text-xs font-medium ${labelClass('phone')}`}>{t('card.phoneLabel')}
+          <Input aria-label={t('card.phoneAria')} data-highlighted={highlight === 'phone' || undefined} type="tel" value={values.phone} maxLength={30} autoComplete="tel" onChange={e => set({ phone: e.target.value })} className={`h-9 py-1 text-base ${fieldClass('phone')}`} />
         </label>
       </div>
-      <div className="shrink-0 space-y-2">
+      <div className="shrink-0 space-y-1.5">
         <div className="space-y-1">
           <p className="text-xs font-medium">{t('card.textingQuestion')}</p>
           <label className={`flex items-start gap-2 text-xs ${consentDisabled && verbal === undefined ? 'text-muted-foreground' : ''}`}>
@@ -203,8 +223,8 @@ export default function ContactCheckCard({ action, onAnswer, onDraftChange, pres
         </div>
         {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
         <div className="flex gap-2">
-          <Button variant="outline" onClick={dismiss} className="h-11 whitespace-nowrap">{t('card.notNow')}</Button>
-          <Button onClick={confirmFields} className="h-11 flex-1 whitespace-nowrap">{t('card.confirmCheck')}</Button>
+          <Button variant="outline" onClick={dismiss} className="h-10 whitespace-nowrap">{t('card.notNow')}</Button>
+          <Button onClick={confirmFields} className="h-10 flex-1 whitespace-nowrap">{t('card.confirmCheck')}</Button>
         </div>
       </div>
     </section>
