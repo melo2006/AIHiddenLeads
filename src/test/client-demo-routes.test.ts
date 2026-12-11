@@ -3,6 +3,7 @@ import {
   CLIENT_DEMO_ROUTES,
   DEFAULT_CLIENT_DEMO_POSITION,
   clientDemoForSlug,
+  clientDemoMirrorUrl,
   clientDemoPosition,
   type ClientDemoRoute,
 } from "@/lib/clientDemoRoutes";
@@ -61,6 +62,32 @@ describe("client demo routes", () => {
       expect(["bottom-left", "bottom-right"]).toContain(
         clientDemoPosition(route),
       );
+    }
+  });
+
+  it("carries the captured-HTML mirror on the EMD Serono route only", () => {
+    // EMD Serono's site refuses embedding and walls our capture
+    // browsers, so its demo backdrop is the same-origin HTML mirror;
+    // Pro Car stays on the standard screenshot / live-view chain.
+    expect(clientDemoForSlug("emd-serono")?.mirrorUrl).toBe(
+      "/mirrors/emd-serono/index.html",
+    );
+    expect(clientDemoForSlug("pro-car-auto-body-shop")?.mirrorUrl).toBeUndefined();
+    expect(
+      clientDemoMirrorUrl(clientDemoForSlug("emd-serono")),
+    ).toBe("/mirrors/emd-serono/index.html");
+    expect(
+      clientDemoMirrorUrl(clientDemoForSlug("pro-car-auto-body-shop")),
+    ).toBeUndefined();
+    expect(clientDemoMirrorUrl(undefined)).toBeUndefined();
+    expect(clientDemoMirrorUrl(null)).toBeUndefined();
+  });
+
+  it("every route's mirror url, when set, is a same-origin static page", () => {
+    for (const route of Object.values(CLIENT_DEMO_ROUTES)) {
+      if (route.mirrorUrl !== undefined) {
+        expect(route.mirrorUrl).toMatch(/^\/mirrors\/[a-z0-9-]+\/index\.html$/);
+      }
     }
   });
 });

@@ -21,7 +21,7 @@ import { preloadVoiceIdentity } from "@/lib/voicePreload";
 import { linkCampaignLead } from "@/lib/campaignTracking";
 import { canPresentRawIframe, isCapturedCopyPreview, resolveConsentCoveredRoute, resolveForcedCoveredView, shouldHoldLoadingOverlay, shouldStartLiveView, shouldWaitForFreshLeadData, SCREENSHOT_LOAD_TIMEOUT_MS, LIVE_VIEW_LOAD_TIMEOUT_MS, PINNED_REVEAL_DEADLINE_MS } from "@/lib/demoStartup";
 import { pinnedExampleSeedForLeadId } from "@/lib/pinnedExampleSeed";
-import { clientDemoForSlug, clientDemoPosition } from "@/lib/clientDemoRoutes";
+import { clientDemoForSlug, clientDemoMirrorUrl, clientDemoPosition } from "@/lib/clientDemoRoutes";
 import { explicitUiLocale, normalizeUiLocale } from "@/lib/uiLocale";
 import DemoVerificationGate from "@/components/landing/demo-results/DemoVerificationGate";
 import { useTenantBrand } from "@/components/TenantBrandProvider";
@@ -295,6 +295,16 @@ const DemoSite = () => {
   // overlay, exactly like a real customer install. The regular
   // /demo keeps every piece of that chrome, byte-identical.
   const isClientDemo = Boolean(clientDemo);
+  // Captured-HTML mirror routes (EMD Serono, 2026-12-11): the route
+  // carries a same-origin mirror of the prospect's homepage, so the
+  // backdrop is that mirror in a sandboxed iframe INSTEAD of the whole
+  // embed-check / live-view / screenshot chain — every stage of which
+  // the site defeats (embedding refused, capture browsers walled),
+  // leaving the flat screenshot as the only surface. With a mirror
+  // set, none of that machinery runs: no probe, no Browserbase
+  // session, no screenshot. Routes without a mirror are untouched.
+  const mirrorUrl = clientDemoMirrorUrl(clientDemo);
+  const hasMirror = Boolean(mirrorUrl);
   const searchParams = useMemo(
     () =>
       clientDemo
@@ -386,6 +396,7 @@ const DemoSite = () => {
   const [liveViewFailed, setLiveViewFailed] = useState(false);
   const [hasLiveViewLoaded, setHasLiveViewLoaded] = useState(false);
   const [hasIframeLoaded, setHasIframeLoaded] = useState(false);
+  const [hasMirrorLoaded, setHasMirrorLoaded] = useState(false);
   const [hasScreenshotLoaded, setHasScreenshotLoaded] = useState(false);
   // Distinct from "not loaded yet": the stored screenshot URL exists but the
   // image itself failed (e.g. an expired signed URL → 403). A failed
@@ -870,6 +881,10 @@ const DemoSite = () => {
   // Check whether the target site permits iframe embedding before rendering
   useEffect(() => {
     if (!leadData?.websiteUrl) return;
+    // Mirror routes never probe the live site: the captured mirror IS
+    // the presentation, and the probe's verdict could only route the
+    // demo back to the screenshot chain the mirror replaces.
+    if (hasMirror) return;
 
     let cancelled = false;
     const homepageUrl = getHomepageUrl(leadData.websiteUrl);
@@ -924,7 +939,7 @@ const DemoSite = () => {
     return () => {
       cancelled = true;
     };
-  }, [leadData?.websiteUrl]);
+  }, [leadData?.websiteUrl, hasMirror]);
 
   // When iframe is blocked, start a Browserbase live view session.
   // The same effect also serves the consent-covered route: an
@@ -956,6 +971,9 @@ const DemoSite = () => {
 
   useEffect(() => {
     if (!leadData?.websiteUrl) return;
+    // Mirror routes never spend a Browserbase session: the mirror is
+    // already the richest surface this site allows.
+    if (hasMirror) return;
 
     const homepageUrl = getHomepageUrl(leadData.websiteUrl);
     const embedOrigin = typeof window !== "undefined" ? window.location.origin : "";
@@ -1039,7 +1057,7 @@ const DemoSite = () => {
     };
 
     void startLiveView();
-  }, [consentDetected, hasScreenshotFailed, iframeBlocked, iframeFailureMode, leadData?.consentBannerSeen, leadData?.forceCoveredView, leadData?.websiteUrl, liveViewFailed, liveViewUrl, resolvedIframeUrl, screenshotSrc]);
+  }, [consentDetected, hasMirror, hasScreenshotFailed, iframeBlocked, iframeFailureMode, leadData?.consentBannerSeen, leadData?.forceCoveredView, leadData?.websiteUrl, liveViewFailed, liveViewUrl, resolvedIframeUrl, screenshotSrc]);
 
   // A live view session that was created but whose iframe never loads
   // (stalled Browserbase page, blocked third-party frame) must not
@@ -1120,6 +1138,9 @@ const DemoSite = () => {
   // not a slow iframe — marking the site blocked would kill the
   // covered route mid-start and falsely earn the captured-copy note.
   useEffect(() => {
+    // Mirror routes mount no raw iframe, so "iframe never loaded" is
+    // the expected state, never a slow iframe to reclassify as blocked.
+    if (hasMirror) return;
     if (isScanning || isIframeCheckPending || iframeBlocked || hasIframeLoaded || !resolvedIframeUrl) return;
     // Any consent evidence — the probe's fingerprint OR the stored
     // scan flag — exempts the site: on the covered route the raw
@@ -1135,7 +1156,7 @@ const DemoSite = () => {
       setIframeFailureMode("blocked");
     }, 8000);
     return () => window.clearTimeout(timer);
-  }, [consentDetected, leadData?.consentBannerSeen, leadData?.forceCoveredView, isScanning, isIframeCheckPending, iframeBlocked, iframeFailureMode, hasIframeLoaded, resolvedIframeUrl]);
+  }, [consentDetected, hasMirror, leadData?.consentBannerSeen, leadData?.forceCoveredView, isScanning, isIframeCheckPending, iframeBlocked, iframeFailureMode, hasIframeLoaded, resolvedIframeUrl]);
 
   const maskGateEmail = (email?: string) => {
     if (!email) return "your email";
@@ -1245,7 +1266,7 @@ const DemoSite = () => {
   // witness — TRUE routes covered even when the probe verdict is
   // "unreachable" (its datacenter fetch was walled; the visitor's
   // browser and the covered view can still load the site).
-  const consentCoveredRoute = resolveConsentCoveredRoute(
+  const consentCoveredRoute = !hasMirror && resolveConsentCoveredRoute(
     leadData?.consentBannerSeen === true,
     consentDetected,
     requiresBrowserFallback,
@@ -1260,12 +1281,16 @@ const DemoSite = () => {
   // screenshot view is the presentation from the start. See
   // resolveForcedCoveredView in demoStartup.ts.
   const forceCoveredView = resolveForcedCoveredView(
-    leadData?.forceCoveredView === true,
+    !hasMirror && leadData?.forceCoveredView === true,
     iframeFailureMode === null && !iframeBlocked,
   );
   const canRenderInlineIframe = Boolean(
-    resolvedIframeUrl && !isIframeCheckPending && !requiresBrowserFallback && !isWebsiteUnreachable && !forceCoveredView,
+    !hasMirror && resolvedIframeUrl && !isIframeCheckPending && !requiresBrowserFallback && !isWebsiteUnreachable && !forceCoveredView,
   ) && canPresentRawIframe(consentCoveredRoute, liveViewFailed);
+  // The mirror counts as a ready preview the moment its iframe has
+  // loaded — it is a complete same-origin document, so there is no
+  // chain left to wait on.
+  const isMirrorReady = hasMirror && hasMirrorLoaded;
   const isGeneratedScreenshot = typeof screenshotSrc === "string" && screenshotSrc.startsWith("data:image/svg+xml");
   const isLivePreviewReady = Boolean(liveViewUrl && hasLiveViewLoaded && !isGeneratedScreenshot);
   // Protected-site note (owner request, 2026-11-09, after the Great Gulf
@@ -1285,12 +1310,12 @@ const DemoSite = () => {
   );
   const hasScreenshotAsset = Boolean(screenshotSrc);
   const isStaticPreviewReady = hasScreenshotAsset && hasScreenshotLoaded;
-  const shouldShowScreenshotFallback = hasScreenshotAsset && (forceCoveredView || isWebsiteUnreachable || requiresBrowserFallback || !hasIframeLoaded);
+  const shouldShowScreenshotFallback = !hasMirror && hasScreenshotAsset && (forceCoveredView || isWebsiteUnreachable || requiresBrowserFallback || !hasIframeLoaded);
   const isInlinePreviewLoading =
     !forceCoveredView &&
     !requiresBrowserFallback &&
     !isWebsiteUnreachable &&
-    (isIframeCheckPending || !hasIframeLoaded) && !isStaticPreviewReady;
+    (isIframeCheckPending || !hasIframeLoaded) && !isStaticPreviewReady && !isMirrorReady;
   // Keep the scanning overlay visible while the backend scan is in progress, regardless of
   // the iframe's onLoad (which fires for the initial blank document and would otherwise
   // dismiss the overlay too early, leaving a black screen).
@@ -1355,9 +1380,10 @@ const DemoSite = () => {
   const isPreviewAvailable =
     (!requiresBrowserFallback && !isWebsiteUnreachable && hasIframeLoaded) ||
     isLivePreviewReady ||
-    isStaticPreviewReady;
+    isStaticPreviewReady ||
+    isMirrorReady;
   const isScanPreviewReady =
-    (!isScanning || pinnedStoredContentReady) && !isPreviewAvailable && hasGeneratedPreviewData;
+    !hasMirror && (!isScanning || pinnedStoredContentReady) && !isPreviewAvailable && hasGeneratedPreviewData;
   const hasAnyPreview = !isPreviewLoading && (isPreviewAvailable || isScanPreviewReady);
   // Detected site language for this demo (Publish #66): the language the
   // scanned site itself is published in, used for the loading messages
@@ -1467,6 +1493,24 @@ const DemoSite = () => {
       <div className="relative" style={{ minHeight: `calc(100dvh - ${barHeight}px)` }}>
         {/* While the verification gate waits, the prospect's site stays visible but blurred and inert behind the bright widget. */}
         <div className={gatePhase === "waiting" ? "pointer-events-none select-none blur-[6px]" : undefined}>
+        {/* Captured-HTML mirror (mirror routes only): the prospect's
+            homepage as real markup from our own hosting — responsive,
+            selectable text, menu links opening the live site. Sandboxed
+            without scripts: the mirror is a presentation surface, not
+            the site's live backend (their search, consent system and
+            forms do not run in it, by design). */}
+        {hasMirror && mirrorUrl && (
+          <iframe
+            src={mirrorUrl}
+            className="w-full border-0"
+            style={{ height: `calc(100dvh - ${barHeight}px)`, minHeight: 320 }}
+            title={t("demoSite.siteTitle", { name: siteName })}
+            sandbox="allow-same-origin allow-popups allow-popups-to-escape-sandbox"
+            onLoad={() => {
+              setHasMirrorLoaded(true);
+            }}
+          />
+        )}
         {canRenderInlineIframe && (
           <iframe
             src={livePreviewUrl}

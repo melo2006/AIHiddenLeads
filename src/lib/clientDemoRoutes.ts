@@ -26,6 +26,20 @@ export interface ClientDemoRoute {
   businessName: string;
   /** Aspen's seat on this route; omit for the default (bottom-right). */
   position?: ClientDemoPosition;
+  /**
+   * Same-origin URL of a captured HTML mirror of the prospect's
+   * homepage (real markup + stylesheets served from our own static
+   * hosting under /mirrors/), rendered in place of the screenshot /
+   * live-view fallback chain. Set only for a route whose site both
+   * blocks live embedding AND bot-walls our capture browsers, so the
+   * stored screenshot is the only surface the standard chain can
+   * offer — a flat picture whose menus are dead pixels and which
+   * shrinks as one image. The mirror keeps the demo honest (real
+   * text, responsive layout, menu links that open the live site)
+   * without pretending to be the site's live backend. Omit for the
+   * standard presentation every other route uses.
+   */
+  mirrorUrl?: string;
 }
 
 export const CLIENT_DEMO_ROUTES: Record<string, ClientDemoRoute> = {
@@ -37,6 +51,15 @@ export const CLIENT_DEMO_ROUTES: Record<string, ClientDemoRoute> = {
     leadId: "8e5c4aff-3c98-4a15-bbe8-b6e3fc445c48",
     websiteUrl: "https://www.emdserono.com/us-en",
     businessName: "EMD Serono",
+    // emdserono.com is Akamai-walled: it refuses iframe embedding and
+    // blocks our datacenter capture browsers, so the standard chain
+    // could only ever show the flat full-page screenshot (Ron's live
+    // test, 2026-12-11: "this is just a static picture"). The demo
+    // backdrop is a captured HTML mirror of the homepage instead —
+    // real markup served from public/mirrors/emd-serono/ (assets
+    // captured from the Wayback Machine's 2026-11-12 snapshot, page
+    // links restored to the live site).
+    mirrorUrl: "/mirrors/emd-serono/index.html",
   },
   "pro-car-auto-body-shop": {
     leadId: "488bae46-10ef-48db-85b0-60fa0dd80449",
@@ -62,4 +85,14 @@ export function clientDemoPosition(
   route: ClientDemoRoute | undefined | null,
 ): ClientDemoPosition {
   return route?.position ?? DEFAULT_CLIENT_DEMO_POSITION;
+}
+
+/** The captured-HTML mirror a client demo route renders as its
+ * backdrop, when the route carries one. Undefined for every route
+ * on the standard screenshot / live-view chain — and for no route
+ * at all (the regular /demo). */
+export function clientDemoMirrorUrl(
+  route: ClientDemoRoute | undefined | null,
+): string | undefined {
+  return route?.mirrorUrl;
 }

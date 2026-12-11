@@ -1,0 +1,69 @@
+@font-face {
+	font-family: 'Noto Sans';
+	font-style: italic;
+	font-weight: 400;
+	font-display: swap;
+	font-stretch: normal;
+	src: url(https://www.emdserono.com/etc.clientlibs/mkgaa/clientlibs/clientlib-common/resources/font/google/Noto_Sans-italic-400.ttf) format('truetype'),
+	     url(f4e1d546e178.woff2) format('woff2'),
+	     url(2d11b36c3d4f.woff) format('woff');
+	unicode-range: U+0-10FFFF;
+}
+
+@font-face {
+	font-family: 'Noto Sans';
+	font-style: italic;
+	font-weight: 700;
+	font-display: swap;
+	font-stretch: normal;
+	src: url(https://www.emdserono.com/etc.clientlibs/mkgaa/clientlibs/clientlib-common/resources/font/google/Noto_Sans-italic-700.ttf) format('truetype'),
+	     url(0195e3f08d26.woff2) format('woff2'),
+	     url(283b079d631a.woff) format('woff');
+	unicode-range: U+0-10FFFF;
+}
+
+@font-face {
+	font-family: 'Noto Sans';
+	font-style: normal;
+	font-weight: 400;
+	font-display: swap;
+	font-stretch: normal;
+	src: url(https://www.emdserono.com/etc.clientlibs/mkgaa/clientlibs/clientlib-common/resources/font/google/Noto_Sans-normal-400.ttf) format('truetype'),
+	     url(180fe07a6253.woff) format('woff'),
+	     url(180fe07a6253.woff2) format('woff2'),
+         url(https://www.emdserono.com/etc.clientlibs/mkgaa/clientlibs/clientlib-common/resources/font/google/Noto_Sans-normal-400.svg) format('svg');
+	unicode-range: U+0-10FFFF;
+}
+
+@font-face {
+	font-family: 'Noto Sans';
+	font-style: normal;
+	font-weight: 700;
+	font-display: swap;
+	font-stretch: normal;
+	src: url(https://www.emdserono.com/etc.clientlibs/mkgaa/clientlibs/clientlib-common/resources/font/google/Noto_Sans-normal-700.ttf) format('truetype'),
+	     url(https://www.emdserono.com/etc.clientlibs/mkgaa/clientlibs/clientlib-common/resources/font/google/Noto_Sans-normal-700.woff2) format('woff2'),
+	     url(d29a0f61c710.woff) format('woff');
+	unicode-range: U+0-10FFFF;
+}
+
+/*
+     FILE ARCHIVED ON 16:46:56 Nov 12, 2026 AND RETRIEVED FROM THE
+     INTERNET ARCHIVE ON 13:54:39 Dec 11, 2026.
+     JAVASCRIPT APPENDED BY WAYBACK MACHINE, COPYRIGHT INTERNET ARCHIVE.
+
+     ALL OTHER CONTENT MAY ALSO BE PROTECTED BY COPYRIGHT (17 U.S.C.
+     SECTION 108(a)(3)).
+*/
+/*
+playback timings (ms):
+  captures_list: 0.561
+  exclusion.robots: 0.073
+  exclusion.robots.policy: 0.064
+  esindex: 0.011
+  cdx.remote: 11.535
+  LoadShardBlock: 403.172 (3)
+  PetaboxLoader3.datanode: 90.873 (4)
+  load_resource: 103.495
+  Locations.resolve: 73.817
+*/
