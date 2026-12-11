@@ -90,16 +90,25 @@ describe("phone transfer target — title, never a personal name, on platform li
 });
 
 describe("phone transfer wording set", () => {
-  it("whisper frame: English byte-identical to the pre-localization line; PT/ES carry the same words", () => {
-    expect(phoneWhisperText("The caller wants a quote.", "en")).toBe("Transfer from Aspen. The caller wants a quote. Connecting now.");
-    expect(phoneWhisperText("O chamador quer um orçamento.", "pt")).toBe("Transferência da Aspen. O chamador quer um orçamento. Conectando agora.");
-    expect(phoneWhisperText("La persona quiere una cotización.", "es")).toBe("Transferencia de Aspen. La persona quiere una cotización. Conectando ahora.");
+  it("whisper frame: the generic 'your AI assistant' in every language — no persona name (2026-12-11)", () => {
+    expect(phoneWhisperText("The caller wants a quote.", "en")).toBe("Transfer from your AI assistant. The caller wants a quote. Connecting now.");
+    expect(phoneWhisperText("O chamador quer um orçamento.", "pt")).toBe("Transferência do seu assistente virtual. O chamador quer um orçamento. Conectando agora.");
+    expect(phoneWhisperText("La persona quiere una cotización.", "es")).toBe("Transferencia de su asistente virtual. La persona quiere una cotización. Conectando ahora.");
+    expect(phoneWhisperText("Le visiteur veut un devis.", "fr")).toBe("Transfert de votre assistant virtuel. Le visiteur veut un devis. Connexion en cours.");
+    // Ron's ruling (2026-12-11): manager-facing lines never name
+    // any avatar — the old frame hardcoded "Aspen" on every
+    // persona's phone line.
+    for (const lang of ["en", "pt", "es", "fr"] as const) {
+      const text = phoneWhisperText("S", lang);
+      expect(text).not.toContain("Aspen");
+      expect(text).not.toContain("Sara");
+    }
   });
 
   it("whisper falls back to the localized default summary when none was composed", () => {
-    expect(phoneWhisperText(null, "en")).toBe("Transfer from Aspen. A caller asked to speak with you. Connecting now.");
-    expect(phoneWhisperText("", "pt")).toBe("Transferência da Aspen. Um chamador pediu para falar com você. Conectando agora.");
-    expect(phoneWhisperText(undefined, "es")).toBe("Transferencia de Aspen. Una persona que llamó pidió hablar con usted. Conectando ahora.");
+    expect(phoneWhisperText(null, "en")).toBe("Transfer from your AI assistant. A caller asked to speak with you. Connecting now.");
+    expect(phoneWhisperText("", "pt")).toBe("Transferência do seu assistente virtual. Um chamador pediu para falar com você. Conectando agora.");
+    expect(phoneWhisperText(undefined, "es")).toBe("Transferencia de su asistente virtual. Una persona que llamó pidió hablar con usted. Conectando ahora.");
   });
 
   it("connect line in three languages", () => {

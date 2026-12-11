@@ -33,6 +33,18 @@
 // and the browser leg polls for it on the same budget as the owner
 // leg. Manager-side lines keep 'Kore' exactly.
 //
+// Generic-whisper fix (2026-12-11, Ron's EMD rehearsal): the
+// manager who answered heard "this is Aspen" — the generic-name
+// briefing below hardcoded the homepage persona's name, so it was
+// wrong on every other persona's session (Sara's EMD demo) and
+// wrong-headed in general. Ron's ruling: manager-facing lines
+// never name ANY avatar — the assistant introduces itself
+// generically ("the AI assistant for <business>"), correct for
+// every persona and every client. The same ruling was applied to
+// the phone-path whisper (_shared/telephony-transfer-lines.ts)
+// and the legacy live-transfer-bridge whisper. Manager-side lines
+// still synthesize in 'Kore'; only the WORDS changed.
+//
 // Synthesis uses the native generateContent endpoint: its audio
 // response shape (base64 PCM16, 24 kHz mono, in inlineData) is the
 // documented one, unlike the voice-lab function's opaque gateway
@@ -117,18 +129,24 @@ export function managerBriefingText(handoff: { manager_name?: unknown; summary?:
   if (!name) {
     // GENERIC-NAME GREETING (2026-12-03): no person's name is
     // stored for the transfer target, so the briefing never
-    // invents one — Aspen introduces herself as the business's
-    // virtual receptionist (the business name rides in from the
-    // session config via browser-voice-handoff; "the shop" when
-    // even that is missing) and lets whoever answers be whoever
-    // they are. A row carrying a real name — including legacy
-    // rows stamped 'the manager' — takes the named path below,
-    // byte-identical to before.
+    // invents one — the assistant introduces itself generically
+    // as the business's AI assistant (the business name rides in
+    // from the session config via browser-voice-handoff; "the
+    // shop" when even that is missing) and lets whoever answers
+    // be whoever they are. A row carrying a real name — including
+    // legacy rows stamped 'the manager' — takes the named path
+    // below, byte-identical to before.
+    //
+    // NO PERSONA NAME (2026-12-11, Ron's ruling): the greeting
+    // used to name the assistant ("this is Aspen") — hardcoded,
+    // so a Sara session's manager still heard "Aspen".
+    // Manager-facing lines never name any avatar; the generic
+    // "AI assistant" wording is correct for every persona.
     const business = typeof handoff.business_name === 'string' && handoff.business_name.trim() ? handoff.business_name.trim() : null;
-    if (language === 'pt') return `Olá, esta é a Aspen, a recepcionista virtual da ${business ?? 'loja'}. Um visitante do site está esperando para falar com você. Esta é uma transferência automática. ${summary ?? 'O visitante pediu para falar com a sua equipe.'} Pressione 1 para aceitar e conectar. Pressione qualquer outra tecla para recusar.`;
-    if (language === 'es') return `Hola, soy Aspen, la recepcionista virtual de ${business ?? 'la tienda'}. Un visitante del sitio web está esperando para hablar con usted. Esta es una transferencia automática. ${summary ?? 'El visitante ha pedido hablar con su equipo.'} Presione 1 para aceptar y conectar. Presione cualquier otra tecla para rechazar.`;
-    if (language === 'fr') return `Bonjour, c'est Aspen, la réceptionniste virtuelle de ${business ?? 'la boutique'}. Un visiteur du site Web attend pour vous parler. Il s'agit d'un transfert automatique. ${summary ?? 'Le visiteur a demandé à parler à votre équipe.'} Appuyez sur 1 pour accepter et vous connecter. Appuyez sur n'importe quelle autre touche pour refuser.`;
-    return `Hello, this is Aspen, the virtual receptionist for ${business ?? 'the shop'}. A website visitor is waiting to speak with you. ${summary ?? 'The visitor has requested to speak with your team.'} Press 1 to accept and connect. Press any other key to decline.`;
+    if (language === 'pt') return `Olá, este é o assistente virtual da ${business ?? 'loja'}. Um visitante do site está esperando para falar com você. Esta é uma transferência automática. ${summary ?? 'O visitante pediu para falar com a sua equipe.'} Pressione 1 para aceitar e conectar. Pressione qualquer outra tecla para recusar.`;
+    if (language === 'es') return `Hola, soy el asistente virtual de ${business ?? 'la tienda'}. Un visitante del sitio web está esperando para hablar con usted. Esta es una transferencia automática. ${summary ?? 'El visitante ha pedido hablar con su equipo.'} Presione 1 para aceptar y conectar. Presione cualquier otra tecla para rechazar.`;
+    if (language === 'fr') return `Bonjour, c'est l'assistant virtuel de ${business ?? 'la boutique'}. Un visiteur du site Web attend pour vous parler. Il s'agit d'un transfert automatique. ${summary ?? 'Le visiteur a demandé à parler à votre équipe.'} Appuyez sur 1 pour accepter et vous connecter. Appuyez sur n'importe quelle autre touche pour refuser.`;
+    return `Hello, this is the AI assistant for ${business ?? 'the shop'}. A website visitor is waiting to speak with you. ${summary ?? 'The visitor has requested to speak with your team.'} Press 1 to accept and connect. Press any other key to decline.`;
   }
   if (language === 'pt') return `Olá ${name}. Um visitante do site está esperando. Esta é uma transferência automática. ${summary ?? 'O visitante pediu para falar com a sua equipe.'} Pressione 1 para aceitar e conectar. Pressione qualquer outra tecla para recusar.`;
   if (language === 'es') return `Hola ${name}. Un visitante del sitio web está esperando. Esta es una transferencia automática. ${summary ?? 'El visitante ha pedido hablar con su equipo.'} Presione 1 para aceptar y conectar. Presione cualquier otra tecla para rechazar.`;

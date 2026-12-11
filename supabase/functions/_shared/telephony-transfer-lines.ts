@@ -89,14 +89,18 @@ const WHISPER_FALLBACK_SUMMARY: Record<PhoneTransferLanguage, string> = {
 
 /** The whisper the manager leg hears before the caller is bridged:
  *  frame + the (already localized, model-composed) transfer summary
- *  + the connecting line. English wording is byte-identical to what
- *  telephony-voice spoke before this module existed. */
+ *  + the connecting line. English wording was byte-identical to what
+ *  telephony-voice spoke before this module existed — until the
+ *  generic-whisper fix (2026-12-11, Ron's ruling): manager-facing
+ *  lines never name any avatar, so the frame is now the generic
+ *  "your AI assistant", correct for every persona and every client
+ *  (the old frame hardcoded "Aspen" even on other personas' lines). */
 export function phoneWhisperText(summary: unknown, language: PhoneTransferLanguage): string {
   const s = clean(summary) || WHISPER_FALLBACK_SUMMARY[language];
-  if (language === 'pt') return `Transferência da Aspen. ${s} Conectando agora.`;
-  if (language === 'es') return `Transferencia de Aspen. ${s} Conectando ahora.`;
-  if (language === 'fr') return `Transfert d'Aspen. ${s} Connexion en cours.`;
-  return `Transfer from Aspen. ${s} Connecting now.`;
+  if (language === 'pt') return `Transferência do seu assistente virtual. ${s} Conectando agora.`;
+  if (language === 'es') return `Transferencia de su asistente virtual. ${s} Conectando ahora.`;
+  if (language === 'fr') return `Transfert de votre assistant virtuel. ${s} Connexion en cours.`;
+  return `Transfer from your AI assistant. ${s} Connecting now.`;
 }
 
 /** Caller-side announcement as the transfer dial starts. */

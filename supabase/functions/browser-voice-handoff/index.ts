@@ -70,10 +70,11 @@ Deno.serve(async req=>{
  }
  async function briefingTextFor(handoff:{session_id?:string|null;manager_name?:unknown;summary?:unknown},language:BriefingLanguage){
   // Generic-name briefings (2026-12-03): a handoff row with NO
-  // manager name stored greets whoever answers as Aspen, the
-  // business's virtual receptionist — so the business name rides
-  // along from the session config. A named row takes the plain
-  // shared text, untouched.
+  // manager name stored greets whoever answers as the business's
+  // AI assistant — no persona name (2026-12-11, Ron's ruling:
+  // manager-facing lines never name any avatar) — so the
+  // business name rides along from the session config. A named
+  // row takes the plain shared text, untouched.
   const name=typeof handoff.manager_name==='string'?handoff.manager_name.trim():'';
   if(name)return managerBriefingText(handoff,language);
   const businessName=await sessionBusinessName(handoff);
