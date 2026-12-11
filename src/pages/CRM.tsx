@@ -22,6 +22,7 @@ import PasswordInput from "@/components/ui/password-input";
 import SetupWizard from "@/components/setup-wizard/SetupWizard";
 import VideoAvatarsView from "@/components/crm/VideoAvatarsView";
 import TelephonyAdminView from "@/components/crm/TelephonyAdminView";
+import SalesforceConnectionsView from "@/components/crm/SalesforceConnectionsView";
 import ClientsView from "@/components/crm/ClientsView";
 import TeamView from "@/components/crm/TeamView";
 import TenantsView from "@/components/crm/TenantsView";
@@ -301,6 +302,7 @@ const CRM = () => {
               <Route path="wizard-preview" element={<SetupWizard preview />} />
               <Route path="video-avatars" element={<VideoAvatarsView />} />
               <Route path="telephony" element={<TelephonyAdminView />} />
+              <Route path="salesforce" element={<SalesforceConnectionsView />} />
               <Route path="*" element={<CRMDashboard />} />
             </Routes>
           </main>
