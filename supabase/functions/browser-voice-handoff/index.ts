@@ -3,7 +3,7 @@ import { createClient } from 'npm:@supabase/supabase-js@2';
 import { z } from 'npm:zod@3';
 import twilio from 'npm:twilio@5';
 import { acceptsManager, escapeXml, ownerOutcome, sha256 } from '../_shared/browser-handoff.ts';
-import { briefingLanguageFrom, briefingSayLanguage, HANDOFF_BRIEFING_BUCKET, handoffBriefingPath, handoffConnectingPath, handoffStayPath, handoffConnectingLine, handoffStayLine, managerBriefingText, pollForBriefingUrl, storeHandoffBriefing, type BriefingLanguage } from '../_shared/handoff-briefing-voice.ts';
+import { briefingLanguageFrom, briefingSayLanguage, HANDOFF_BRIEFING_BUCKET, HANDOFF_BRIEFING_VOICE, handoffBriefingPath, handoffConnectingPath, handoffStayPath, handoffConnectingLine, handoffStayLine, managerBriefingText, pollForBriefingUrl, storeHandoffBriefing, type BriefingLanguage } from '../_shared/handoff-briefing-voice.ts';
 import { composeHandoffSummary, isComposedHandoffSummary } from '../_shared/handoff-summary.ts';
 
 const json=(data:unknown,status=200)=>new Response(JSON.stringify(data),{status,headers:{...corsHeaders,'Content-Type':'application/json'}});
@@ -51,6 +51,22 @@ Deno.serve(async req=>{
    const cfg=(data?.config??{}) as Record<string,unknown>;
    return typeof cfg.businessName==='string'?cfg.businessName.trim():'';
   }catch{return '';}
+ }
+ async function sessionPersonaVoice(h:{session_id?:string|null}): Promise<string>{
+  // The voice the VISITOR has been talking to — the session
+  // config's own voice, stamped by gemini-session ('Leda' for
+  // Sara, 'Kore' for Aspen). The visitor-side STAY line is
+  // synthesized in THIS voice (2026-12-11, Ron's live test: the
+  // stay line must sound like the assistant the visitor is
+  // already hearing). The manager-side briefing + connecting
+  // lines are OUR whisper and keep HANDOFF_BRIEFING_VOICE
+  // ('Kore') exactly. 'Kore' on any miss — the previous behavior.
+  try{
+   if(!h?.session_id)return HANDOFF_BRIEFING_VOICE;
+   const {data}=await db.from('gemini_voice_sessions').select('config').eq('id',h.session_id).maybeSingle();
+   const cfg=(data?.config??{}) as Record<string,unknown>;
+   return typeof cfg.voice==='string'&&cfg.voice.trim()?cfg.voice.trim():HANDOFF_BRIEFING_VOICE;
+  }catch{return HANDOFF_BRIEFING_VOICE;}
  }
  async function briefingTextFor(handoff:{session_id?:string|null;manager_name?:unknown;summary?:unknown},language:BriefingLanguage){
   // Generic-name briefings (2026-12-03): a handoff row with NO
@@ -111,12 +127,18 @@ Deno.serve(async req=>{
    const apiKey=Deno.env.get('GOOGLE_API_KEY')||'';
    const briefingText=await briefingTextFor(handoff,await sessionBriefingLanguage(handoff));
    const language=await sessionBriefingLanguage(handoff);
-   const lines=[
+   // Stay line in the SESSION persona's voice (2026-12-11): the
+   // visitor hears this line, so it is synthesized with the voice
+   // they have been talking to (Sara's 'Leda' on a Sara session).
+   // The manager-side briefing + connecting lines carry no voice
+   // override and keep Aspen's 'Kore' exactly.
+   const personaVoice=await sessionPersonaVoice(handoff);
+   const lines:{line:string;path:string;text:string;voice?:string}[]=[
     {line:'briefing',path:handoffBriefingPath(handoff.id),text:briefingText},
     {line:'connecting',path:handoffConnectingPath(handoff.id),text:handoffConnectingLine(language)},
-    {line:'stay',path:handoffStayPath(handoff.id),text:handoffStayLine(language)},
+    {line:'stay',path:handoffStayPath(handoff.id),text:handoffStayLine(language),voice:personaVoice},
    ];
-   const stored=await Promise.all(lines.map(l=>storeHandoffBriefing({handoffId:handoff.id,line:l.line,path:l.path,text:l.text,apiKey,upload:briefingUpload})));
+   const stored=await Promise.all(lines.map(l=>storeHandoffBriefing({handoffId:handoff.id,line:l.line,path:l.path,text:l.text,apiKey,voice:l.voice,upload:briefingUpload})));
    console.info('handoff_briefing_armed',JSON.stringify({handoffId:handoff.id,source,briefing:stored[0],connecting:stored[1],stay:stored[2]}));
   }catch(e){console.error('handoff briefing arm failed',e instanceof Error?e.message:'error');}
  }
@@ -146,12 +168,20 @@ Deno.serve(async req=>{
     const {error}=await db.from('browser_voice_handoffs').update({browser_call_sid:params.CallSid}).eq('id',handoff.id);if(error)throw error;
     const conference=`browser-handoff-${handoff.id}`;
     const stayLang=await sessionBriefingLanguage(handoff);
-    // Aspen-voice stay line (Item 11 fix, 2026-11-21): synthesized
-    // at arm time (token issuance, just before this leg was
-    // placed); <Play> it when present, else the <Say> line.
-    const stayLookup=await signedBriefingUrl(handoffStayPath(handoff.id));
-    console.info('handoff_briefing_leg_lookup',JSON.stringify({handoffId:handoff.id,line:'stay',found:Boolean(stayLookup.url)}));
-    const stayInner=stayLookup.url?`<Play>${escapeXml(stayLookup.url)}</Play>`:`<Say language="${briefingSayLanguage(stayLang)}">${escapeXml(handoffStayLine(stayLang))}</Say>`;
+    // Persona-voice stay line (Item 11 fix, 2026-11-21; race +
+    // voice fix, 2026-12-11): synthesized at arm time (token
+    // issuance, just before this leg was placed) in the session
+    // persona's own voice. The lookup POLLS on the same ~4 s
+    // budget as the owner leg: arm-time synthesis runs in a
+    // background task (EdgeRuntime.waitUntil), so on a fast
+    // connect the WAV can still be landing when this leg is
+    // placed — the old single-shot lookup lost that race and the
+    // visitor heard Twilio's robotic <Say>. Only a genuine miss
+    // after the full poll falls back to <Say>, logged either way.
+    const stayPoll=await pollForBriefingUrl({lookup:()=>signedBriefingUrl(handoffStayPath(handoff.id))});
+    console.info('handoff_briefing_leg_lookup',JSON.stringify({handoffId:handoff.id,line:'stay',found:Boolean(stayPoll.url),attempts:stayPoll.attempts,waitedMs:stayPoll.waitedMs,...(stayPoll.url?{}:{signError:stayPoll.lastError})}));
+    if(!stayPoll.url)console.info('handoff_briefing_fallback_say',JSON.stringify({handoffId:handoff.id,line:'stay',reason:'not_stored_after_poll'}));
+    const stayInner=stayPoll.url?`<Play>${escapeXml(stayPoll.url)}</Play>`:`<Say language="${briefingSayLanguage(stayLang)}">${escapeXml(handoffStayLine(stayLang))}</Say>`;
     return xml(`${stayInner}<Dial><Conference startConferenceOnEnter="false" endConferenceOnExit="true" beep="false" statusCallback="${escapeXml(callback('conference',handoff.id))}" statusCallbackEvent="join leave end">${conference}</Conference></Dial>`);
    }
    if(!id.success)return xml('<Hangup/>');

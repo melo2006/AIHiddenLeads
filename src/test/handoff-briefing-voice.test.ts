@@ -17,6 +17,14 @@
 // all pinned below. (Three wiring pins from the 2026-11-12 batch
 // were stale after the 2026-11-16 language batch rewrote the
 // call shapes; they are rewritten here to the current shapes.)
+//
+// Stay-line fix (2026-12-11): Ron's EMD-demo test heard the
+// visitor stay line in the carrier's robotic voice while the
+// manager whisper was neural. The stay line now (a) synthesizes
+// in the SESSION persona's voice (Sara's 'Leda', read from the
+// session config; manager lines keep 'Kore') and (b) is looked
+// up by the browser leg with the same ~4 s poll as the briefing
+// instead of a single shot that raced the arm-time synthesis.
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
@@ -239,6 +247,40 @@ describe('storeHandoffBriefing — synthesize, store, and LOG every outcome', ()
     expect(ok).toBe(false);
     expect(events).toEqual([{ event: 'handoff_briefing_upload_failed', fields: { handoffId: 'h-4', line: 'stay', detail: 'bucket denied' } }]);
   });
+
+  it("an explicit voice override reaches the TTS request (the stay line's persona voice, 2026-12-11)", async () => {
+    let seenBody = '';
+    const spyFetch = (async (_url: string, init: { body: string }) => {
+      seenBody = init.body;
+      return { ok: true, json: async () => ({ candidates: [{ content: { parts: [{ inlineData: { data: 'AAECAw==' } }] } }] }) };
+    }) as unknown as typeof fetch;
+    const { log } = capture();
+    const ok = await storeHandoffBriefing({
+      handoffId: 'h-5', line: 'stay', path: 'p.wav', text: 'Please stay here.', apiKey: 'k', voice: 'Leda',
+      upload: async () => ({ error: null }),
+      log, fetchImpl: spyFetch,
+    });
+    expect(ok).toBe(true);
+    const body = JSON.parse(seenBody) as { generationConfig: { speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: string } } } } };
+    expect(body.generationConfig.speechConfig.voiceConfig.prebuiltVoiceConfig.voiceName).toBe('Leda');
+  });
+
+  it("no voice override still synthesizes in 'Kore' (manager-side lines unchanged)", async () => {
+    let seenBody = '';
+    const spyFetch = (async (_url: string, init: { body: string }) => {
+      seenBody = init.body;
+      return { ok: true, json: async () => ({ candidates: [{ content: { parts: [{ inlineData: { data: 'AAECAw==' } }] } }] }) };
+    }) as unknown as typeof fetch;
+    const { log } = capture();
+    const ok = await storeHandoffBriefing({
+      handoffId: 'h-6', line: 'briefing', path: 'p.wav', text: 'Hello Ron.', apiKey: 'k',
+      upload: async () => ({ error: null }),
+      log, fetchImpl: spyFetch,
+    });
+    expect(ok).toBe(true);
+    const body = JSON.parse(seenBody) as { generationConfig: { speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: string } } } } };
+    expect(body.generationConfig.speechConfig.voiceConfig.prebuiltVoiceConfig.voiceName).toBe('Kore');
+  });
 });
 
 describe('pollForBriefingUrl — the owner leg waits, bounded', () => {
@@ -291,7 +333,7 @@ describe('browser-voice-handoff wiring — arm-time synthesis, backup, poll, fal
   });
 
   it('the arm synthesizes all three spoken lines and stores them via the logging helper', () => {
-    expect(src).toContain('storeHandoffBriefing({handoffId:handoff.id,line:l.line,path:l.path,text:l.text,apiKey,upload:briefingUpload})');
+    expect(src).toContain('storeHandoffBriefing({handoffId:handoff.id,line:l.line,path:l.path,text:l.text,apiKey,voice:l.voice,upload:briefingUpload})');
     expect(src).toContain('handoffBriefingPath(handoff.id)');
     expect(src).toContain('handoffConnectingPath(handoff.id)');
     expect(src).toContain('handoffStayPath(handoff.id)');
@@ -330,11 +372,37 @@ describe('browser-voice-handoff wiring — arm-time synthesis, backup, poll, fal
     expect(src).toContain("line:'connecting'");
   });
 
-  it("the visitor leg plays the stay line in Aspen's voice when stored, else the <Say> line", () => {
-    expect(src).toContain('`<Play>${escapeXml(stayLookup.url)}</Play>`');
+  it("the visitor leg plays the stay line in the persona's voice when stored, else the <Say> line", () => {
+    expect(src).toContain('`<Play>${escapeXml(stayPoll.url)}</Play>`');
     expect(src).toContain('handoffStayLine(stayLang)');
     expect(src).toContain("line:'stay'");
     expect(src).not.toContain('Please stay here while I connect you with the manager.');
+  });
+
+  it('the visitor leg POLLS for the stay line on the owner-leg budget — no single-shot lookup remains (2026-12-11)', () => {
+    // The old single signedBriefingUrl() call at browser-leg
+    // connect raced the arm-time synthesis (EdgeRuntime.waitUntil)
+    // and lost it, dropping the visitor to the robotic <Say>.
+    expect(src).toContain('pollForBriefingUrl({lookup:()=>signedBriefingUrl(handoffStayPath(handoff.id))})');
+    expect(src).not.toContain('const stayLookup=await signedBriefingUrl');
+    // A genuine miss after the full poll logs the same fallback
+    // event the owner leg logs, tagged with the stay line.
+    expect(src).toContain("line:'stay',reason:'not_stored_after_poll'");
+  });
+
+  it("the stay line is armed in the SESSION persona's voice; manager lines keep Kore (2026-12-11)", () => {
+    // The persona voice is read from the voice session's own
+    // config — the same read family as language / business name —
+    // with the briefing voice ('Kore') as the fallback.
+    expect(src).toContain('async function sessionPersonaVoice(');
+    expect(src).toContain("typeof cfg.voice==='string'&&cfg.voice.trim()?cfg.voice.trim():HANDOFF_BRIEFING_VOICE");
+    expect(src).toContain('const personaVoice=await sessionPersonaVoice(handoff);');
+    // Only the stay entry carries the override; briefing and
+    // connecting entries are voice-less, so they synthesize with
+    // the shared module's 'Kore' default, unchanged.
+    expect(src).toContain("{line:'stay',path:handoffStayPath(handoff.id),text:handoffStayLine(language),voice:personaVoice}");
+    expect(src).toContain("{line:'briefing',path:handoffBriefingPath(handoff.id),text:briefingText}");
+    expect(src).toContain("{line:'connecting',path:handoffConnectingPath(handoff.id),text:handoffConnectingLine(language)}");
   });
 
   it('Fix 4 stays intact: Twilio callbacks still validate the request signature in-function', () => {
