@@ -6609,7 +6609,8 @@ const GeminiConversation = ({ agentId, leadId, prospectId, draft = false, compac
           aria-expanded={speakerMenuOpen}
           title={t("voice.speakerOutputChoose")}
           aria-label={t("voice.speakerOutput")}
-          onClick={() => { const opening = !speakerMenuOpen; setSpeakerMenuOpen(opening); if (opening) void refreshSpeakerOutputs(); }}
+          onClick={() => { const opening = !speakerMenuOpen; setSpeakerMenuOpen(opening); if (opening) { void (async () => { const first = await refreshSpeakerOutputs(); // Android Chrome often answers the first enumerateDevices after mic permission with devices but EMPTY labels (rows would all read as generic kind words). One delayed re-read lets the real device names land while the menu is open.
+              if (first.devices.length > 0 && first.devices.every(d => !d.label)) window.setTimeout(() => { void refreshSpeakerOutputs(); }, 500); })(); } }}
         >
           {speakerMuted ? <VolumeX className="h-4 w-4" /> : <Volume2 className="h-4 w-4" />}
           <span>{t("voice.sound")}</span>
@@ -6625,37 +6626,55 @@ const GeminiConversation = ({ agentId, leadId, prospectId, draft = false, compac
               layer swallows exactly one tap and closes the menu; the
               menu itself stays above it (z-50). */}
           <div data-testid="speaker-menu-backdrop" aria-hidden="true" className="fixed inset-0 z-40 cursor-default" onPointerDown={(event) => { event.preventDefault(); event.stopPropagation(); setSpeakerMenuOpen(false); }} />
-          <div role="menu" aria-label={t("voice.speakerOutput")} className="absolute bottom-full left-1/2 z-50 mb-1 w-56 max-w-[80vw] -translate-x-1/2 rounded-md border border-border bg-card p-1 text-left shadow-lg">
+          <div role="menu" aria-label={t("voice.speakerOutput")} className="absolute bottom-full left-1/2 z-50 mb-1 w-64 max-w-[86vw] -translate-x-1/2 rounded-md border border-border bg-card p-1 text-left shadow-lg">
+            {/* Plain-words rule (Ron's screenshot, 2026-12-11): this menu
+                once read as a column of bare icons — two identical speaker
+                icons for two different devices, no words anywhere. Every
+                row now leads with a WORD label: the device's own OS name
+                when the platform exposes it, with the plain kind word
+                ("Speakerphone" / "Earpiece" / "Bluetooth") under it; when
+                no name is exposed the kind word itself is the label, and
+                same-kind duplicates are numbered so they stay distinct. */}
+            <p className="px-3 pb-1 pt-2 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">{t("voice.speakerOutputChoose")}</p>
             {buildSpeakerMenuOptions({ devices: speakerOutputs, canSelect: speakerCanSelect, selectedDeviceId: selectedOutputId, muted: speakerMuted }).map((option: SpeakerMenuOption) => {
               if (option.kind === "mute") {
                 return (
                   <div key={option.id}>
                     <div className="my-1 border-t border-border" aria-hidden />
-                    <button type="button" role="menuitemradio" aria-checked={option.selected} aria-label={t("voice.speakerMute")} className={`flex w-full items-center gap-2 rounded-sm px-2 py-2 text-xs font-medium hover:bg-muted ${option.selected ? "bg-primary/15" : ""}`} onClick={chooseSpeakerMute}>
-                      <span className="flex h-4 w-4 shrink-0 items-center justify-center">{option.selected && <Check className="h-3.5 w-3.5 text-primary" />}</span>
-                      <VolumeX className="h-4 w-4 shrink-0" />
-                      <span>{t("voice.speakerMute")}</span>
+                    <button type="button" role="menuitemradio" aria-checked={option.selected} aria-label={t("voice.speakerMute")} className={`flex min-h-[52px] w-full items-center gap-3 rounded-sm px-3 py-2.5 text-sm font-medium text-foreground hover:bg-muted ${option.selected ? "bg-primary/15" : ""}`} onClick={chooseSpeakerMute}>
+                      <span className="flex h-5 w-5 shrink-0 items-center justify-center">{option.selected && <Check className="h-4 w-4 text-primary" />}</span>
+                      <VolumeX className="h-5 w-5 shrink-0" />
+                      <span className="leading-snug">{t("voice.speakerMute")}</span>
                     </button>
                   </div>
                 );
               }
-              const label = option.synthetic === "loudspeaker" ? t("voice.speakerLoudspeaker")
-                : option.synthetic === "earpiece" ? t("voice.speakerEarpiece")
-                : option.synthetic === "platform" ? t("voice.speakerPhoneDefault")
-                : option.synthetic === "bluetoothFallback" ? t("voice.speakerBluetooth")
-                : option.rawLabel ?? t("voice.speakerOutput");
+              const kindWord = option.synthetic === "platform" ? undefined
+                : option.kind === "speaker" ? t("voice.speakerSpeakerphone")
+                : option.kind === "earpiece" ? t("voice.speakerEarpieceShort")
+                : option.kind === "bluetooth" ? t("voice.speakerBluetooth")
+                : option.kind === "headset" ? t("voice.speakerHeadphones")
+                : undefined;
+              const primaryBase = option.synthetic === "platform" ? t("voice.speakerPhoneDefault")
+                : option.rawLabel ?? kindWord ?? t("voice.speakerOutput");
+              const primary = option.duplicateCount > 1 ? `${primaryBase} ${option.duplicateIndex}` : primaryBase;
+              const subtitle = option.rawLabel && kindWord && kindWord !== option.rawLabel ? kindWord : undefined;
+              const ariaLabel = subtitle ? `${primary} (${subtitle})` : primary;
               const Icon = option.kind === "speaker" ? Speaker : option.kind === "earpiece" || option.kind === "platform" ? Smartphone : option.kind === "bluetooth" || option.kind === "headset" ? Bluetooth : Volume2;
               const device = option.deviceId ? speakerOutputs.find(d => d.deviceId === option.deviceId) : undefined;
               return (
-                <button key={option.id} type="button" role="menuitemradio" aria-checked={option.selected} aria-label={label} className={`flex w-full items-center gap-2 rounded-sm px-2 py-2 text-xs font-medium hover:bg-muted ${option.selected ? "bg-primary/15" : ""}`} onClick={() => { if (device) void chooseSpeakerDevice(device); else choosePlatformOutput(); }}>
-                  <span className="flex h-4 w-4 shrink-0 items-center justify-center">{option.selected && <Check className="h-3.5 w-3.5 text-primary" />}</span>
-                  <Icon className="h-4 w-4 shrink-0" />
-                  <span className="truncate">{label}</span>
+                <button key={option.id} type="button" role="menuitemradio" aria-checked={option.selected} aria-label={ariaLabel} className={`flex min-h-[52px] w-full items-center gap-3 rounded-sm px-3 py-2.5 text-left hover:bg-muted ${option.selected ? "bg-primary/15" : ""}`} onClick={() => { if (device) void chooseSpeakerDevice(device); else choosePlatformOutput(); }}>
+                  <span className="flex h-5 w-5 shrink-0 items-center justify-center">{option.selected && <Check className="h-4 w-4 text-primary" />}</span>
+                  <Icon className="h-5 w-5 shrink-0" />
+                  <span className="min-w-0">
+                    <span className="block text-sm font-medium leading-snug text-foreground">{primary}</span>
+                    {subtitle && <span className="block text-xs leading-snug text-muted-foreground">{subtitle}</span>}
+                  </span>
                 </button>
               );
             })}
-            {!speakerCanSelect && <p className="px-2 pb-1 pt-1.5 text-[10px] leading-snug text-muted-foreground">{t("voice.speakerNoSelectNote")}</p>}
-            {speakerOutputNotice && <p role="status" className="px-2 pb-1 pt-1.5 text-[10px] leading-snug text-muted-foreground">{speakerOutputNotice}</p>}
+            {!speakerCanSelect && <p className="px-3 pb-1.5 pt-1.5 text-[11px] leading-snug text-muted-foreground">{t("voice.speakerNoSelectNote")}</p>}
+            {speakerOutputNotice && <p role="status" className="px-3 pb-1.5 pt-1.5 text-[11px] leading-snug text-muted-foreground">{speakerOutputNotice}</p>}
           </div>
           </>
         )}

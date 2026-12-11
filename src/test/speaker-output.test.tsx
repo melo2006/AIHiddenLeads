@@ -56,6 +56,44 @@ describe('speaker output helpers', () => {
     expect(mutedOptions[0].selected).toBe(false);
   });
 
+  it('every device row carries its OS name (the two-identical-speakers fix), pseudo devices do not', () => {
+    const options = buildSpeakerMenuOptions({ devices, canSelect: true, selectedDeviceId: null, muted: false });
+    // Speaker and earpiece rows used to DROP the OS name, so two different
+    // speakers both read as the same word/icon. Now every row carries it.
+    expect(options[0].rawLabel).toBe('Built-in Speaker');
+    expect(options[1].rawLabel).toBe('Earpiece');
+    // The "default" / "communications" pseudo devices keep their browser
+    // jargon names OUT of the menu — those rows use the plain kind word.
+    const pseudo = buildSpeakerMenuOptions({
+      devices: [
+        { deviceId: 'default', label: 'Default', kind: 'unknown' },
+        { deviceId: 'communications', label: 'Communications', kind: 'unknown' },
+      ],
+      canSelect: true, selectedDeviceId: null, muted: false,
+    });
+    expect(pseudo[0].rawLabel).toBeUndefined();
+    expect(pseudo[1].rawLabel).toBeUndefined();
+  });
+
+  it('same-kind duplicates are flagged for numbering so identical rows stay distinguishable', () => {
+    const twoSpeakers: SpeakerOutputDevice[] = [
+      { deviceId: 'spk1', label: '', kind: 'speaker' },
+      { deviceId: 'spk2', label: '', kind: 'unknown' },
+      { deviceId: 'spk3', label: 'Speakers', kind: 'unknown' },
+      { deviceId: 'spk4', label: 'Speakers', kind: 'unknown' },
+    ];
+    const options = buildSpeakerMenuOptions({ devices: twoSpeakers, canSelect: true, selectedDeviceId: null, muted: false });
+    // spk1 is the identified speaker (synthetic loudspeaker, no name);
+    // spk2 is an unnamed unknown — different identity groups, no numbering.
+    expect(options[0].duplicateCount).toBe(1);
+    expect(options[1].duplicateCount).toBe(1);
+    // spk3/spk4 share kind AND name → numbered 1 and 2.
+    expect(options[2].duplicateCount).toBe(2);
+    expect(options[2].duplicateIndex).toBe(1);
+    expect(options[3].duplicateCount).toBe(2);
+    expect(options[3].duplicateIndex).toBe(2);
+  });
+
   it('menu without selectable outputs is honest: Phone default (video sound) + Mute only', () => {
     for (const input of [
       { devices: [] as SpeakerOutputDevice[], canSelect: false },
@@ -156,7 +194,7 @@ afterEach(() => {
 });
 
 describe('speaker output menu (component)', () => {
-  it('with selectable outputs: menu lists devices, Loudspeaker applies setSinkId via the avatar element, nothing is persisted', async () => {
+  it('with selectable outputs: menu lists devices by NAME, Loudspeaker applies setSinkId via the avatar element, nothing is persisted', async () => {
     (HTMLMediaElement.prototype as unknown as { setSinkId: unknown }).setSinkId = vi.fn(async () => {});
     vi.stubGlobal('WebSocket', Socket); vi.stubGlobal('AudioContext', Context);
     Element.prototype.scrollIntoView = vi.fn();
@@ -166,15 +204,23 @@ describe('speaker output menu (component)', () => {
     await waitFor(() => expect(mocks.setOutputDevice).toHaveBeenCalledWith('bt1'));
 
     fireEvent.click(view.getByRole('button', { name: 'Speaker output' }));
-    expect(view.getByRole('menuitemradio', { name: 'Loudspeaker' })).toBeTruthy();
-    expect(view.getByRole('menuitemradio', { name: 'Phone earpiece' })).toBeTruthy();
-    expect(view.getByRole('menuitemradio', { name: 'Pixel Buds' })).toBeTruthy();
+    // Plain-words menu (2026-12-11): every row leads with the device's own
+    // OS name as VISIBLE text — not an icon, not just an aria-label — with
+    // the plain kind word under it. Two same-kind devices stay distinct.
+    const speakerRow = view.getByRole('menuitemradio', { name: 'Built-in Speaker (Speakerphone)' });
+    expect(speakerRow.textContent).toContain('Built-in Speaker');
+    expect(speakerRow.textContent).toContain('Speakerphone');
+    expect(view.getByRole('menuitemradio', { name: 'Earpiece' }).textContent).toContain('Earpiece');
+    const budsRow = view.getByRole('menuitemradio', { name: 'Pixel Buds (Bluetooth)' });
+    expect(budsRow.textContent).toContain('Pixel Buds');
+    expect(budsRow.textContent).toContain('Bluetooth');
     expect(view.getByRole('menuitemradio', { name: 'USB Sound Card' })).toBeTruthy();
-    expect(view.getByRole('menuitemradio', { name: 'Pixel Buds' }).getAttribute('aria-checked')).toBe('true');
+    expect(budsRow.getAttribute('aria-checked')).toBe('true');
+    expect(view.getByRole('menuitemradio', { name: 'Mute' }).textContent).toContain('Mute');
 
     mocks.setOutputDevice.mockClear();
     const storedBefore = Object.keys(localStorage);
-    fireEvent.click(view.getByRole('menuitemradio', { name: 'Loudspeaker' }));
+    fireEvent.click(speakerRow);
     await waitFor(() => expect(mocks.setOutputDevice).toHaveBeenCalledWith('spk1'));
     // Session-scoped only: selecting an output writes NOTHING to storage.
     expect(Object.keys(localStorage)).toEqual(storedBefore);
@@ -182,11 +228,33 @@ describe('speaker output menu (component)', () => {
 
     // Mute still mutes through the existing playback-mute path.
     fireEvent.click(view.getByRole('button', { name: 'Speaker output' }));
-    expect(view.getByRole('menuitemradio', { name: 'Loudspeaker' }).getAttribute('aria-checked')).toBe('true');
+    expect(view.getByRole('menuitemradio', { name: 'Built-in Speaker (Speakerphone)' }).getAttribute('aria-checked')).toBe('true');
     fireEvent.click(view.getByRole('menuitemradio', { name: 'Mute' }));
     expect(mocks.playbackMuted).toHaveBeenCalledWith(true);
     fireEvent.click(view.getByRole('button', { name: 'Speaker output' }));
     expect(view.getByRole('menuitemradio', { name: 'Mute' }).getAttribute('aria-checked')).toBe('true');
+  });
+
+  it('unnamed same-kind outputs are numbered in the menu so the rows are not identical', async () => {
+    (HTMLMediaElement.prototype as unknown as { setSinkId: unknown }).setSinkId = vi.fn(async () => {});
+    vi.stubGlobal('WebSocket', Socket); vi.stubGlobal('AudioContext', Context);
+    Element.prototype.scrollIntoView = vi.fn();
+    const unnamed = () => [
+      { deviceId: 'spk1', kind: 'audiooutput', label: '' },
+      { deviceId: 'spk2', kind: 'audiooutput', label: '' },
+    ];
+    vi.stubGlobal('navigator', { mediaDevices: { addEventListener: vi.fn(), removeEventListener: vi.fn(), getUserMedia: async () => ({ getTracks: () => [{ stop: vi.fn() }], getAudioTracks: () => [] }), enumerateDevices: async () => unnamed() } });
+    const view = await startLiveConversation();
+    fireEvent.click(view.getByRole('button', { name: 'Speaker output' }));
+    // With empty labels both devices classify "unknown" and would present
+    // identically — the duplicate numbering keeps them apart
+    // ("Speaker output 1" / "Speaker output 2"), and neither row is a
+    // bare icon: every row carries visible words.
+    const rows = view.getAllByRole('menuitemradio');
+    const deviceRows = rows.filter(r => r.getAttribute('aria-label') !== 'Mute');
+    expect(deviceRows.length).toBe(2);
+    for (const row of deviceRows) expect((row.textContent ?? '').trim().length).toBeGreaterThan(0);
+    expect(deviceRows[0].textContent).not.toBe(deviceRows[1].textContent);
   });
 
   it('without selectable outputs: menu offers Phone default (video sound) + Mute and says why, with no dead Loudspeaker row', async () => {

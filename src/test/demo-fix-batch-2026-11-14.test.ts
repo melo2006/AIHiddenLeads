@@ -15,6 +15,7 @@ const FRANK = 'b3f85f7f-57ea-4f24-b1f6-a57229b4fae1';
 const MONICA_FACE = 'e0d7b128-40a7-4d03-ac84-ef4c54b92450';
 const BLACK_LADY = '9344d4c1-6b69-43e7-a73f-ddc15d1a3f75';
 const SARA = 'f735e62c-dce7-4c0b-8e85-1c7e21774c45';
+const ALEX = 'a36d66df-a23d-4569-996b-d0e990019857';
 
 describe('item 1 — layering: the widget always stacks above page content', () => {
   const css = read('src/index.css');
@@ -28,8 +29,8 @@ describe('item 1 — layering: the widget always stacks above page content', () 
 });
 
 describe('item 2 — transparent backgrounds for the new personas', () => {
-  it('cutout assets exist for Frank, Monica and Denise', () => {
-    for (const id of [FRANK, MONICA_FACE, BLACK_LADY]) {
+  it('cutout assets exist for Frank, Monica, Denise and Sara', () => {
+    for (const id of [FRANK, MONICA_FACE, BLACK_LADY, SARA]) {
       expect(fs.existsSync(path.join(__dirname, '..', 'assets', 'simli', `${id}-cutout.webp`))).toBe(true);
       expect(PRESENTER_CUTOUTS[id]).toBeTruthy();
     }
@@ -38,12 +39,18 @@ describe('item 2 — transparent backgrounds for the new personas', () => {
     const frankCatalog = SIMLI_FACE_CATALOG.find(f => f.id === FRANK)?.image;
     expect(presenterPortraitImage(FRANK)).toBeTruthy();
     expect(presenterPortraitImage(FRANK)).not.toBe(frankCatalog);
-    expect(presenterPortraitImage(SARA)).toBe(SIMLI_FACE_CATALOG.find(f => f.id === SARA)?.image);
+    // Sara gained a cutout on 2026-12-11 (her opaque studio photo showed
+    // as a rectangle in the EMD client demo); Alex still keeps his photo.
+    const saraCatalog = SIMLI_FACE_CATALOG.find(f => f.id === SARA)?.image;
+    expect(presenterPortraitImage(SARA)).toBeTruthy();
+    expect(presenterPortraitImage(SARA)).not.toBe(saraCatalog);
+    expect(presenterPortraitImage(ALEX)).toBe(SIMLI_FACE_CATALOG.find(f => f.id === ALEX)?.image);
     expect(presenterPortraitImage(undefined)).toBeUndefined();
   });
   it('both widget portrait paths resolve through the cutout-aware helper', () => {
     expect(read('src/components/landing/demo-results/AspenDemoWidget.tsx')).toContain('presenterPortraitImage(PERSONAS[presenter].portraitFaceId)');
     expect(read('src/components/GeminiAgentWidget.tsx')).toContain('presenterPortraitImage(FRANK_FACE_ID)');
+    expect(read('src/components/GeminiAgentWidget.tsx')).toContain('presenterPortraitImage(SARA_FACE_ID)');
   });
   it('the live-stream chroma verdict only claims keying when the backdrop was actually applied', () => {
     const fn = read('supabase/functions/simli-avatar/index.ts');

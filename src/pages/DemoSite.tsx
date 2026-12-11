@@ -1405,8 +1405,17 @@ const DemoSite = () => {
     <div className="relative min-h-[100dvh] bg-background">
       {!isClientDemo && (
       <header className="relative z-40" aria-label={t("demoSite.headerAria")}>
-        <div ref={previewBarRef} className="border-b border-border bg-card px-3 py-2 sm:px-5">
-          <div className="flex min-w-0 items-center gap-2">
+        <div ref={previewBarRef} className="border-b border-border bg-card px-3 py-1.5 sm:px-5">
+          {/* COMPACT STANDARD BANNER (2026-12-11, Ron's direction after the
+              Julie Melrose test): everything the two-row header carried —
+              Simulation preview + site name, the unchanged-site note, the
+              Mock-up pill, the captured-copy note, Maps audit, test-phone,
+              language and install — on ONE line at desktop widths. As the
+              width shrinks the secondary items collapse away in order
+              (captured-copy note, unchanged-site note, language, audit)
+              instead of wrapping the bar to a second line; the identity
+              (preview + name), the pill and install stay at every width. */}
+          <div className="flex min-w-0 flex-nowrap items-center gap-2">
             {tenant && (
               <span className="flex shrink-0 items-center gap-1.5" title={tenant.branding.name ?? undefined}>
                 {tenant.branding.logoUrl ? (
@@ -1426,37 +1435,35 @@ const DemoSite = () => {
               </span>
             )}
             <Button size="icon" variant="outline" className="h-8 w-8 shrink-0" onClick={() => navigate("/")} aria-label={t("demoSite.backToHomepage")} title={t("demoSite.homepage")}><ArrowLeft className="h-4 w-4" /></Button>
-            <a href={homepageUrl} target="_blank" rel="noopener noreferrer" className="min-w-0 flex-1" title={t("demoSite.openSiteTitle", { name: siteName })}>
-              <span className="block text-[10px] font-semibold text-primary">{t("demoSite.simulationPreview")} {isScanning && t("demoSite.learning")}</span>
-              <span className="block truncate text-xs font-semibold text-foreground">{siteName}</span>
+            <a href={homepageUrl} target="_blank" rel="noopener noreferrer" className="flex min-w-0 items-baseline gap-1.5" title={t("demoSite.openSiteTitle", { name: siteName })}>
+              <span className="shrink-0 whitespace-nowrap text-[10px] font-semibold text-primary">{t("demoSite.simulationPreview")} {isScanning && t("demoSite.learning")}</span>
+              <span className="truncate text-xs font-semibold text-foreground">{siteName}</span>
             </a>
-            <LanguageSwitcher variant="full" className="h-8 shrink-0" />
-            <Button asChild size="sm" className="h-8 shrink-0 text-xs"><a href="/plans" target="_blank" rel="noopener noreferrer"><span className="sm:hidden">{t("demoSite.installShort")}</span><span className="hidden sm:inline">{t("demoSite.installLong")}</span><ExternalLink className="ml-1 h-3 w-3" /></a></Button>
-          </div>
-          <div className="mt-1.5 flex min-w-0 items-center gap-2">
-            <p className="shrink-0 text-[10px] leading-tight text-muted-foreground"><span className="sm:hidden">{t("demoSite.siteUnchangedShort")}</span><span className="hidden sm:inline">{t("demoSite.siteUnchangedLong", { defaultValue: "Your real website is not changed." })}</span></p>
+            <p className="hidden shrink-0 whitespace-nowrap text-[10px] leading-tight text-muted-foreground xl:block">{t("demoSite.siteUnchangedLong", { defaultValue: "Your real website is not changed." })}</p>
             {/* "Not hacked" reassurance — Dennis's rule (2026-11-09): the
                 one-line note on its own is not enough; the strong version
-                must be seen before the first tap. Folded into THIS row on
-                the owner's slimming ask (2026-11-09): the strip renders
-                as one slim pill level with the note, and its full line
-                opens as a dropdown anchored under it — the header stays
-                two rows tall, not three. */}
-            <DemoReassuranceStrip compact />
-            <div className="ml-auto flex min-w-0 items-center gap-1">
-              <RankAuditPanel businessName={searchParams.get("auditBusiness") || leadData.businessName || siteName} city={searchParams.get("city") || undefined} niche={leadData.niche} websiteUrl={leadData.websiteUrl} initialKeyword={searchParams.get("keyword") || undefined} initialMode={searchParams.get("auditMode") === "nationwide" ? "nationwide" : "maps"} compact />
+                must be seen before the first tap. The strip renders as one
+                slim pill level with the rest of the compact bar, and its
+                full line opens as a dropdown anchored under it — the bar
+                itself never grows a second row for it. */}
+            <span className="shrink-0"><DemoReassuranceStrip compact /></span>
+            {/* Protected-site note: this site blocks live embedding, so the
+                demo runs on the captured copy — honest, inline in the one
+                compact line on wide screens; it is the first item to
+                collapse away as the width shrinks. */}
+            {showCapturedCopyNote && (
+              <span className="hidden min-w-0 items-center gap-1.5 text-[10px] leading-tight text-muted-foreground 2xl:flex">
+                <ShieldAlert className="h-3 w-3 shrink-0" aria-hidden="true" />
+                <span className="truncate">{t("tryDemo.capturedCopyNote")}</span>
+              </span>
+            )}
+            <div className="ml-auto flex min-w-0 shrink-0 items-center gap-1">
+              <span className="hidden md:block"><RankAuditPanel businessName={searchParams.get("auditBusiness") || leadData.businessName || siteName} city={searchParams.get("city") || undefined} niche={leadData.niche} websiteUrl={leadData.websiteUrl} initialKeyword={searchParams.get("keyword") || undefined} initialMode={searchParams.get("auditMode") === "nationwide" ? "nationwide" : "maps"} compact /></span>
               <Button size="icon" variant="ghost" className="h-7 w-7 shrink-0" onClick={() => setShowTestOverride(v => !v)} title={t("demoSite.testPhoneOverride")} aria-label={t("demoSite.testPhoneOverride")}><Phone className="h-3 w-3" /></Button>
+              <span className="hidden shrink-0 lg:block"><LanguageSwitcher variant="full" className="h-8" /></span>
+              <Button asChild size="sm" className="h-8 shrink-0 text-xs"><a href="/plans" target="_blank" rel="noopener noreferrer"><span className="sm:hidden">{t("demoSite.installShort")}</span><span className="hidden sm:inline">{t("demoSite.installLong")}</span><ExternalLink className="ml-1 h-3 w-3" /></a></Button>
             </div>
           </div>
-          {/* Protected-site note: this site blocks live embedding, so the
-              demo runs on the captured copy — honest, one slim line,
-              directly under the folded reassurance row. */}
-          {showCapturedCopyNote && (
-            <p className="mt-1.5 flex items-center gap-1.5 text-[10px] leading-tight text-muted-foreground">
-              <ShieldAlert className="h-3 w-3 shrink-0" aria-hidden="true" />
-              <span>{t("tryDemo.capturedCopyNote")}</span>
-            </p>
-          )}
         </div>
 
         {/* Test phone override panel */}
