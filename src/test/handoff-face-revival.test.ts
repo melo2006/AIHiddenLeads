@@ -227,9 +227,14 @@ describe('client wiring — GeminiConversation', () => {
   });
 
   it('the probe reads the active face’s frame counter and kicks through the shared machinery', () => {
-    expect(src).toContain('readFrame: () => avatarRef.current?.frameCounter?.() ?? null,');
-    expect(src).toContain('readLiveness: () => avatarRef.current?.liveness?.() ?? null,');
-    expect(src).toContain('const result = await runFaceRevivalStart(avatarRef.current);');
+    // Voice-quality fix, 2026-12-11: the probe resolves the face
+    // through activeFaceHandle (main slot first, like the playout
+    // snapshot) — avatarRef alone can be null in a no-swap session
+    // while the live face sits in the main slot.
+    expect(src).toContain('const activeFaceHandle = () => mainSlotRef.current ?? avatarRef.current;');
+    expect(src).toContain('readFrame: () => activeFaceHandle()?.frameCounter?.() ?? null,');
+    expect(src).toContain('readLiveness: () => activeFaceHandle()?.liveness?.() ?? null,');
+    expect(src).toContain('const result = await runFaceRevivalStart(activeFaceHandle());');
     expect(src).toContain('isSessionLive: () => liveRef.current,');
   });
 
@@ -385,15 +390,20 @@ describe('client wiring — the reset gates the come-back send', () => {
   const ret = src.slice(src.indexOf('const onHandoffActive'), src.indexOf('const liftContactDraft'));
 
   it('the reset runs only for an in-session come-back on a session with a face handle', () => {
-    expect(ret).toContain('if (socketOpen && avatarRequestedRef.current && avatarRef.current) {');
+    // Voice-quality fix, 2026-12-11: the gate resolves the face
+    // through activeFaceHandle (see the probe suite) — the old
+    // avatarRef-only gate silently skipped the reset whenever a
+    // no-swap session never assigned avatarRef.
+    expect(ret).toContain('const returnFaceHandle = activeFaceHandle();');
+    expect(ret).toContain('if (socketOpen && avatarRequestedRef.current && returnFaceHandle) {');
     expect(ret).toContain('runHandoffFaceReset({');
     expect(ret).toContain('isSessionLive: () => liveRef.current,');
   });
 
   it('the reset recreates the SAME instance: stop, one silent single-attempt start, then activate', () => {
-    expect(ret).toContain('stop: () => avatarRef.current?.stop(),');
-    expect(ret).toContain('avatarRef.current?.start({ silent: true, maxAttempts: 1 })');
-    expect(ret).toContain('await avatarRef.current?.activate();');
+    expect(ret).toContain('stop: () => returnFaceHandle.stop(),');
+    expect(ret).toContain('returnFaceHandle.start({ silent: true, maxAttempts: 1 })');
+    expect(ret).toContain('await returnFaceHandle.activate();');
   });
 
   it('the come-back tail is shared: the reset path delivers it only after the reset settles', () => {
@@ -401,7 +411,7 @@ describe('client wiring — the reset gates the come-back send', () => {
     // completeReturn is defined before the branch, called at the end
     // of BOTH paths, and the handoff_ended send lives inside it —
     // so on the reset path the send cannot precede the reset.
-    const branch = ret.indexOf('if (socketOpen && avatarRequestedRef.current && avatarRef.current) {');
+    const branch = ret.indexOf('if (socketOpen && avatarRequestedRef.current && returnFaceHandle) {');
     const send = ret.indexOf("type:'handoff_ended'");
     expect(send).toBeGreaterThan(ret.indexOf('const completeReturn = () => {'));
     expect(send).toBeLessThan(branch);
@@ -422,7 +432,7 @@ describe('client wiring — the reset gates the come-back send', () => {
     // stamp is an HTTP post — it does not ride the voice
     // socket — so it now fires before the gate; only the
     // come-back delivery stays gated.
-    const branch = ret.slice(ret.indexOf('if (socketOpen && avatarRequestedRef.current && avatarRef.current) {'));
+    const branch = ret.slice(ret.indexOf('if (socketOpen && avatarRequestedRef.current && returnFaceHandle) {'));
     const stamp = branch.indexOf('stampHandoffDiag("face-revival", endedOutcome');
     const gate = branch.indexOf('if (!liveRef.current) return;');
     expect(stamp).toBeGreaterThan(-1);

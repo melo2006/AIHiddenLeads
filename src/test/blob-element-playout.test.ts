@@ -439,6 +439,38 @@ describe("BlobElementPlayout — stalls are playback-waiting events", () => {
     engine.dispose();
   });
 
+  it("a sub-floor utterance tail with a dry element seals and plays instead of stalling the engine to death", async () => {
+    const onFatal = vi.fn();
+    const h = makeDeps();
+    const engine = await startWithFirstSegment(h, onFatal);
+    // The first file plays out fully; the element goes dry.
+    h.setPlayhead(0.4);
+    h.element.dispatchEvent(new Event("ended"));
+    await settle();
+    // One lone 0.1 s chunk lands and arrivals stop: below the
+    // idle-seal minimum (0.2 s) AND the force-seal floor (0.15 s)
+    // — before the dry-tail rule it could seal by neither, the
+    // stall monitor counted it as unplayed audio, and ~6 s of
+    // that state failed the engine with 'element-stalled'.
+    engine.enqueuePcm16(pcm(0.1), 0.25);
+    await settle();
+    vi.advanceTimersByTime(240); // idle window passes; the tail seals
+    await settle();
+    expect(h.createdUrls.length).toBe(2);
+    expect(h.element.src).toBe(h.createdUrls[1]);
+    // The tail file plays out; a long conversational pause after
+    // it must open no episode and never fail the engine.
+    h.setPlayhead(0.1);
+    h.element.dispatchEvent(new Event("ended"));
+    await settle();
+    vi.advanceTimersByTime(7000);
+    await settle();
+    expect(engine.diagState().stalls).toBe(0);
+    expect(engine.failed).toBe(false);
+    expect(onFatal).not.toHaveBeenCalled();
+    engine.dispose();
+  });
+
   it("an element 'waiting' signal with a frozen playhead opens an episode even at the file's tail", async () => {
     const onFatal = vi.fn();
     const h = makeDeps();

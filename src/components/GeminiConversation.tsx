@@ -5042,13 +5042,28 @@ const GeminiConversation = ({ agentId, leadId, prospectId, draft = false, compac
    * (ev=face-revival;face=…) so a future frozen face is provable
    * from the session record. The preserved frame is never blanked:
    * nothing here stops or replaces the face. */
+  /* The ACTIVE face handle for the handoff-return recovery paths
+   * below (voice-quality fix, 2026-12-11): the face is MOUNTED on
+   * mainSlotRef, and the playout snapshot already resolves it as
+   * mainSlotRef ?? avatarRef — but the return reset and the return
+   * probe read avatarRef ALONE. avatarRef is only ever assigned on
+   * the swap / resume / segment paths (see its assignments), so in
+   * a plain no-swap session it can be null while the live face
+   * sits in the main slot — and both recovery mechanisms then
+   * silently no-op on exactly the sessions that need them (the
+   * Dec 11 EMD handoff return: the avatar reported not-live from
+   * the leg start to session end, ~111 s, and neither the reset
+   * nor the probe left any trace in handoffDiag). Resolve the
+   * handle the same way the snapshot does, everywhere the return
+   * path reaches for the face. */
+  const activeFaceHandle = () => mainSlotRef.current ?? avatarRef.current;
   handoffFaceProbeRef.current = () => {
     void (async () => {
       const outcome = await runHandoffFaceRevivalProbe({
-        readFrame: () => avatarRef.current?.frameCounter?.() ?? null,
-        readLiveness: () => avatarRef.current?.liveness?.() ?? null,
+        readFrame: () => activeFaceHandle()?.frameCounter?.() ?? null,
+        readLiveness: () => activeFaceHandle()?.liveness?.() ?? null,
         kickRevival: async () => {
-          const result = await runFaceRevivalStart(avatarRef.current);
+          const result = await runFaceRevivalStart(activeFaceHandle());
           return { attempted: result === 'started' || result === 'failed', succeeded: result === 'started' };
         },
         isSessionLive: () => liveRef.current,
@@ -6085,16 +6100,22 @@ const GeminiConversation = ({ agentId, leadId, prospectId, draft = false, compac
       // honestly not-live — never mid-reset. A session with no
       // face, or a dead socket (whose return is a fresh session
       // with a fresh face), takes the plain path unchanged.
-      if (socketOpen && avatarRequestedRef.current && avatarRef.current) {
+      // The face handle resolves through activeFaceHandle (main
+      // slot first — see the probe above): the pre-fix branch
+      // required avatarRef alone, which a no-swap session may
+      // never have assigned, silently skipping the reset on the
+      // sessions that needed it most.
+      const returnFaceHandle = activeFaceHandle();
+      if (socketOpen && avatarRequestedRef.current && returnFaceHandle) {
         void (async () => {
           const outcome = await runHandoffFaceReset({
-            stop: () => avatarRef.current?.stop(),
+            stop: () => returnFaceHandle.stop(),
             start: async () => {
-              try { return (await avatarRef.current?.start({ silent: true, maxAttempts: 1 })) === true; }
+              try { return (await returnFaceHandle.start({ silent: true, maxAttempts: 1 })) === true; }
               catch { return false; }
             },
             activate: async () => {
-              try { await avatarRef.current?.activate(); }
+              try { await returnFaceHandle.activate(); }
               catch (e) { if (e instanceof Error && e.message === SOUND_BLOCKED) setAudioNeedsTap(true); throw e; }
             },
             isSessionLive: () => liveRef.current,

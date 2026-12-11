@@ -44,6 +44,11 @@
  *    encoded cluster) with at least MIN_SEGMENT_SEC on hand —
  *    utterance tails seal promptly instead of waiting out the
  *    target while the visitor hears silence, or
+ *  - the element is DRY (nothing playing, nothing queued) and
+ *    arrivals have gone idle — a tail of any size seals then:
+ *    a sub-0.15 s tail could previously seal by no rule at all
+ *    and held the stall monitor in an episode its own ladder
+ *    could not clear (voice-quality fix, 2026-12-11), or
  *  - stall recovery force-seals it (below).
  * Encoding stays trail-gated exactly as in the MSE engine (the
  * head chunk's target, raised to the rebuffer cushion inside a
@@ -580,10 +585,28 @@ export class BlobElementPlayout implements HeardElementEngine {
     const seg = this.segment;
     if (seg.parts.length === 0 || this.disposed || this.failed) return;
     const target = this.firstSegmentPending ? FIRST_SEGMENT_SEC : SEGMENT_TARGET_SEC;
+    const idle = this.tickCount - this.lastEncodedTick >= IDLE_SEAL_TICKS;
+    // Dry-tail seal (voice-quality fix, 2026-12-11): a tail below
+    // BOTH the idle-seal minimum (0.2 s) and the force-seal floor
+    // (0.15 s) — one lone 100 ms Gemini chunk is the common shape —
+    // could seal by NEITHER rule, so with the element dry it sat
+    // unsealed while the stall monitor counted it as unplayed
+    // audio: an episode the recovery ladder could never clear
+    // (its own force-seal refused the same tail), and a pause of
+    // ~6 s in that state killed the engine outright (session
+    // records, Dec 6–11: stall episodes in nearly every
+    // conversational session, repeated element-stalled deaths in
+    // longer ones). When nothing is playing and nothing is
+    // queued, an idle tail of ANY size seals and plays — a short
+    // final file is the established utterance-tail shape, and it
+    // beats a stall episode that can only end in engine death.
+    const dryTail =
+      seg.assembledSec > 0 && !this.current && this.playQueue.length === 0 && idle;
     const due = force
       ? seg.assembledSec >= FORCE_SEAL_MIN_SEC
       : seg.assembledSec >= target ||
-        (seg.assembledSec >= MIN_SEGMENT_SEC && this.tickCount - this.lastEncodedTick >= IDLE_SEAL_TICKS);
+        (seg.assembledSec >= MIN_SEGMENT_SEC && idle) ||
+        dryTail;
     if (!due) return;
     const blob = new Blob(seg.parts as BlobPart[], { type: "audio/webm" });
     const url = this.deps.createObjectUrl(blob);
