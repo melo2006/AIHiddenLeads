@@ -70,6 +70,24 @@ describe("salesforce demo gate", () => {
     expect(block).not.toContain("aren't provided in the system lookup");
     expect(block).not.toContain("does NOT hold inventory");
   });
+
+  it("the instruction carries the warranty and returns discipline (2026-12-11 warranty build)", () => {
+    const block = salesforceDemoInstruction(true);
+    expect(block).toContain("WARRANTY AND RETURNS");
+    // Terms ride in the lookup result from the org's own fields.
+    expect(block).toContain("warrantyNew");
+    expect(block).toContain("warrantyRefurb");
+    // Canonical policy: new = 1 year, refurb = 90 days with the exclusion.
+    expect(block).toContain("1-year limited warranty from delivery");
+    expect(block).toContain("defects in materials and workmanship");
+    expect(block).toContain("90-day limited warranty");
+    expect(block).toContain("EXCLUDING damage from short circuits, incorrect wiring or installation, and misuse");
+    // Returns: prepaid label on warranty defects; 30-day customer-paid otherwise.
+    expect(block).toContain("prepaid return shipping label");
+    expect(block).toContain("Meridian pays the return shipping on warranty defects");
+    expect(block).toContain("within 30 days, unused and in its original condition");
+    expect(block).toContain("the customer pays the return shipping");
+  });
 });
 
 describe("partner pricing math (server-side, never the model's)", () => {
@@ -186,6 +204,8 @@ describe("salesforce lookups (mocked org)", () => {
               Refurb_Stock_Atlanta__c: 1,
               Refurb_Stock_Dallas__c: 0,
               Restock_Date__c: null,
+              Warranty_New__c: "1-year limited warranty — defects in materials and workmanship; repair or replacement.",
+              Warranty_Refurb__c: "90-day limited warranty — defects in materials and workmanship; excludes short circuits, incorrect wiring/installation and misuse.",
             }],
           });
         }
@@ -205,6 +225,8 @@ describe("salesforce lookups (mocked org)", () => {
               Refurb_Stock_Atlanta__c: 0,
               Refurb_Stock_Dallas__c: 1,
               Restock_Date__c: null,
+              Warranty_New__c: "1-year limited warranty — defects in materials and workmanship; repair or replacement.",
+              Warranty_Refurb__c: "90-day limited warranty — defects in materials and workmanship; excludes short circuits, incorrect wiring/installation and misuse.",
             }],
           });
         }
@@ -224,6 +246,8 @@ describe("salesforce lookups (mocked org)", () => {
               Refurb_Stock_Atlanta__c: 0,
               Refurb_Stock_Dallas__c: 0,
               Restock_Date__c: "2026-12-26",
+              Warranty_New__c: "1-year limited warranty — defects in materials and workmanship; repair or replacement.",
+              Warranty_Refurb__c: "90-day limited warranty — defects in materials and workmanship; excludes short circuits, incorrect wiring/installation and misuse.",
             }],
           });
         }
@@ -306,6 +330,13 @@ describe("salesforce lookups (mocked org)", () => {
     expect(result.refurbRetailPrice).toBe(132.3);
     expect(result.refurbDistributorPrice).toBe(79.38);
     expect(result.restockDate).toBeUndefined();
+    // Warranty terms ride verbatim from the org's fields (2026-12-11).
+    expect(result.warrantyNew).toBe(
+      "1-year limited warranty — defects in materials and workmanship; repair or replacement.",
+    );
+    expect(result.warrantyRefurb).toBe(
+      "90-day limited warranty — defects in materials and workmanship; excludes short circuits, incorrect wiring/installation and misuse.",
+    );
   });
 
   it("carries no refurb prices when no refurb stock exists anywhere", async () => {
@@ -416,6 +447,9 @@ describe("session + proxy wiring (source pins)", () => {
     }
     expect(proxySrc).toContain("salesforceDemoInstruction(config.salesforceDemo === true)");
     expect(proxySrc).toContain("await quoteShipping(code, state)");
+    // The lookup_product declaration tells the model warranty terms
+    // ride in the result (2026-12-11 warranty build).
+    expect(proxySrc).toContain("plus the warranty terms for new and refurbished units");
   });
 
   it("the diagnosis guards are logged (session stamp + credential source)", () => {
