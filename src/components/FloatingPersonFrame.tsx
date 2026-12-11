@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { MessageSquare, Mic, MicOff, X, Minus, AudioLines, Play, Pause, PhoneOff, RotateCcw, Volume2, VolumeX, Maximize2, GripVertical } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import aspenPortrait from '@/assets/aspen-video-frame-final.webp';
-import aspenIdleBeckon from '@/assets/aspen-video-frame-final.webp';
+import aspenIdleBeckon from '@/assets/aspen-idle-wave.webp';
 
 /** Persona name badge (Ron, 2026-11-13): a lower-third style pill at
  * the bottom of the portrait/video area, so visitors know and remember

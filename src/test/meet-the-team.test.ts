@@ -20,8 +20,8 @@ const index = read("../pages/Index.tsx");
 const tryDemo = read("../pages/TryDemo.tsx");
 
 describe("meet the team section", () => {
-  it("Aspen's card uses the shipped clean idle still — the real face, never a redraw", () => {
-    expect(section).toContain('from "@/assets/aspen-video-frame-final.webp"');
+  it("Aspen's card uses the normalized team wave — the real face, never a redraw", () => {
+    expect(section).toContain('from "@/assets/aspen-team-wave.webp"');
     // The widget's own usage of the same still is untouched (FloatingPersonFrame
     // pin lives in demo-invite.test.ts).
     expect(section).not.toContain("FloatingPersonFrame");
