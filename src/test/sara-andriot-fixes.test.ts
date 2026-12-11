@@ -317,7 +317,12 @@ describe('Bug 6 — Sara chroma-key profile', () => {
   });
 
   it('persona streams key through the per-persona profile router (Sara shifted; Monica black-band-narrowed since 2026-11-22)', () => {
-    expect(simli).toContain('chromaKeyProfileForPersona(persona)');
+    // 2026-12-11: the keyed persona is the prop when given, else the
+    // persona resolved from the token response's faceId — client demos
+    // mount Sara's face with no persona prop and previously fell back
+    // to the shared defaults (Ron's EMD fringe screenshots).
+    expect(simli).toContain('persona ?? personaForResolvedFaceId(tokenFaceId)');
+    expect(simli).toContain('chromaKeyProfileForPersona(keyPersona)');
     const chroma = read('src/lib/chromaKey.ts');
     expect(chroma).toContain("if (persona === 'sara') return SARA_CHROMA_KEY_PROFILE;");
     expect(chroma).toContain("if (persona === 'latina') return MONICA_CHROMA_KEY_PROFILE;");
@@ -328,7 +333,9 @@ describe('Bug 6 — Sara chroma-key profile', () => {
     // rendered behind EVERY keyed face, where it read as a light
     // translucent film around Aspen on the homepage. It is now
     // gated to her persona only; every other face stays transparent.
-    expect(simli).toContain("{keyed && persona === 'sara' && <div aria-hidden className=\"simli-keyed-backdrop\" />}");
+    // 2026-12-11: the gate also accepts the persona resolved from the
+    // token's faceId (client demos) — still Sara-only either way.
+    expect(simli).toContain("{keyed && (persona ?? resolvedPersona) === 'sara' && <div aria-hidden className=\"simli-keyed-backdrop\" />}");
     expect(simli).not.toContain('{keyed && <div aria-hidden className="simli-keyed-backdrop" />}');
   });
 });

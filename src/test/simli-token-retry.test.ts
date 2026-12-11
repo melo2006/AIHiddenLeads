@@ -16,6 +16,10 @@ describe('video token request', () => {
     await expect(sessionToken({})).resolves.toEqual({ token: 'ok', chromaKey: true });
     expect(mocks.invoke).toHaveBeenCalledTimes(2);
   });
+  it('surfaces the face the server resolved for the session (client demos key from it)', async () => {
+    mocks.invoke.mockResolvedValueOnce({ data: { sessionToken: 'ok', chromaKey: true, faceId: 'f735e62c-dce7-4c0b-8e85-1c7e21774c45' }, error: null });
+    await expect(sessionToken({ leadId: '8e5c4aff-3c98-4a15-bbe8-b6e3fc445c48', clientDemo: true })).resolves.toEqual({ token: 'ok', chromaKey: true, faceId: 'f735e62c-dce7-4c0b-8e85-1c7e21774c45' });
+  });
   it('shows a retry message instead of a bare failure after two slow attempts', async () => {
     mocks.invoke.mockResolvedValue({ data: null, error: new Error('aborted') });
     await expect(sessionToken({})).rejects.toThrow(VIDEO_SLOW);
