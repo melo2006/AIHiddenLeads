@@ -43,17 +43,23 @@ const proxySource = read('supabase/functions/gemini-live-proxy/index.ts');
 describe('checkedContactFromCard — the check card validator', () => {
   it('accepts a name + phone capture with no email (the callback case)', () => {
     expect(checkedContactFromCard({ name: 'Ronald Mello', phone: '954-770-6622' }))
-      .toEqual({ name: 'Ronald Mello', email: '', phone: '954-770-6622', company: '' });
+      .toEqual({ name: 'Ronald Mello', email: '', phone: '954-770-6622', company: '', website: '' });
   });
 
   it('accepts a name + email capture with no phone', () => {
     expect(checkedContactFromCard({ name: 'Ronald Mello', email: 'Ron@Example.com' }))
-      .toEqual({ name: 'Ronald Mello', email: 'ron@example.com', phone: '', company: '' });
+      .toEqual({ name: 'Ronald Mello', email: 'ron@example.com', phone: '', company: '', website: '' });
   });
 
   it('carries the company through, trimmed', () => {
     expect(checkedContactFromCard({ name: 'Ronald Mello', phone: '954-770-6622', company: '  EMD Serono  ' }).company)
       .toBe('EMD Serono');
+  });
+
+  it('the website is optional and unpoliced beyond length (the strip is the check)', () => {
+    expect(checkedContactFromCard({ name: 'Ronald Mello', phone: '954-770-6622' }).website).toBe('');
+    expect(checkedContactFromCard({ name: 'Ronald Mello', phone: '954-770-6622', website: 'emdserono.com' }).website).toBe('emdserono.com');
+    expect(() => checkedContactFromCard({ name: 'Ronald Mello', phone: '954-770-6622', website: 'x'.repeat(256) })).toThrow();
   });
 
   it('requires the name', () => {
@@ -73,6 +79,13 @@ describe('checkedContactFromCard — the check card validator', () => {
   it('rejects a malformed phone', () => {
     expect(() => checkedContactFromCard({ name: 'Ronald Mello', phone: 'call me!' })).toThrow();
   });
+
+  it('carries the strip texting-consent tap through; absent stays absent', () => {
+    expect(checkedContactFromCard({ name: 'Ronald Mello', phone: '954-770-6622', smsConsent: false }).smsConsent).toBe(false);
+    expect(checkedContactFromCard({ name: 'Ronald Mello', phone: '954-770-6622', smsConsent: true }).smsConsent).toBe(true);
+    expect('smsConsent' in checkedContactFromCard({ name: 'Ronald Mello', phone: '954-770-6622' })).toBe(false);
+    expect('smsConsent' in checkedContactFromCard({ name: 'Ronald Mello', phone: '954-770-6622', smsConsent: 'yes' })).toBe(false);
+  });
 });
 
 describe('saveCheckedContact — the card values are the save', () => {
@@ -81,7 +94,7 @@ describe('saveCheckedContact — the card values are the save', () => {
     leadId: 'lead-emd',
     prospectId: null,
     businessName: 'EMD Serono',
-    contact: { name: 'Ronald Mello', email: '', phone: '954-770-6622', company: 'EMD Serono' },
+    contact: { name: 'Ronald Mello', email: '', phone: '954-770-6622', company: 'EMD Serono', website: 'emdserono.com' },
   };
 
   it('writes the exact card values onto the call_history row, company on metadata', async () => {
@@ -99,7 +112,25 @@ describe('saveCheckedContact — the card values are the save', () => {
       caller_email: '',
       caller_phone: '954-770-6622',
     });
-    expect(rows[0].metadata).toMatchObject({ contact_check: true, company: 'EMD Serono', session_id: 'sess-check-1' });
+    expect(rows[0].metadata).toMatchObject({ contact_check: true, company: 'EMD Serono', website: 'emdserono.com', session_id: 'sess-check-1' });
+  });
+
+  it('records a verbal consent source distinctly from the strip tap', async () => {
+    const rows: Record<string, unknown>[] = [];
+    const saved = await saveCheckedContact({
+      upsertHistory: async (row) => { rows.push(row); return { error: null }; },
+    }, { ...input, contact: { ...input.contact, smsConsent: false }, consentSource: 'verbal' });
+    expect(saved.ok).toBe(true);
+    expect(rows[0].metadata).toMatchObject({ sms_consent: false, sms_consent_source: 'verbal' });
+  });
+
+  it('records the strip texting-consent tap on the saved row metadata', async () => {
+    const rows: Record<string, unknown>[] = [];
+    const saved = await saveCheckedContact({
+      upsertHistory: async (row) => { rows.push(row); return { error: null }; },
+    }, { ...input, contact: { ...input.contact, smsConsent: true } });
+    expect(saved.ok).toBe(true);
+    expect(rows[0].metadata).toMatchObject({ sms_consent: true, sms_consent_source: 'strip_checkbox' });
   });
 
   it('retries the history write once before failing', async () => {
@@ -136,6 +167,14 @@ describe('captured-contact stamp — company end to end', () => {
     expect('company' in merged).toBe(false);
     expect(capturedContactBlock(merged)).not.toContain('Company:');
   });
+
+  it('merges, round-trips and renders the website', () => {
+    const merged = mergeCapturedContact(null, { name: 'Ronald Mello', phone: '954-770-6622', website: 'emdserono.com' });
+    expect(merged.website).toBe('emdserono.com');
+    const roundTripped = capturedContactFromUnknown(JSON.parse(JSON.stringify(merged)));
+    expect(roundTripped?.website).toBe('emdserono.com');
+    expect(capturedContactBlock(roundTripped)).toContain('Website: emdserono.com.');
+  });
 });
 
 describe('capture gate — the card remedy for non-platform sessions', () => {
@@ -146,7 +185,8 @@ describe('capture gate — the card remedy for non-platform sessions', () => {
     expect(text).toContain('request_contact_check');
     expect(text).not.toContain('record_captured_contact');
     expect(text).toContain('9547706622');
-    expect(text).toContain('Tap anything that\'s wrong and fix it, then tap Confirm');
+    expect(text).toContain('Tap anything that\'s wrong and fix it, then tap Yes, it\'s correct');
+    expect(text).toContain('spell the EMAIL back letter by letter ONCE');
   });
 
   it('the record directive orders the check card', () => {
@@ -161,8 +201,18 @@ describe('CONTACT_CHECK_POLICY — the card is the source of truth', () => {
     expect(CONTACT_CHECK_POLICY).toContain('request_contact_check');
     expect(CONTACT_CHECK_POLICY).toContain('card is the source of truth');
     expect(CONTACT_CHECK_POLICY).toContain('Do NOT spell the name back letter by letter');
-    expect(CONTACT_CHECK_POLICY).toContain('check the spelling for me');
-    expect(CONTACT_CHECK_POLICY).toContain('Nothing is saved until the visitor taps Confirm');
+    expect(CONTACT_CHECK_POLICY).toContain('as you see there, is this correct');
+    expect(CONTACT_CHECK_POLICY).toContain('Nothing is saved until the visitor taps "Yes, it\'s correct"');
+    // Placement spec (2026-12-11): the strip fills live, the email
+    // is the one spelled field, the texting question lives in the
+    // strip, and a never-touched strip leaves the details
+    // unconfirmed while she proceeds.
+    expect(CONTACT_CHECK_POLICY).toContain('FILL THE STRIP LIVE');
+    expect(CONTACT_CHECK_POLICY).toContain('spell it back letter by letter ONCE');
+    expect(CONTACT_CHECK_POLICY).toContain('THE TEXTING CONSENT LIVES IN THE STRIP');
+    expect(CONTACT_CHECK_POLICY).toContain('always starting UNCHECKED');
+    expect(CONTACT_CHECK_POLICY).toContain('they stay unconfirmed and are NOT saved');
+    expect(CONTACT_CHECK_POLICY).toContain('checkField naming the field you are least sure about');
   });
 });
 
@@ -191,6 +241,18 @@ describe('proxy wiring — request_contact_check', () => {
     expect(proxySource).toContain('checkedContactFromCard(msg.contact)');
     expect(proxySource).toContain('saveCheckedContact(');
     expect(proxySource).toContain('confirmedOnScreen:true');
+  });
+
+  it('carries the website field and the consent resolution (source recorded)', () => {
+    expect(proxySource).toContain("website:{type:'STRING'");
+    expect(proxySource).toContain('heardWebsite');
+    expect(proxySource).toContain("payloadVerbal ? 'verbal' as const : 'strip_checkbox' as const");
+    expect(proxySource).toContain('effectiveConsent');
+  });
+
+  it('a spoken texting answer re-sends the strip so the box ticks visibly', () => {
+    expect(proxySource).toContain('smsConsentVerbal:spokenAnswer');
+    expect(proxySource).toContain('const smsConsentVerbal = typeof capturedContact?.smsConsent');
   });
 
   it('appends the check policy to the composed prompt for non-preview sessions', () => {

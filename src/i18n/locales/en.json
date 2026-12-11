@@ -645,7 +645,7 @@
     "titleFollowup": "Confirm your follow-up details",
     "titleDemo": "Start your free live demo",
     "titleCheck": "Did I get these right?",
-    "descCheck": "These are the details from our conversation — tap anything that's wrong and fix it, then tap Confirm.",
+    "descCheck": "These are the details from our conversation — tap anything that's wrong and fix it, then tap Yes, it's correct.",
     "descDemo": "We'll build a live demo of Aspen on your website — it takes about two minutes. Check the address is right, then tap Start my demo.",
     "urlLabel": "Your website",
     "urlAria": "Your website address",
@@ -675,7 +675,12 @@
     "notNow": "Not now",
     "confirmAppointment": "Confirm appointment",
     "confirmSave": "Confirm & save",
-    "confirmCheck": "Yes — save these",
+    "confirmCheck": "Yes, it's correct",
+    "textingQuestion": "May we text you on this number?",
+    "textingConsent": "Text me on this number about my request.",
+    "verbalTickNote": "You agreed by voice, so I've ticked this for you.",
+    "textingNoNote": "You've said no to texts — noted.",
+    "savedLabel": "Saved",
     "checkDetails": "Check your details."
   },
   "panel": {

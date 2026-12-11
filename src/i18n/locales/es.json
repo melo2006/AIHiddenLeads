@@ -927,7 +927,7 @@
     "titleFollowup": "Confirma tus datos de seguimiento",
     "titleDemo": "Inicia tu demostración en vivo gratis",
     "titleCheck": "¿Lo escuché bien?",
-    "descCheck": "Estos son los datos de nuestra conversación — toque lo que esté mal y corríjalo, luego toque Confirmar.",
+    "descCheck": "Estos son los datos de nuestra conversación — toque lo que esté mal y corríjalo, luego toque «Sí, es correcto».",
     "urlLabel": "Tu sitio web",
     "urlAria": "La dirección de tu sitio web",
     "urlInvalid": "Esa dirección web no parece correcta — revísala e inténtalo de nuevo.",
@@ -957,7 +957,12 @@
     "notNow": "Ahora no",
     "confirmAppointment": "Confirmar cita",
     "confirmSave": "Confirmar y guardar",
-    "confirmCheck": "Sí — guardar",
+    "confirmCheck": "Sí, es correcto",
+    "textingQuestion": "¿Podemos enviarle mensajes de texto a este número?",
+    "textingConsent": "Pueden enviarme mensajes de texto a este número sobre mi solicitud.",
+    "verbalTickNote": "Usted aceptó de viva voz, así que lo marqué por usted.",
+    "textingNoNote": "Usted dijo que no a los mensajes — anotado.",
+    "savedLabel": "Guardado",
     "checkDetails": "Revisa tus datos."
   },
   "panel": {

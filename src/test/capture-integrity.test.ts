@@ -219,7 +219,13 @@ describe('proxy wiring — durable store (defect 2)', () => {
   });
 
   it('both booking routes resolve consent: explicit answer, then the durable store, then the lead row', () => {
-    const bookCallAt = proxySource.indexOf("call.name === 'book_call'");
+    // Anchor on the book_call BRANCH itself (2026-12-11): the bare
+    // "call.name === 'book_call'" string first matches the
+    // platform-tool logging line, and the slice from there now
+    // spans the request_contact_check dispatch (which legitimately
+    // reads the stamp for its own strip) before reaching the
+    // branch. The pinned order is the book_call route's own.
+    const bookCallAt = proxySource.indexOf("} else if (call.name === 'book_call')");
     const bookCallRoute = proxySource.slice(bookCallAt, proxySource.indexOf("call.name === 'platform_availability'", bookCallAt));
     const argAt = bookCallRoute.indexOf('call.args?.smsConsent');
     const storeAt = bookCallRoute.indexOf('capturedContact?.smsConsent');
@@ -228,7 +234,16 @@ describe('proxy wiring — durable store (defect 2)', () => {
     expect(storeAt).toBeGreaterThan(argAt);
     expect(leadAt).toBeGreaterThan(storeAt);
 
-    const cardAt = proxySource.indexOf("action.call.name === 'request_platform_followup'");
+    // The card half is anchored on the APPOINTMENT card route
+    // (2026-12-11): it is the card route that resolves consent
+    // inline in this order (the follow-up card resolves inside
+    // saveConfirmedFollowup). The old anchor — the follow-up
+    // branch — heads a slice that spans three later branches, and
+    // the contact-check branch now legitimately reads the stamp
+    // for its own consent resolution inside that span. The
+    // appointment route is the confirm handler's final else, so
+    // its unique cardContact line is the anchor.
+    const cardAt = proxySource.indexOf('const cardContact = msg.contact ? confirmedVisitorContact(msg.contact) : confirmedContact;');
     const cardRoute = proxySource.slice(cardAt, proxySource.indexOf("msg.type === 'audio'", cardAt));
     const payloadAt = cardRoute.indexOf('msg.contact?.smsConsent');
     const cardStoreAt = cardRoute.indexOf('capturedContact?.smsConsent');
@@ -257,7 +272,11 @@ describe('proxy wiring — form re-presentation (defect 1)', () => {
     const branch = proxySource.slice(at, proxySource.indexOf("call.name === 'request_platform_followup'", at));
     expect(branch).toContain('if (!lastCardAction)');
     expect(branch).toContain('pendingActions.set(reopenId,{call:{id:reopenId,name:lastCardAction.name},slotStart:lastCardAction.slotStart,synthetic:true,demo:lastCardAction.demo});');
-    expect(branch).toContain("clientSocket.send(JSON.stringify({type:'confirm_action',id:reopenId,action:lastCardAction.name,contact:lastCardAction.contact,slotStart:lastCardAction.slotStart,demo:lastCardAction.demo}));");
+    // 2026-12-11: the re-issue of a CONTACT CHECK strip also
+    // re-sends its highlight + consent state (checkField,
+    // smsConsentOwed, smsConsentVerbal) so the reopened strip is
+    // the same strip; every other card's shape is unchanged.
+    expect(branch).toContain("clientSocket.send(JSON.stringify({type:'confirm_action',id:reopenId,action:lastCardAction.name,contact:lastCardAction.contact,slotStart:lastCardAction.slotStart,demo:lastCardAction.demo,...(lastCardAction.name === 'request_contact_check' ? {checkField:lastCardAction.checkField,smsConsentOwed:!!lastCardAction.contact?.phone && capturedContact?.smsConsent === undefined,smsConsentVerbal:typeof capturedContact?.smsConsent === 'boolean' ? capturedContact.smsConsent : undefined} : {})}));");
     expect(branch).toContain('respond({presented:true,action:lastCardAction.name');
   });
 

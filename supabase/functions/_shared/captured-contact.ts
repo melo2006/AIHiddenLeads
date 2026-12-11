@@ -48,6 +48,14 @@ export interface CapturedContact {
    * keep parsing unchanged.
    */
   company?: string;
+  /**
+   * The visitor's website, when the conversation collected one
+   * (check strip field update, 2026-12-11: the strip's five fields
+   * are name / phone / email / website / business name — website
+   * and company are the optional pair, shown and fillable, never
+   * blocking the confirm when empty). Optional, like company.
+   */
+  website?: string;
   /** Texting consent as last explicitly answered; absent = never asked. */
   smsConsent?: boolean;
   /** True only after the visitor confirmed these details on screen. */
@@ -62,6 +70,7 @@ export interface CapturedContactPatch {
   email?: unknown;
   phone?: unknown;
   company?: unknown;
+  website?: unknown;
   smsConsent?: unknown;
   confirmed?: unknown;
 }
@@ -81,12 +90,14 @@ export function capturedContactFromUnknown(value: unknown): CapturedContact | nu
   const email = cleanField(v.email, 255).toLowerCase();
   const phone = cleanField(v.phone, 30);
   const company = cleanField(v.company, 100);
+  const website = cleanField(v.website, 255);
   if (!name && !email && !phone) return null;
   return {
     name,
     email,
     phone,
     ...(company ? { company } : {}),
+    ...(website ? { website } : {}),
     ...(typeof v.smsConsent === 'boolean' ? { smsConsent: v.smsConsent } : {}),
     confirmed: v.confirmed === true,
     updatedAt: typeof v.updatedAt === 'string' ? v.updatedAt : '',
@@ -116,11 +127,13 @@ export function mergeCapturedContact(
   const email = cleanField(patch.email, 255).toLowerCase();
   const phone = cleanField(patch.phone, 30);
   const company = cleanField(patch.company, 100) || prev?.company || '';
+  const website = cleanField(patch.website, 255) || prev?.website || '';
   return {
     name: name || prev?.name || '',
     email: email || prev?.email || '',
     phone: phone || prev?.phone || '',
     ...(company ? { company } : {}),
+    ...(website ? { website } : {}),
     ...(typeof patch.smsConsent === 'boolean'
       ? { smsConsent: patch.smsConsent }
       : prev && typeof prev.smsConsent === 'boolean'
@@ -196,6 +209,7 @@ export function capturedContactBlock(contact: CapturedContact | null): string {
   const facts: string[] = [];
   if (contact.name) facts.push(`Name: ${contact.name}.`);
   if (contact.company) facts.push(`Company: ${contact.company}.`);
+  if (contact.website) facts.push(`Website: ${contact.website}.`);
   if (contact.email) facts.push(`Email: ${contact.email}.`);
   if (contact.phone) facts.push(`Mobile: ${contact.phone}.`);
   if (!facts.length) return '';

@@ -645,7 +645,7 @@
     "titleFollowup": "Confirmez vos coordonnées de suivi",
     "titleDemo": "Lancez votre démo en direct gratuite",
     "titleCheck": "Ai-je bien noté ?",
-    "descCheck": "Voici les coordonnées de notre conversation — touchez ce qui est incorrect pour le corriger, puis touchez Confirmer.",
+    "descCheck": "Voici les coordonnées de notre conversation — touchez ce qui est incorrect pour le corriger, puis touchez « Oui, c'est exact ».",
     "urlLabel": "Votre site web",
     "urlAria": "L'adresse de votre site web",
     "urlInvalid": "Cette adresse web ne semble pas valide — vérifiez-la et réessayez.",
@@ -675,7 +675,12 @@
     "notNow": "Pas maintenant",
     "confirmAppointment": "Confirmer le rendez-vous",
     "confirmSave": "Confirmer et enregistrer",
-    "confirmCheck": "Oui — enregistrer",
+    "confirmCheck": "Oui, c'est exact",
+    "textingQuestion": "Pouvons-nous vous texter à ce numéro ?",
+    "textingConsent": "Vous pouvez me texter à ce numéro au sujet de ma demande.",
+    "verbalTickNote": "Vous avez accepté à voix haute, je l'ai donc coché pour vous.",
+    "textingNoNote": "Vous avez dit non aux textos — c'est noté.",
+    "savedLabel": "Enregistré",
     "checkDetails": "Vérifiez vos coordonnées."
   },
   "panel": {

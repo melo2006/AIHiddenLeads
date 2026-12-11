@@ -645,7 +645,7 @@
     "titleFollowup": "Confirmar seus dados de retorno",
     "titleDemo": "Inicie sua demonstração ao vivo gratuita",
     "titleCheck": "Ouvi tudo certo?",
-    "descCheck": "Estes são os dados da nossa conversa — toque no que estiver errado e corrija, depois toque em Confirmar.",
+    "descCheck": "Estes são os dados da nossa conversa — toque no que estiver errado e corrija, depois toque em «Sim, está correto».",
     "urlLabel": "Seu site",
     "urlAria": "O endereço do seu site",
     "urlInvalid": "Esse endereço de site não parece correto — confira e tente de novo.",
@@ -675,7 +675,12 @@
     "notNow": "Agora não",
     "confirmAppointment": "Confirmar agendamento",
     "confirmSave": "Confirmar e salvar",
-    "confirmCheck": "Sim — salvar",
+    "confirmCheck": "Sim, está correto",
+    "textingQuestion": "Podemos enviar mensagens de texto para este número?",
+    "textingConsent": "Podem me enviar mensagens de texto neste número sobre minha solicitação.",
+    "verbalTickNote": "Você concordou por voz, então marquei para você.",
+    "textingNoNote": "Você disse não às mensagens — anotado.",
+    "savedLabel": "Salvo",
     "checkDetails": "Confira seus dados."
   },
   "panel": {

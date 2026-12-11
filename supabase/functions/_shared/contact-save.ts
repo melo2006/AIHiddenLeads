@@ -122,7 +122,14 @@ export interface CheckedContactInput {
   leadId: string | null;
   prospectId: string | null;
   businessName: string;
-  contact: { name: string; email: string; phone: string; company: string };
+  contact: { name: string; email: string; phone: string; company: string; website: string; smsConsent?: boolean };
+  /** How the texting consent behind this save was given
+   *  (2026-12-11): 'strip_checkbox' for the visitor's own tap on
+   *  the strip's unchecked-by-default box, 'verbal' when they
+   *  answered her spoken ask in words (the box then ticked itself
+   *  visibly). Recorded on the metadata so the record never claims
+   *  a tap that did not happen. Absent = no consent answer. */
+  consentSource?: 'strip_checkbox' | 'verbal';
 }
 
 export type CheckedContactSave =
@@ -165,6 +172,12 @@ export async function saveCheckedContact(
       contact_check: true,
       contact_check_confirmed_at: new Date().toISOString(),
       ...(input.contact.company ? { company: input.contact.company } : {}),
+      ...(input.contact.website ? { website: input.contact.website } : {}),
+      // The strip's texting consent, recorded with the save when
+      // the visitor answered it — by their own tap on the box
+      // ('strip_checkbox') or in words ('verbal'); absent = never
+      // answered, and an unticked box alone never records one.
+      ...(typeof input.contact.smsConsent === 'boolean' ? { sms_consent: input.contact.smsConsent, sms_consent_source: input.consentSource === 'verbal' ? 'verbal' : 'strip_checkbox' } : {}),
     },
   }));
   if (history.result.error) return { ok: false, stage: 'history', attempts: { history: history.attempts } };
