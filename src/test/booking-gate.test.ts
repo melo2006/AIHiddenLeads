@@ -31,7 +31,9 @@ import {
   detectSlotAcceptance,
   freshBookingGateState,
   intentDirective,
+  offerDirective,
   turnCommitsToTime,
+  turnOffersSlot,
   type BookingGateState,
 } from '../../supabase/functions/_shared/booking-gate';
 
@@ -41,6 +43,8 @@ const base = {
   modelTurnText: '',
   visitorUtterance: '',
   calendarChecked: false,
+  offerPending: false,
+  offerFresh: false,
   bookingCompleted: false,
   contactHeld: false,
   cardPresented: false,
@@ -213,6 +217,113 @@ describe('bookingGateTurnDecision — the ledger at work', () => {
   });
 });
 
+describe("turnOffersSlot — did she offer a checked slot", () => {
+  it('a fresh greeting or a bare "let me check" offers nothing', () => {
+    expect(turnOffersSlot("Welcome to AI Hidden Leads! I'm Aspen. Surveys of businesses like yours show that 82% of consumers say they would call a competitor if a business doesn't answer. May I have your name, please?")).toBe(false);
+    expect(turnOffersSlot('Let me check the calendar for you.')).toBe(false);
+    expect(turnOffersSlot('')).toBe(false);
+  });
+
+  it('a named time, day, or offer phrase counts', () => {
+    expect(turnOffersSlot('How about Monday, December 14 at 8 AM?')).toBe(true);
+    expect(turnOffersSlot('We have Monday at 8 AM open, and 12 PM as well.')).toBe(true);
+    expect(turnOffersSlot('Later today works — I can offer 4:30 this afternoon.')).toBe(true);
+    expect(turnOffersSlot('Tomorrow morning is available, or tomorrow afternoon.')).toBe(true);
+  });
+});
+
+describe("bookingGateTurnDecision — the 'offer' branch (2026-12-11)", () => {
+  // Ron's homepage session 00e58d6e: get_availability returned at
+  // 17:42:19 and the model's next turn was a fresh greeting instead
+  // of the offer, so his "today at 5:00" pick was silently
+  // swallowed. The gate must correct that on the next boundary.
+  const greeting = "Welcome to AI Hidden Leads! I'm Aspen. Surveys of businesses like yours show that 82% of consumers say they would call a competitor if a business doesn't answer. May I have your name, please?";
+  it('fires the offer order when the model re-greets after a check', () => {
+    const r = run(freshBookingGateState(), {
+      modelTurnText: greeting,
+      visitorUtterance: 'Today about 3:00. Oh, no, actually, no, 5:00 this afternoon.',
+      calendarChecked: true,
+      offerPending: true,
+      offerFresh: false,
+    });
+    expect(r.inject).toBe('offer');
+    expect(r.state.offerPending).toBe(false);
+    expect(r.state.offerFires).toBe(1);
+    expect(r.state.fires).toBe(1);
+    expect(offerDirective()).toContain('do not re-greet');
+    expect(offerDirective()).toContain('tomorrow morning');
+  });
+
+  it('does NOT fire on the boundary where the result arrived — the model has not had its offering turn yet', () => {
+    const r = run(freshBookingGateState(), {
+      modelTurnText: 'Let me check what we have open.',
+      calendarChecked: true,
+      offerPending: true,
+      offerFresh: true,
+    });
+    expect(r.inject).toBe(null);
+    expect(r.state.offerPending).toBe(true);
+  });
+
+  it('a real offer consumes the pending offer with no injection', () => {
+    const r = run(freshBookingGateState(), {
+      modelTurnText: 'How about Monday, December 14 at 8 AM, or 12 PM?',
+      calendarChecked: true,
+      offerPending: true,
+      offerFresh: false,
+    });
+    expect(r.inject).toBe(null);
+    expect(r.state.offerPending).toBe(false);
+  });
+
+  it('a blocked boundary leaves the debt for the next free boundary', () => {
+    const r = run(freshBookingGateState(), {
+      modelTurnText: greeting,
+      calendarChecked: true,
+      offerPending: true,
+      offerFresh: false,
+      blocked: true,
+    });
+    expect(r.inject).toBe(null);
+    expect(r.state.offerPending).toBe(true);
+    const r2 = run(r.state, { modelTurnText: greeting, calendarChecked: true, offerPending: true, offerFresh: false });
+    expect(r2.inject).toBe('offer');
+  });
+
+  it('a completed booking or a live card retires the pending offer', () => {
+    const r = run(freshBookingGateState(), {
+      modelTurnText: greeting,
+      calendarChecked: true,
+      offerPending: true,
+      offerFresh: false,
+      bookingCompleted: true,
+    });
+    expect(r.inject).toBe(null);
+    expect(r.state.offerPending).toBe(false);
+    const r2 = run(freshBookingGateState(), {
+      modelTurnText: greeting,
+      calendarChecked: true,
+      offerPending: true,
+      offerFresh: false,
+      cardPresented: true,
+    });
+    expect(r2.inject).toBe(null);
+    expect(r2.state.offerPending).toBe(false);
+  });
+
+  it('the offer order caps at two fires per session', () => {
+    let s = freshBookingGateState();
+    s.offerFires = 2;
+    const r = run(s, {
+      modelTurnText: greeting,
+      calendarChecked: true,
+      offerPending: true,
+      offerFresh: false,
+    });
+    expect(r.inject).toBe(null);
+  });
+});
+
 describe('directives — orders, not advice', () => {
   it('name the real tools and forbid invented times', () => {
     for (const d of [commitmentDirective(false), commitmentDirective(true), intentDirective(false), intentDirective(true)]) {
@@ -246,6 +357,19 @@ describe('proxy wiring — source pins', () => {
     expect(src).toContain("call.name === 'platform_availability') {\n              bookingGateTools.calendarChecked = true;");
     expect(src).toContain('bookingGateTools.bookingCompleted = true;');
     expect(src).toContain("if (call.name === 'request_platform_appointment') bookingGateTools.cardPresented = true;");
+  });
+
+  it("arms the 'offer' watch when an availability tool answers, and carries offerOptions in both offer tools (2026-12-11)", () => {
+    expect(src).toContain('offerPending: false, offerArrivedThisTurn: false }');
+    expect(src).toContain('offer: selectOfferSet(slots, preference), offerOptions: offerOptions(slots, now) });');
+    expect(src).toContain('bookingGateTools.offerPending = true;');
+    expect(src).toContain('bookingGateTools.offerArrivedThisTurn = true;');
+    expect(src).toContain('offerPending: bookingGateTools.offerPending,');
+    expect(src).toContain('offerFresh: bookingGateTools.offerArrivedThisTurn,');
+    expect(src).toContain('bookingGateTools.offerPending = bookingDecision.state.offerPending');
+    expect(src).toContain('bookingGateTools.offerArrivedThisTurn = false');
+    expect(src).toContain("bookingDecision.inject === 'offer'");
+    expect(src).toContain('offerDirective()');
   });
 
   it('runs the decision at the turn boundary, after the sales gate, never stacking', () => {
