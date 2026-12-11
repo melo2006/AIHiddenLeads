@@ -6,7 +6,7 @@ import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { useNavigate } from "react-router-dom";
 import type { NicheData } from "@/data/nicheData";
-import aspenPortrait from "@/assets/aspen-idle-wave.webp";
+import aspenPortrait from "@/assets/aspen-video-frame-final.webp";
 import HeroSceneSlider from "@/components/landing/HeroSceneSlider";
 
 interface HeroSectionProps {
