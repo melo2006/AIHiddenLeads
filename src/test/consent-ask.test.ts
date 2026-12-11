@@ -276,7 +276,10 @@ describe('proxy wiring — the mechanism is driven, not just advised', () => {
   });
 
   it('the record tool response carries the directive while the ask is owed; the plain receipt otherwise', () => {
-    expect(proxySource).toContain('if (consentAsk.owed) respond({recorded:true,consentAskRequired:true,instruction:CONSENT_ASK_TOOL_DIRECTIVE});');
+    // 2026-12-11: both responses also carry the spelled-value domain
+    // note (empty unless the recorded domain is a near-miss — see
+    // spelled-value.test.ts); the directive/receipt shapes are unchanged.
+    expect(proxySource).toContain('if (consentAsk.owed) respond({recorded:true,consentAskRequired:true,instruction:CONSENT_ASK_TOOL_DIRECTIVE + recordDomainNote});');
     expect(proxySource).toContain("else respond({recorded:true,note:'Details noted for this visit and carried across reconnects.");
     const declAt = proxySource.indexOf("{name:'record_captured_contact'");
     const decl = proxySource.slice(declAt, proxySource.indexOf('}},', declAt));

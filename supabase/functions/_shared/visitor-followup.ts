@@ -1,3 +1,7 @@
+import { emailDomainNearMiss, NearMissDomainError } from './spelled-value.ts';
+
+export { NearMissDomainError };
+
 export const CONTACT_READBACK_POLICY = `CONTACT CONFIRMATION POLICY (overrides older contact instructions): Before requesting platform follow-up, ask the visitor to spell their first and last name, even when supplied on the form. Read the name spelling back letter by letter at a brisk but intelligible pace, and ask if correct. Spell the email address back, saying at, dot, hyphen and underscore explicitly. Read the phone number digit by digit if offered; never require an optional phone. READ EACH DETAIL BACK EXACTLY ONCE: the moment the visitor confirms a detail — in any words — it is CONFIRMED for the whole visit, and you never read it back again, never "reconfirm" it, never stack two or three read-backs of the same detail into one turn, and never re-run its read-back after a reconnect; if a detail needs correcting, read back ONLY the corrected detail, once. Wait for the visitor's verbal confirmation or corrections; do not infer agreement from silence. Then show the on-screen confirmation so the visitor can check what they heard. VERBAL AGREEMENT COMPLETES THE FORM (2026-11-22): if the visitor agrees IN WORDS — to the follow-up, to the email or the text, at any point, before the form appears or while it is on screen — that spoken yes IS their consent: the form ticks its own box and saves by itself, and the consent is recorded as given verbally in this conversation. Never ask a visitor who has agreed in words to tap or tick anything, and never wait in silence for a tap that is no longer needed; when the save result comes back, answer with ONE short confirmation line (what you will send, stated honestly) and move on. If the visitor has NOT agreed in words, they may tick the box and tap Confirm themselves — or, if the form sits unanswered, you may ask ONCE in words whether they mind ticking the box. A button click never replaces the verbal readback. Never claim saving succeeded before the successful tool result.`;
 
 /** CAPTURE RITUAL (Publish #68, 2026-11-15 — Ron's Frank test: the
@@ -92,7 +96,7 @@ export const CONTACT_CHECK_POLICY = `CONTACT CHECK CARD — DETAILS COLLECTED FO
  * The returned values are EXACTLY what the card showed — the save
  * writes these and nothing else.
  */
-export function checkedContactFromCard(value: unknown): { name: string; email: string; phone: string; company: string; website: string; smsConsent?: boolean } {
+export function checkedContactFromCard(value: unknown, options?: { allowNearMissDomain?: boolean }): { name: string; email: string; phone: string; company: string; website: string; smsConsent?: boolean } {
   if (!value || typeof value !== 'object') throw new Error('Check your details on the card first.');
   const v = value as Record<string, unknown>;
   const name = typeof v.name === 'string' ? v.name.trim() : '';
@@ -103,6 +107,20 @@ export function checkedContactFromCard(value: unknown): { name: string; email: s
   if (!name || name.length > 100) throw new Error('Your name is needed on the card.');
   if (!email && !phone) throw new Error('A phone number or an email is needed on the card.');
   if (email && (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 255)) throw new Error('That email does not look right — check it on the card, or clear it.');
+  // DOMAIN NEAR-MISS (2026-12-11, _shared/spelled-value.ts): a
+  // domain one slip from a major provider's (gmial.com) is the
+  // spelled-capture failure that survives every other check — the
+  // address is well-formed, the visitor may even have confirmed
+  // it, and it is still almost certainly wrong. The save refuses
+  // it with a NearMissDomainError until the caller records that
+  // the value was flagged once and re-confirmed as shown (the
+  // proxy's flag-once path passes allowNearMissDomain): the
+  // domain is ASKED about, never silently fixed and never
+  // silently kept.
+  if (email && !options?.allowNearMissDomain) {
+    const nearMiss = emailDomainNearMiss(email);
+    if (nearMiss) throw new NearMissDomainError(nearMiss.domain, nearMiss.suggestion);
+  }
   if (phone.length > 30 || (phone && !/^\+?[\d ()-]{7,30}$/.test(phone))) throw new Error('That phone number does not look right — check it on the card.');
   if (company.length > 100) throw new Error('That company name is too long — check it on the card.');
   // Website is the optional fifth field (2026-12-11): shown and

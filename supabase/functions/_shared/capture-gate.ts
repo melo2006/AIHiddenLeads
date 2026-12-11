@@ -80,6 +80,7 @@
 
 import type { CapturedContact } from './captured-contact.ts';
 import { contactReadback } from './visitor-followup.ts';
+import { parseSpelledEmail } from './spelled-value.ts';
 
 /** Total gate directives one session will inject. */
 export const CAPTURE_GATE_MAX_FIRES = 3;
@@ -121,6 +122,17 @@ export function detectDictatedEmail(text: string): string {
   if (!text) return '';
   const typed = text.match(TYPED_EMAIL);
   if (typed) return typed[0].toLowerCase();
+  // SPELLED FORM (2026-12-11, _shared/spelled-value.ts): a visitor
+  // who spells the address letter by letter ("m e l o at gmail
+  // dot com") matched NEITHER pattern here — the spoken pattern
+  // needs whole-word chunks — so the gate never armed on the most
+  // error-prone dictation of all, and the model's own assembly
+  // (the "mello"/"Meld" improvisation) stood unchecked. The
+  // deterministic spelled assembly is tried before the spoken
+  // reconstruction: when both could read a text, the spelled
+  // letters are the authoritative ones.
+  const spelled = parseSpelledEmail(text);
+  if (spelled) return spelled.email;
   const spoken = text.toLowerCase().match(SPOKEN_EMAIL);
   if (!spoken) return '';
   const squeeze = (part: string) => part.replace(/\s*(?:dot|period|point)\s*/g, '.').replace(/\s*\.\s*/g, '.').replace(/\s+/g, '');
