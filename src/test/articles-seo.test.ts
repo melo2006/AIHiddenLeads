@@ -67,6 +67,7 @@ describe("articles foundation (Phase 1 of the SEO program, 2026-11-23)", () => {
       "ai-receptionist-for-real-estate-agents",
       "ai-receptionist-for-law-firms",
       "ai-receptionist-for-plumbers-hvac-roofers",
+      "ai-receptionist-for-dental-and-medical-practices",
     ]);
     for (const a of ARTICLES) {
       const words = articleWordCount(a);

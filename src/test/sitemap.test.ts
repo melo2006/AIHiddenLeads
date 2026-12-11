@@ -44,6 +44,7 @@ describe("public sitemap.xml", () => {
       "https://aihiddenleads.com/articles/ai-receptionist-for-real-estate-agents",
       "https://aihiddenleads.com/articles/ai-receptionist-for-law-firms",
       "https://aihiddenleads.com/articles/ai-receptionist-for-plumbers-hvac-roofers",
+      "https://aihiddenleads.com/articles/ai-receptionist-for-dental-and-medical-practices",
       // City landing pages (2026-11-27): Fort Lauderdale, then Dallas.
       "https://aihiddenleads.com/ai-receptionist/fort-lauderdale",
       "https://aihiddenleads.com/ai-receptionist/dallas",
