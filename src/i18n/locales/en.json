@@ -226,8 +226,11 @@
     "setup": "Setup:",
     "free": "FREE",
     "setupPromo": "(waived through {{date}})",
-    "webMinutes": "browser voice minutes/mo",
+    "webMinutes": "website voice minutes/mo",
     "perMinSuffix": "/min equivalent",
+    "typicalCalls": "typical calls at ~4 min each",
+    "withAvatar": "With the live video avatar:",
+    "withAvatarNote": "total once you keep it — its first month is free",
     "mostPopular": "Most Popular",
     "essentials": {
       "name": "Premium",
@@ -253,16 +256,67 @@
   },
   "addons": {
     "badge": "À La Carte",
-    "title": "Add-On",
-    "titleAccent": "Growth Packages",
-    "sub": "Boost your results with these targeted services. Add to any plan, cancel anytime.",
+    "title": "Add-On Services &",
+    "titleAccent": "Integrations",
+    "sub": "One-time services that connect your AI receptionist to the systems you already run — and bring past customers back. Add to any plan.",
     "learnMore": "Learn More",
     "comingSoon": "Coming Soon",
     "items": {
+      "crmIntegration": {
+        "title": "CRM & Business Systems Integration",
+        "description": "We connect your AI receptionist directly to the system your business already runs on, so it answers from your live data instead of a script. Every engagement starts with discovery and field mapping: we learn where your products, customers and cases live, agree on exactly which fields the assistant may read and write, then connect through the platform's secure, official APIs. No screen-scraping, no shared passwords — and every lookup runs under your own users' permissions.",
+        "salesforce": "With Salesforce, we map your data first — products by product code, service cases by case number, customers by account and contact — then connect through Salesforce's official External Client App with OAuth, or through its Hosted MCP server. Your receptionist then looks answers up live in your org while the caller is still on the line — a part's status, a case's status, an order's status — and writes back by opening a case whenever it can't find the answer, so no request falls through the cracks. It is Agentforce-ready: the integration works alongside Agentforce and respects the permissions of the users it acts for.",
+        "platformTitle": "Works across the Salesforce platform",
+        "clouds": {
+          "sales": {
+            "name": "Sales Cloud",
+            "text": "Lead and opportunity lookup during live conversations — plus instant lead creation and routing, so a caller who is ready to buy reaches the right rep instead of a spreadsheet."
+          },
+          "service": {
+            "name": "Service Cloud",
+            "text": "Case lookup by case number, live status answers for customers, and automatic case creation and write-back when the assistant can't resolve a question — the same pattern our own support pilot runs on."
+          },
+          "marketing": {
+            "name": "Marketing Cloud",
+            "text": "Campaign-connected conversations: a campaign invites customers to talk with the avatar — from a landing page, a QR code or a message link — the conversation qualifies and books, and the engagement results (booked, interested, questions asked) write back through Marketing Cloud APIs and journey touchpoints, so follow-up journeys continue from real answers."
+          },
+          "field": {
+            "name": "Field Service",
+            "text": "Service appointment lookup — “when is my technician coming?” — reschedule requests, and work-order status, answered on the spot instead of another call to dispatch."
+          },
+          "data": {
+            "name": "Data Cloud",
+            "text": "Where your business uses Data Cloud, the assistant can draw on its unified customer profiles for richer context in every conversation."
+          },
+          "agentforce": {
+            "name": "Agentforce",
+            "text": "Your voice or ours: if you already run Agentforce, keep Salesforce's voice and add our streaming video avatar as the face on the front end — or use our full voice-and-avatar stack. Either way, the avatar connects through the same secure doors (External Client App / OAuth, Hosted MCP), offered as an integration option."
+          }
+        },
+        "otherCrms": "Zoho, SAP, Oracle and NetSuite follow the same methodology — discovery, field mapping, a secure API connection, then live lookup and write-back — so your assistant works from whichever system holds your data.",
+        "zapier": "And when a direct integration isn't the right fit, we bridge through Zapier to thousands of apps your business already uses — CRMs, ERPs, supply-chain and field-service tools included.",
+        "calendar": "Calendar and booking connect too: Google Calendar, Outlook and Calendly give live availability, booking and confirmations while the caller is still on the line — no phone tag afterwards.",
+        "note": "$1,500–$2,500 one-time, scoped after a short discovery call"
+      },
+      "reactivation": {
+        "title": "Database Reactivation",
+        "description": "Your past customers, called back to life: Aspen calls and emails the customers who previously gave your business their details and permission to be contacted, reopens the conversation and books the ones who are ready. Texting joins in only after your messaging registration is approved. Call minutes bill at your plan's overage rate.",
+        "note": "Per campaign: $299 up to 500 contacts · $599 up to 2,000 · $999 up to 5,000"
+      },
+      "texting": {
+        "title": "Texting (SMS) for Your Business",
+        "description": "Real texting from your assistant — confirmations, reminders and follow-ups on your own business number. We prepare and file your business's own messaging registration for you; activation is subject to carrier approval.",
+        "note": "$149 one-time activation + 3¢ per text segment"
+      },
       "websiteRefresh": {
         "title": "Website Modernization: up to 5 pages",
         "description": "A modern, mobile-friendly, fast-loading rebuild of your existing website (up to 5 pages), ready for your AI assistant. Need more pages? Additional pages quoted on request.",
         "note": "$99 one-time for up to 5 pages"
+      },
+      "customAvatar": {
+        "title": "Custom Avatar",
+        "description": "Your own face on the assistant: a custom avatar built from your photo, so customers talk to a face they recognize. Any face from our avatar library is free; a custom build is a one-time $50.",
+        "note": "$50 one-time"
       }
     }
   },
