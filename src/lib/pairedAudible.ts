@@ -16,14 +16,15 @@
  * MediaStreamDestination → plain media element (the 2026-11-09
  * media-sink cure, never re-reported since).
  *
- * 'local' (the default): the Gemini chunk is played through the
- * local path — scheduled PAIRED_CAPTION_DELAY_SEC late so it lands
- * on Simli's lips — while Simli still receives every chunk for
- * lip-sync and its returned audio is never made audible (the
- * element stays muted and the LiveKit audio publication is
- * unsubscribed where the SDK internals allow, so no RTC audio
- * receiver stays live in the page at all). The paired session's
- * audio footprint becomes identical to a voice-only session's.
+ * 'local' (the Android default — see the platform split below):
+ * the Gemini chunk is played through the local path — scheduled
+ * PAIRED_CAPTION_DELAY_SEC late so it lands on Simli's lips —
+ * while Simli still receives every chunk for lip-sync and its
+ * returned audio is never made audible (the element stays muted
+ * and the LiveKit audio publication is unsubscribed where the SDK
+ * internals allow, so no RTC audio receiver stays live in the
+ * page at all). The paired session's audio footprint becomes
+ * identical to a voice-only session's.
  *
  * UPDATE (volume-speaker fix, later 2026-11-14 — Ron's FIFTH
  * report, on the phone SPEAKER against Publish #50): the local
@@ -38,11 +39,31 @@
  * shift lives in the engine's trail target, not the schedule.
  *
  * 'stream': Publish #47 behavior (media tap, direct element as
- * fallback) — kept intact as the fallback if the local path cannot
- * confirm, and reachable instantly as a kill switch: add
- * ?pairedAudible=stream to the demo URL (or set the
- * 'paired-audible' storage key) to A/B the two structures on the
- * same phone in the same sitting.
+ * fallback) — the visitor hears the voice ON Simli's returned
+ * stream, the same stream that carries the video: one clock, the
+ * architecture Simli's own reference integration and demos use
+ * (docs.simli.com: the SDK "plays the avatar's lip-synced video
+ * and voice" from that stream). Reachable instantly as a kill
+ * switch in both directions: add ?pairedAudible=stream or
+ * ?pairedAudible=local to the demo URL (or set the 'paired-audible'
+ * storage key) to A/B the two structures on the same device in the
+ * same sitting.
+ *
+ * PLATFORM SPLIT (2026-12-11 — Ron's Simli-demo comparison): the
+ * local-first default above was bought for ONE platform property —
+ * Android's voice-communication classification of WebRTC playout
+ * while the mic is live, proven repeatedly on Ron's Fold. Desktop
+ * browsers have no such classification, and on desktop the local
+ * path's costs showed up instead: session records from Ron's
+ * laptop tests carry the blob engine's catch-up signature (rate
+ * witness 1.02–1.11×, buffer draining to trail=0.00 at phrase
+ * ends — the clipping he hears) and its frozen-element wedge,
+ * while Simli's own demos (same stream architecture, one clock)
+ * play clean. So the DEFAULT is now platform-split via
+ * pairedAudiblePlatformFallback: Android keeps 'local' exactly as
+ * before; every other platform defaults to 'stream'. The URL
+ * parameter and the stored preference still win over the platform
+ * default in both directions — the kill switches are untouched.
  */
 export type PairedAudibleMode = "local" | "stream";
 
@@ -53,13 +74,30 @@ const asMode = (value: string | null | undefined): PairedAudibleMode | null =>
   value === "local" || value === "stream" ? value : null;
 
 /**
+ * The platform default when neither the URL nor storage speaks:
+ * 'local' on Android (the only platform where the stream path's
+ * audio classification is a proven defect — see the header), and
+ * 'stream' everywhere else (Simli's reference single-stream
+ * architecture; no second clock, no local engine in the heard
+ * chain). An absent/unknown UA takes the stream default: the
+ * classification risk is Android-specific and named in the UA.
+ */
+export function pairedAudiblePlatformFallback(
+  userAgent: string | null | undefined,
+): PairedAudibleMode {
+  return userAgent && /Android/i.test(userAgent) ? "local" : "stream";
+}
+
+/**
  * Resolve the mode for a session: the URL parameter wins (a support
  * link can pin the structure), then the stored preference, then the
- * local-first default. Anything unrecognized falls through.
+ * platform fallback (the two-argument form keeps the conservative
+ * local-first library default). Anything unrecognized falls through.
  */
 export function resolvePairedAudibleMode(
   search: string | null | undefined,
   stored: string | null | undefined,
+  fallback: PairedAudibleMode = "local",
 ): PairedAudibleMode {
   let fromParam: string | null = null;
   if (search) {
@@ -69,7 +107,7 @@ export function resolvePairedAudibleMode(
       fromParam = null;
     }
   }
-  return asMode(fromParam) ?? asMode(stored) ?? "local";
+  return asMode(fromParam) ?? asMode(stored) ?? fallback;
 }
 
 /**

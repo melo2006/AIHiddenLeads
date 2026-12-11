@@ -1,11 +1,13 @@
-// Local-first paired playout policy + scheduling (volume-stream
-// fix, 2026-11-14): the mode resolution (URL kill switch beats the
-// stored preference beats the local-first default) and the rule
-// that the 0.4 s paired shift lives in EXACTLY ONE place — the
-// audible schedule on the local path, the caption window on the
-// stream path, never both, never neither for a paired chunk.
+// Paired playout policy + scheduling (volume-stream fix,
+// 2026-11-14; platform split 2026-12-11): the mode resolution (URL
+// kill switch beats the stored preference beats the platform
+// fallback — Android 'local', everything else 'stream'; the bare
+// library default stays local-first) and the rule that the 0.4 s
+// paired shift lives in EXACTLY ONE place — the audible schedule
+// on the local path, the caption window on the stream path, never
+// both, never neither for a paired chunk.
 import { describe, expect, it } from "vitest";
-import { resolveHeardEngine, resolvePairedAudibleMode } from "@/lib/pairedAudible";
+import { pairedAudiblePlatformFallback, resolveHeardEngine, resolvePairedAudibleMode } from "@/lib/pairedAudible";
 import { pairedCaptionDelaySec, voiceChunkStartAt, PAIRED_CAPTION_DELAY_SEC } from "@/lib/avatarAudioTransition";
 
 describe("resolvePairedAudibleMode", () => {
@@ -29,6 +31,41 @@ describe("resolvePairedAudibleMode", () => {
   it("unrecognized values fall through to the default", () => {
     expect(resolvePairedAudibleMode("?pairedAudible=bogus", "bogus")).toBe("local");
     expect(resolvePairedAudibleMode("?pairedAudible=", "")).toBe("local");
+  });
+
+  it("an explicit platform fallback replaces the library default — and loses to param and storage", () => {
+    expect(resolvePairedAudibleMode("", null, "stream")).toBe("stream");
+    expect(resolvePairedAudibleMode(null, null, "stream")).toBe("stream");
+    expect(resolvePairedAudibleMode("?pairedAudible=bogus", "bogus", "stream")).toBe("stream");
+    // The kill switches still win in BOTH directions over the fallback.
+    expect(resolvePairedAudibleMode("?pairedAudible=local", null, "stream")).toBe("local");
+    expect(resolvePairedAudibleMode("", "local", "stream")).toBe("local");
+    expect(resolvePairedAudibleMode("?pairedAudible=stream", null, "local")).toBe("stream");
+    expect(resolvePairedAudibleMode("", "stream", "local")).toBe("stream");
+  });
+});
+
+describe("pairedAudiblePlatformFallback — the 2026-12-11 platform split", () => {
+  const ANDROID_PHONE = "Mozilla/5.0 (Linux; Android 14; SM-F956U1) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36";
+  const WINDOWS_DESKTOP = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";
+  const MAC_DESKTOP = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Safari/605.1.15";
+  const IPHONE = "Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Mobile/15E148 Safari/604.1";
+
+  it("Android keeps the local-first default (the classification platform)", () => {
+    expect(pairedAudiblePlatformFallback(ANDROID_PHONE)).toBe("local");
+    expect(pairedAudiblePlatformFallback("Mozilla/5.0 (Linux; android 10; Pixel 7)")).toBe("local");
+  });
+
+  it("desktop and iOS default to the Simli stream path (one clock)", () => {
+    expect(pairedAudiblePlatformFallback(WINDOWS_DESKTOP)).toBe("stream");
+    expect(pairedAudiblePlatformFallback(MAC_DESKTOP)).toBe("stream");
+    expect(pairedAudiblePlatformFallback(IPHONE)).toBe("stream");
+  });
+
+  it("an absent UA takes the stream default (the risk is Android-named)", () => {
+    expect(pairedAudiblePlatformFallback(null)).toBe("stream");
+    expect(pairedAudiblePlatformFallback(undefined)).toBe("stream");
+    expect(pairedAudiblePlatformFallback("")).toBe("stream");
   });
 });
 

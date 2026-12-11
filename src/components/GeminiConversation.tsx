@@ -44,7 +44,7 @@ import { ALEX_FACE_ID } from '../../supabase/functions/_shared/alex-guide';
 import type { VideoAvatar } from '../../supabase/functions/_shared/video-avatar';
 import { PersonPortrait, PersonaNameLabel } from '@/components/FloatingPersonFrame';
 import { assistantOutput, pairedAudioShouldDegrade, pairedCaptionDelaySec, takeoverShouldResync, voiceChunkStartAt, PAIRED_CAPTION_DELAY_SEC } from '@/lib/avatarAudioTransition';
-import { resolvePairedAudibleMode, resolveHeardEngine, PAIRED_AUDIBLE_STORAGE_KEY, HEARD_ENGINE_STORAGE_KEY, type PairedAudibleMode, type HeardEngine } from '@/lib/pairedAudible';
+import { resolvePairedAudibleMode, pairedAudiblePlatformFallback, resolveHeardEngine, PAIRED_AUDIBLE_STORAGE_KEY, HEARD_ENGINE_STORAGE_KEY, type PairedAudibleMode, type HeardEngine } from '@/lib/pairedAudible';
 import { playoutDiagPayload, playoutDiagSignature, type PlayoutDiagSnapshot, type PlayoutTerminalDiag } from '@/lib/playoutDiag';
 import { createRateWitness, noteRateUtterance, resetRateWitness, type RateWitnessState } from '@/lib/rateWitness';
 import { MediaElementPlayout, MEDIA_ELEMENT_PIPELINE_SEC, PLAYOUT_CUSHION_SEC, type HeardElementEngine } from '@/lib/mediaElementPlayout';
@@ -245,18 +245,25 @@ const GeminiConversation = ({ agentId, leadId, prospectId, draft = false, compac
   const swapStateRef = useRef<SwapState>({ ...INITIAL_SWAP_STATE });
   const parentSessionIdRef = useRef<string | null>(null);
   const visitorKeyRef = useRef('');
-  // Paired playout structure (volume-stream fix, 2026-11-14):
-  // resolved ONCE per page — 'local' (default) plays the presenter's
-  // voice through this component's local media-sink path and keeps
-  // Simli's returned stream muted + unsubscribed; 'stream' is the
-  // Publish #47 media tap, kept as the instant kill switch
-  // (?pairedAudible=stream). See lib/pairedAudible.ts.
+  // Paired playout structure (volume-stream fix, 2026-11-14;
+  // platform split 2026-12-11): resolved ONCE per page — 'local'
+  // plays the presenter's voice through this component's local
+  // media-sink path and keeps Simli's returned stream muted +
+  // unsubscribed; 'stream' (Publish #47 media tap / direct element)
+  // plays Simli's returned stream itself, one clock with the video.
+  // The default is platform-split (Android → 'local', everything
+  // else → 'stream'); ?pairedAudible= and the stored preference
+  // override it in both directions. See lib/pairedAudible.ts.
   const pairedAudibleModeRef = useRef<PairedAudibleMode | null>(null);
   const pairedAudibleMode = (): PairedAudibleMode => {
     if (!pairedAudibleModeRef.current) {
       let stored: string | null = null;
       try { stored = window.localStorage.getItem(PAIRED_AUDIBLE_STORAGE_KEY); } catch { /* private mode */ }
-      pairedAudibleModeRef.current = resolvePairedAudibleMode(window.location.search, stored);
+      pairedAudibleModeRef.current = resolvePairedAudibleMode(
+        window.location.search,
+        stored,
+        pairedAudiblePlatformFallback(window.navigator?.userAgent),
+      );
     }
     return pairedAudibleModeRef.current;
   };
