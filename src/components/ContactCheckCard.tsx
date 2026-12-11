@@ -11,7 +11,11 @@ export interface CheckedContactValues { name: string; email: string; phone: stri
 /** No-interaction lifetime of the strip (2026-12-11 placement
  *  spec): a visitor who never touches it has moved on — the strip
  *  collapses back to captions and the details stay unconfirmed.
- *  Any touch, keystroke or focus restarts the clock. */
+ *  Any touch, keystroke or focus restarts the clock — and so
+ *  does CONVERSATION ACTIVITY (growth fix, same day): a new
+ *  presenter line or a new checkField means the check is live
+ *  and being talked through, which is exactly when the old
+ *  pointer-only timer used to kill it mid-check. */
 export const CHECK_STRIP_IDLE_MS = 60_000;
 
 type CheckField = 'name' | 'phone' | 'email' | 'website' | 'company';
@@ -33,16 +37,20 @@ const CHECK_FIELDS: CheckField[] = ['name', 'phone', 'email', 'website', 'compan
  *
  * FIVE FIELDS (Ron's order): full name, phone, email — the three
  * mains — then the OPTIONAL pair, website and business name:
- * shown and fillable, never blocking the confirm when empty. The
- * strip keeps the caption slot's height: the fields stack in
- * their own vertically scrollable column (native momentum touch
- * scrolling, overscroll contained — the avatar and controls never
- * move, the page never gets hijacked), and the strip AUTO-SCROLLS
- * that column to the field the presenter is asking about (the
- * proxy's checkField, highlighted) so the visitor always sees the
- * field she is talking about. Her current spoken line shows as
- * text at the top of the strip, so a captions-on visitor loses
- * nothing while the captions are substituted.
+ * shown and fillable, never blocking the confirm when empty.
+ * GROWTH (2026-12-11, Ron's Meridian run): the strip does NOT
+ * keep the caption slot's 86px height — the caption region grows
+ * to fit it (.aspen-caption-region-check in index.css), so the
+ * presenter line, the header, the three mains, the consent row
+ * and the buttons are ALL in flow at once, no scrolling to reach
+ * the confirm. Only the optional pair and the spelling read-back
+ * ride the strip's own slim, theme-aware scroll column (native
+ * momentum touch scrolling, overscroll contained), and the strip
+ * AUTO-SCROLLS that column to the optional field the presenter
+ * is asking about (the proxy's checkField, highlighted). Her
+ * current spoken line shows as text at the top of the strip, so
+ * a captions-on visitor loses nothing while the captions are
+ * substituted.
  *
  * CONSENT ROW: always at the bottom of the strip, a checkbox with
  * the texting-consent wording — and it starts UNCHECKED, always
@@ -91,17 +99,18 @@ export default function ContactCheckCard({ action, onAnswer, onDraftChange, pres
   const fieldClass = (field: CheckField) => highlight === field ? 'border-primary ring-2 ring-primary/60' : '';
   const labelClass = (field: CheckField) => highlight === field ? 'font-bold text-foreground' : '';
 
-  // AUTO-SCROLL: the field she is asking about (the highlight) is
-  // brought into view inside the strip's own scroll column —
-  // a manual scrollTo on the container, so the page outside never
-  // moves.
+  // AUTO-SCROLL: an OPTIONAL field she is asking about (website /
+  // company — the mains live in the fixed flow now and are always
+  // visible) is brought into view inside the strip's own scroll
+  // column — a manual scrollTo on the container, so the page
+  // outside never moves.
   const scrollRef = useRef<HTMLDivElement | null>(null);
   const fieldRefs = useRef<Partial<Record<CheckField, HTMLLabelElement | null>>>({});
   useEffect(() => {
     if (!highlight) return;
     const container = scrollRef.current;
     const el = fieldRefs.current[highlight];
-    if (!container || !el) return;
+    if (!container || !el || !container.contains(el)) return;
     const target = el.offsetTop - container.clientHeight / 2 + el.clientHeight / 2;
     if (typeof container.scrollTo === 'function') container.scrollTo({ top: Math.max(0, target), behavior: 'smooth' });
   }, [highlight, action.id]);
@@ -132,6 +141,13 @@ export default function ContactCheckCard({ action, onAnswer, onDraftChange, pres
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [action.id]);
   const poke = () => { if (!answeredRef.current) armIdle(); };
+  // CONVERSATION ACTIVITY re-arms the idle clock too (growth fix,
+  // 2026-12-11): her spoken line advancing, or the highlight
+  // moving to a new field, means the check is being talked
+  // through right now — the strip must not collapse under an
+  // active check just because the visitor is answering by voice
+  // instead of touching the screen.
+  useEffect(() => { poke(); }, [presenterLine, highlight]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const finish = (contact: CheckedContactValues & { smsConsent?: boolean; consentSource?: 'verbal' }) => {
     answeredRef.current = true;
@@ -169,7 +185,7 @@ export default function ContactCheckCard({ action, onAnswer, onDraftChange, pres
         <p className="text-sm text-muted-foreground">{t('card.descCheck')}</p>
         <p className="text-xs text-muted-foreground">{t('card.asHeardNote', { name: presenterName || 'Aspen' })}</p>
       </div>
-      <div ref={scrollRef} className="relative min-h-0 flex-1 space-y-3 overflow-y-auto overscroll-contain pr-0.5" style={{ WebkitOverflowScrolling: 'touch' }}>
+      <div className="shrink-0 space-y-3">
         <label ref={el => { fieldRefs.current.name = el; }} className={`block space-y-1 text-sm font-medium ${labelClass('name')}`}>{t('card.nameLabel')}
           <Input aria-label={t('card.nameAria')} data-highlighted={highlight === 'name' || undefined} value={values.name} maxLength={100} autoComplete="name" onChange={e => set({ name: e.target.value })} className={`h-12 text-base ${fieldClass('name')}`} />
         </label>
@@ -179,6 +195,8 @@ export default function ContactCheckCard({ action, onAnswer, onDraftChange, pres
         <label ref={el => { fieldRefs.current.email = el; }} className={`block space-y-1 text-sm font-medium ${labelClass('email')}`}>{t('card.emailLabel')}
           <Input aria-label={t('card.emailAria')} data-highlighted={highlight === 'email' || undefined} type="email" value={values.email} maxLength={255} autoComplete="email" onChange={e => set({ email: e.target.value })} className={`h-12 text-base ${fieldClass('email')}`} />
         </label>
+      </div>
+      <div ref={scrollRef} className="aspen-check-scroll relative h-32 min-h-0 shrink space-y-3 overflow-y-auto overscroll-contain pr-0.5" style={{ WebkitOverflowScrolling: 'touch' }}>
         <label ref={el => { fieldRefs.current.website = el; }} className={`block space-y-1 text-sm font-medium ${labelClass('website')}`}>{t('card.urlLabel')}
           <Input aria-label={t('card.urlAria')} data-highlighted={highlight === 'website' || undefined} type="url" inputMode="url" value={values.website} maxLength={255} autoComplete="url" onChange={e => set({ website: e.target.value })} className={`h-12 text-base ${fieldClass('website')}`} />
         </label>

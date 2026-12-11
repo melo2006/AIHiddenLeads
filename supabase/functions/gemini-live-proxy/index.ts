@@ -2685,7 +2685,7 @@ Deno.serve(async (req) => {
       if (!begun) return
       if(msg.type==='end_session' && (msg.reason==='silence_timeout' || msg.reason==='user_ended')) {if(endReason==='connection_closed'){endReason=msg.reason;closeCode=1000;}closeAll();return;}
       if (msg.type === 'confirm_action' && typeof msg.id === 'string') {
-        const action = pendingActions.get(msg.id);
+        let action = pendingActions.get(msg.id);
         if (!action) {
           // Fix 7b: a confirmation arrived for an action the proxy no
           // longer holds — most often the provider cancelled the tool
@@ -2694,7 +2694,22 @@ Deno.serve(async (req) => {
           // model then improvised around the hole). Close the loop on
           // both channels instead.
           const orphan = orphanedToolCalls.get(msg.id);
-          if (orphan) {
+          if (orphan && orphan.name === 'request_contact_check' && msg.approved === true) {
+            // CONTACT CHECK REVIVAL (2026-12-11): Gemini cancels the
+            // check call when the visitor talks back — the exact
+            // moment the check is live — and the client now keeps
+            // the strip on screen through the cancellation. An
+            // approved Confirm on that strip is the visitor's
+            // on-screen word and outranks the provider's abandoned
+            // call: revive the call as the pending action and let
+            // the normal confirm path below perform the save with
+            // the card's exact values, answering the revived call
+            // with the real result like any confirm. (A DISMISSAL
+            // after a cancellation keeps the cancelled answer
+            // below — nothing is saved without the Confirm tap.)
+            orphanedToolCalls.delete(msg.id);
+            action = { call: orphan };
+          } else if (orphan) {
             orphanedToolCalls.delete(msg.id);
             // The provider already cancelled this call, so NO action
             // is performed — but the call is still answered (as

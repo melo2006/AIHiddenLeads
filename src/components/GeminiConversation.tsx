@@ -47,7 +47,7 @@ import type { VideoAvatar } from '../../supabase/functions/_shared/video-avatar'
 import { PersonPortrait, PersonaNameLabel } from '@/components/FloatingPersonFrame';
 import { assistantOutput, pairedAudioShouldDegrade, pairedCaptionDelaySec, takeoverShouldResync, voiceChunkStartAt, PAIRED_CAPTION_DELAY_SEC } from '@/lib/avatarAudioTransition';
 import { resolvePairedAudibleMode, pairedAudiblePlatformFallback, resolveHeardEngine, PAIRED_AUDIBLE_STORAGE_KEY, HEARD_ENGINE_STORAGE_KEY, type PairedAudibleMode, type HeardEngine } from '@/lib/pairedAudible';
-import { playoutDiagPayload, playoutDiagSignature, type PlayoutDiagSnapshot, type PlayoutTerminalDiag } from '@/lib/playoutDiag';
+import { playoutDiagPayload, playoutDiagSignature, streamPlayoutAudible, type PlayoutDiagSnapshot, type PlayoutTerminalDiag } from '@/lib/playoutDiag';
 import { createRateWitness, noteRateUtterance, resetRateWitness, type RateWitnessState } from '@/lib/rateWitness';
 import { MediaElementPlayout, MEDIA_ELEMENT_PIPELINE_SEC, PLAYOUT_CUSHION_SEC, type HeardElementEngine } from '@/lib/mediaElementPlayout';
 import { BlobElementPlayout } from '@/lib/blobElementPlayout';
@@ -1111,6 +1111,13 @@ const GeminiConversation = ({ agentId, leadId, prospectId, draft = false, compac
   // observes the terminal, and the pill only re-primes it.
   const [soundBlocked, setSoundBlocked] = useState(false);
   const startupWatchRef = useRef(createPlayoutStartupWatch());
+  // Per-session playout latch (2026-12-11): once ANY terminal has
+  // demonstrably carried the voice in this session — the local
+  // clock advancing, or Simli's returned stream audible on the
+  // tap/direct path — the Tap-for-sound pill can never (re)appear
+  // for the rest of the session. Reset beside the startup watch
+  // at every go-live and teardown.
+  const playoutProvenRef = useRef(false);
   const startupTimersRef = useRef<number[]>([]);
   const lastStartupDiagRef = useRef("");
   // Media-routed playback sink (see lib/mediaSink.ts): the audible
@@ -2138,6 +2145,30 @@ const GeminiConversation = ({ agentId, leadId, prospectId, draft = false, compac
     const ctx = playCtxRef.current;
     return { clockSec: ctx?.currentTime ?? null, paused: ctx ? ctx.state !== 'running' : true, muted: null, ctxState: ctx?.state ?? 'none' };
   }, []);
+  // The avatar's playout snapshot, read synchronously (SimliAvatar's
+  // playoutSnapshot is a live-state read, safe at any cadence): which
+  // terminal is carrying the voice RIGHT NOW — local, the media tap,
+  // or Simli's element directly.
+  const playoutSnapshotNow = useCallback((): PlayoutDiagSnapshot | undefined =>
+    mainSlotRef.current?.playoutSnapshot?.() ?? avatarRef.current?.playoutSnapshot?.(), []);
+  /** Has playout been DEMONSTRATED on the terminal actually
+   *  carrying the voice? (Tap-for-sound latch fix, 2026-12-11.)
+   *  The startup watch baselines the LOCAL terminal at the first
+   *  locally-routed chunk — but in a stream session (PR #175) the
+   *  voice then moves to Simli's returned stream and the local
+   *  clock freezes by design, so a local-only check could never
+   *  prove playout again and the pill latched over audible calls.
+   *  The proof therefore accepts either witness: the local clock
+   *  advancing past its baseline, OR the avatar snapshot showing
+   *  the stream path (tap / direct) audible. The first proof sets
+   *  the per-session latch — playout, once demonstrated, is never
+   *  un-demonstrated by a later terminal switch. */
+  const voicePlayoutDemonstrated = useCallback((): boolean => {
+    if (playoutProvenRef.current) return true;
+    if (startupWatchRef.current.advanced(startupProbe())) { playoutProvenRef.current = true; return true; }
+    if (streamPlayoutAudible(playoutSnapshotNow())) { playoutProvenRef.current = true; return true; }
+    return false;
+  }, [startupProbe, playoutSnapshotNow]);
   const stampStartupDiag = useCallback((event: StartupDiagEvent, verdict?: StartupVerdict, advanced?: boolean | null) => {
     const target = diagStampTarget();
     const baseline = startupWatchRef.current.baseline;
@@ -2256,6 +2287,11 @@ const GeminiConversation = ({ agentId, leadId, prospectId, draft = false, compac
     stampStartupDiag('first');
     const blockedTimer = window.setTimeout(() => {
       if (captureRef.current.paused) return;
+      // Stream sessions (PR #175): the voice may already have moved
+      // to Simli's returned stream, where playout is demonstrated
+      // on THAT terminal — the frozen local clock must not raise
+      // the pill over an audible call (2026-12-11 latch fix).
+      if (voicePlayoutDemonstrated()) return;
       const verdict = watch.evaluate(startupProbe(), Date.now());
       if (verdict === 'blocked') {
         setSoundBlocked(true);
@@ -2263,6 +2299,10 @@ const GeminiConversation = ({ agentId, leadId, prospectId, draft = false, compac
       }
     }, STARTUP_BLOCKED_AFTER_MS);
     const checkTimer = window.setTimeout(() => {
+      // Same stream witness first: demonstrated playout on the
+      // carrying terminal IS the advance verdict, whichever clock
+      // the local baseline was taken on.
+      if (voicePlayoutDemonstrated()) { stampStartupDiag('check', 'advancing', true); return; }
       const probe = startupProbe();
       const verdict = watch.evaluate(probe, Date.now());
       stampStartupDiag('check', verdict, watch.advanced(probe));
@@ -2278,7 +2318,7 @@ const GeminiConversation = ({ agentId, leadId, prospectId, draft = false, compac
       if ((verdict === 'blocked' || verdict === 'frozen') && !captureRef.current.paused) setSoundBlocked(true);
     }, STARTUP_CHECK_AFTER_MS);
     startupTimersRef.current = [blockedTimer, checkTimer];
-  }, [stampStartupDiag, startupProbe]);
+  }, [stampStartupDiag, startupProbe, voicePlayoutDemonstrated]);
   /** Tap-for-sound (chat-fix3): the pill's tap IS the gesture the
    *  platform wanted — resume the playback context and re-request
    *  play() on the terminal element from inside it. Mute and level
@@ -2296,11 +2336,14 @@ const GeminiConversation = ({ agentId, leadId, prospectId, draft = false, compac
     }
     const sinkElement = mediaSinkRef.current?.sink?.element;
     if (sinkElement?.paused) void sinkElement.play().catch(() => { /* refused again — the pill stays */ });
-    const watch = startupWatchRef.current;
     let polls = 0;
     const poll = window.setInterval(() => {
       polls += 1;
-      if (watch.advanced(startupProbe())) {
+      // The heal proof samples the terminal actually carrying the
+      // voice (2026-12-11): a session whose voice moved to Simli's
+      // stream heals on the stream's evidence, not the frozen
+      // local clock the watch baselined.
+      if (voicePlayoutDemonstrated()) {
         window.clearInterval(poll);
         setSoundBlocked(false);
         stampStartupDiag('healed', 'advancing', true);
@@ -2308,7 +2351,7 @@ const GeminiConversation = ({ agentId, leadId, prospectId, draft = false, compac
         window.clearInterval(poll);
       }
     }, 250);
-  }, [stampStartupDiag, startupProbe]);
+  }, [stampStartupDiag, startupProbe, voicePlayoutDemonstrated]);
   /** Self-heal watcher for the pill (2026-12-11): the pill used to
    *  clear ONLY through primeSound's tap-driven poll, so when the
    *  engines' own stall ladder healed a frozen/blocked start on its
@@ -2322,14 +2365,35 @@ const GeminiConversation = ({ agentId, leadId, prospectId, draft = false, compac
    *  same 'healed' stamp lands as the tap path writes. A genuinely
    *  blocked terminal never advances, so the pill stays for it.
    *  Observe-only, like the startup watch itself: no engine,
-   *  speaker or volume state is touched here. */
+   *  speaker or volume state is touched here.
+   *  LATCH FIX (same day, Ron's Meridian run): the watcher above
+   *  originally sampled ONLY the baselined local terminal — in a
+   *  stream session that terminal freezes when the voice moves to
+   *  Simli's stream, so the watcher now also accepts the stream
+   *  witness (streamPlayoutAudible on the avatar snapshot), and
+   *  either proof sets the per-session latch. */
   useEffect(() => {
     if (!soundBlocked || phase !== "live") return;
     let lastClock: number | null = null;
     const poll = window.setInterval(() => {
+      // Stream witness (2026-12-11): in a stream session the voice
+      // rides Simli's returned stream while the baselined local
+      // terminal sits frozen — the pill cleared only when the
+      // STREAM's carrying element is demonstrably playing. This is
+      // the case the local-clock-only sampling below could never
+      // heal (Ron's Meridian run: audible conversation, pill up
+      // for the whole call).
+      if (streamPlayoutAudible(playoutSnapshotNow())) {
+        playoutProvenRef.current = true;
+        window.clearInterval(poll);
+        setSoundBlocked(false);
+        stampStartupDiag('healed', 'advancing', true);
+        return;
+      }
       const probe = startupProbe();
       const clock = probe.clockSec;
       if (clock !== null && lastClock !== null && clock > lastClock && startupWatchRef.current.advanced(probe)) {
+        playoutProvenRef.current = true;
         window.clearInterval(poll);
         setSoundBlocked(false);
         stampStartupDiag('healed', 'advancing', true);
@@ -2337,7 +2401,7 @@ const GeminiConversation = ({ agentId, leadId, prospectId, draft = false, compac
       if (clock !== null) lastClock = clock;
     }, 500);
     return () => window.clearInterval(poll);
-  }, [soundBlocked, phase, stampStartupDiag, startupProbe]);
+  }, [soundBlocked, phase, stampStartupDiag, startupProbe, playoutSnapshotNow]);
   // Acquisition-time track check (Publish #56): permission granted
   // is not a working mic — Publish #53's records showed the track
   // STARTING muted in 3 of 4 sessions, and those sessions then ran
@@ -2941,6 +3005,7 @@ const GeminiConversation = ({ agentId, leadId, prospectId, draft = false, compac
     // Playout startup guard (chat-fix3): no startup timer or pill
     // may outlive the conversation that armed it.
     startupWatchRef.current.reset();
+    playoutProvenRef.current = false;
     clearStartupTimers();
     setSoundBlocked(false);
     clearMicStartWatch();
@@ -4256,6 +4321,7 @@ const GeminiConversation = ({ agentId, leadId, prospectId, draft = false, compac
         // chunk baselines fresh (an auto-starting RESUME is exactly
         // the shape that went silent in Ron's b21b5884 test).
         startupWatchRef.current.reset();
+        playoutProvenRef.current = false;
         clearStartupTimers();
         setSoundBlocked(false);
         if (!preview && !warm) stampPlayoutDiag();
@@ -4434,10 +4500,18 @@ const GeminiConversation = ({ agentId, leadId, prospectId, draft = false, compac
             trackPendingAction(msg as unknown as VoiceAction);
             setWaitingAction(null);
             break;
-          case "cancel_action":
-            if (pendingActionRef.current) setWaitingAction(pendingActionRef.current);
-            trackPendingAction(null);
+          case "cancel_action": {
+            const pending = pendingActionRef.current;
+            // CONTACT CHECK (2026-12-11): a Gemini cancellation of
+            // the check call must NOT collapse the strip mid-check.
+            // Gemini cancels when the visitor talks back — the very
+            // moment the check is live — and the proxy parks the
+            // cancelled call as an orphan whose approved Confirm
+            // still performs the save, so the strip simply stays
+            // up. Every other action keeps the demote-to-chip.
+            if (pending && pending.action !== 'request_contact_check') { setWaitingAction(pending); trackPendingAction(null); }
             break;
+          }
           case "action_result": {
             // One-tap demo start (2026-11-23): the confirm tap
             // reserved a tab; a started demo navigates it directly
@@ -4986,7 +5060,7 @@ const GeminiConversation = ({ agentId, leadId, prospectId, draft = false, compac
           break;
         }
         case "confirm_action": trackPendingAction(msg as unknown as VoiceAction); setWaitingAction(null); break;
-        case "cancel_action": if (pendingActionRef.current) setWaitingAction(pendingActionRef.current); trackPendingAction(null); break;
+        case "cancel_action": { const pending = pendingActionRef.current; if (pending && pending.action !== 'request_contact_check') { setWaitingAction(pending); trackPendingAction(null); } break; }
         case "action_result": {
           // One-tap demo start — same rule as the main socket.
           let demoTabOpened = false;
@@ -6981,7 +7055,7 @@ const GeminiConversation = ({ agentId, leadId, prospectId, draft = false, compac
             there: the landscape row never renders in narrow. */}
         {faceFirst && focusView && wideLandscape && <div data-testid="aspen-focus-transport" className="flex shrink-0 justify-center">{transportControls}</div>}
 
-        <div className={faceFirst ? (captions || checkCardElement ? 'aspen-caption-space aspen-caption-region' : 'hidden') : ''}>
+        <div className={faceFirst ? (captions || checkCardElement ? 'aspen-caption-space aspen-caption-region' + (checkCardElement ? ' aspen-caption-region-check' : '') : 'hidden') : ''}>
         {/* CONTACT CHECK STRIP (2026-12-11, placement spec): while
             a capture is being checked, the strip SUBSTITUTES the
             caption line and the transcript in this slot — below
