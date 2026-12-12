@@ -1423,7 +1423,9 @@
       "tryTitle": "Try these — say them out loud",
       "tryItems": [
         "Do you have part MM-1180 — and is it in stock?",
-        "I'm a distributor — what's my price?",
+        "I'm a distributor — what's my price? (She'll stop you — trade prices are verified first)",
+        "SunCoast Marine — account R10010 (she greets Mr. Callahan and quotes the retailer price — the record overrules the claim)",
+        "Now try Gulf Coast Distributors — account D50010 (the real distributor price)",
         "Ship it to California — what will it cost, and how fast?",
         "What warranty do I get on a refurbished part?",
         "Open a case for me about a pump problem."
@@ -1431,7 +1433,7 @@
       "points": [
         "Live part catalog in Salesforce — 22 parts with pictures",
         "Real stock counts in two warehouses — Atlanta and Dallas",
-        "Pricing by customer type — retail, reseller, distributor",
+        "Trade pricing verified against your Salesforce account before it's quoted",
         "Shipping quoted from the nearest warehouse with stock",
         "She opens a real Salesforce case while you talk"
       ],

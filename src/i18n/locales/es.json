@@ -1423,7 +1423,9 @@
       "tryTitle": "Pruebe estas — dígalas en voz alta",
       "tryItems": [
         "¿Tienen la pieza MM-1180 — y está en stock?",
-        "Soy distribuidor — ¿cuál es mi precio?",
+        "Soy distribuidor — ¿cuál es mi precio? (Lo detendrá — los precios mayoristas se verifican primero)",
+        "SunCoast Marine — cuenta R10010 (saluda al Sr. Callahan y da el precio de minorista — el registro manda sobre la afirmación)",
+        "Ahora pruebe Gulf Coast Distributors — cuenta D50010 (el precio real de distribuidor)",
         "Envíenla a California — ¿cuánto cuesta y qué tan rápido llega?",
         "¿Qué garantía tengo en una pieza reacondicionada?",
         "Abra un caso para mí sobre un problema con una bomba."
@@ -1431,7 +1433,7 @@
       "points": [
         "Catálogo de piezas en vivo en Salesforce — 22 piezas con fotos",
         "Existencias reales en dos almacenes — Atlanta y Dallas",
-        "Precios según el tipo de cliente — minorista, revendedor, distribuidor",
+        "Precios mayoristas verificados contra su cuenta de Salesforce antes de cotizarlos",
         "Envío cotizado desde el almacén más cercano con existencias",
         "Ella abre un caso real de Salesforce mientras usted habla"
       ],

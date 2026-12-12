@@ -1423,7 +1423,9 @@
       "tryTitle": "Teste estas — diga em voz alta",
       "tryItems": [
         "Vocês têm a peça MM-1180 — e ela está em estoque?",
-        "Sou distribuidor — qual é o meu preço?",
+        "Sou distribuidor — qual é o meu preço? (Ela vai parar você — preços de atacado são verificados primeiro)",
+        "SunCoast Marine — conta R10010 (ela cumprimenta o Sr. Callahan e passa o preço de varejista — o cadastro vale mais que a palavra)",
+        "Agora tente Gulf Coast Distributors — conta D50010 (o preço real de distribuidor)",
         "Envie para a Califórnia — quanto custa e em quanto tempo chega?",
         "Que garantia eu tenho em uma peça recondicionada?",
         "Abra um caso para mim sobre um problema com uma bomba."
@@ -1431,7 +1433,7 @@
       "points": [
         "Catálogo de peças ao vivo no Salesforce — 22 peças com fotos",
         "Estoque real em dois centros de distribuição — Atlanta e Dallas",
-        "Preços por tipo de cliente — varejo, revendedor, distribuidor",
+        "Preços de atacado verificados na sua conta do Salesforce antes de serem passados",
         "Frete cotado do centro mais próximo com estoque",
         "Ela abre um caso real no Salesforce enquanto você fala"
       ],
