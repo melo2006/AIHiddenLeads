@@ -26,7 +26,6 @@ import { TenantBrandProvider } from "@/components/TenantBrandProvider";
 import ThemeProvider from "@/components/ThemeProvider";
 
 const AdPreviews = lazy(() => import("./pages/AdPreviews.tsx"));
-const SimliProbe = lazy(() => import("./pages/SimliProbe.tsx"));
 const MarketingHub = lazy(() => import("./pages/MarketingHub.tsx"));
 const TranscriptPage = lazy(() => import("./pages/TranscriptPage.tsx"));
 const VoiceLab = lazy(() => import("./pages/VoiceLab.tsx"));
@@ -88,7 +87,6 @@ const App = () => {
             <Route path="/privacy" element={<PrivacyPolicy />} />
             <Route path="/terms" element={<TermsOfService />} />
             <Route path="/ad-previews" element={<AdPreviews />} />
-            <Route path="/probe-simli" element={<SimliProbe />} />
             <Route path="/marketing" element={<MarketingHub />} />
             <Route path="/checkout" element={<Checkout />} />
             <Route path="/plans" element={<Plans />} />
