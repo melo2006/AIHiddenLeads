@@ -1423,7 +1423,9 @@
       "tryTitle": "Essayez celles-ci — dites-les à voix haute",
       "tryItems": [
         "Avez-vous la pièce MM-1180 — et est-elle en stock ?",
-        "Je suis distributeur — quel est mon prix ?",
+        "Je suis distributeur — quel est mon prix ? (Elle vous arrêtera — les prix de gros sont d'abord vérifiés)",
+        "SunCoast Marine — compte R10010 (elle salue M. Callahan et donne le prix détaillant — le dossier prime sur la déclaration)",
+        "Essayez maintenant Gulf Coast Distributors — compte D50010 (le vrai prix distributeur)",
         "Expédiez-la en Californie — combien ça coûte, et en combien de temps ?",
         "Quelle garantie ai-je sur une pièce reconditionnée ?",
         "Ouvrez un dossier pour moi au sujet d'un problème de pompe."
@@ -1431,7 +1433,7 @@
       "points": [
         "Catalogue de pièces en direct dans Salesforce — 22 pièces avec photos",
         "Stocks réels dans deux entrepôts — Atlanta et Dallas",
-        "Prix selon le type de client — détail, revendeur, distributeur",
+        "Prix de gros vérifiés dans votre compte Salesforce avant d'être annoncés",
         "Expédition calculée depuis l'entrepôt le plus proche ayant du stock",
         "Elle ouvre un vrai dossier Salesforce pendant que vous parlez"
       ],
