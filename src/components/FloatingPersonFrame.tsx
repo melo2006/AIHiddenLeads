@@ -284,7 +284,7 @@ export default function FloatingPersonFrame({ name = 'Aspen', avatarUrl, open, m
   // photo ('') keeps the plain mic icon instead of borrowing Aspen's face.
   const bubblePhoto = avatarUrl === undefined ? aspenIdleBeckon : avatarUrl;
   const stage = open ? 2 : minimized ? (stage3 ? 3 : 0) : 1;
-  return <section aria-label={t("frame.shellAria", { name })} className={`aspen-person-shell relative ${open ? 'aspen-person-expanded' : 'aspen-person-collapsed'} ${open && mode === 'chat' ? 'aspen-person-chat' : ''} ${open && focus ? 'aspen-person-focus' : ''} ${stage === 1 ? 'aspen-person-stage1 items-center' : ''} ${stage === 3 ? 'aspen-person-stage3' : ''} ${stage === 0 ? '!w-[112px] items-center' : ''}`}>
+  return <section aria-label={t("frame.shellAria", { name })} className={`aspen-person-shell relative ${open ? 'aspen-person-expanded' : 'aspen-person-collapsed'} ${open && mode === 'chat' ? 'aspen-person-chat' : ''} ${open && focus ? 'aspen-person-focus' : ''} ${stage === 1 ? 'aspen-person-stage1 items-center' : ''} ${stage === 3 ? 'aspen-person-stage3' : ''} ${stage === 0 ? '!w-[136px] items-center' : ''}`}>
     {/* CHAT DOCK (2026-11-14, Ron's phone test): in chat mode the window
         controls, the Voice/Type toggle and the chat surface used to be
         three bare siblings floating over the page under a portrait whose
@@ -326,8 +326,8 @@ export default function FloatingPersonFrame({ name = 'Aspen', avatarUrl, open, m
       <div className="flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain">{children}</div>
     </div>}
     {stage === 1 && <Button variant="ghost" onClick={onOpen} title={inviteArrival ? t("frame.hearName", { name: firstName || 'Aspen' }) : talkLabel} aria-label={inviteArrival ? t("frame.hearNameAria", { name: firstName || 'Aspen' }) : talkLabel} className="flex h-auto flex-col items-center gap-1.5 p-0 hover:bg-transparent">
-      <span className="relative flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-full border border-primary/60 bg-primary text-primary-foreground shadow-lg">
-        {bubblePhoto ? <img src={bubblePhoto} alt="" draggable={false} className="aspen-bubble-face h-full w-full" /> : <Mic className="h-8 w-8" />}
+      <span className="relative flex h-[104px] w-[104px] shrink-0 items-center justify-center overflow-hidden rounded-full border border-primary/60 bg-primary text-primary-foreground shadow-lg">
+        {bubblePhoto ? <img src={bubblePhoto} alt="" draggable={false} className={`${avatarUrl === undefined ? 'aspen-bubble-loop' : 'aspen-bubble-face'} h-full w-full`} /> : <Mic className="h-8 w-8" />}
         {inviteArrival && <span aria-hidden className="absolute inset-0 flex items-center justify-center bg-black/35"><Play className="h-7 w-7 fill-white text-white" /></span>}
       </span>
       <span className="w-fit rounded-md bg-card/90 px-2 py-0.5 text-center text-xs font-semibold leading-tight text-foreground shadow-sm">{inviteArrival ? t("frame.hearNamePlay", { name: firstName || 'Aspen' }) : t('frame.tapToTalk', { defaultValue: 'Tap to talk' })}</span>
@@ -340,10 +340,10 @@ export default function FloatingPersonFrame({ name = 'Aspen', avatarUrl, open, m
         !w-[112px]; the "Talk to {name}" label layout under the circle
         is unchanged. Stages 1 (80px idle bubble) and 3 (79px live face
         in the minimized bar) are separate states and do NOT follow
-        this size. */}
+        this size. (2026-12-12: both bubbles grew again at Ron's direction — Stage 1 80px → 104px, Stage 0 103px → 124px, shell !w-[136px] — so the Gemini greeting loop's full face and the top of her waving hand read inside the circle; the loop asset gets .aspen-bubble-loop framing instead of the still's 1.5x .aspen-bubble-face zoom.) */}
     {stage === 0 && <Button variant="ghost" onClick={onOpen} title={talkLabel} aria-label={talkLabel} className="flex h-auto flex-col items-center gap-1 p-0 hover:bg-transparent">
-      <span className="flex h-[103px] w-[103px] shrink-0 items-center justify-center overflow-hidden rounded-full border border-primary/60 bg-primary text-primary-foreground shadow-md">
-        {bubblePhoto ? <img src={bubblePhoto} alt="" className="h-full w-full object-cover" draggable={false} /> : <Mic className="h-8 w-8" />}
+      <span className="flex h-[124px] w-[124px] shrink-0 items-center justify-center overflow-hidden rounded-full border border-primary/60 bg-primary text-primary-foreground shadow-md">
+        {bubblePhoto ? <img src={bubblePhoto} alt="" className={avatarUrl === undefined ? 'aspen-bubble-loop h-full w-full' : 'h-full w-full object-cover'} draggable={false} /> : <Mic className="h-8 w-8" />}
       </span>
       <span className="w-fit rounded-md bg-card/90 px-1.5 text-center text-[10px] font-medium leading-tight text-muted-foreground">{talkLabel}</span>
     </Button>}

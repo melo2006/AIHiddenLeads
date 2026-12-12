@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { Check, ChevronDown, ChevronUp } from "lucide-react";
-import aspenIdleWave from "@/assets/aspen-idle-wave.webp";
+import aspenIdleWave from "@/assets/aspen-gemini-loop.webp";
 import {
   EXAMPLES_GALLERY,
   GALLERY_CATEGORY_ORDER,
@@ -79,6 +79,7 @@ const ExamplesGallerySection = () => {
   const shown = expanded ? filtered : filtered.slice(0, GALLERY_PAGE_SIZE);
 
   const niches = (t("examplesGallery.moreNiches", { returnObjects: true }) as string[]) || [];
+  const [tryExpanded, setTryExpanded] = useState(false);
   const featuredTryItems =
     (t("examplesGallery.featured.tryItems", { returnObjects: true }) as string[]) || [];
   const featuredPoints =
@@ -169,10 +170,31 @@ const ExamplesGallerySection = () => {
                 {t("examplesGallery.featured.tryTitle")}
               </h4>
               <ol className="mt-3 list-decimal space-y-2 pl-5 text-left text-sm sm:text-base text-muted-foreground">
-                {featuredTryItems.map((item) => (
+                {featuredTryItems.slice(0, 2).map((item) => (
                   <li key={item}>{item}</li>
                 ))}
+                {tryExpanded &&
+                  featuredTryItems.slice(2).map((item) => (
+                    <li key={item}>{item}</li>
+                  ))}
               </ol>
+              {featuredTryItems.length > 2 && (
+                <button
+                  type="button"
+                  aria-expanded={tryExpanded}
+                  onClick={() => setTryExpanded((v) => !v)}
+                  className="mt-3 inline-flex items-center gap-1 text-sm font-semibold text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                >
+                  {tryExpanded
+                    ? t("examplesGallery.featured.showFewerSteps")
+                    : t("examplesGallery.featured.seeAllSteps")}
+                  {tryExpanded ? (
+                    <ChevronUp className="h-4 w-4" aria-hidden />
+                  ) : (
+                    <ChevronDown className="h-4 w-4" aria-hidden />
+                  )}
+                </button>
+              )}
             </div>
             <ul className="space-y-2 text-left">
               {featuredPoints.map((point) => (
