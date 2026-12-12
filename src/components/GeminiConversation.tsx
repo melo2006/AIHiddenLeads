@@ -6544,7 +6544,7 @@ const GeminiConversation = ({ agentId, leadId, prospectId, draft = false, compac
   const transferPill = phase === 'live' && handoffToken ? <BrowserVoiceHandoff pill token={handoffToken} onActive={onHandoffActive} onEnded={onHandoffEnded} microphone={microphone} startSignal={handoffStartSignal} endSignal={handoffEndSignal}/> : null;
 
   if (!previewOnly && !consentReady && !prewarm) return <div className="space-y-3 p-3 text-foreground">
-    {faceFirst && <PersonPortrait name={name} avatarUrl={avatarUrl} nameLabel flat />}
+    {faceFirst && <PersonPortrait name={name} avatarUrl={avatarUrl} animated={false} nameLabel flat />}
     {windowControls}
     {belowAvatar}
     <div className="space-y-3 rounded-md bg-card p-3">

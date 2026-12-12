@@ -141,6 +141,14 @@ describe("ExamplesGallerySection (business-first, 2026-11-21)", () => {
     expect(featured?.textContent).toContain(
       "Do you have part MM-1180 — and is it in stock?",
     );
+    // Steps accordion (Ron's call, 2026-12-12): only the first two
+    // steps show until the visitor taps to see all of them.
+    expect(featured?.textContent).not.toContain(
+      "Open a case for me about a pump problem.",
+    );
+    fireEvent.click(
+      getByRole("button", { name: /Tap here to see all the steps/ }),
+    );
     expect(featured?.textContent).toContain(
       "Open a case for me about a pump problem.",
     );
