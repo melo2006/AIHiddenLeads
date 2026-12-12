@@ -231,7 +231,21 @@
   /* Tight face/shoulders crop for the small bubbles: zooms past the raised
      waving hand (and its baked-in shadow) so only her face fills the circle. */
   .aspen-bubble-face { object-fit: cover; object-position: 50% 12%; transform: scale(1.5); transform-origin: 50% 30%; }
-  .aspen-bubble-loop { object-fit: cover; object-position: 50% 0%; transform: scale(1.12); transform-origin: 50% 0%; }
+  /* Invite-bubble attention ring (Ron's ask, 2026-12-12): a soft
+   green pulse around the rounded-rectangle bubble so the eye lands
+   on it. Calm, not flashing; off for reduced-motion visitors. */
+.aspen-bubble-pulse {
+  animation: aspen-bubble-pulse 2.4s ease-out infinite;
+}
+@keyframes aspen-bubble-pulse {
+  0% { box-shadow: 0 10px 25px -5px rgb(0 0 0 / 0.25), 0 0 0 0 rgb(34 139 84 / 0.45); }
+  70% { box-shadow: 0 10px 25px -5px rgb(0 0 0 / 0.25), 0 0 0 14px rgb(34 139 84 / 0); }
+  100% { box-shadow: 0 10px 25px -5px rgb(0 0 0 / 0.25), 0 0 0 0 rgb(34 139 84 / 0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .aspen-bubble-pulse { animation: none; }
+}
+.aspen-bubble-loop { object-fit: cover; object-position: 50% 0%; transform: scale(1.12); transform-origin: 50% 0%; }
   /* Stage 3 live indicator: a soft pulsing ring around her bubble head while
      the call is live; static and muted while suspended. */
   .aspen-live-ring { position: absolute; inset: 0; border-radius: 9999px; border: 2px solid hsl(var(--primary)); pointer-events: none; animation: aspen-live-pulse 1.8s cubic-bezier(0.22, 1, 0.36, 1) infinite; }
