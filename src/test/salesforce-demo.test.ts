@@ -87,8 +87,8 @@ describe("salesforce demo gate", () => {
     expect(kb).toContain("Fort Lauderdale, Florida");
     expect(kb).toContain("Atlanta, Georgia and Dallas, Texas");
     expect(kb).toContain("1,000 customers");
-    expect(kb).toContain("10 regional distributors");
-    expect(kb).toContain("100 retail partners");
+    expect(kb).toContain("5 distributors");
+    expect(kb).toContain("over 100 retail locations");
     expect(kb).not.toContain("30 distributors");
     expect(kb).not.toContain("200 retail partners");
     // Warranty: 1-year new, 90-day refurbished with the exclusions.
