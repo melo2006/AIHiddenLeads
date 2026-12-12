@@ -42,7 +42,7 @@ export const ARTICLES = [
     body: [
       {
         type: "lead",
-        text: "An AI receptionist typically costs $49–$299 per month, priced by the minutes or callers included. At AI Hidden Leads, Premium is $99/mo with 400 voice minutes included; Professional is $199/mo with 1,200 minutes. For scale: a full-time human receptionist costs several thousand dollars a month in salary alone, and an answering service charges a base fee plus a per-minute or per-call meter. Here is the breakdown.",
+        text: "An AI receptionist costs $49–$299 per month, priced by the minutes or callers included. At AI Hidden Leads, Premium is $99/mo with 400 voice minutes included; Professional is $199/mo with 1,200 minutes. For scale: a full-time human receptionist costs several thousand dollars a month in salary alone, and an answering service charges a base fee plus a per-minute or per-call meter. Here is the breakdown.",
       },
       { type: "h2", text: "The three ways to pay for answered calls" },
       {
@@ -52,7 +52,7 @@ export const ARTICLES = [
       { type: "h2", text: "What a human receptionist costs" },
       {
         type: "p",
-        text: "A full-time in-house receptionist runs about $2,800–$3,800 a month in salary alone — before payroll taxes, benefits and sick-day cover. You get a real person at a desk during business hours: greeting walk-ins, handling office work, answering one call at a time. Calls that arrive at 7 PM, on weekends, or while that person is on the phone go to voicemail — and 82% of consumers say they would call a competitor if a business doesn't answer.",
+        text: "A full-time in-house receptionist runs $2,800–$3,800 a month in salary alone — before payroll taxes, benefits and sick-day cover. You get a real person at a desk during business hours: greeting walk-ins, handling office work, answering one call at a time. Calls that arrive at 7 PM, on weekends, or while that person is on the phone go to voicemail — and 82% of consumers say they would call a competitor if a business doesn't answer.",
       },
       {
         type: "p",
@@ -61,7 +61,7 @@ export const ARTICLES = [
       { type: "h2", text: "What an answering service costs" },
       {
         type: "p",
-        text: "A traditional answering service combines a monthly base fee with a meter: often around $1–$2 per minute, or a charge per call or per message, with after-hours and holiday surcharges on some plans. A quiet month is cheap; a busy month is not, and you can't know the bill because it scales with volume and talkativeness.",
+        text: "A traditional answering service combines a monthly base fee with a meter: around $1–$2 per minute, or a charge per call or per message, with after-hours and holiday surcharges on some plans. A quiet month is cheap; a busy month is not, and you can't know the bill because it scales with volume and talkativeness.",
       },
       {
         type: "p",
@@ -120,7 +120,7 @@ export const ARTICLES = [
       },
       {
         type: "p",
-        text: "The fastest way to price it is to watch it work: the [free live demo](/demo) puts Aspen on your own website in about 2 minutes. The [plans page](/plans) shows what is in each tier, and [AI receptionist vs answering service](/articles/ai-receptionist-vs-answering-service) covers how the two differ beyond price.",
+        text: "The fastest way to price it is to watch it work: the [free live demo](/demo) puts Aspen on your website in 2 minutes. The [plans page](/plans) shows what is in each tier, and [AI receptionist vs answering service](/articles/ai-receptionist-vs-answering-service) covers how the two differ beyond price.",
       },
       {
         type: "p",
@@ -174,6 +174,10 @@ export const ARTICLES = [
         type: "p",
         text: "See also: [for dental and medical practices](/articles/ai-receptionist-for-dental-and-medical-practices).",
       },
+      {
+        type: "p",
+        text: "See also: [for insurance agencies](/articles/ai-receptionist-for-insurance-agencies).",
+      },
     ],
     faq: [
       {
@@ -182,11 +186,11 @@ export const ARTICLES = [
       },
       {
         q: "Is an AI receptionist cheaper than an answering service?",
-        a: "It depends on your call volume. An answering service adds per-minute or per-call charges on top of a base fee, so a busy month costs more and the bill is hard to predict. An AI receptionist is a flat plan with minutes included. For a handful of calls a month, a basic answering service can be cheaper; once you field calls daily, the flat AI plan usually wins — and it books the appointment during the call instead of taking a message.",
+        a: "It depends on your call volume. An answering service adds per-minute or per-call charges on top of a base fee, so a busy month costs more and the bill is hard to predict. An AI receptionist is a flat plan with minutes included. For a handful of calls a month, a basic answering service can be cheaper; once you field calls daily, the flat AI plan wins — and it books the appointment during the call instead of taking a message.",
       },
       {
         q: "How much does a human receptionist cost compared with an AI receptionist?",
-        a: "A full-time human receptionist commonly costs about $2,800–$3,800 a month in salary alone, before payroll taxes, benefits and time-off coverage — and one person takes one call at a time, during business hours. An AI receptionist at $99/mo answers 24/7 and handles several calls at once. It does not greet walk-ins or do office work; they are different tools, and many businesses use the AI for the phones and a human for the office.",
+        a: "A full-time human receptionist costs $2,800–$3,800 a month in salary alone, before payroll taxes, benefits and time-off coverage — and one person takes one call at a time, during business hours. An AI receptionist at $99/mo answers 24/7 and handles several calls at once. It does not greet walk-ins or do office work; they are different tools, and many businesses use the AI for the phones and a human for the office.",
       },
       {
         q: "Are there per-minute or per-message charges on top of the plan?",
@@ -250,7 +254,7 @@ ARTICLES.push(
       { type: "h2", text: "Where a human answering service is genuinely better" },
       {
         type: "p",
-        text: "There are calls where a person is simply the right tool, and any honest comparison should say so:",
+        text: "There are calls where a person is the right tool, and any honest comparison should say so:",
       },
       {
         type: "list",
@@ -280,7 +284,7 @@ ARTICLES.push(
       { type: "h2", text: "The hybrid most owners actually want" },
       {
         type: "p",
-        text: "For most businesses the answer is both, in sequence: the AI answers first — instantly, around the clock — handles the routine majority end to end, and transfers the calls that need a human straight to you or your team, with a summary of what was said. You keep the judgment where it matters and stop paying human rates, and human attention, for 'what time do you close?' That is how Aspen is configured at AI Hidden Leads: she answers, books and qualifies, and a caller who needs you gets you.",
+        text: "For most businesses the answer is both, in sequence: the AI answers first — instantly, around the clock — handles the routine majority end to end, and transfers the calls that need a human to you or your team, with a summary of what was said. You keep the judgment where it matters and stop paying human rates, and human attention, for 'what time do you close?' That is how Aspen is configured at AI Hidden Leads: she answers, books and qualifies, and a caller who needs you gets you.",
       },
       { type: "h2", text: "What about cost?" },
       {
@@ -343,15 +347,19 @@ ARTICLES.push(
         type: "p",
         text: "See also: [for dental and medical practices](/articles/ai-receptionist-for-dental-and-medical-practices).",
       },
+      {
+        type: "p",
+        text: "See also: [for insurance agencies](/articles/ai-receptionist-for-insurance-agencies).",
+      },
     ],
     faq: [
       {
         q: "What is the difference between an AI receptionist and an answering service?",
-        a: "An answering service has people at a call center take your calls and pass you messages, billed as a base fee plus a per-minute or per-call meter. An AI receptionist is software that answers instantly, 24/7, and does the work during the call — answering questions from your own business knowledge, booking the appointment into your calendar, and sending you a summary with the transcript — for one flat monthly plan with minutes included.",
+        a: "An answering service has people at a call center take your calls and pass you messages, billed as a base fee plus a per-minute or per-call meter. An AI receptionist is software that answers instantly, 24/7, and does the work during the call — answering questions from your business knowledge, booking the appointment into your calendar, and sending you a summary with the transcript — for one flat monthly plan with minutes included.",
       },
       {
         q: "Can an AI receptionist book appointments, or does it just take messages?",
-        a: "It books. An AI receptionist like Aspen checks your real calendar availability during the call, books the appointment, and sends the confirmation and reminders — the caller hangs up with the appointment made, not with a promise that someone will call back. Taking a message is what it does only when a caller asks for a callback instead.",
+        a: "It books. An AI receptionist like Aspen checks your real calendar availability during the call, books the appointment, and sends the confirmation and reminders — the caller hangs up with the appointment made, not with a promise that someone will call back. Taking a message is what it does only when a caller asks for a callback.",
       },
       {
         q: "Will callers know they are talking to an AI?",
@@ -359,7 +367,7 @@ ARTICLES.push(
       },
       {
         q: "Is an answering service better for sensitive calls?",
-        a: "It can be. Distressed callers and matters needing real human judgment are where people shine, and an honest provider will say so. Most businesses handle this with a hybrid: the AI receptionist answers first and handles the routine calls end to end, and transfers sensitive or complex calls to a human — at AI Hidden Leads, straight to your phone, with a summary first.",
+        a: "It can be. Distressed callers and matters needing real human judgment are where people shine, and an honest provider will say so. Most businesses handle this with a hybrid: the AI receptionist answers first and handles the routine calls end to end, and transfers sensitive or complex calls to a human — at AI Hidden Leads, to your phone, with a summary first.",
       },
       {
         q: "Which is cheaper, an AI receptionist or an answering service?",
@@ -498,6 +506,10 @@ ARTICLES.push(
       {
         type: "p",
         text: "See also: [for dental and medical practices](/articles/ai-receptionist-for-dental-and-medical-practices).",
+      },
+      {
+        type: "p",
+        text: "See also: [for insurance agencies](/articles/ai-receptionist-for-insurance-agencies).",
       },
     ],
     faq: [
@@ -666,6 +678,10 @@ ARTICLES.push(
         type: "p",
         text: "See also: [for dental and medical practices](/articles/ai-receptionist-for-dental-and-medical-practices).",
       },
+      {
+        type: "p",
+        text: "See also: [for insurance agencies](/articles/ai-receptionist-for-insurance-agencies).",
+      },
     ],
     faq: [
       {
@@ -818,6 +834,10 @@ ARTICLES.push(
         type: "p",
         text: "See also: [for dental and medical practices](/articles/ai-receptionist-for-dental-and-medical-practices).",
       },
+      {
+        type: "p",
+        text: "See also: [for insurance agencies](/articles/ai-receptionist-for-insurance-agencies).",
+      },
     ],
     faq: [
       {
@@ -961,6 +981,10 @@ ARTICLES.push(
       {
         type: "p",
         text: "See also: [for dental and medical practices](/articles/ai-receptionist-for-dental-and-medical-practices).",
+      },
+      {
+        type: "p",
+        text: "See also: [for insurance agencies](/articles/ai-receptionist-for-insurance-agencies).",
       },
     ],
     faq: [
@@ -1136,6 +1160,10 @@ ARTICLES.push(
       {
         type: "p",
         text: "See also: [for dental and medical practices](/articles/ai-receptionist-for-dental-and-medical-practices).",
+      },
+      {
+        type: "p",
+        text: "See also: [for insurance agencies](/articles/ai-receptionist-for-insurance-agencies).",
       },
     ],
     faq: [
@@ -1313,6 +1341,10 @@ ARTICLES.push(
         type: "p",
         text: "See also: [for dental and medical practices](/articles/ai-receptionist-for-dental-and-medical-practices).",
       },
+      {
+        type: "p",
+        text: "See also: [for insurance agencies](/articles/ai-receptionist-for-insurance-agencies).",
+      },
     ],
     faq: [
       {
@@ -1465,6 +1497,10 @@ ARTICLES.push(
         type: "p",
         text: "See also: [for dental and medical practices](/articles/ai-receptionist-for-dental-and-medical-practices).",
       },
+      {
+        type: "p",
+        text: "See also: [for insurance agencies](/articles/ai-receptionist-for-insurance-agencies).",
+      },
     ],
     faq: [
       {
@@ -1511,7 +1547,7 @@ ARTICLES.push(
     body: [
       {
         type: "lead",
-        text: "Yes — and the honest version matters more than the short one. Customers talk to a video avatar when the conversation is useful: when she greets them within seconds, answers their question, and can book the appointment on the spot. They stop quickly when she is a decoration, a recorded pitch, or a maze that ends at 'please call us.' This page is about the difference, drawn from how visitors use Aspen, the [live video avatar](/articles/ai-receptionist-with-video-avatar) on our customers' websites.",
+        text: "Yes — and the honest version matters more than the short one. Customers talk to a video avatar when the conversation is useful: when she greets them within seconds, answers their question, and can book the appointment on the spot. They stop when she is a decoration, a recorded pitch, or a maze that ends at 'please call us.' This page is about the difference, drawn from how visitors use Aspen, the [live video avatar](/articles/ai-receptionist-with-video-avatar) on our customers' websites.",
       },
       { type: "h2", text: "Do customers actually talk to a video avatar?" },
       {
@@ -1586,7 +1622,7 @@ ARTICLES.push(
       { type: "h2", text: "What does it cost to find out?" },
       {
         type: "p",
-        text: "Less than the argument about it. AI Hidden Leads Premium is $99/mo with 400 voice minutes included, and the live video avatar is an optional add-on at $79/mo whose first month is free for new customers this month, with the standard setup fee waived — so the experiment is simple: put her on your site and keep the face only if the conversations earn it. The voice receptionist works without the avatar, at the same $99/mo, if you would rather start with the phones.",
+        text: "Less than the argument about it. AI Hidden Leads Premium is $99/mo with 400 voice minutes included, and the live video avatar is an optional add-on at $79/mo whose first month is free for new customers this month, with the standard setup fee waived — so the experiment is: put her on your site and keep the face only if the conversations earn it. The voice receptionist works without the avatar, at the same $99/mo, if you would rather start with the phones.",
       },
       {
         type: "p",
@@ -1636,11 +1672,15 @@ ARTICLES.push(
         type: "p",
         text: "See also: [for dental and medical practices](/articles/ai-receptionist-for-dental-and-medical-practices).",
       },
+      {
+        type: "p",
+        text: "See also: [for insurance agencies](/articles/ai-receptionist-for-insurance-agencies).",
+      },
     ],
     faq: [
       {
         q: "Do customers really talk to a video avatar, or do they just look at it?",
-        a: "They talk — when the conversation is useful. Visitors ask the same questions they would ask a person at a counter: prices, service area, hours, and booking. What they will not do is listen to a pitch or fight a decision tree; a useful answer in the first seconds is what turns a look into a conversation.",
+        a: "They talk — when the conversation is useful. Visitors ask the questions they would ask a person at a counter: prices, service area, hours, and booking. What they will not do is listen to a pitch or fight a decision tree; a useful answer in the first seconds is what turns a look into a conversation.",
       },
       {
         q: "What do visitors ask a video avatar most often?",
@@ -1648,11 +1688,11 @@ ARTICLES.push(
       },
       {
         q: "Do visitors know they are talking to an AI?",
-        a: "Yes. Aspen is presented as your AI assistant, never as a human employee, and her identity is stated up front in every session. Visitors judge the conversation the way they judge any call: by whether their question got answered and their appointment got booked.",
+        a: "Yes. Aspen is presented as your AI assistant, never as a human employee, and her identity is stated upfront in every session. Visitors judge the conversation the way they judge any call: by whether their question got answered and their appointment got booked.",
       },
       {
         q: "How much does it cost to try a video avatar on my website?",
-        a: "AI Hidden Leads Premium is $99/mo with 400 voice minutes included. The live video avatar is an optional add-on at $79/mo, free for the first month for new customers this month, and the standard setup fee is waived this month. The free live demo shows her on a preview of your own website before you pay anything.",
+        a: "AI Hidden Leads Premium is $99/mo with 400 voice minutes included. The live video avatar is an optional add-on at $79/mo, free for the first month for new customers this month, and the standard setup fee is waived this month. The free live demo shows her on a preview of your website before you pay anything.",
       },
     ],
   },
@@ -1682,7 +1722,7 @@ ARTICLES.push(
     body: [
       {
         type: "lead",
-        text: "An AI receptionist that shows a face on your website is a greeter, not a graphic: a live video avatar who appears on your pages, says hello out loud, answers questions from your own services, prices and hours, and books the appointment before they leave. She is the website half of Aspen, our [AI receptionist with a video avatar](/articles/ai-receptionist-with-video-avatar) — the same assistant who answers your business phone by voice, so a customer gets one consistent receptionist on the screen and on the line.",
+        text: "An AI receptionist that shows a face on your website is a greeter, not a graphic: a live video avatar who appears on your pages, says hello out loud, answers questions from your services, prices and hours, and books the appointment before they leave. She is the website half of Aspen, our [AI receptionist with a video avatar](/articles/ai-receptionist-with-video-avatar) — the same assistant who answers your business phone by voice, so a customer gets one consistent receptionist on the screen and on the line.",
       },
       { type: "h2", text: "What is an AI receptionist that shows a face on your website?" },
       {
@@ -1696,7 +1736,7 @@ ARTICLES.push(
       { type: "h2", text: "Why does a face change what visitors do?" },
       {
         type: "p",
-        text: "Because most websites are silent. A visitor lands, scans, and — if the answer to their one question is not obvious in seconds — leaves. There is no ringing phone to notice, no voicemail to check; the lead never existed as far as you know. A face breaks that silence the way a person behind a counter does: somebody has greeted you, so asking becomes the next step. Speaking a question out loud is easier than typing it into a contact form and waiting a day for a reply, which is why the visitors who talk are often the ones who would never have filled out the form.",
+        text: "Because most websites are silent. A visitor lands, scans, and — if the answer to their question is not obvious in seconds — leaves. There is no ringing phone to notice, no voicemail to check; the lead never existed as far as you know. A face breaks that silence the way a person behind a counter does: somebody has greeted you, so asking becomes the next step. Speaking a question out loud is easier than typing it into a contact form and waiting a day for a reply, which is why the visitors who talk are often the ones who would never have filled out the form.",
       },
       {
         type: "p",
@@ -1720,17 +1760,17 @@ ARTICLES.push(
       },
       {
         type: "p",
-        text: "That last point is why we price her as one receptionist rather than two products: the same Aspen who greets the website answers the business line, which the [cost guide](/articles/ai-receptionist-cost) lays out.",
+        text: "That point is why we price her as one receptionist rather than two products: the same Aspen who greets the website answers the business line, which the [cost guide](/articles/ai-receptionist-cost) lays out.",
       },
       { type: "h2", text: "How is this different from a chatbot or a recorded video?" },
       {
         type: "p",
-        text: "A chatbot is a decision tree with a text box: fine for picking from menus, brittle the moment a visitor says 'actually, I meant Thursday, and do you also do the bigger job?' A recorded video cannot hear a follow-up question at all. A live avatar conversation handles both, because it is a conversation — she hears the correction, answers the new question, and keeps the booking moving. The face matters for a simpler reason too: people talk to a face the way they talk at a counter, and read a chat widget the way they read a form. If you are weighing the text-and-voice options first, [AI receptionist vs answering service](/articles/ai-receptionist-vs-answering-service) covers how the categories differ.",
+        text: "A chatbot is a decision tree with a text box: fine for picking from menus, brittle the moment a visitor says 'actually, I meant Thursday, and do you also do the bigger job?' A recorded video cannot hear a follow-up question at all. A live avatar conversation handles both, because it is a conversation — she hears the correction, answers the new question, and keeps the booking moving. The face matters for a simpler reason: people talk to a face the way they talk at a counter, and read a chat widget the way they read a form. If you are weighing the text-and-voice options first, [AI receptionist vs answering service](/articles/ai-receptionist-vs-answering-service) covers how the categories differ.",
       },
       { type: "h2", text: "What does she need to know about your business?" },
       {
         type: "p",
-        text: "What any good receptionist learns in the first week: what you sell, what it costs, where you go, when you are open, and how you like appointments booked. Setup trains Aspen on your website and the details you give her, connects your calendar, and sets the handoff rules — which questions she answers, which ones she takes a message on, and when she transfers to you live. She never invents an answer outside that training; a graceful handoff beats a confident guess, every time.",
+        text: "What any receptionist learns in the first week: what you sell, what it costs, where you go, when you are open, and how you like appointments booked. Setup trains Aspen on your website and the details you give her, connects your calendar, and sets the handoff rules — which questions she answers, which ones she takes a message on, and when she transfers to you live. She never invents an answer outside that training; a graceful handoff beats a confident guess, every time.",
       },
       { type: "h2", text: "Does a face replace your phone, your pages, or your people?" },
       {
@@ -1744,7 +1784,7 @@ ARTICLES.push(
       },
       {
         type: "p",
-        text: "The honest way to judge it is to stand where your visitors stand: the [free live demo](/demo) puts Aspen on a preview of your own website — your pages, your services — in about 2 minutes, nothing installed. Ask her the questions your customers ask, out loud, and watch whether the conversation ends in a booking. That is what a face on your website is for.",
+        text: "The honest way to judge it is to stand where your visitors stand: the [free live demo](/demo) puts Aspen on a preview of your website — your pages, your services — in about 2 minutes, nothing installed. Ask her the questions your customers ask, out loud, and watch whether the conversation ends in a booking. That is what a face on your website is for.",
       },
       {
         type: "p",
@@ -1786,6 +1826,10 @@ ARTICLES.push(
         type: "p",
         text: "See also: [for dental and medical practices](/articles/ai-receptionist-for-dental-and-medical-practices).",
       },
+      {
+        type: "p",
+        text: "See also: [for insurance agencies](/articles/ai-receptionist-for-insurance-agencies).",
+      },
     ],
     faq: [
       {
@@ -1794,7 +1838,7 @@ ARTICLES.push(
       },
       {
         q: "Do visitors have to talk out loud to her?",
-        a: "No. Visitors can speak or type — both run live in the browser, on a phone or a computer, with nothing to install. Your pages and your phone number stay exactly where they were, so anyone who would rather read or call still can.",
+        a: "No. Visitors can speak or type — both run live in the browser, on a phone or a computer, with nothing to install. Your pages and your phone number stay where they were, so anyone who would rather read or call still can.",
       },
       {
         q: "Is she a recording, or a real conversation?",
@@ -1918,6 +1962,10 @@ ARTICLES.push(
       {
         type: "p",
         text: "See also: [for dental and medical practices](/articles/ai-receptionist-for-dental-and-medical-practices).",
+      },
+      {
+        type: "p",
+        text: "See also: [for insurance agencies](/articles/ai-receptionist-for-insurance-agencies).",
       },
     ],
     faq: [
@@ -2043,6 +2091,10 @@ ARTICLES.push(
         type: "p",
         text: "See also: [for dental and medical practices](/articles/ai-receptionist-for-dental-and-medical-practices).",
       },
+      {
+        type: "p",
+        text: "See also: [for insurance agencies](/articles/ai-receptionist-for-insurance-agencies).",
+      },
     ],
     faq: [
       {
@@ -2152,6 +2204,10 @@ ARTICLES.push(
       {
         type: "p",
         text: "See also: [for dental and medical practices](/articles/ai-receptionist-for-dental-and-medical-practices).",
+      },
+      {
+        type: "p",
+        text: "See also: [for insurance agencies](/articles/ai-receptionist-for-insurance-agencies).",
       },
     ],
     faq: [
@@ -2271,6 +2327,10 @@ ARTICLES.push(
         type: "p",
         text: "See also: [for dental and medical practices](/articles/ai-receptionist-for-dental-and-medical-practices).",
       },
+      {
+        type: "p",
+        text: "See also: [for insurance agencies](/articles/ai-receptionist-for-insurance-agencies).",
+      },
     ],
     faq: [
       {
@@ -2377,6 +2437,10 @@ ARTICLES.push(
         type: "p",
         text: "See also: [for dental and medical practices](/articles/ai-receptionist-for-dental-and-medical-practices).",
       },
+      {
+        type: "p",
+        text: "See also: [for insurance agencies](/articles/ai-receptionist-for-insurance-agencies).",
+      },
     ],
     faq: [
       {
@@ -2482,6 +2546,10 @@ ARTICLES.push(
         type: "p",
         text: "See also: [for dental and medical practices](/articles/ai-receptionist-for-dental-and-medical-practices).",
       },
+      {
+        type: "p",
+        text: "See also: [for insurance agencies](/articles/ai-receptionist-for-insurance-agencies).",
+      },
     ],
     faq: [
       {
@@ -2581,6 +2649,10 @@ ARTICLES.push(
       {
         type: "p",
         text: "See also: [for dental and medical practices](/articles/ai-receptionist-for-dental-and-medical-practices).",
+      },
+      {
+        type: "p",
+        text: "See also: [for insurance agencies](/articles/ai-receptionist-for-insurance-agencies).",
       },
     ],
     faq: [
@@ -2682,6 +2754,10 @@ ARTICLES.push(
         type: "p",
         text: "See also: [for dental and medical practices](/articles/ai-receptionist-for-dental-and-medical-practices).",
       },
+      {
+        type: "p",
+        text: "See also: [for insurance agencies](/articles/ai-receptionist-for-insurance-agencies).",
+      },
     ],
     faq: [
       {
@@ -2744,7 +2820,7 @@ ARTICLES.push(
       },
       {
         type: "p",
-        text: "Yes — using the rules you set. You decide what counts as urgent for your company: no water, no heat, no cooling with a baby or an elderly person in the house, active leaking, a sparking panel, storm damage with a hole in the roof. She asks your chosen questions, and when a call matches your emergency rules she transfers it to your on-call phone immediately. Routine calls — a dripping faucet, a tune-up, a quote for a water heater — get booked into the next slot you would have offered, the same flow [how an AI receptionist books appointments, step by step](/articles/how-an-ai-receptionist-books-appointments) walks through in full. You finish the job in front of you to a booked visit and a clean note, not a voicemail and a callback race — and you avoid [the real cost of one missed call](/articles/the-real-cost-of-one-missed-call) becoming a job on a competitor's board.",
+        text: "Yes — using the rules you set. You decide what counts as urgent for your company: no water, no heat, no cooling with a baby or an elderly person in the house, active leaking, a sparking panel, storm damage with a hole in the roof. She asks your chosen questions, and when a call matches your emergency rules she transfers it to your on-call phone immediately. Routine calls — a dripping faucet, a tune-up, a quote for a water heater — get booked into the next slot you would have offered, the same flow [how an AI receptionist books appointments, step by step](/articles/how-an-ai-receptionist-books-appointments) walks through. You finish the job in front of you to a booked visit and a clean note, not a voicemail and a callback race — and you avoid [the real cost of one missed call](/articles/the-real-cost-of-one-missed-call) becoming a job on a competitor's board.",
       },
       {
         type: "h2",
@@ -2752,7 +2828,7 @@ ARTICLES.push(
       },
       {
         type: "p",
-        text: "Safety first, and never by improvising. For the situations you name at setup — a gas smell, sparking or smoke from a panel, a sewage backup with someone ill — she uses the exact instruction you approved, such as leave the house and call 911 or the gas company first, and records it as urgent under your rules. She never diagnoses a cause, never talks a caller through a repair, and never tells anyone a dangerous situation can wait until morning. What she removes is the silence between a frightened homeowner's first call and your first conversation with them.",
+        text: "Safety first, and never by improvising. For the situations you name at setup — a gas smell, sparking or smoke from a panel, a sewage backup with someone ill — she uses the instruction you approved, such as leave the house and call 911 or the gas company first, and records it as urgent under your rules. She never diagnoses a cause, never talks a caller through a repair, and never tells anyone a dangerous situation can wait until morning. What she removes is the silence between a frightened homeowner's first call and your first conversation with them.",
       },
       {
         type: "h2",
@@ -2784,7 +2860,7 @@ ARTICLES.push(
       },
       {
         type: "p",
-        text: "AI Hidden Leads Premium is $99/mo with 400 voice minutes included — enough for many small crews — and Professional is $199/mo with 1,200 minutes for companies with heavier call volume. The live video avatar is an optional add-on at $79/mo, free for the first month for new customers this month, with the standard setup fee waived. The [cost guide](/articles/ai-receptionist-cost) puts those numbers next to salaries, answering services and per-minute rivals. Setup takes [about 30 minutes on your website](/articles/how-to-put-an-ai-receptionist-on-your-website-in-30-minutes): teach her your services, your service area, your emergency rules and your transfer rules once, and she works every job day after. The same approach is already written up for [real estate agents](/articles/ai-receptionist-for-real-estate-agents) and [law firms](/articles/ai-receptionist-for-law-firms).",
+        text: "AI Hidden Leads Premium is $99/mo with 400 voice minutes included — enough for many small crews — and Professional is $199/mo with 1,200 minutes for companies with heavier call volume. The live video avatar is an optional add-on at $79/mo, free for the first month for new customers this month, with the standard setup fee waived. The [cost guide](/articles/ai-receptionist-cost) puts those numbers next to salaries, answering services and per-minute rivals. Setup takes [about 30 minutes on your website](/articles/how-to-put-an-ai-receptionist-on-your-website-in-30-minutes): teach her your services, your service area, your emergency rules and your transfer rules once, and she works every day after. The same approach is already written up for [real estate agents](/articles/ai-receptionist-for-real-estate-agents) and [law firms](/articles/ai-receptionist-for-law-firms).",
       },
       {
         type: "p",
@@ -2797,6 +2873,10 @@ ARTICLES.push(
       {
         type: "p",
         text: "See also: [for dental and medical practices](/articles/ai-receptionist-for-dental-and-medical-practices).",
+      },
+      {
+        type: "p",
+        text: "See also: [for insurance agencies](/articles/ai-receptionist-for-insurance-agencies).",
       },
     ],
     faq: [
@@ -2902,6 +2982,10 @@ ARTICLES.push(
         type: "p",
         text: "See also: [for plumbers, HVAC and roofers](/articles/ai-receptionist-for-plumbers-hvac-roofers).",
       },
+      {
+        type: "p",
+        text: "See also: [for insurance agencies](/articles/ai-receptionist-for-insurance-agencies).",
+      },
     ],
     faq: [
       {
@@ -2918,6 +3002,110 @@ ARTICLES.push(
       },
       {
         q: "How much does an AI receptionist cost for a dental or medical practice?",
+        a: "AI Hidden Leads Premium is $99/mo with 400 voice minutes included, and Professional is $199/mo with 1,200 minutes. The video avatar add-on is $79/mo and free for the first month for new customers this month, with setup waived — and the free live demo lets you preview her on your own website first.",
+      },
+    ],
+  },
+  {
+    slug: "ai-receptionist-for-insurance-agencies",
+    path: "/articles/ai-receptionist-for-insurance-agencies",
+    headline: "AI Receptionist for Insurance Agencies: Answer Every Quote and Claims Call",
+    seoTitle: "AI Receptionist for Insurance Agencies | AI Hidden Leads",
+    description:
+      "An AI receptionist for insurance agencies answers every quote and claims call, books appointments and routes urgent claims — 24/7, never quoting coverage.",
+    excerpt:
+      "Your phones spike at renewal season, storm season and Monday-morning accidents. Here is how an AI receptionist answers, books the quote appointment and routes the urgent claim — without ever quoting coverage.",
+    image: "/articles/ai-receptionist-for-insurance-agencies.webp",
+    imageAlt: "Split illustration of an insurance agency office at night with a phone ringing unanswered beside blank policy folders, and the same office in warm daylight where a client talks with a smiling video-avatar receptionist on a laptop",
+    targetKeyword: "ai receptionist for insurance agencies",
+    datePublished: "2026-12-12",
+    dateModified: "2026-12-12",
+    body: [
+      {
+        type: "lead",
+        text: "Yes — insurance agencies are a strong fit, because your phones spike exactly when you can least afford to miss them: renewal season, storm season, Monday-morning accidents, and the lunch hour when every client calls at once. A shopper asking for a quote is comparing three agencies before dinner. A client beside a damaged car is not leaving a voicemail and waiting. In a CallRail survey of 1,000 U.S. consumers, published September 25, 2025, 82% of consumers say they would call a competitor if a business doesn't answer — and the competitor is usually one search away. [What that unanswered call costs](/articles/call-a-competitor-if-business-doesnt-answer) is the math behind this page.",
+      },
+      {
+        type: "h2",
+        text: "Why do quote and claims calls get missed at an agency?",
+      },
+      {
+        type: "p",
+        text: "Because they arrive in bursts your front desk did not schedule. A storm rolls through on a Friday night and twenty clients call on Saturday morning. Your producers are out on appointments while the service line rings. One person cannot greet the client at the desk, work line one, and catch line two at the same time. Voicemail feels like a safety net, but the same CallRail survey found that 78% of customers have abandoned a business after an unanswered call. [What happens when a customer calls after hours](/articles/what-happens-when-a-customer-calls-after-hours) is the rest of the story: accidents, burst pipes and break-ins happen at night, and the first call after a loss sets the tone for the whole claim.",
+      },
+      {
+        type: "h2",
+        text: "What does she tell a caller who asks about insurance?",
+      },
+      {
+        type: "p",
+        text: "She answers from the facts you give her: the lines you write — auto, home, life, commercial — your hours, your location and parking, the carriers you represent named exactly as you approved, and how your agency handles quotes, renewals and service requests. [Can an AI receptionist answer questions about your business?](/articles/can-an-ai-receptionist-answer-questions-about-my-business) explains how that knowledge is built from your website and setup answers — and where it stops. If a caller asks whether a loss is covered, what a policy would pay, or what a quote will cost, she says plainly that a licensed agent has to answer that, takes the caller's name and number, and flags the question instead of guessing about anyone's coverage.",
+      },
+      { type: "stats" },
+      {
+        type: "h2",
+        text: "Can she take a quote request and book the appointment?",
+      },
+      {
+        type: "p",
+        text: "Yes — that intake work is what she is best at. She collects only the details you approve — a name, a callback number, the kind of insurance the caller is shopping for, and the timing that matters, such as a closing date or a renewal date — then books the caller straight into the right agent's calendar, the same flow [how an AI receptionist books appointments, step by step](/articles/how-an-ai-receptionist-books-appointments) walks through in full. A shopper who calls at 8 PM about a house closing next week leaves with an appointment, not a promise that someone will call back. Your producers open the next morning to booked quote appointments and a tidy list of service requests, instead of a voicemail queue — and your agency avoids [the real cost of one missed call](/articles/the-real-cost-of-one-missed-call) becoming a policy written by the agency down the street.",
+      },
+      {
+        type: "h2",
+        text: "What does she never do with a caller?",
+      },
+      {
+        type: "p",
+        text: "She never quotes a premium, never binds or promises coverage, never says whether a claim will be paid, and never advises on limits or deductibles. Those lines are absolute, not settings — that advice belongs to your licensed agents. For the urgent situations you name at setup — a client at an accident scene, a home filling with water, a business that cannot open — she uses the exact instruction you approved, such as giving the carrier's claims number you supplied, transferring the caller to the agent on call, or flagging the call as urgent. She also collects only what you approve, and never asks for Social Security numbers, bank details or full policy numbers on an open call. Licensed judgment stays with your licensed people, completely.",
+      },
+      {
+        type: "h2",
+        text: "What happens on your website at 9 PM?",
+      },
+      {
+        type: "p",
+        text: "Insurance shoppers research at night: a family comparing auto quotes after dinner, a buyer who needs proof of insurance before a morning closing, a business owner whose lease requires a certificate. Most agency websites answer them with a form and a promise to reply tomorrow. With the [live video avatar](/articles/ai-receptionist-with-video-avatar), a visitor is greeted face to face, can say out loud what they need, and can book a quote appointment on the spot. [Do customers actually talk to a video avatar?](/articles/do-customers-talk-to-a-video-avatar) covers what visitors really do, and an [AI receptionist that shows a face on your website](/articles/ai-receptionist-that-shows-a-face-on-your-website) explains why the face holds attention a form never gets. One knowledge base sits behind both doors: update a fact once and phone and website say the same thing.",
+      },
+      {
+        type: "h2",
+        text: "How is this different from an answering service?",
+      },
+      {
+        type: "p",
+        text: "An answering service takes a message and hands you a callback; [AI receptionist vs answering service](/articles/ai-receptionist-vs-answering-service) draws that line in detail. Human answering services are a genuine strength some agencies prefer for first notice of loss, priced accordingly — for an agency whose after-hours calls are mostly urgent claims conversations, that human layer can be the right choice, and we say so plainly. Among software, human-backed [Smith.ai](/articles/aihiddenleads-vs-smith-ai) puts real people behind its AI, [Rosie](/articles/aihiddenleads-vs-rosie) is a focused phone product, and [Goodcall](/articles/aihiddenleads-vs-goodcall) prices by unique caller. The [buyer's checklist](/articles/best-ai-receptionist-for-small-business) turns the differences into questions to ask any provider. Ask every provider, us included, what the system may collect and what it is forbidden to say — in writing.",
+      },
+      {
+        type: "h2",
+        text: "What does it cost an insurance agency?",
+      },
+      {
+        type: "p",
+        text: "AI Hidden Leads Premium is $99/mo with 400 voice minutes included — enough for many small agencies — and Professional is $199/mo with 1,200 minutes for offices with heavier call volume. The live video avatar is an optional add-on at $79/mo, free for the first month for new customers this month, with the standard setup fee waived. The [cost guide](/articles/ai-receptionist-cost) puts those numbers next to salaries, answering services and per-minute rivals, and [AI receptionist vs hiring a receptionist](/articles/ai-receptionist-vs-hiring-a-receptionist) and [AI receptionist vs virtual receptionist](/articles/ai-receptionist-vs-virtual-receptionist) make the staffing comparison honestly. Setup takes [about 30 minutes on your website](/articles/how-to-put-an-ai-receptionist-on-your-website-in-30-minutes): teach her your lines of business, your hours, your booking rules and your urgent-claims instructions once, and she answers every day after. The same approach is already written up for [real estate agents](/articles/ai-receptionist-for-real-estate-agents), [law firms](/articles/ai-receptionist-for-law-firms), [plumbers, HVAC and roofers](/articles/ai-receptionist-for-plumbers-hvac-roofers) and [dental and medical practices](/articles/ai-receptionist-for-dental-and-medical-practices).",
+      },
+      {
+        type: "p",
+        text: "See her the way a client would: run the [free live demo](/demo) on your own website — about 2 minutes, nothing installed, no card. Ask her about your hours, book a quote appointment, then describe a claim and watch what she does. If she handles your agency as promised, every call your team cannot reach comes back as a booked appointment or a properly routed claim instead of a lost client.",
+      },
+      {
+        type: "p",
+        text: "See also: [for dental and medical practices](/articles/ai-receptionist-for-dental-and-medical-practices).",
+      },
+    ],
+    faq: [
+      {
+        q: "Can an AI receptionist take a quote request and book it with an agent?",
+        a: "Yes. She collects only the details you approve — name, callback number, the kind of insurance and any deadline — then books the caller into the right agent's calendar. Shoppers who call at 8 PM leave with an appointment, not a voicemail queue.",
+      },
+      {
+        q: "Will she quote a premium, bind coverage or say whether a claim is covered?",
+        a: "No — never. She does not quote prices, bind or promise coverage, judge whether a claim will be paid, or advise on limits and deductibles. She states your approved office facts, and anything beyond them goes to your licensed agents, with the caller's name and number flagged for follow-up.",
+      },
+      {
+        q: "What happens when a client calls with an urgent claim after hours?",
+        a: "She follows the exact instruction you approved at setup — for example, giving the carrier claims number you supplied, transferring the caller to the agent on call, or flagging the call as urgent under your rules. She never improvises claims advice, and urgent calls are marked so your team sees them first.",
+      },
+      {
+        q: "How much does an AI receptionist cost for an insurance agency?",
         a: "AI Hidden Leads Premium is $99/mo with 400 voice minutes included, and Professional is $199/mo with 1,200 minutes. The video avatar add-on is $79/mo and free for the first month for new customers this month, with setup waived — and the free live demo lets you preview her on your own website first.",
       },
     ],
