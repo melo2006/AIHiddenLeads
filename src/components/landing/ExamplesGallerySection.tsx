@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { Check, ChevronDown, ChevronUp } from "lucide-react";
 import aspenIdleWave from "@/assets/aspen-gemini-loop.webp";
+import meridianSiteShot from "@/assets/meridian-site-aspen-open.jpg";
 import {
   EXAMPLES_GALLERY,
   GALLERY_CATEGORY_ORDER,
@@ -163,6 +164,25 @@ const ExamplesGallerySection = () => {
                 {t("examplesGallery.featured.cta")}
               </button>
             </div>
+          </div>
+          {/* Real capture of the Meridian demo site with Aspen open
+              mid-conversation (Ron's own phone capture, 2026-12-12,
+              cropped by Ron). Framed to stand out; tapping it opens
+              the live demo. */}
+          <div className="border-t border-border px-5 py-5 sm:px-7">
+            <button
+              type="button"
+              onClick={() => navigate("/clients/meridian-flow-systems")}
+              aria-label={t("examplesGallery.featured.cta")}
+              className="block w-full overflow-hidden rounded-xl shadow-lg ring-1 ring-foreground/15 transition-opacity hover:opacity-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              <img
+                src={meridianSiteShot}
+                alt={t("examplesGallery.featured.siteShotAlt")}
+                loading="lazy"
+                className="block w-full"
+              />
+            </button>
           </div>
           <div className="grid gap-6 border-t border-border px-5 py-5 sm:px-7 md:grid-cols-2">
             <div>
