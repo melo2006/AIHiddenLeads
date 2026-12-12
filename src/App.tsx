@@ -26,6 +26,7 @@ import { TenantBrandProvider } from "@/components/TenantBrandProvider";
 import ThemeProvider from "@/components/ThemeProvider";
 
 const AdPreviews = lazy(() => import("./pages/AdPreviews.tsx"));
+const SimliProbe = lazy(() => import("./pages/SimliProbe.tsx"));
 const MarketingHub = lazy(() => import("./pages/MarketingHub.tsx"));
 const TranscriptPage = lazy(() => import("./pages/TranscriptPage.tsx"));
 const VoiceLab = lazy(() => import("./pages/VoiceLab.tsx"));
