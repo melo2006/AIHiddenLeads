@@ -173,7 +173,7 @@ const ExamplesGallerySection = () => {
             <button
               type="button"
               onClick={() => navigate("/clients/meridian-flow-systems")}
-              aria-label={t("examplesGallery.featured.cta")}
+              aria-label={t("examplesGallery.featured.siteShotAction")}
               className="block w-full overflow-hidden rounded-xl shadow-lg ring-1 ring-foreground/15 transition-opacity hover:opacity-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               <img
