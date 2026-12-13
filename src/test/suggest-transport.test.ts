@@ -35,9 +35,9 @@ describe("voice-agents suggest transport (responses.ts)", () => {
     expect(helper).not.toContain("store: false");
   });
 
-  it("call sites still target Google's endpoint with gemini-2.5-flash", () => {
+  it("call sites still target Google's endpoint with the central Lite text model", () => {
     const index = readFn("voice-agents/index.ts");
-    const calls = index.match(/createResponsesCall\(req,\{baseURL:'https:\/\/generativelanguage\.googleapis\.com\/v1beta\/openai',apiKey,model:'gemini-2\.5-flash'\}/g) || [];
+    const calls = index.match(/createResponsesCall\(req,\{baseURL:'https:\/\/generativelanguage\.googleapis\.com\/v1beta\/openai',apiKey,model:TEXT_MODEL\}/g) || [];
     // suggestGreeting, suggestKnowledge/suggestIndustry, suggestServices family
     expect(calls.length).toBeGreaterThanOrEqual(3);
   });

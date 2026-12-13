@@ -126,7 +126,7 @@ describe('storage + voice constants', () => {
 
   it("the voice is Aspen's prebuilt voice and the model is the Gemini TTS model", () => {
     expect(HANDOFF_BRIEFING_VOICE).toBe('Kore');
-    expect(HANDOFF_BRIEFING_TTS_MODEL).toBe('gemini-3.1-flash-tts-preview');
+    expect(HANDOFF_BRIEFING_TTS_MODEL).toBe('gemini-3.8-flash-lite-tts');
   });
 });
 
@@ -168,7 +168,7 @@ describe('synthesizeBriefingWav — synthesis with a stubbed fetch', () => {
       return { ok: true, json: async () => ({ candidates: [{ content: { parts: [{ inlineData: { data: 'AAECAw==' } }] } }] }) };
     }) as unknown as typeof fetch;
     await synthesizeBriefingWav('Hello Ron. Press 1.', { apiKey: 'test-key', fetchImpl: spyFetch });
-    expect(seenUrl).toContain('gemini-3.1-flash-tts-preview:generateContent');
+    expect(seenUrl).toContain('gemini-3.8-flash-lite-tts:generateContent');
     const body = JSON.parse(seenBody) as { contents: { parts: { text: string }[] }[]; generationConfig: { responseModalities: string[]; speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: string } } } } };
     expect(body.contents[0].parts[0].text).toBe('Hello Ron. Press 1.');
     expect(body.generationConfig.responseModalities).toEqual(['AUDIO']);

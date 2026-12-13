@@ -1,4 +1,5 @@
 import "https://deno.land/x/xhr@0.1.0/mod.ts";
+import { TEXT_MODEL } from '../_shared/text-models.ts';
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -59,7 +60,7 @@ BEHAVIOR:
         "Content-Type": "application/json",
       },
       body: JSON.stringify({
-        model: "gemini-2.5-flash",
+        model: TEXT_MODEL,
         messages,
         max_tokens: 200,
         temperature: 0.8,

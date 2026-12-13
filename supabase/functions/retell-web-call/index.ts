@@ -1,5 +1,6 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { encode as base64url } from "https://deno.land/std@0.203.0/encoding/base64url.ts";
+import { TEXT_MODEL } from '../_shared/text-models.ts';
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -1078,7 +1079,7 @@ async function summarizeTranscript({
       'Content-Type': 'application/json',
     },
     body: JSON.stringify({
-      model: 'gemini-2.5-flash',
+      model: TEXT_MODEL,
       temperature: 0.2,
       response_format: { type: 'json_object' },
       messages: [
@@ -1435,7 +1436,7 @@ Deno.serve(async (req) => {
             'Content-Type': 'application/json',
           },
           body: JSON.stringify({
-            model: 'gemini-2.5-flash',
+            model: TEXT_MODEL,
             temperature: 0.7,
             messages: [
               { role: 'system', content: effectiveSystemPrompt },

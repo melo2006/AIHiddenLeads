@@ -1,5 +1,6 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { TEXT_MODEL } from '../_shared/text-models.ts';
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -155,7 +156,7 @@ async function scoreLeadsBatch(
       "Content-Type": "application/json",
     },
     body: JSON.stringify({
-      model: "gemini-3-flash-preview",
+      model: TEXT_MODEL,
       messages: [
         {
           role: "system",

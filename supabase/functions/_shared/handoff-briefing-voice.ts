@@ -1,3 +1,4 @@
+import { TTS_MODEL } from './text-models.ts';
 // Manager-leg briefing in Aspen's own voice (Handoff improvement
 // batch, 2026-11-12). Ron's live test: the press-1 briefing on the
 // manager leg was read by Twilio's built-in robotic TTS. This module
@@ -63,7 +64,7 @@ export const HANDOFF_BRIEFING_BUCKET = 'conversation-recordings';
  *  to 'Kore'). */
 export const HANDOFF_BRIEFING_VOICE = 'Kore';
 
-export const HANDOFF_BRIEFING_TTS_MODEL = 'gemini-3.1-flash-tts-preview';
+export const HANDOFF_BRIEFING_TTS_MODEL = TTS_MODEL;
 
 /** Deterministic storage path per handoff — no schema change: the
  *  owner-leg action derives the path from the handoff id it already

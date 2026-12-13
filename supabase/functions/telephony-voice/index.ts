@@ -19,6 +19,7 @@ import {
   phoneWhisperText,
   type PhoneTransferLanguage,
 } from '../_shared/telephony-transfer-lines.ts';
+import { TEXT_MODEL } from '../_shared/text-models.ts';
 import { logUsageEvent, phoneVoiceEventFromCall } from '../_shared/usage-ledger.ts';
 
 const json = (d: unknown, status = 200) => new Response(JSON.stringify(d), { status, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
@@ -42,7 +43,7 @@ async function aspenReply(instructions: string, history: Turn[]): Promise<{ repl
   const r = await fetch('https://generativelanguage.googleapis.com/v1beta/openai/chat/completions', {
     method: 'POST', headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
     body: JSON.stringify({
-      model: 'gemini-3.8-flash',
+      model: TEXT_MODEL,
       messages: [{ role: 'system', content: `${instructions}\nRespond ONLY as JSON: {"reply": string, "transfer": boolean, "summary": "one sentence for the person receiving a transfer", "end": boolean (true only after saying goodbye), "language": "en" | "es" | "pt" (the language your reply is written in — the conversation language under the language policy; it changes only when the caller explicitly asked to switch)}` },
         ...(history.length ? history.map(t => ({ role: t.role === 'caller' ? 'user' : 'assistant', content: t.text })) : [{ role: 'user', content: '(The call just connected. Greet the caller.)' }])],
       response_format: { type: 'json_object' },

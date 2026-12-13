@@ -1,6 +1,7 @@
 // WhatsApp inbound webhook — Twilio → Gemini → TwiML reply
 // Handles text messages AND voice notes (audio transcribed via Gemini multimodal)
 import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
+import { TEXT_MODEL } from '../_shared/text-models.ts';
 
 const GOOGLE_API_KEY = Deno.env.get('GOOGLE_API_KEY');
 const TWILIO_ACCOUNT_SID = Deno.env.get('TWILIO_ACCOUNT_SID');
@@ -45,7 +46,7 @@ async function transcribeAudio(mediaUrl: string, contentType: string): Promise<s
       'Content-Type': 'application/json',
     },
     body: JSON.stringify({
-      model: 'gemini-2.5-flash',
+      model: TEXT_MODEL,
       messages: [
         {
           role: 'user',
@@ -69,7 +70,7 @@ async function generateReply(userText: string, fromNumber: string): Promise<stri
       'Content-Type': 'application/json',
     },
     body: JSON.stringify({
-      model: 'gemini-2.5-flash',
+      model: TEXT_MODEL,
       messages: [
         { role: 'system', content: SYSTEM_PROMPT },
         { role: 'user', content: `[WhatsApp de ${fromNumber}]\n${userText}` },
