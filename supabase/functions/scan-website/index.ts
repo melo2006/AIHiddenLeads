@@ -15,6 +15,7 @@ import {
   probeConsentBannerViaBrowserless,
   type ConsentBannerScanFlags,
 } from '../_shared/consent-scan-probe.ts';
+import { TEXT_MODEL } from '../_shared/text-models.ts';
 import {
   shouldKeepStoredContent,
   type ContentOverwriteSignals,
@@ -1228,7 +1229,7 @@ async function analyzeBusinessProfile({
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
-        model: 'gemini-2.5-flash',
+        model: TEXT_MODEL,
         temperature: 0.2,
         response_format: { type: 'json_object' },
         messages: [
@@ -1448,7 +1449,7 @@ async function backgroundEnrich(
             'Content-Type': 'application/json',
           },
           body: JSON.stringify({
-            model: 'gemini-2.5-flash',
+            model: TEXT_MODEL,
             temperature: 0.2,
             response_format: { type: 'json_object' },
             messages: [

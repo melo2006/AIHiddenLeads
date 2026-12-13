@@ -1,9 +1,10 @@
 import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors'
+import { TEXT_MODEL, TTS_MODEL } from '../_shared/text-models.ts';
 
 const GATEWAY = 'https://generativelanguage.googleapis.com/v1beta/openai'
 const STT_MODEL = 'gemini-3.5-transcribe'
-const CHAT_MODEL = 'gemini-3.8-flash'
-const TTS_MODEL = 'gemini-3.1-flash-tts-preview'
+const CHAT_MODEL = TEXT_MODEL
+const LAB_TTS_MODEL = TTS_MODEL
 
 const ASPEN_PROMPT = `You are Aspen, the friendly and professional AI assistant for AI Hidden Leads (aihiddenleads.com). You are a warm, enthusiastic woman who genuinely cares about helping businesses grow.
 
@@ -89,7 +90,7 @@ async function speak(apiKey: string, text: string, voice: string): Promise<strin
     method: 'POST',
     headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
     body: JSON.stringify({
-      model: TTS_MODEL,
+      model: LAB_TTS_MODEL,
       contents: [{ role: 'user', parts: [{ text: `Say in a warm, natural, conversational tone: ${text}` }] }],
       generationConfig: {
         responseModalities: ['AUDIO'],

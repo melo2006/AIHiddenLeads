@@ -2,6 +2,7 @@ import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { dailySummary, sendOwnerMail, endOutcome } from '../_shared/hostinger-mail.ts';
 import { reportTime, visitJourney, callerLocation, type VisitEvent } from '../_shared/report-context.ts';
+import { TEXT_MODEL } from '../_shared/text-models.ts';
 
 type Row = { caller_name: string | null; caller_email: string | null; caller_phone: string | null; business_name: string | null; duration_seconds: number | null; transcript: string | null; metadata: Record<string, any> | null; started_at: string; ended_at: string | null; channel?: string };
 
@@ -16,7 +17,7 @@ async function aiSummaries(transcripts: string[]): Promise<(string | null)[]> {
     const r = await fetch('https://generativelanguage.googleapis.com/v1beta/openai/chat/completions', {
       method: 'POST', headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        model: 'gemini-3-flash-preview',
+        model: TEXT_MODEL,
         messages: [
           { role: 'system', content: 'You summarize sales-demo conversations between an AI assistant (Aspen) and a website visitor for the business owner. Always write in English, even if the transcript is in another language. For each conversation write ONE concise sentence (max 30 words): what the visitor wanted or asked, and how it ended. If the visitor barely spoke or only said noise/single words, say so plainly (e.g. "Visitor said almost nothing; likely background noise or a test."). Never invent details. Return JSON: {"summaries":[{"id":number,"summary":string}]}' },
           { role: 'user', content: idx.map(([i, t]) => `### id ${i}\n${t}`).join('\n\n') },

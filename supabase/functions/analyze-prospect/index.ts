@@ -1,4 +1,5 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+import { TEXT_MODEL } from '../_shared/text-models.ts';
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -510,7 +511,7 @@ Deno.serve(async (req) => {
             'Content-Type': 'application/json',
           },
           body: JSON.stringify({
-            model: 'gemini-2.5-flash',
+            model: TEXT_MODEL,
             temperature: 0.3,
             messages: [
               {
