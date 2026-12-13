@@ -178,6 +178,10 @@ export const ARTICLES = [
         type: "p",
         text: "See also: [for insurance agencies](/articles/ai-receptionist-for-insurance-agencies).",
       },
+      {
+        type: "p",
+        text: "See also: [mortgage and finance](/articles/ai-receptionist-for-mortgage-brokers-and-financial-advisors).",
+      },
     ],
     faq: [
       {
@@ -351,6 +355,10 @@ ARTICLES.push(
         type: "p",
         text: "See also: [for insurance agencies](/articles/ai-receptionist-for-insurance-agencies).",
       },
+      {
+        type: "p",
+        text: "See also: [mortgage and finance](/articles/ai-receptionist-for-mortgage-brokers-and-financial-advisors).",
+      },
     ],
     faq: [
       {
@@ -511,6 +519,10 @@ ARTICLES.push(
         type: "p",
         text: "See also: [for insurance agencies](/articles/ai-receptionist-for-insurance-agencies).",
       },
+      {
+        type: "p",
+        text: "See also: [mortgage and finance](/articles/ai-receptionist-for-mortgage-brokers-and-financial-advisors).",
+      },
     ],
     faq: [
       {
@@ -560,7 +572,7 @@ ARTICLES.push(
     body: [
       {
         type: "lead",
-        text: "A full-time receptionist commonly costs about $2,800–$3,800 a month in salary alone — $33,600–$45,600 a year — before payroll taxes, benefits, equipment, and covering a single sick day. An AI receptionist at AI Hidden Leads costs $99/mo for Premium with 400 voice minutes included. But the sticker gap is not the whole comparison: a great human hire does things no software can, and the AI covers hours and call volumes no single hire can. This is the real math, both ways.",
+        text: "A full-time receptionist commonly costs about $2,800–$3,800 a month in salary alone — $33,600–$45,600 a year — before payroll taxes, benefits, equipment, and sick days. An AI receptionist at AI Hidden Leads costs $99/mo for Premium with 400 voice minutes included. But the sticker gap is not the whole comparison: a great human hire does things no software can, and the AI covers hours and call volumes no single hire can. This is the real math, both ways.",
       },
       { type: "h2", text: "The full cost of hiring a receptionist" },
       {
@@ -681,6 +693,10 @@ ARTICLES.push(
       {
         type: "p",
         text: "See also: [for insurance agencies](/articles/ai-receptionist-for-insurance-agencies).",
+      },
+      {
+        type: "p",
+        text: "See also: [mortgage and finance](/articles/ai-receptionist-for-mortgage-brokers-and-financial-advisors).",
       },
     ],
     faq: [
@@ -838,6 +854,10 @@ ARTICLES.push(
         type: "p",
         text: "See also: [for insurance agencies](/articles/ai-receptionist-for-insurance-agencies).",
       },
+      {
+        type: "p",
+        text: "See also: [mortgage and finance](/articles/ai-receptionist-for-mortgage-brokers-and-financial-advisors).",
+      },
     ],
     faq: [
       {
@@ -985,6 +1005,10 @@ ARTICLES.push(
       {
         type: "p",
         text: "See also: [for insurance agencies](/articles/ai-receptionist-for-insurance-agencies).",
+      },
+      {
+        type: "p",
+        text: "See also: [mortgage and finance](/articles/ai-receptionist-for-mortgage-brokers-and-financial-advisors).",
       },
     ],
     faq: [
@@ -1164,6 +1188,10 @@ ARTICLES.push(
       {
         type: "p",
         text: "See also: [for insurance agencies](/articles/ai-receptionist-for-insurance-agencies).",
+      },
+      {
+        type: "p",
+        text: "See also: [mortgage and finance](/articles/ai-receptionist-for-mortgage-brokers-and-financial-advisors).",
       },
     ],
     faq: [
@@ -1345,6 +1373,10 @@ ARTICLES.push(
         type: "p",
         text: "See also: [for insurance agencies](/articles/ai-receptionist-for-insurance-agencies).",
       },
+      {
+        type: "p",
+        text: "See also: [mortgage and finance](/articles/ai-receptionist-for-mortgage-brokers-and-financial-advisors).",
+      },
     ],
     faq: [
       {
@@ -1501,6 +1533,10 @@ ARTICLES.push(
         type: "p",
         text: "See also: [for insurance agencies](/articles/ai-receptionist-for-insurance-agencies).",
       },
+      {
+        type: "p",
+        text: "See also: [mortgage and finance](/articles/ai-receptionist-for-mortgage-brokers-and-financial-advisors).",
+      },
     ],
     faq: [
       {
@@ -1622,7 +1658,7 @@ ARTICLES.push(
       { type: "h2", text: "What does it cost to find out?" },
       {
         type: "p",
-        text: "Less than the argument about it. AI Hidden Leads Premium is $99/mo with 400 voice minutes included, and the live video avatar is an optional add-on at $79/mo whose first month is free for new customers this month, with the standard setup fee waived — so the experiment is: put her on your site and keep the face only if the conversations earn it. The voice receptionist works without the avatar, at the same $99/mo, if you would rather start with the phones.",
+        text: "Less than the argument about it. AI Hidden Leads Premium is $99/mo with 400 voice minutes included, and the live video avatar is an optional add-on at $79/mo whose first month is free for new customers this month, with the setup fee waived — so the experiment is: put her on your site and keep the face only if the conversations earn it. The voice receptionist works without the avatar, at the same $99/mo, if you would rather start with the phones.",
       },
       {
         type: "p",
@@ -1675,6 +1711,10 @@ ARTICLES.push(
       {
         type: "p",
         text: "See also: [for insurance agencies](/articles/ai-receptionist-for-insurance-agencies).",
+      },
+      {
+        type: "p",
+        text: "See also: [mortgage and finance](/articles/ai-receptionist-for-mortgage-brokers-and-financial-advisors).",
       },
     ],
     faq: [
@@ -1830,6 +1870,10 @@ ARTICLES.push(
         type: "p",
         text: "See also: [for insurance agencies](/articles/ai-receptionist-for-insurance-agencies).",
       },
+      {
+        type: "p",
+        text: "See also: [mortgage and finance](/articles/ai-receptionist-for-mortgage-brokers-and-financial-advisors).",
+      },
     ],
     faq: [
       {
@@ -1967,6 +2011,10 @@ ARTICLES.push(
         type: "p",
         text: "See also: [for insurance agencies](/articles/ai-receptionist-for-insurance-agencies).",
       },
+      {
+        type: "p",
+        text: "See also: [mortgage and finance](/articles/ai-receptionist-for-mortgage-brokers-and-financial-advisors).",
+      },
     ],
     faq: [
       {
@@ -2095,6 +2143,10 @@ ARTICLES.push(
         type: "p",
         text: "See also: [for insurance agencies](/articles/ai-receptionist-for-insurance-agencies).",
       },
+      {
+        type: "p",
+        text: "See also: [mortgage and finance](/articles/ai-receptionist-for-mortgage-brokers-and-financial-advisors).",
+      },
     ],
     faq: [
       {
@@ -2208,6 +2260,10 @@ ARTICLES.push(
       {
         type: "p",
         text: "See also: [for insurance agencies](/articles/ai-receptionist-for-insurance-agencies).",
+      },
+      {
+        type: "p",
+        text: "See also: [mortgage and finance](/articles/ai-receptionist-for-mortgage-brokers-and-financial-advisors).",
       },
     ],
     faq: [
@@ -2331,6 +2387,10 @@ ARTICLES.push(
         type: "p",
         text: "See also: [for insurance agencies](/articles/ai-receptionist-for-insurance-agencies).",
       },
+      {
+        type: "p",
+        text: "See also: [mortgage and finance](/articles/ai-receptionist-for-mortgage-brokers-and-financial-advisors).",
+      },
     ],
     faq: [
       {
@@ -2441,6 +2501,10 @@ ARTICLES.push(
         type: "p",
         text: "See also: [for insurance agencies](/articles/ai-receptionist-for-insurance-agencies).",
       },
+      {
+        type: "p",
+        text: "See also: [mortgage and finance](/articles/ai-receptionist-for-mortgage-brokers-and-financial-advisors).",
+      },
     ],
     faq: [
       {
@@ -2488,7 +2552,7 @@ ARTICLES.push(
       { type: "h2", text: "Step one: what does she look like on MY website?" },
       {
         type: "p",
-        text: "Start there, because it takes about 2 minutes and settles the biggest question — will visitors actually use her? The [free live demo](/demo) puts Aspen on a preview of your own website, with your business's name and facts, nothing installed on your real site. Talk to her the way your customers would. [Do customers actually talk to a video avatar?](/articles/do-customers-talk-to-a-video-avatar) covers what visitors really do, and an [AI receptionist that shows a face on your website](/articles/ai-receptionist-that-shows-a-face-on-your-website) explains why the face changes the conversation. If the preview doesn't impress you, you have spent 2 minutes, not 30.",
+        text: "Start there, because it takes about 2 minutes and settles the biggest question — will visitors actually use her? The [free live demo](/demo) puts Aspen on a preview of your own website, with your business's name and facts, nothing installed on your real site. Talk to her the way your customers would. [Do customers actually talk to a video avatar?](/articles/do-customers-talk-to-a-video-avatar) covers what visitors do, and an [AI receptionist that shows a face on your website](/articles/ai-receptionist-that-shows-a-face-on-your-website) explains why the face changes the conversation. If the preview doesn't impress you, you have spent 2 minutes, not 30.",
       },
       { type: "h2", text: "Step two: how does she learn my business?" },
       {
@@ -2550,6 +2614,10 @@ ARTICLES.push(
         type: "p",
         text: "See also: [for insurance agencies](/articles/ai-receptionist-for-insurance-agencies).",
       },
+      {
+        type: "p",
+        text: "See also: [mortgage and finance](/articles/ai-receptionist-for-mortgage-brokers-and-financial-advisors).",
+      },
     ],
     faq: [
       {
@@ -2607,7 +2675,7 @@ ARTICLES.push(
       { type: "h2", text: "Can she book a showing while you are with another client?" },
       {
         type: "p",
-        text: "Yes. She checks your calendar, offers the showing windows you allow, holds a slot while the caller decides, and sends the confirmation text — the same flow [how an AI receptionist books appointments, step by step](/articles/how-an-ai-receptionist-books-appointments) walks through in full. She captures the details you want up front — name, mobile number, the listing they asked about, and whether they are pre-approved, if you ask her to ask. Reschedules and cancellations land in the same calendar, so you come out of your showing to a booked next one, not a voicemail and a callback race.",
+        text: "Yes. She checks your calendar, offers the showing windows you allow, holds a slot while the caller decides, and sends the confirmation text — the same flow [how an AI receptionist books appointments, step by step](/articles/how-an-ai-receptionist-books-appointments) walks through. She captures the details you want up front — name, mobile number, the listing they asked about, and whether they are pre-approved, if you ask her to ask. Reschedules and cancellations land in the same calendar, so you come out of your showing to a booked next one, not a voicemail and a callback race.",
       },
       { type: "h2", text: "How does she handle a seller who wants to know what their home is worth?" },
       {
@@ -2627,7 +2695,7 @@ ARTICLES.push(
       { type: "h2", text: "How is this different from an answering service or an assistant?" },
       {
         type: "p",
-        text: "An answering service takes a message and hands you a callback; [AI receptionist vs answering service](/articles/ai-receptionist-vs-answering-service) draws that line in detail. A part-time assistant covers the hours they work, not your evenings and weekends. Among software, human-backed [Smith.ai](/articles/aihiddenleads-vs-smith-ai) puts real people behind its AI, [Rosie](/articles/aihiddenleads-vs-rosie) is a focused phone product, and [Goodcall](/articles/aihiddenleads-vs-goodcall) prices by unique caller — each a legitimate choice for the right practice. The [buyer's checklist](/articles/best-ai-receptionist-for-small-business) turns the differences into questions to ask any provider, us included.",
+        text: "An answering service takes a message and hands you a callback; [AI receptionist vs answering service](/articles/ai-receptionist-vs-answering-service) draws that line. A part-time assistant covers the hours they work, not your evenings and weekends. Among software, human-backed [Smith.ai](/articles/aihiddenleads-vs-smith-ai) puts real people behind its AI, [Rosie](/articles/aihiddenleads-vs-rosie) is a focused phone product, and [Goodcall](/articles/aihiddenleads-vs-goodcall) prices by unique caller — each a legitimate choice for the right practice. The [buyer's checklist](/articles/best-ai-receptionist-for-small-business) turns the differences into questions to ask any provider, us included.",
       },
       { type: "h2", text: "What does it cost a solo agent or a small team?" },
       {
@@ -2653,6 +2721,10 @@ ARTICLES.push(
       {
         type: "p",
         text: "See also: [for insurance agencies](/articles/ai-receptionist-for-insurance-agencies).",
+      },
+      {
+        type: "p",
+        text: "See also: [mortgage and finance](/articles/ai-receptionist-for-mortgage-brokers-and-financial-advisors).",
       },
     ],
     faq: [
@@ -2721,7 +2793,7 @@ ARTICLES.push(
       { type: "h2", text: "What happens on your website at 9 PM?" },
       {
         type: "p",
-        text: "Legal problems do not keep office hours: people search for a lawyer at night, after an accident, an arrest in the family, or a letter they do not understand. Most firm websites answer them with a contact form. With the [live video avatar](/articles/ai-receptionist-with-video-avatar), a visitor is greeted face to face, can describe their matter out loud, and can book a consultation on the spot. [Do customers actually talk to a video avatar?](/articles/do-customers-talk-to-a-video-avatar) covers what visitors really do, and an [AI receptionist that shows a face on your website](/articles/ai-receptionist-that-shows-a-face-on-your-website) explains why the face holds attention a form never gets. It is one knowledge base behind both doors: update a practice fact once and your phone and your website say the same thing.",
+        text: "Legal problems do not keep office hours: people search for a lawyer at night, after an accident, an arrest in the family, or a letter they do not understand. Most firm websites answer them with a contact form. With the [live video avatar](/articles/ai-receptionist-with-video-avatar), a visitor is greeted face to face, can describe their matter out loud, and can book a consultation. [Do customers actually talk to a video avatar?](/articles/do-customers-talk-to-a-video-avatar) covers what visitors really do, and an [AI receptionist that shows a face on your website](/articles/ai-receptionist-that-shows-a-face-on-your-website) explains why the face holds attention a form never gets. It is one knowledge base behind both doors: update a practice fact once and your phone and your website say the same thing.",
       },
       { type: "h2", text: "What does she never do?" },
       {
@@ -2757,6 +2829,10 @@ ARTICLES.push(
       {
         type: "p",
         text: "See also: [for insurance agencies](/articles/ai-receptionist-for-insurance-agencies).",
+      },
+      {
+        type: "p",
+        text: "See also: [mortgage and finance](/articles/ai-receptionist-for-mortgage-brokers-and-financial-advisors).",
       },
     ],
     faq: [
@@ -2878,6 +2954,10 @@ ARTICLES.push(
         type: "p",
         text: "See also: [for insurance agencies](/articles/ai-receptionist-for-insurance-agencies).",
       },
+      {
+        type: "p",
+        text: "See also: [mortgage and finance](/articles/ai-receptionist-for-mortgage-brokers-and-financial-advisors).",
+      },
     ],
     faq: [
       {
@@ -2964,7 +3044,7 @@ ARTICLES.push(
       },
       {
         type: "p",
-        text: "An answering service takes a message and hands you a callback; [AI receptionist vs answering service](/articles/ai-receptionist-vs-answering-service) draws that line in detail. Medical answering services with trained human operators are a genuine strength some practices prefer, priced accordingly — for a practice whose calls are mostly clinical triage, that human layer can be the right choice, and we say so plainly. Among software, human-backed [Smith.ai](/articles/aihiddenleads-vs-smith-ai) puts real people behind its AI, [Rosie](/articles/aihiddenleads-vs-rosie) is a focused phone product, and [Goodcall](/articles/aihiddenleads-vs-goodcall) prices by unique caller. The [buyer's checklist](/articles/best-ai-receptionist-for-small-business) turns the differences into questions to ask any provider. Ask every provider, us included, what the system may collect, where call records are stored, and what it is forbidden to say — in writing.",
+        text: "An answering service takes a message and hands you a callback; [AI receptionist vs answering service](/articles/ai-receptionist-vs-answering-service) draws that line in detail. Medical answering services with trained human operators are a genuine strength some practices prefer, priced accordingly — for a practice whose calls are mostly clinical triage, that human layer can be the right choice, and we say so. Among software, human-backed [Smith.ai](/articles/aihiddenleads-vs-smith-ai) puts real people behind its AI, [Rosie](/articles/aihiddenleads-vs-rosie) is a focused phone product, and [Goodcall](/articles/aihiddenleads-vs-goodcall) prices by unique caller. The [buyer's checklist](/articles/best-ai-receptionist-for-small-business) turns the differences into questions to ask any provider. Ask every provider, us included, what the system may collect, where call records are stored, and what it is forbidden to say — in writing.",
       },
       {
         type: "h2",
@@ -2972,7 +3052,7 @@ ARTICLES.push(
       },
       {
         type: "p",
-        text: "AI Hidden Leads Premium is $99/mo with 400 voice minutes included — enough for many small practices — and Professional is $199/mo with 1,200 minutes for offices with heavier call volume. The live video avatar is an optional add-on at $79/mo, free for the first month for new customers this month, with the standard setup fee waived. The [cost guide](/articles/ai-receptionist-cost) puts those numbers next to salaries, answering services and per-minute rivals, and [AI receptionist vs hiring a receptionist](/articles/ai-receptionist-vs-hiring-a-receptionist) and [AI receptionist vs virtual receptionist](/articles/ai-receptionist-vs-virtual-receptionist) make the staffing comparison honestly. Setup takes [about 30 minutes on your website](/articles/how-to-put-an-ai-receptionist-on-your-website-in-30-minutes): teach her your services, your hours, your booking rules and your emergency instructions once, and she answers every day after. The same approach is already written up for [real estate agents](/articles/ai-receptionist-for-real-estate-agents), [law firms](/articles/ai-receptionist-for-law-firms) and [plumbers, HVAC and roofers](/articles/ai-receptionist-for-plumbers-hvac-roofers).",
+        text: "AI Hidden Leads Premium is $99/mo with 400 voice minutes included — enough for many small practices — and Professional is $199/mo with 1,200 minutes for offices with heavier call volume. The live video avatar is an optional add-on at $79/mo, free for the first month for new customers this month, with the standard setup fee waived. The [cost guide](/articles/ai-receptionist-cost) puts those numbers next to salaries, answering services and per-minute rivals, and [AI receptionist vs hiring a receptionist](/articles/ai-receptionist-vs-hiring-a-receptionist) and [AI receptionist vs virtual receptionist](/articles/ai-receptionist-vs-virtual-receptionist) make the staffing comparison. Setup takes [about 30 minutes on your website](/articles/how-to-put-an-ai-receptionist-on-your-website-in-30-minutes): teach her your services, your hours, your booking rules and your emergency instructions once, and she answers every day after. The same approach is already written up for [real estate agents](/articles/ai-receptionist-for-real-estate-agents), [law firms](/articles/ai-receptionist-for-law-firms) and [plumbers, HVAC and roofers](/articles/ai-receptionist-for-plumbers-hvac-roofers).",
       },
       {
         type: "p",
@@ -2985,6 +3065,10 @@ ARTICLES.push(
       {
         type: "p",
         text: "See also: [for insurance agencies](/articles/ai-receptionist-for-insurance-agencies).",
+      },
+      {
+        type: "p",
+        text: "See also: [mortgage and finance](/articles/ai-receptionist-for-mortgage-brokers-and-financial-advisors).",
       },
     ],
     faq: [
@@ -3023,7 +3107,7 @@ ARTICLES.push(
     body: [
       {
         type: "lead",
-        text: "Yes — insurance agencies are a strong fit, because your phones spike exactly when you can least afford to miss them: renewal season, storm season, Monday-morning accidents, and the lunch hour when every client calls at once. A shopper asking for a quote is comparing three agencies before dinner. A client beside a damaged car is not leaving a voicemail and waiting. In a CallRail survey of 1,000 U.S. consumers, published September 25, 2025, 82% of consumers say they would call a competitor if a business doesn't answer — and the competitor is usually one search away. [What that unanswered call costs](/articles/call-a-competitor-if-business-doesnt-answer) is the math behind this page.",
+        text: "Yes — insurance agencies are a strong fit, because your phones spike exactly when you can least afford to miss them: renewal season, storm season, Monday-morning accidents, and the lunch hour when every client calls at once. A shopper asking for a quote is comparing three agencies before dinner. A client beside a damaged car is not leaving a voicemail and waiting. In a CallRail survey of 1,000 U.S. consumers, published September 25, 2025, 82% of consumers say they would call a competitor if a business doesn't answer — and the competitor is one search away. [What that unanswered call costs](/articles/call-a-competitor-if-business-doesnt-answer) is the math behind this page.",
       },
       {
         type: "h2",
@@ -3031,7 +3115,7 @@ ARTICLES.push(
       },
       {
         type: "p",
-        text: "Because they arrive in bursts your front desk did not schedule. A storm rolls through on a Friday night and twenty clients call on Saturday morning. Your producers are out on appointments while the service line rings. One person cannot greet the client at the desk, work line one, and catch line two at the same time. Voicemail feels like a safety net, but the same CallRail survey found that 78% of customers have abandoned a business after an unanswered call. [What happens when a customer calls after hours](/articles/what-happens-when-a-customer-calls-after-hours) is the rest of the story: accidents, burst pipes and break-ins happen at night, and the first call after a loss sets the tone for the whole claim.",
+        text: "Because they arrive in bursts your front desk did not schedule. A storm rolls through on a Friday night and twenty clients call on Saturday morning. Your producers are out on appointments while the service line rings. One person cannot greet the client at the desk, work line one, and catch line two. Voicemail feels like a safety net, but the same CallRail survey found that 78% of customers have abandoned a business after an unanswered call. [What happens when a customer calls after hours](/articles/what-happens-when-a-customer-calls-after-hours) is the rest of the story: accidents, burst pipes and break-ins happen at night, and the first call after a loss sets the tone for the whole claim.",
       },
       {
         type: "h2",
@@ -3039,7 +3123,7 @@ ARTICLES.push(
       },
       {
         type: "p",
-        text: "She answers from the facts you give her: the lines you write — auto, home, life, commercial — your hours, your location and parking, the carriers you represent named exactly as you approved, and how your agency handles quotes, renewals and service requests. [Can an AI receptionist answer questions about your business?](/articles/can-an-ai-receptionist-answer-questions-about-my-business) explains how that knowledge is built from your website and setup answers — and where it stops. If a caller asks whether a loss is covered, what a policy would pay, or what a quote will cost, she says plainly that a licensed agent has to answer that, takes the caller's name and number, and flags the question instead of guessing about anyone's coverage.",
+        text: "She answers from the facts you give her: the lines you write — auto, home, life, commercial — your hours, your location and parking, the carriers you represent named as you approved, and how your agency handles quotes, renewals and service requests. [Can an AI receptionist answer questions about your business?](/articles/can-an-ai-receptionist-answer-questions-about-my-business) explains how that knowledge is built from your website and setup answers — and where it stops. If a caller asks whether a loss is covered, what a policy would pay, or what a quote will cost, she says plainly that a licensed agent has to answer that, takes the caller's name and number, and flags the question instead of guessing about anyone's coverage.",
       },
       { type: "stats" },
       {
@@ -3064,7 +3148,7 @@ ARTICLES.push(
       },
       {
         type: "p",
-        text: "Insurance shoppers research at night: a family comparing auto quotes after dinner, a buyer who needs proof of insurance before a morning closing, a business owner whose lease requires a certificate. Most agency websites answer them with a form and a promise to reply tomorrow. With the [live video avatar](/articles/ai-receptionist-with-video-avatar), a visitor is greeted face to face, can say out loud what they need, and can book a quote appointment on the spot. [Do customers actually talk to a video avatar?](/articles/do-customers-talk-to-a-video-avatar) covers what visitors really do, and an [AI receptionist that shows a face on your website](/articles/ai-receptionist-that-shows-a-face-on-your-website) explains why the face holds attention a form never gets. One knowledge base sits behind both doors: update a fact once and phone and website say the same thing.",
+        text: "Insurance shoppers research at night: a family comparing auto quotes after dinner, a buyer who needs proof of insurance before a morning closing, a business owner whose lease requires a certificate. Most agency websites answer them with a form and a promise to reply tomorrow. With the [live video avatar](/articles/ai-receptionist-with-video-avatar), a visitor is greeted face to face, can say out loud what they need, and can book a quote appointment on the spot. [Do customers actually talk to a video avatar?](/articles/do-customers-talk-to-a-video-avatar) covers what visitors really do, and an [AI receptionist that shows a face on your website](/articles/ai-receptionist-that-shows-a-face-on-your-website) explains why the face holds attention a form never gets. One knowledge base sits behind both doors: update a fact once and both say the same thing.",
       },
       {
         type: "h2",
@@ -3090,6 +3174,10 @@ ARTICLES.push(
         type: "p",
         text: "See also: [for dental and medical practices](/articles/ai-receptionist-for-dental-and-medical-practices).",
       },
+      {
+        type: "p",
+        text: "See also: [mortgage and finance](/articles/ai-receptionist-for-mortgage-brokers-and-financial-advisors).",
+      },
     ],
     faq: [
       {
@@ -3106,6 +3194,110 @@ ARTICLES.push(
       },
       {
         q: "How much does an AI receptionist cost for an insurance agency?",
+        a: "AI Hidden Leads Premium is $99/mo with 400 voice minutes included, and Professional is $199/mo with 1,200 minutes. The video avatar add-on is $79/mo and free for the first month for new customers this month, with setup waived — and the free live demo lets you preview her on your own website first.",
+      },
+    ],
+  },
+  {
+    slug: "ai-receptionist-for-mortgage-brokers-and-financial-advisors",
+    path: "/articles/ai-receptionist-for-mortgage-brokers-and-financial-advisors",
+    headline: "AI Receptionist for Mortgage Brokers and Financial Advisors: Answer Every Borrower and Client Call",
+    seoTitle: "AI Receptionist for Mortgage Brokers and Financial Advisors | AI Hidden Leads",
+    description:
+      "An AI receptionist for mortgage brokers and financial advisors answers borrower calls, books consultations and routes urgent closings — never quoting rates.",
+    excerpt:
+      "Your phones spike when rates move, in closing week and at tax season. Here is how an AI receptionist answers, books the consultation and routes the urgent closing — without ever quoting a rate.",
+    image: "/articles/ai-receptionist-for-mortgage-brokers-and-financial-advisors.webp",
+    imageAlt: "Split illustration of a mortgage office at night with a phone ringing unanswered beside blank loan folders and a small house model, and the same office in warm daylight where a home-buying couple talks with a smiling video-avatar receptionist on a laptop",
+    targetKeyword: "ai receptionist for mortgage brokers and financial advisors",
+    datePublished: "2026-12-13",
+    dateModified: "2026-12-13",
+    body: [
+      {
+        type: "lead",
+        text: "Yes — mortgage and finance practices are a strong fit, because your phones spike exactly when you can least afford to miss them: the morning rates move, the week a purchase contract lands, tax season, and the lunch hour when every client calls. A borrower comparing lenders is talking to three of them. A client whose closing is tomorrow is not leaving a voicemail and waiting. In a CallRail survey of 1,000 U.S. consumers, published September 25, 2025, 82% of consumers say they would call a competitor if a business doesn't answer — and the competitor is usually one search away. [What that unanswered call costs](/articles/call-a-competitor-if-business-doesnt-answer) is the math behind this page.",
+      },
+      {
+        type: "h2",
+        text: "Why do borrower and client calls get missed at a practice like yours?",
+      },
+      {
+        type: "p",
+        text: "Because they arrive in bursts your front desk did not schedule. Rates drop on a Tuesday and past clients call about refinancing before noon. Your advisors are in client meetings while the main line rings. One person cannot greet the client at the desk, work line one, and catch line two at the same time. Voicemail feels like a safety net, but the same CallRail survey found that 78% of customers have abandoned a business after an unanswered call. [What happens when a customer calls after hours](/articles/what-happens-when-a-customer-calls-after-hours) is the rest of the story: purchase contracts get signed at night, closings are scheduled, and the first call about a deadline sets the tone for the relationship.",
+      },
+      {
+        type: "h2",
+        text: "What does she tell a caller who asks about loans or money?",
+      },
+      {
+        type: "p",
+        text: "She answers from the facts you give her: the loan programs and services you offer — purchases, refinances, planning — your hours, your location and parking, the lenders and custodians you work with named exactly as you approved, and how your practice handles applications and service requests. [Can an AI receptionist answer questions about your business?](/articles/can-an-ai-receptionist-answer-questions-about-my-business) explains how that knowledge is built from your website and setup answers — and where it stops. If a caller asks what rate they would get, whether they will be approved, or what they should do with their money, she says that a licensed professional has to answer that, takes the caller's name and number, and flags the question instead of guessing about anyone's finances.",
+      },
+      { type: "stats" },
+      {
+        type: "h2",
+        text: "Can she take a loan inquiry and book the consultation?",
+      },
+      {
+        type: "p",
+        text: "Yes — that intake work is what she is best at. She collects only the details you approve — a name, a callback number, whether the caller is buying, refinancing or planning, and the timing that matters, such as a closing date — then books the caller into the right advisor's calendar, the same flow [how an AI receptionist books appointments, step by step](/articles/how-an-ai-receptionist-books-appointments) walks through in full. A borrower who calls at 8 PM about a house under contract leaves with a consultation, not a promise that someone will call back. Your advisors open the next morning to booked consultations and a tidy request list, instead of a voicemail queue — and your practice avoids [the real cost of one missed call](/articles/the-real-cost-of-one-missed-call) becoming a loan or a client relationship won by the office down the street.",
+      },
+      {
+        type: "h2",
+        text: "What does she never do with a caller?",
+      },
+      {
+        type: "p",
+        text: "She never quotes a rate or an annual percentage rate, never pre-approves a borrower or promises an approval, never recommends a loan product, an investment or a tax move, and never says what a property or a portfolio is worth. Those lines are absolute, not settings — that advice belongs to your licensed professionals. For the urgent situations you name at setup — a closing tomorrow morning, a client worried about a wire instruction, a borrower whose rate lock is expiring — she uses the exact instruction you approved, such as transferring the caller to the advisor on call or flagging the call as urgent. She also collects only what you approve, and never asks for Social Security numbers, bank logins or full account numbers. Licensed judgment stays with your licensed people.",
+      },
+      {
+        type: "h2",
+        text: "What happens on your website at 9 PM?",
+      },
+      {
+        type: "p",
+        text: "Borrowers and clients research at night: a couple running numbers after dinner, a buyer who needs a lender before a morning offer deadline, a business owner planning a refinance. Most practice websites answer them with a form and a promise to reply tomorrow. With the [live video avatar](/articles/ai-receptionist-with-video-avatar), a visitor is greeted face to face, can say out loud what they need, and can book a consultation on the spot. [Do customers actually talk to a video avatar?](/articles/do-customers-talk-to-a-video-avatar) covers what visitors really do, and an [AI receptionist that shows a face on your website](/articles/ai-receptionist-that-shows-a-face-on-your-website) explains why the face holds attention a form never gets. One knowledge base sits behind both doors: update a fact once and phone and website say the same thing.",
+      },
+      {
+        type: "h2",
+        text: "How is this different from an answering service?",
+      },
+      {
+        type: "p",
+        text: "An answering service takes a message and hands you a callback; [AI receptionist vs answering service](/articles/ai-receptionist-vs-answering-service) draws that line in detail. Human answering services are a genuine strength some practices prefer for sensitive client conversations, priced accordingly — for a practice whose after-hours calls are mostly urgent closing conversations, that human layer can be the right choice, and we say so plainly. Among software, human-backed [Smith.ai](/articles/aihiddenleads-vs-smith-ai) puts real people behind its AI, [Rosie](/articles/aihiddenleads-vs-rosie) is a focused phone product, and [Goodcall](/articles/aihiddenleads-vs-goodcall) prices by unique caller. The [buyer's checklist](/articles/best-ai-receptionist-for-small-business) turns the differences into questions to ask any provider. Ask every provider, us included, what the system may collect and what it is forbidden to say — in writing.",
+      },
+      {
+        type: "h2",
+        text: "What does it cost a mortgage or financial practice?",
+      },
+      {
+        type: "p",
+        text: "AI Hidden Leads Premium is $99/mo with 400 voice minutes included — enough for many small practices — and Professional is $199/mo with 1,200 minutes for offices with heavier call volume. The live video avatar is an optional add-on at $79/mo, free for the first month for new customers this month, with the standard setup fee waived. The [cost guide](/articles/ai-receptionist-cost) puts those numbers next to salaries, answering services and per-minute rivals, and [AI receptionist vs hiring a receptionist](/articles/ai-receptionist-vs-hiring-a-receptionist) and [AI receptionist vs virtual receptionist](/articles/ai-receptionist-vs-virtual-receptionist) make the staffing comparison honestly. Setup takes [about 30 minutes on your website](/articles/how-to-put-an-ai-receptionist-on-your-website-in-30-minutes): teach her your services, hours, booking rules and urgent-closing instructions once, and she answers every day after. The same approach is already written up for [real estate agents](/articles/ai-receptionist-for-real-estate-agents), [law firms](/articles/ai-receptionist-for-law-firms), [plumbers, HVAC and roofers](/articles/ai-receptionist-for-plumbers-hvac-roofers), [dental and medical practices](/articles/ai-receptionist-for-dental-and-medical-practices) and [insurance agencies](/articles/ai-receptionist-for-insurance-agencies).",
+      },
+      {
+        type: "p",
+        text: "See her the way a client would: run the [free live demo](/demo) on your own website — about 2 minutes, nothing installed, no card. Ask her about your hours, book a consultation, then ask her for a rate and watch what she does. If she handles your practice as promised, every call your team cannot reach comes back as a booked consultation or a routed deadline instead of a lost client.",
+      },
+      {
+        type: "p",
+        text: "See also: [for insurance agencies](/articles/ai-receptionist-for-insurance-agencies).",
+      },
+    ],
+    faq: [
+      {
+        q: "Can an AI receptionist take a loan inquiry and book it with an advisor?",
+        a: "Yes. She collects only the details you approve — name, callback number, whether the caller is buying, refinancing or planning, and any deadline — then books the caller into the right advisor's calendar. Borrowers who call at 8 PM leave with a consultation, not a voicemail queue.",
+      },
+      {
+        q: "Will she quote a rate, pre-approve a borrower or give financial advice?",
+        a: "No — never. She does not quote rates, pre-approve or promise approvals, recommend products or investments, or advise on taxes. She states your approved office facts, and anything beyond them goes to your licensed professionals, with the caller's name and number flagged for follow-up.",
+      },
+      {
+        q: "What happens when a client calls about an urgent closing after hours?",
+        a: "She follows the exact instruction you approved at setup — for example, transferring the caller to the advisor on call or flagging the call as urgent under your rules. She never improvises financial advice, and urgent calls are marked so your team sees them first.",
+      },
+      {
+        q: "How much does an AI receptionist cost for a mortgage or financial practice?",
         a: "AI Hidden Leads Premium is $99/mo with 400 voice minutes included, and Professional is $199/mo with 1,200 minutes. The video avatar add-on is $79/mo and free for the first month for new customers this month, with setup waived — and the free live demo lets you preview her on your own website first.",
       },
     ],
