@@ -232,7 +232,13 @@ describe('client wiring — GeminiConversation', () => {
 
   it('a face settled by the gate stamps attach / fallback-with-reason at the gate', () => {
     const gate = src.slice(src.indexOf('faceGatePassed = true;'), src.indexOf('let session = initialSession;'));
-    expect(gate).toContain("if (faceGate === 'proceed' && avatarRequestedRef.current) noteFaceSettlement(faceSettleDiag('attach', null));");
+    // 2026-12-14: the proceed branch grew a block — it now
+    // also arms the whole-life session watch on the
+    // established face — but the attach stamp still lands at
+    // the gate exactly as before.
+    expect(gate).toContain("if (faceGate === 'proceed' && avatarRequestedRef.current) {");
+    expect(gate).toContain("noteFaceSettlement(faceSettleDiag('attach', null));");
+    expect(gate).toContain('armFaceSessionWatchRef.current(generation);');
     expect(gate).toContain("noteFaceSettlement(faceSettleDiag('fallback', faceSettleReason()));");
   });
 

@@ -159,6 +159,34 @@ export function faceSettleDiag(outcome: "attach" | "fallback", reason: string | 
   return `ev=face-settle;out=${outcome};reason=${reason ?? "none"}`;
 }
 
+/** A Simli client event ('stop' / 'error') that arrived AFTER
+ *  the face had reached live (2026-12-14 — lip-sync forensics
+ *  F4). Before this stamp, a post-establishment death left no
+ *  trace of its own: Pro Car session 3fa71aea's face died at
+ *  ~221 s and the record could not say whether the provider
+ *  closed the session, the transport failed, or the room
+ *  degraded — the client's own handlers stamped nothing. Only
+ *  post-live events stamp (a startup stop/error already lands
+ *  on the record as the start's classified failure), and the
+ *  act token distinguishes a provider close ('stop') from a
+ *  transport failure ('error') — the fork between the
+ *  maxIdleTime suspect and the SDK-retry suspect. */
+export function faceClientEventDiag(event: "stop" | "error"): string {
+  return `ev=face-client;act=${event}`;
+}
+
+/** One start() attempt's outcome (2026-12-14 — lip-sync
+ *  forensics F4/F6): which attempt, whether it landed, and the
+ *  classified failure reason when it did not ('none' on a
+ *  landing). Pro Car session 27ada7ac's face took 32 s to
+ *  attach — consistent with one failed attempt plus a retry
+ *  under the 12 s + 8 s deadlines — but no per-attempt outcome
+ *  was stamped anywhere, so the failing attempt could not be
+ *  named. With this stamp, the next slow start names it. */
+export function faceStartAttemptDiag(attempt: number, ok: boolean, reason: string | null): string {
+  return `ev=face-start;att=${attempt};ok=${ok ? 1 : 0};reason=${reason ?? "none"}`;
+}
+
 export interface FaceDiagPayload {
   sessionId: string;
   detail: string;

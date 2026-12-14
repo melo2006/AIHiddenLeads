@@ -91,3 +91,68 @@ export type LateFaceAction =
 export function lateFaceAction(s: FaceStartSettlement): LateFaceAction {
   return s.error == null && s.outcome?.started ? "attach" : "fallback";
 }
+
+/* ------------------------------------------------------------------ */
+/* GREETING FACE HOLD (2026-12-14 — lip-sync forensics, Defect 1).     */
+/*                                                                     */
+/* The gate above deliberately opens the voice socket without          */
+/* waiting for the face (a phone start must not die on a slow          */
+/* face). But the session's FIRST speech — the greeting — is           */
+/* generated the moment the socket opens, which is always inside       */
+/* the face-pending window unless the face was pre-staged, and         */
+/* every chunk in that window routes LOCAL: heard, but never sent      */
+/* to Simli, so the greeting plays with frozen lips (homepage          */
+/* session 0eb1957e: face attached 7 s in, most of the greeting         */
+/* already spoken; Pro Car 27ada7ac: 32 s — the greeting AND the       */
+/* first exchange). The Dec 11 single-stream fix unified the           */
+/* paired path only; it never covered this window.                     */
+/*                                                                     */
+/* The cure holds the opening chunks instead of playing them:          */
+/* while the parent face is pending, chunks queue (the engine-         */
+/* hold's shape) and replay through the normal chunk path the          */
+/* moment the face settles — paired when it attached, local when       */
+/* it fell back — so the greeting is the first thing the face          */
+/* ever lip-syncs. The hold is bounded two ways (a deadline and        */
+/* an audio-size cap): a face that out-stays them releases the         */
+/* hold and the session continues exactly as it does today             */
+/* (voice-first, face attaches when it lands). The socket, the         */
+/* mic and the visitor's ability to speak are never held — only        */
+/* the assistant's opening audio waits, and only while no               */
+/* persona segment is pending (a segment's voice-first window is       */
+/* the takeover's own design, with its own re-sync).                   */
+/* ------------------------------------------------------------------ */
+
+/** How long the opening chunks may wait for the parent face to
+ *  settle before the hold releases and they play voice-first.
+ *  A healthy face start (token + LiveKit connect + first frame)
+ *  lands in ~2–4 s; the cap trims the pathological tail so the
+ *  greeting is never held hostage to a stuck face. */
+export const GREETING_FACE_HOLD_MS = 3_500;
+
+/** How much opening audio (seconds of PCM) may queue before
+ *  the hold releases early — the burst backstop, mirroring the
+ *  engine hold's size cap: a greeting delivered faster than
+ *  real time must not pile up unbounded behind the wait. */
+export const GREETING_FACE_HOLD_MAX_SEC = 4;
+
+/** Should this chunk be held for the pending parent face?
+ *  Only the parent start's own window holds: no persona
+ *  segment pending (its takeover owns that window), the
+ *  session not paused (a handoff leg's preserved frame must
+ *  not be disturbed) and not a cached replay (replay is local
+ *  by definition and never awaits a face). Once the hold has
+ *  released — settle, deadline or cap — it never re-arms for
+ *  this session. */
+export function greetingHoldActive(input: {
+  released: boolean;
+  parentFacePending: boolean;
+  segmentFacePending: boolean;
+  paused: boolean;
+  replaying: boolean;
+}): boolean {
+  return !input.released
+    && input.parentFacePending
+    && !input.segmentFacePending
+    && !input.paused
+    && !input.replaying;
+}

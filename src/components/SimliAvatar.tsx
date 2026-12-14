@@ -13,6 +13,7 @@ import { clampPlaybackVolume } from "@/lib/playbackVolume";
 import { applySinkIdToElement } from "@/lib/speakerOutput";
 import { PairedPlayout, pairedSoundAudible, type PairedPlaybackLevel } from "@/lib/pairedPlayout";
 import { faceActivationReady } from "@/lib/avatarAudioTransition";
+import { faceClientEventDiag, faceStartAttemptDiag } from "@/lib/faceWatchdog";
 import { starveSimliStreamAudio, simliAudioTrackState, type SimliStreamAudioOutcome } from "@/lib/simliStreamAudio";
 import type { PlayoutDiagSnapshot, PlayoutPath } from "@/lib/playoutDiag";
 
@@ -114,7 +115,7 @@ export interface SimliAvatarHandle {
    *  re-applied at start()/activate() once the stream exists. */
   setOutputDevice?: (deviceId: string) => Promise<boolean>;
 }
-export interface SimliAvatarProps { avatar: VideoAvatar; agentId?: string; shareToken?: string; draft?: boolean; faceOverride?: string; inline?: boolean; unboxed?: boolean; onLiveChange?: (live: boolean) => void; /** Volume-stream fix (2026-11-14): 'muted' = local-first paired playout — this instance's returned stream audio is NEVER made audible (element held muted; the LiveKit audio publication is unsubscribed where the SDK internals allow, so no RTC audio receiver stays live in the page); the caller plays the Gemini voice through its local media-sink path instead, the shape proven media-classified on Android. Default 'audible' = the media-tap behavior. */ streamAudio?: "audible" | "muted"; /** Playout telemetry sink: fired at settle points (live, activation, starve outcome, tap transitions, stop) with a snapshot of the audio graph; the caller persists it to the voice session record. */ onPlayoutDiag?: (snapshot: PlayoutDiagSnapshot) => void; /** Platform guide ('alex'): request the guide's fixed library face token instead of a tenant agent's face. */ guide?: "alex"; /** Persona pre-stage (avatar swap): start behind the live face — token request carries the persona selector + parent-session proof, and the element starts muted/hidden. */ persona?: "aspen" | "sara" | "alex" | "frank" | "latina" | "black-professional-lady" | "james" | "diego"; personaParentSessionId?: string; personaVisitorKey?: string; /** Example presenter (Frank batch): the main face of a solo-presenter demo — token request carries the persona + the PINNED example leadId instead of a parent session (the face starts concurrently with the parent authorization); simli-avatar authorizes it against its server-known presenter map. */ personaLeadId?: string; /** Client demo (2026-12-11): the main face of a /clients/:slug demo — the token request carries the leadId + clientDemo pair (the same pair the gemini-session mint sends), and simli-avatar resolves the face from the lead's OWN demo agent draft instead of the homepage snapshot. Only ever set together, only on the client-demo path. */ leadId?: string; clientDemo?: boolean; /** Pre-stage mode: mounted and live but not shown (opacity 0, no pointer events) until the cut-over reveals it. */ concealed?: boolean; /** Stacking layer inside the shared live box during a swap: the revealing/active face sits above the retiring frozen frame. */ layer?: number; }
+export interface SimliAvatarProps { avatar: VideoAvatar; agentId?: string; shareToken?: string; draft?: boolean; faceOverride?: string; inline?: boolean; unboxed?: boolean; onLiveChange?: (live: boolean) => void; /** Volume-stream fix (2026-11-14): 'muted' = local-first paired playout — this instance's returned stream audio is NEVER made audible (element held muted; the LiveKit audio publication is unsubscribed where the SDK internals allow, so no RTC audio receiver stays live in the page); the caller plays the Gemini voice through its local media-sink path instead, the shape proven media-classified on Android. Default 'audible' = the media-tap behavior. */ streamAudio?: "audible" | "muted"; /** Playout telemetry sink: fired at settle points (live, activation, starve outcome, tap transitions, stop) with a snapshot of the audio graph; the caller persists it to the voice session record. */ onPlayoutDiag?: (snapshot: PlayoutDiagSnapshot) => void; /** Face-diag sink (2026-12-14, lip-sync forensics F4): receives the faceDiag detail lines for this instance's post-live client death (ev=face-client) and per-attempt start outcomes (ev=face-start); the caller persists them to the voice session record at config.faceDiag. Wired on the main slot only — persona pre-stage faces report through the swap diag instead. */ onFaceDiag?: (detail: string) => void; /** Platform guide ('alex'): request the guide's fixed library face token instead of a tenant agent's face. */ guide?: "alex"; /** Persona pre-stage (avatar swap): start behind the live face — token request carries the persona selector + parent-session proof, and the element starts muted/hidden. */ persona?: "aspen" | "sara" | "alex" | "frank" | "latina" | "black-professional-lady" | "james" | "diego"; personaParentSessionId?: string; personaVisitorKey?: string; /** Example presenter (Frank batch): the main face of a solo-presenter demo — token request carries the persona + the PINNED example leadId instead of a parent session (the face starts concurrently with the parent authorization); simli-avatar authorizes it against its server-known presenter map. */ personaLeadId?: string; /** Client demo (2026-12-11): the main face of a /clients/:slug demo — the token request carries the leadId + clientDemo pair (the same pair the gemini-session mint sends), and simli-avatar resolves the face from the lead's OWN demo agent draft instead of the homepage snapshot. Only ever set together, only on the client-demo path. */ leadId?: string; clientDemo?: boolean; /** Pre-stage mode: mounted and live but not shown (opacity 0, no pointer events) until the cut-over reveals it. */ concealed?: boolean; /** Stacking layer inside the shared live box during a swap: the revealing/active face sits above the retiring frozen frame. */ layer?: number; }
 
 const POSITION: Record<VideoAvatar["position"], string> = {
   "bottom-right": "bottom-28 right-3", "bottom-left": "bottom-28 left-3", "top-right": "top-20 right-3", "top-left": "top-20 left-3",
@@ -311,7 +312,7 @@ export function personaForResolvedFaceId(faceId?: string | null): PersonaId | un
 }
 
 /** Owns one Simli session: the face lip-syncs Gemini's audio; Gemini remains the only conversation brain. */
-const SimliAvatar = forwardRef<SimliAvatarHandle, SimliAvatarProps>(({ avatar, agentId, shareToken, draft, faceOverride, inline = false, unboxed = false, onLiveChange, streamAudio, onPlayoutDiag, guide, persona, personaParentSessionId, personaVisitorKey, personaLeadId, leadId, clientDemo, concealed = false, layer }, ref) => {
+const SimliAvatar = forwardRef<SimliAvatarHandle, SimliAvatarProps>(({ avatar, agentId, shareToken, draft, faceOverride, inline = false, unboxed = false, onLiveChange, streamAudio, onPlayoutDiag, onFaceDiag, guide, persona, personaParentSessionId, personaVisitorKey, personaLeadId, leadId, clientDemo, concealed = false, layer }, ref) => {
   const videoRef = useRef<HTMLVideoElement>(null);
   const audioRef = useRef<HTMLAudioElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -390,6 +391,8 @@ const SimliAvatar = forwardRef<SimliAvatarHandle, SimliAvatarProps>(({ avatar, a
   const streamMuted = () => streamAudioRef.current === "muted";
   const onPlayoutDiagRef = useRef(onPlayoutDiag);
   onPlayoutDiagRef.current = onPlayoutDiag;
+  const onFaceDiagRef = useRef(onFaceDiag);
+  onFaceDiagRef.current = onFaceDiag;
   const starveRef = useRef<SimliStreamAudioOutcome | "pending">("pending");
   const starveAttemptsRef = useRef(0);
   /** The audio graph as it stands right now (telemetry). */
@@ -416,6 +419,13 @@ const SimliAvatar = forwardRef<SimliAvatarHandle, SimliAvatarProps>(({ avatar, a
   };
   const emitPlayoutDiag = () => {
     try { onPlayoutDiagRef.current?.(playoutSnapshot()); } catch { /* diagnostics never break the call */ }
+  };
+  /** Face-diag emit (2026-12-14, lip-sync forensics F4): the
+   *  post-live client death and the per-attempt start outcomes,
+   *  through the caller's faceDiag sink. Same contract as the
+   *  playout emit — diagnostics never break the call. */
+  const emitFaceDiag = (detail: string) => {
+    try { onFaceDiagRef.current?.(detail); } catch { /* diagnostics never break the call */ }
   };
   /** Unsubscribe/detach the returned stream's audio (muted mode):
    *  once an outcome lands it is recorded for telemetry; the live
@@ -688,9 +698,19 @@ const SimliAvatar = forwardRef<SimliAvatarHandle, SimliAvatarProps>(({ avatar, a
           if (clientRef.current !== client || audioReadyRef.current) return;
           audioReadyRef.current = true;
         });
-        client.on("stop", () => { if (clientRef.current === client) { startupRejectRef.current?.(new Error('Video disconnected during startup')); stopKey(); setLive(false); startFailedRef.current = true; setState("failed"); setReason('Video disconnected'); } });
+        // FACE-DEATH STAMP (2026-12-14, lip-sync forensics F4): a
+        // 'stop'/'error' that arrives AFTER this client reached
+        // live is the post-establishment death the record could
+        // never explain (Pro Car 3fa71aea, ~221 s in) — stamp it
+        // through faceDiag BEFORE the teardown below, while the
+        // was-live fact is still readable. A startup stop/error
+        // stamps nothing here: it already lands on the record as
+        // the start's classified failure. Deliberate stops never
+        // reach these handlers — every local teardown nulls
+        // clientRef first, which this guard reads.
+        client.on("stop", () => { if (clientRef.current === client) { const wasLive = liveRef.current; if (wasLive) emitFaceDiag(faceClientEventDiag("stop")); startupRejectRef.current?.(new Error('Video disconnected during startup')); stopKey(); setLive(false); startFailedRef.current = true; setState("failed"); setReason('Video disconnected'); } });
         client.on("warning" as never, ((m: unknown) => console.warn("Simli:", m)) as never);
-        client.on("error", () => { if (clientRef.current === client) { startupRejectRef.current?.(new Error('Video connection failed')); audioReadyRef.current = false; stopKey(); setLive(false); startFailedRef.current = true; setState('failed'); setReason('Video connection failed'); stopSimliClient(client); } });
+        client.on("error", () => { if (clientRef.current === client) { const wasLive = liveRef.current; if (wasLive) emitFaceDiag(faceClientEventDiag("error")); startupRejectRef.current?.(new Error('Video connection failed')); audioReadyRef.current = false; stopKey(); setLive(false); startFailedRef.current = true; setState('failed'); setReason('Video connection failed'); stopSimliClient(client); } });
         let deadline: ReturnType<typeof setTimeout> | undefined;
         try {
           await Promise.race([
@@ -788,10 +808,19 @@ const SimliAvatar = forwardRef<SimliAvatarHandle, SimliAvatarProps>(({ avatar, a
             setState("connecting"); setReason("");
           }
           try {
-            return await runAttempt(attempt);
+            const started = await runAttempt(attempt);
+            // Per-attempt outcome stamp (2026-12-14, lip-sync
+            // forensics F4/F6): a landed attempt closes the
+            // record for this start — a slow start's shape
+            // (attempt 0 failed, attempt 1 landed at ~30 s, as
+            // Pro Car 27ada7ac's 32 s attach suggested) is now
+            // provable instead of inferred.
+            emitFaceDiag(faceStartAttemptDiag(attempt, true, null));
+            return started;
           } catch (e) {
             if (lifecycle !== lifecycleRef.current) return false;
             lastError = e instanceof Error ? e : new Error(String(e || 'Video connection failed'));
+            emitFaceDiag(faceStartAttemptDiag(attempt, false, classifyFaceStartFailure(lastError)));
             // Tear this attempt's client down first; a retry needs a clean element pair.
             if (audioRef.current) { audioRef.current.muted = true; audioRef.current.volume = 0; }
             audioReadyRef.current = false;

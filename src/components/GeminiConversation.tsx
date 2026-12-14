@@ -19,7 +19,7 @@ import { useTranslation } from "react-i18next";
 import "@/i18n";
 import { explicitUiLocale, prewarmLocaleMismatch, type UiLocale } from "@/lib/uiLocale";
 import { warmSessionUnusable } from "@/lib/warmSession";
-import { faceGateAction, lateFaceAction, FACE_REFUSAL_WINDOW_MS, type FaceStartOutcome, type FaceStartSettlement } from "@/lib/faceStartGate";
+import { faceGateAction, lateFaceAction, greetingHoldActive, FACE_REFUSAL_WINDOW_MS, GREETING_FACE_HOLD_MAX_SEC, GREETING_FACE_HOLD_MS, type FaceStartOutcome, type FaceStartSettlement } from "@/lib/faceStartGate";
 import { clearDemoResume, normalizeDictatedEmail, normalizeDictatedPhone } from "@/lib/demoVerification";
 import { FunctionsHttpError } from "@supabase/supabase-js";
 import { microphonePcm, pcmToBase64, shouldSendMicrophone, microphoneAutoGain, initialCaptureMode, createAmbientGateState, pushAmbientRms, createSpeechGateState, pushSpeechGateFrame, autoNoiseFilter, appliedAmbientLevel, appliedNoiseFilter, deadAirRelaxedFilter, type AmbientGateState, type NoiseFilter, type CaptureMode } from "@/lib/voiceLabAudio";
@@ -39,6 +39,7 @@ import { samePageContext, sanitizePageContext } from '../../supabase/functions/_
 import { salesPlans, type SalesPlan } from '@/lib/salesActions';
 import SimliAvatar, { SOUND_BLOCKED, classifyFaceStartFailure, isVideoStartFailure, type SimliAvatarHandle } from '@/components/SimliAvatar';
 import { faceDiagPayload, faceDiagSignature, faceSettleDiag, runFaceWatchdog } from '@/lib/faceWatchdog';
+import { degradeRevivalBegin, degradeRevivalDecision, degradeRevivalSettle, faceDegradeRevivalDiag, runFaceSessionWatch, INITIAL_DEGRADE_REVIVAL_LEDGER, type DegradeRevivalLedger } from '@/lib/faceSessionRecovery';
 import { BOUNDARY_TARGET, boundaryTargetFor, boundedSettle, boundaryForAssistantLine, buildSwapRecap, chainIsMidSegment, chainStashTarget, cutoverAudioSync, cutoverMode, cutoverReady, dequeueSwapExecution, dropApologyVariant, enqueueSwapExecution, faceLivenessOnLive, faceLivenessOnNotLive, faceLivenessOnStartSettled, gateWaitContinues, INITIAL_SWAP_STATE, introYieldOnVisitorLine, isHandbackBoundary, lineAnnouncesDoorway, micAudioPasses, noteAlexIntent, noteAspenIntent, noteDoorwayEngagement, noteOfferIntent, noteSaraIntent, noteSegmentFailure, otherFaceSlot, pendingExecutionBoundary, pendingRetryBoundary, PHASE_AFTER_BOUNDARY, PHASE_ENTRY, PRESTAGE_START_TIMEOUT_MS, prestageWatchDecision, reconnectTarget, recordSwapDiag, revivalHoldContinues, runFaceRevivalStart, retryArmStamp, segmentAttemptsFor, segmentConnectRetryAllowed, segmentTokenStale, SEGMENT_TOKEN_TTL_MS, swapBridgeDue, swapDiagPersistPayload, swapFallbackLine, swapWatchdogAction, SWAP_CROSSFADE_MS, SWAP_GATE_POLL_MS, SWAP_GATE_WAIT_MS, swapRecapFacts, SWAP_DIAG_PERSIST_EVENTS, visitorSignalsStepOut, type ChainStash, type FaceSlot, type PersonaBoundary, type PersonaId, type StagedFaceLiveness, type SwapDiagEntry, type SwapPhase, type SwapState } from '@/lib/personaSwap';
 import { PERSONAS, SARA_FACE_ID } from '../../supabase/functions/_shared/personas';
 import { presenterForExampleLeadId } from '@/data/realtorExamplePinnedLeads';
@@ -163,6 +164,12 @@ export interface GeminiShellControls {
   suspend: () => void;
   /** Resume a suspended conversation (fresh authorized session + visit-memory recap). */
   resume: () => void;
+  /** Start-or-restart from a launcher event (2026-12-14): the
+   *  panel's own play-button action, exposed to the shell. A
+   *  no-op while a session is live or connecting; from the
+   *  dropped-session error state ("Press play to reconnect")
+   *  it runs the same fresh start the play button runs. */
+  restart: () => void;
   /** End the conversation for good. */
   end: () => void;
   toggleMic: () => void;
@@ -174,6 +181,12 @@ export interface GeminiShellState {
   live: boolean;
   connecting: boolean;
   suspended: boolean;
+  /** Dropped-session state (2026-12-14): idle with an error
+   *  showing — the panel is waiting on its play button
+   *  ("Press play to reconnect"). Launcher events with
+   *  start=true consult this to actually restart instead of
+   *  re-opening an already-open dead panel. */
+  needsReconnect: boolean;
   muted: boolean;
   speakerMuted: boolean;
   hasReplay: boolean;
@@ -335,6 +348,24 @@ const GeminiConversation = ({ agentId, leadId, prospectId, draft = false, compac
    *  identity changes with its deps; the drain always wants the
    *  current one). Assigned right after its definition. */
   const playPcmChunkRef = useRef<((base64: string, reserved?: ReturnType<PlaybackCaptions['reserve']>) => void) | null>(null);
+  /** GREETING FACE HOLD (2026-12-14, lib/faceStartGate): while
+   *  the parent face is still starting, the session's opening
+   *  chunks QUEUE here instead of playing locally — the greeting
+   *  is generated the moment the voice socket opens, always
+   *  inside the face-pending window, and chunks played in that
+   *  window are never sent to Simli, so she greeted with frozen
+   *  lips (forensics Defect 1). The queue replays through
+   *  playPcmChunk the moment the face settles — paired when it
+   *  attached, local when it fell back — or when the hold's
+   *  deadline / size cap releases it (the face out-stayed the
+   *  wait; the session continues voice-first exactly as before).
+   *  Same shape as the engine hold above; reset in teardown
+   *  alongside it, so a held greeting never leaks into a later
+   *  session. */
+  const faceHoldRef = useRef<Array<{ base64: string; reserved?: ReturnType<PlaybackCaptions['reserve']> }>>([]);
+  const faceHoldSecRef = useRef(0);
+  const faceHoldTimerRef = useRef<number | null>(null);
+  const faceHoldReleasedRef = useRef(false);
   /** End-of-chunk timers for engine-routed chunks (they have no
    *  AudioBufferSourceNode, so onended bookkeeping runs here). */
   const engineTimersRef = useRef(new Set<ReturnType<typeof setTimeout>>());
@@ -480,6 +511,41 @@ const GeminiConversation = ({ agentId, leadId, prospectId, draft = false, compac
    *  pattern as handoffFaceProbeRef. */
   const faceWatchdogTokenRef = useRef(0);
   const armFaceWatchdogRef = useRef<(generation: number) => void>(() => {});
+  /** FACE REQUESTED AT START (2026-12-14, lip-sync forensics
+   *  §4): the latch the recovery paths must read instead of
+   *  avatarRequestedRef. avatarRequestedRef is the LIVE routing
+   *  flag — engageVideoFallback clears it the moment a face
+   *  dies — so every recovery gated on it was structurally
+   *  bypassed by the very failure it existed to cure: in Pro
+   *  Car session 3fa71aea the face died ~1.5 min BEFORE the
+   *  transfer leg, the degrade cleared the flag, and the
+   *  handoff return's reset and probe both read false and
+   *  never ran ("You're not resetting your face" — Ron,
+   *  verbatim). This latch is set once at startConversation
+   *  (next to avatarRequestedRef's own assignment), survives
+   *  degrades and fallbacks, and is restored with
+   *  avatarRequestedRef when a return reset lands the face.
+   *  Cleared only in teardown. */
+  const faceRequestedAtStartRef = useRef(false);
+  /** DEGRADE-REVIVAL LEDGER (2026-12-14, lib/
+   *  faceSessionRecovery): the chunk path's one bounded
+   *  revival attempt per post-establishment death episode,
+   *  spent BEFORE the session-wide fallback engages. Reset at
+   *  every fresh start; the revival itself is fired through
+   *  faceRevivalBeforeDegradeRef (assigned next to the
+   *  watchdog arm below, where the active face handle is in
+   *  scope). */
+  const degradeRevivalLedgerRef = useRef<DegradeRevivalLedger>({ ...INITIAL_DEGRADE_REVIVAL_LEDGER });
+  const faceRevivalBeforeDegradeRef = useRef<() => void>(() => {});
+  /** WHOLE-LIFE FACE WATCH (2026-12-14, lib/
+   *  faceSessionRecovery): the establishment watchdog's
+   *  sibling, armed when a parent face is ESTABLISHED and left
+   *  armed for the session's whole life — the establishment
+   *  watch disarms at first live, which is exactly when Pro
+   *  Car 3fa71aea's face later died unwatched. Token + arm
+   *  mirror follow the establishment watch's pattern. */
+  const faceSessionWatchTokenRef = useRef(0);
+  const armFaceSessionWatchRef = useRef<(generation: number) => void>(() => {});
   /** TAKEOVER RE-SYNC LEDGER (2026-11-20): how many chunks the
    *  CURRENT voice-first segment has already scheduled locally
    *  (playPcmChunk counts them at its schedule commit, where the
@@ -1412,6 +1478,54 @@ const GeminiConversation = ({ agentId, leadId, prospectId, draft = false, compac
       }, ENGINE_HOLD_MAX_MS);
     }
   }, [drainEngineHold]);
+
+  /** GREETING FACE HOLD (2026-12-14): replay every held opening
+   *  chunk through playPcmChunk, in order. Where they land is
+   *  decided by the routing at replay time: paired when the
+   *  face attached during the wait (the greeting becomes the
+   *  first speech Simli ever lip-syncs), local when it fell
+   *  back or the hold gave up — a held chunk is delayed, never
+   *  dropped, and never re-held (the replay's own hold check
+   *  reads the pending flag the settle just cleared, or the
+   *  release latch the deadline/cap just set). */
+  const drainFaceHold = useCallback(() => {
+    if (faceHoldTimerRef.current !== null) {
+      window.clearTimeout(faceHoldTimerRef.current);
+      faceHoldTimerRef.current = null;
+    }
+    const held = faceHoldRef.current;
+    faceHoldRef.current = [];
+    faceHoldSecRef.current = 0;
+    const play = playPcmChunkRef.current;
+    if (!play) return;
+    for (const chunk of held) play(chunk.base64, chunk.reserved);
+  }, []);
+  /** Hold one opening chunk for the pending parent face. The
+   *  deadline timer arms on the first held chunk; the size
+   *  cap drains immediately. Either release latches
+   *  faceHoldReleasedRef so the rest of this start's chunks
+   *  take the voice-first routing instead of queueing behind
+   *  a face that is not coming quickly. The face-settle paths
+   *  (the late settle, the warm re-kick, the fallback) drain
+   *  explicitly — see drainFaceHold's callers. */
+  const holdChunkForFace = useCallback((base64: string, reserved?: ReturnType<PlaybackCaptions['reserve']>) => {
+    faceHoldRef.current.push({ base64, reserved });
+    // Same estimate as the engine hold: base64 chars × 3/4 =
+    // bytes, ÷2 = samples, ÷24000 = seconds of 24 kHz PCM16.
+    faceHoldSecRef.current += (base64.length * 3) / 4 / 2 / 24000;
+    if (faceHoldSecRef.current >= GREETING_FACE_HOLD_MAX_SEC) {
+      faceHoldReleasedRef.current = true;
+      drainFaceHold();
+      return;
+    }
+    if (faceHoldTimerRef.current === null) {
+      faceHoldTimerRef.current = window.setTimeout(() => {
+        faceHoldTimerRef.current = null;
+        faceHoldReleasedRef.current = true;
+        drainFaceHold();
+      }, GREETING_FACE_HOLD_MS);
+    }
+  }, [drainFaceHold]);
 
   /** The live mic track's echo-cancellation setting as the
    *  platform reports it ('comm' = EC on, 'raw' = EC off,
@@ -2886,6 +3000,10 @@ const GeminiConversation = ({ agentId, leadId, prospectId, draft = false, compac
     // parked face-settlement stamp, which belonged to the start
     // that produced it.
     faceWatchdogTokenRef.current += 1;
+    // Whole-life face watch (2026-12-14): teardown disarms it
+    // the same way (token bump; its isWatching also keys on
+    // this teardown's generation bump below).
+    faceSessionWatchTokenRef.current += 1;
     pendingFaceSettleRef.current = null;
     faceTakeoverBusyRef.current = false;
     attemptSessionRef.current = {};
@@ -2972,6 +3090,10 @@ const GeminiConversation = ({ agentId, leadId, prospectId, draft = false, compac
     setMicLevel(0);
     avatarRef.current?.stop();
     avatarRequestedRef.current = false; setFaceWaiting(false);
+    // Face-requested-at-start latch (2026-12-14): dies with the
+    // session like the routing flag it shadows — the next start
+    // latches its own.
+    faceRequestedAtStartRef.current = false;
     setVideoFallback(false);
     avatarLiveRef.current = false;
     try { wsRef.current?.close() } catch { /* ignore */ }
@@ -2990,6 +3112,14 @@ const GeminiConversation = ({ agentId, leadId, prospectId, draft = false, compac
     engineHoldSecRef.current = 0;
     engineHoldReleasedRef.current = false;
     if (engineHoldTimerRef.current !== null) { window.clearTimeout(engineHoldTimerRef.current); engineHoldTimerRef.current = null; }
+    // Greeting face hold (2026-12-14): held opening chunks
+    // belong to the dead session — clear the queue, its
+    // deadline timer and the release latch so the next start's
+    // hold begins empty.
+    faceHoldRef.current = [];
+    faceHoldSecRef.current = 0;
+    faceHoldReleasedRef.current = false;
+    if (faceHoldTimerRef.current !== null) { window.clearTimeout(faceHoldTimerRef.current); faceHoldTimerRef.current = null; }
     mediaElementFailureRef.current = null;
     // Publish #62: the recovery guard's budget and counter carry
     // belong to one conversation's engines — a fresh conversation
@@ -3233,7 +3363,13 @@ const GeminiConversation = ({ agentId, leadId, prospectId, draft = false, compac
     setFaceLive(false);
     setFaceWaiting(false);
     setVideoFallback(true);
-  }, []);
+    // GREETING FACE HOLD (2026-12-14): the fallback is one of
+    // the face-settle outcomes — any opening chunks still held
+    // for the face release NOW, routed local by the flags just
+    // cleared above, so the greeting is heard whole instead of
+    // waiting out the hold's deadline behind a dead face.
+    drainFaceHold();
+  }, [drainFaceHold]);
 
   // Play a 24 kHz PCM chunk (base64) with gapless scheduling
   const playPcmChunk = useCallback((base64: string, reserved?: ReturnType<PlaybackCaptions['reserve']>) => {
@@ -3246,6 +3382,25 @@ const GeminiConversation = ({ agentId, leadId, prospectId, draft = false, compac
     if (handoffFaceProbePendingRef.current && !captureRef.current.replaying) {
       handoffFaceProbePendingRef.current = false;
       handoffFaceProbeRef.current();
+    }
+    // GREETING FACE HOLD (2026-12-14, lip-sync forensics
+    // Defect 1): while the PARENT face is still starting, an
+    // opening chunk waits for the face instead of playing
+    // locally — a chunk played in the face-pending window is
+    // never sent to Simli, so the greeting (generated the
+    // moment the socket opens, always inside that window)
+    // played with frozen lips. The hold queues the chunk
+    // whole (Simli feed included, exactly like the engine
+    // hold below) and replays it at face-settle: paired when
+    // the face attached, local when it fell back. Bounded by
+    // GREETING_FACE_HOLD_MS / _MAX_SEC — a face that out-stays
+    // them releases the hold and the session continues
+    // voice-first as before. Segment pendings never hold
+    // (their takeover owns that window), a paused session
+    // never holds, and a replay never holds.
+    if (greetingHoldActive({ released: faceHoldReleasedRef.current, parentFacePending: parentFacePendingRef.current, segmentFacePending: segmentFacePendingRef.current != null, paused: captureRef.current.paused, replaying: captureRef.current.replaying })) {
+      holdChunkForFace(base64, reserved);
+      return;
     }
     // ROUND-4 ENGINE-FIRST HOLD (volume round 4, 2026-11-14):
     // while the media-element engine is still starting, a LOCAL
@@ -3341,7 +3496,30 @@ const GeminiConversation = ({ agentId, leadId, prospectId, draft = false, compac
         // landed (pending cleared), a later face death degrades via
         // the session-wide fallback exactly as publish #16 built it —
         // degrade stays one-way per segment.
-        if (!segmentFacePendingRef.current) engageVideoFallback();
+        if (!segmentFacePendingRef.current) {
+          // REVIVE BEFORE DEGRADING (2026-12-14, lip-sync
+          // forensics Defect 2): a post-establishment face
+          // death used to make this fallback instant and
+          // terminal — Pro Car 3fa71aea's Simli client died at
+          // ~221 s and the face stayed dead for the rest of
+          // the session, transfer return included. Now the
+          // death earns ONE bounded revival attempt first
+          // (the shared runFaceRevivalStart, fired through
+          // faceRevivalBeforeDegradeRef): THIS chunk still
+          // plays local below — no speech waits on the
+          // revival — and the fallback engages only when the
+          // revival's verdict lands failed, or immediately
+          // when the ledger says the episode's attempt is
+          // spent. While a revival is in flight, degrading
+          // chunks hold the fallback and play local.
+          const degradeDecision = degradeRevivalDecision(degradeRevivalLedgerRef.current, faceRequestedAtStartRef.current);
+          if (degradeDecision === 'revive') {
+            degradeRevivalLedgerRef.current = degradeRevivalBegin(degradeRevivalLedgerRef.current);
+            faceRevivalBeforeDegradeRef.current();
+          } else if (degradeDecision === 'fallback') {
+            engageVideoFallback();
+          }
+        }
         pairedVideo = false;
       } else if (pairedAudibleMode() === 'local') {
         pairedLocal = true;
@@ -3485,7 +3663,7 @@ const GeminiConversation = ({ agentId, leadId, prospectId, draft = false, compac
         noteChunkEnded();
       };
     }
-  }, [stopEverything, engageVideoFallback, holdChunkForEngine, noteStartupFirstAudio]);
+  }, [stopEverything, engageVideoFallback, holdChunkForEngine, holdChunkForFace, noteStartupFirstAudio]);
   playPcmChunkRef.current = playPcmChunk;
 
   // Interrupt: drop all queued playback instantly
@@ -3875,6 +4053,14 @@ const GeminiConversation = ({ agentId, leadId, prospectId, draft = false, compac
     if (!warm) { setPhase("connecting"); setStatus(preview ? "Preparing your saved greeting…" : "Connecting…"); }
     avatarLiveRef.current = false;
     avatarRequestedRef.current = !preview && !!videoAvatar?.enabled;
+    // Face-requested-at-start latch (2026-12-14): set with the
+    // routing flag, but never cleared by a degrade — the
+    // recovery paths (degrade revival, whole-life watch,
+    // handoff return) read THIS to decide whether the session
+    // ever wanted a face. The degrade-revival ledger resets
+    // with it: a fresh start earns a fresh revival budget.
+    faceRequestedAtStartRef.current = avatarRequestedRef.current;
+    degradeRevivalLedgerRef.current = { ...INITIAL_DEGRADE_REVIVAL_LEDGER };
     // STARTUP AUTO-RETRY (2026-11-23, lib/startupRetry): a transient
     // setup failure retries the whole start once, silently — fresh
     // generation, fresh visitor key, fresh session mint — behind a
@@ -4008,6 +4194,14 @@ const GeminiConversation = ({ agentId, leadId, prospectId, draft = false, compac
         // avatar's own live report drives the shell's faceLive
         // state; chunk routing flips paired from the next chunk.
         if (avatarRequestedRef.current) noteFaceSettlement(faceSettleDiag('attach', null));
+        // GREETING FACE HOLD + WHOLE-LIFE WATCH (2026-12-14):
+        // the face is established — release any opening chunks
+        // held for it (they replay paired, so the greeting is
+        // the first speech the face lip-syncs) and arm the
+        // session watch that guards the face for the rest of
+        // the session's life.
+        armFaceSessionWatchRef.current(generation);
+        drainFaceHold();
       };
       void faceReady.then(
         (outcome) => { faceSettlement.settled = true; faceSettlement.outcome = outcome; markFaceSettled(); if (faceGatePassed) applyLateFaceSettle(); },
@@ -4107,7 +4301,13 @@ const GeminiConversation = ({ agentId, leadId, prospectId, draft = false, compac
       // so the stamp parks and flushes there. A still-starting
       // face stamps nothing here; its late settle stamps (and
       // arms the watchdog on fallback) when it lands.
-      if (faceGate === 'proceed' && avatarRequestedRef.current) noteFaceSettlement(faceSettleDiag('attach', null));
+      if (faceGate === 'proceed' && avatarRequestedRef.current) {
+        noteFaceSettlement(faceSettleDiag('attach', null));
+        // Whole-life face watch (2026-12-14): the face settled
+        // before the gate — it is established, so the session
+        // watch arms on it now.
+        armFaceSessionWatchRef.current(generation);
+      }
       if (faceGate === 'fallback') {
         if (avatarRequestedRef.current) noteFaceSettlement(faceSettleDiag('fallback', faceSettleReason()));
         engageVideoFallback();
@@ -5382,6 +5582,89 @@ const GeminiConversation = ({ agentId, leadId, prospectId, draft = false, compac
       stamp: (detail) => stampFaceDiagRef.current(detail),
     });
   };
+  /* WHOLE-LIFE FACE WATCH (2026-12-14 — lip-sync forensics
+   * Defect 2: the establishment watch above disarms at first
+   * live, and Pro Car session 3fa71aea's face died at ~221 s
+   * with nothing watching it). Armed at establishment — the
+   * start gate's proceed, a late settle's attach, the warm
+   * re-kick — and left armed for the session's whole life.
+   * It samples the ACTIVE face's liveness every ~5 s and
+   * spends bounded revival starts through the same shared
+   * machinery, except while recovery is owned elsewhere: a
+   * connected handoff leg (the return reset/probe own that
+   * window) or a live persona chain (the swap machinery owns
+   * its faces; the pre-stage's concealed faces must never be
+   * kicked from here). Once the session has degraded to the
+   * voice-only fallback — avatarRequested cleared while the
+   * at-start latch stands — the watch ends: the fallback is
+   * terminal by design and reviving against it would fight
+   * the degrade. Teardown disarms it (token bump, next to the
+   * establishment watch's). */
+  armFaceSessionWatchRef.current = (generation: number) => {
+    const token = ++faceSessionWatchTokenRef.current;
+    void runFaceSessionWatch({
+      readLiveness: () => activeFaceHandle()?.liveness?.() ?? null,
+      kickRevival: () => runFaceRevivalStart(activeFaceHandle()),
+      isWatching: () => faceSessionWatchTokenRef.current === token && generationRef.current === generation,
+      kickSuppressed: () => handoffRef.current || swapEnabledRef.current,
+      sessionDegraded: () => faceRequestedAtStartRef.current && !avatarRequestedRef.current,
+      stamp: (detail) => stampFaceDiagRef.current(detail),
+    });
+  };
+  /* REVIVE BEFORE DEGRADING (2026-12-14 — the chunk path's
+   * half of Defect 2, fired from playPcmChunk's degrade
+   * branch): ONE bounded revival start on the active face
+   * through the shared machinery. The degrading chunk itself
+   * never waits — it plays local, and the fallback the chunk
+   * would have engaged waits with it: on a landed revival the
+   * paired latches are restored (avatarLiveRef, the faceLive
+   * shell state) and routing flips back to paired from the
+   * next chunk; on a failed one the verdict is stamped and
+   * the fallback engages, exactly as it always has. The
+   * stamp lands BEFORE the liveness gate below, for the same
+   * reason the handoff reset stamps first: a session that
+   * dies during the revival still leaves its face verdict on
+   * the record. A generation change means a fresh start owns
+   * the ledger now — this completion touches nothing. */
+  faceRevivalBeforeDegradeRef.current = () => {
+    const generation = generationRef.current;
+    void (async () => {
+      const handle = activeFaceHandle();
+      const result = await runFaceRevivalStart(handle);
+      if (generation !== generationRef.current) return;
+      let revived = result === 'already-live';
+      if (result === 'started' && handle) {
+        // The fresh face started silent (the revival start is
+        // always silent): complete its sound the way the
+        // handoff reset does, then re-read liveness — a face
+        // that died again inside the start is not a revival.
+        try { await handle.activate(); }
+        catch (e) { if (e instanceof Error && e.message === SOUND_BLOCKED) setAudioNeedsTap(true); }
+        if (generation !== generationRef.current) return;
+        revived = handle.liveness?.().live ?? false;
+      }
+      if (result === 'already-starting') {
+        // Another recovery (a session-watch kick, the handoff
+        // reset) has a start in flight on this face: the
+        // fallback must NOT engage — it would stop the very
+        // start that may land the face. The episode stays
+        // spent, so if that start fails, the next degrading
+        // chunk engages the fallback itself.
+        stampFaceDiagRef.current(faceDegradeRevivalDiag(result));
+        degradeRevivalLedgerRef.current = degradeRevivalSettle(degradeRevivalLedgerRef.current, false);
+        return;
+      }
+      stampFaceDiagRef.current(faceDegradeRevivalDiag(revived ? 'revived' : result));
+      degradeRevivalLedgerRef.current = degradeRevivalSettle(degradeRevivalLedgerRef.current, revived);
+      if (!liveRef.current) return;
+      if (revived) {
+        avatarLiveRef.current = true;
+        setFaceLive(true);
+        return;
+      }
+      engageVideoFallback();
+    })();
+  };
   /* FACE RESET ON HAND-BACK (2026-12-03): the swap-path twin of the
    * handoff-return reset (handoffRecovery §5). Lives OUTSIDE
    * executeSwap for the same reason the revival kick does: the
@@ -6175,6 +6458,22 @@ const GeminiConversation = ({ agentId, leadId, prospectId, draft = false, compac
     void startConversationRef.current();
   }, []);
 
+  // LAUNCHER RESTART (2026-12-14, Ron's dead-button report):
+  // the "Ask Aspen about this demo" button (and the hero/team
+  // launchers) dispatch open-homepage-aspen {start:true}; when
+  // the panel was already open on a dropped session, that event
+  // only re-opened the dead panel — nothing reconnected. The
+  // shell now forwards it here when the published state says
+  // needsReconnect. This is exactly the panel play button's
+  // action: a no-op while live/connecting, the consent gate
+  // when consent is outstanding, else a fresh start (which
+  // re-authorizes and re-runs the whole start path).
+  const restartConversation = useCallback(() => {
+    if (phase === "live" || phase === "connecting") return;
+    if (!consentReadyRef.current) { setConsentReady(false); return; }
+    void startConversationRef.current();
+  }, [phase]);
+
   // Publish the live-session snapshot + command surface for the floating
   // shell's Stage 3 bar (FloatingPersonFrame renders it; the widget wiring
   // passes these through).
@@ -6184,6 +6483,7 @@ const GeminiConversation = ({ agentId, leadId, prospectId, draft = false, compac
       live: phase === "live",
       connecting: phase === "connecting",
       suspended,
+      needsReconnect: phase === "idle" && error !== null,
       muted,
       speakerMuted,
       hasReplay,
@@ -6191,19 +6491,20 @@ const GeminiConversation = ({ agentId, leadId, prospectId, draft = false, compac
       speaking: aspenSpeaking,
       focus: faceFirst && !captions,
     });
-  }, [phase, suspended, muted, speakerMuted, hasReplay, replaying, aspenSpeaking, faceFirst, captions]);
+  }, [phase, suspended, muted, speakerMuted, hasReplay, replaying, aspenSpeaking, faceFirst, captions, error]);
   useEffect(() => {
     if (!shellControlsRef) return;
     shellControlsRef.current = {
       suspend: suspendConversation,
       resume: resumeConversation,
+      restart: restartConversation,
       end: endByVisitor,
       toggleMic: toggleMicMute,
       toggleSpeaker: toggleSpeakerMute,
       replay: () => { void replayLastMessage(); },
     };
     return () => { shellControlsRef.current = null; };
-  }, [shellControlsRef, suspendConversation, resumeConversation, endByVisitor, toggleMicMute, toggleSpeakerMute, replayLastMessage]);
+  }, [shellControlsRef, suspendConversation, resumeConversation, restartConversation, endByVisitor, toggleMicMute, toggleSpeakerMute, replayLastMessage]);
 
   // The tap only unlocks sound/microphone, then the already-connected session greets.
   activateWarmRef.current = async () => {
@@ -6268,7 +6569,14 @@ const GeminiConversation = ({ agentId, leadId, prospectId, draft = false, compac
         const settleRekick = () => {
           if (generation !== generationRef.current) return;
           parentFacePendingRef.current = false;
-          if (!avatarLiveRef.current) engageVideoFallback();
+          if (!avatarLiveRef.current) { engageVideoFallback(); return; }
+          // Greeting face hold + whole-life watch (2026-12-14):
+          // the re-kicked face landed — release any opening
+          // chunks held for it (paired now) and arm the session
+          // watch on the established face. (The not-live case
+          // above drains through the fallback itself.)
+          armFaceSessionWatchRef.current(generation);
+          drainFaceHold();
         };
         void startFace(generation, false).then(settleRekick, settleRekick);
       }
@@ -6385,7 +6693,12 @@ const GeminiConversation = ({ agentId, leadId, prospectId, draft = false, compac
         // face has a preserved frame to check: a dead socket's return
         // is a fresh session whose face starts fresh with it, and a
         // voice-only session has no face to revive.
-        if (socketOpen && avatarRequestedRef.current) {
+        // FACE-REQUESTED LATCH (2026-12-14): the gate reads the
+        // at-start latch, NOT avatarRequestedRef — a face that
+        // died and degraded BEFORE the leg cleared the routing
+        // flag, which used to disarm this probe (and the reset
+        // below) on exactly the returns that needed them.
+        if (socketOpen && faceRequestedAtStartRef.current) {
           handoffFaceProbeOutcomeRef.current = endedOutcome;
           handoffFaceProbePendingRef.current = true;
         }
@@ -6416,8 +6729,15 @@ const GeminiConversation = ({ agentId, leadId, prospectId, draft = false, compac
       // required avatarRef alone, which a no-swap session may
       // never have assigned, silently skipping the reset on the
       // sessions that needed it most.
+      // FACE-REQUESTED LATCH (2026-12-14 — lip-sync forensics
+      // §4): the gate reads the at-start latch, NOT
+      // avatarRequestedRef. In Pro Car session 3fa71aea the
+      // face died ~1.5 min before the leg and the degrade had
+      // already cleared avatarRequestedRef, so this reset —
+      // the cure built for exactly that return — never ran
+      // and the welcome-back was spoken over the dead face.
       const returnFaceHandle = activeFaceHandle();
-      if (socketOpen && avatarRequestedRef.current && returnFaceHandle) {
+      if (socketOpen && faceRequestedAtStartRef.current && returnFaceHandle) {
         void (async () => {
           const outcome = await runHandoffFaceReset({
             stop: () => returnFaceHandle.stop(),
@@ -6443,6 +6763,12 @@ const GeminiConversation = ({ agentId, leadId, prospectId, draft = false, compac
           // no come-back is delivered into a dead session.
           if (!liveRef.current) return;
           avatarLiveRef.current = outcome.succeeded;
+          // LATCH RESTORE (2026-12-14): a landed reset restores
+          // the routing flag a pre-leg degrade cleared, so the
+          // come-back is authored PAIRED — without this, the
+          // fresh face would sit live while every chunk still
+          // routed local on the cleared flag.
+          if (outcome.succeeded) avatarRequestedRef.current = true;
           completeReturn();
         })();
       } else {
@@ -6676,8 +7002,8 @@ const GeminiConversation = ({ agentId, leadId, prospectId, draft = false, compac
   };
   const mainFaceLayer = mainFace ? (mainFace.revealed ? (fadingSlot === 'main' ? 1 : 2) : 0) : undefined;
   const avatarView = videoAvatar?.enabled && !previewOnly ? (mainFace
-    ? <SimliAvatar ref={mainSlotRef} inline={avatarInline || faceFirst} unboxed={faceFirst} avatar={{ ...videoAvatar, faceId: mainFace.persona === 'sara' ? SARA_FACE_ID : mainFace.persona === 'alex' ? ALEX_FACE_ID : videoAvatar.faceId }} persona={mainFace.persona} personaParentSessionId={parentSessionIdRef.current || undefined} personaVisitorKey={visitorKeyRef.current || undefined} concealed={!mainFace.revealed} layer={mainFaceLayer} streamAudio={pairedAudibleMode() === 'local' ? 'muted' : 'audible'} onPlayoutDiag={handlePlayoutDiag} onLiveChange={live => handleFaceLiveChange('main', live, mainFace)} />
-    : <SimliAvatar ref={mainSlotRef} inline={avatarInline || faceFirst} unboxed={faceFirst} avatar={presenterPersona ? { ...videoAvatar, faceId: PERSONAS[presenterPersona].faceId ?? videoAvatar.faceId } : (activeVideoAvatar ?? videoAvatar)} agentId={agentId} shareToken={shareToken} draft={draft} guide={guide} persona={presenterPersona ?? undefined} personaLeadId={presenterPersona ? leadId : undefined} leadId={clientDemo ? leadId : undefined} clientDemo={clientDemo} streamAudio={pairedAudibleMode() === 'local' ? 'muted' : 'audible'} onPlayoutDiag={handlePlayoutDiag} onLiveChange={live => handleFaceLiveChange('main', live, null)} />) : null;
+    ? <SimliAvatar ref={mainSlotRef} inline={avatarInline || faceFirst} unboxed={faceFirst} avatar={{ ...videoAvatar, faceId: mainFace.persona === 'sara' ? SARA_FACE_ID : mainFace.persona === 'alex' ? ALEX_FACE_ID : videoAvatar.faceId }} persona={mainFace.persona} personaParentSessionId={parentSessionIdRef.current || undefined} personaVisitorKey={visitorKeyRef.current || undefined} concealed={!mainFace.revealed} layer={mainFaceLayer} streamAudio={pairedAudibleMode() === 'local' ? 'muted' : 'audible'} onPlayoutDiag={handlePlayoutDiag} onFaceDiag={(detail) => stampFaceDiagRef.current(detail)} onLiveChange={live => handleFaceLiveChange('main', live, mainFace)} />
+    : <SimliAvatar ref={mainSlotRef} inline={avatarInline || faceFirst} unboxed={faceFirst} avatar={presenterPersona ? { ...videoAvatar, faceId: PERSONAS[presenterPersona].faceId ?? videoAvatar.faceId } : (activeVideoAvatar ?? videoAvatar)} agentId={agentId} shareToken={shareToken} draft={draft} guide={guide} persona={presenterPersona ?? undefined} personaLeadId={presenterPersona ? leadId : undefined} leadId={clientDemo ? leadId : undefined} clientDemo={clientDemo} streamAudio={pairedAudibleMode() === 'local' ? 'muted' : 'audible'} onPlayoutDiag={handlePlayoutDiag} onFaceDiag={(detail) => stampFaceDiagRef.current(detail)} onLiveChange={live => handleFaceLiveChange('main', live, null)} />) : null;
   // SECOND face slot: the incoming persona's instance — mounted
   // concealed while a boundary is armed (live but hidden and muted),
   // revealed by the cut-over's crossfade, and kept mounted as the
