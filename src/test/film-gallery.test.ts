@@ -94,22 +94,37 @@ describe("intro film spotlight + chapter index (Ron, 2026-11-27)", () => {
     expect(chapterSeekSeconds(358)).toBe(356);
   });
 
-  it("the intro renders at the top of the section, above the testimonial row, with its chapter index and the watch-it-whole line", () => {
+  it("the intro renders at the top of the section, above the testimonial row — poster, play button and hook only; the chapter index is gone (homepage consolidation, Ron's approval, 2026-12-14)", () => {
     const section = read("components/landing/FilmGallery.tsx");
     const intro = section.indexOf("<IntroSpotlight");
     const row = section.indexOf("data-film-gallery-scroll");
     expect(intro).toBeGreaterThan(-1);
     expect(row).toBeGreaterThan(intro);
     expect(section).toContain("data-intro-spotlight");
-    expect(section).toContain("data-intro-chapters");
-    expect(section).toContain("data-intro-chapter={chapter.startSeconds}");
-    expect(section).toContain("best\n          watched whole");
-    // The seek: the intro embed remounts with &start= at the lead-in.
+    // The parts/timestamps list beside the player was removed: no
+    // chapter nav, no seek plumbing. The chapter DATA above stays
+    // exported for a future film page.
+    expect(section).not.toContain("data-intro-chapters");
+    expect(section).not.toContain("data-intro-chapter");
+    expect(section).not.toContain("onSeekChapter");
+    expect(section).toContain("Watch the film");
     expect(section).toContain(
       "https://www.youtube-nocookie.com/embed/${INTRO_FILM.youtubeId}?autoplay=1&playsinline=1&rel=0",
     );
-    expect(section).toContain("&start=${startSeconds}");
-    expect(section).toContain("onSeekChapter(chapter.startSeconds)");
+  });
+
+  it("every row card is labelled: bold headline, category tag and the film's blurb (homepage consolidation, 2026-12-14)", () => {
+    const section = read("components/landing/FilmGallery.tsx");
+    expect(section).toContain("data-film-card={film.slug}");
+    expect(section).toContain("{film.category}");
+    expect(section).toContain("{film.blurb}");
+    for (const film of FILMS) {
+      expect(["Business-to-consumer", "Business-to-business"]).toContain(film.category);
+    }
+    const bySlug = new Map(FILMS.map((f) => [f.slug, f.category]));
+    expect(bySlug.get("frank-pool-dialogue")).toBe("Business-to-consumer");
+    expect(bySlug.get("dave-marine")).toBe("Business-to-business");
+    expect(bySlug.get("ray-machine-shop")).toBe("Business-to-business");
   });
 });
 
