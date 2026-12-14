@@ -136,8 +136,12 @@ describe("ExamplesGallerySection (business-first, 2026-11-21)", () => {
     expect(
       featured!.compareDocumentPosition(filters!) & Node.DOCUMENT_POSITION_FOLLOWING,
     ).toBeTruthy();
-    expect(featured?.textContent).toContain("New — connected live to Salesforce");
+    expect(featured?.textContent).toContain("See a live Salesforce example");
     expect(featured?.textContent).toContain("Meridian Flow Systems");
+    expect(featured?.textContent).toContain(
+      "In this demo Aspen works in Sales Cloud and Service Cloud",
+    );
+    expect(featured?.textContent).toContain("See the integration details below");
     expect(featured?.textContent).toContain(
       "Do you have part MM-1180 — and is it in stock?",
     );
