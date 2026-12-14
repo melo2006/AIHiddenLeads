@@ -2,7 +2,12 @@ import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 import { Mic } from "lucide-react";
-import aspenWave from "@/assets/aspen-team-wave.webp";
+// Aspen's card shows the approved Gemini loop — the same asset as the
+// minimized bubble and the featured block. The old team wave was the
+// rejected animation with the shadow/ghost hands; Ron ordered it
+// replaced here too (2026-12-14) and that file is retired (its name is
+// pinned against return in meet-the-team.test.ts).
+import aspenWave from "@/assets/aspen-gemini-loop.webp";
 import aspenPortrait from "@/assets/aspen-transparent-512.webp";
 import saraStill from "@/assets/simli/f735e62c-dce7-4c0b-8e85-1c7e21774c45.webp";
 import alexStill from "@/assets/simli/a36d66df-a23d-4569-996b-d0e990019857.webp";

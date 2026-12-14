@@ -20,8 +20,13 @@ const index = read("../pages/Index.tsx");
 const tryDemo = read("../pages/TryDemo.tsx");
 
 describe("meet the team section", () => {
-  it("Aspen's card uses the normalized team wave — the real face, never a redraw", () => {
-    expect(section).toContain('from "@/assets/aspen-team-wave.webp"');
+  it("Aspen's card uses the approved Gemini loop — the real face, never a redraw", () => {
+    // Ron, 2026-12-14: the old team wave (aspen-team-wave.webp) was the
+    // rejected animation with the shadow/ghost hands. The card now uses
+    // aspen-gemini-loop.webp — the same approved loop as the minimized
+    // bubble and the featured block — and the old asset must not return.
+    expect(section).toContain('from "@/assets/aspen-gemini-loop.webp"');
+    expect(section).not.toContain("aspen-team-wave");
     // The widget's own usage of the same still is untouched (FloatingPersonFrame
     // pin lives in demo-invite.test.ts).
     expect(section).not.toContain("FloatingPersonFrame");
