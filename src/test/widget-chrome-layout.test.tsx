@@ -195,7 +195,14 @@ describe('widget chrome layout — three stages', () => {
     fireEvent.click(screen.getByRole('button', { name: "Shrink Aspen's bubble" }));
     expect(baseProps.onOpen).not.toHaveBeenCalled();
     const head = screen.getByTestId('aspen-bubble-head');
-    expect(head.querySelector('img')?.className).toContain('aspen-bubble-face');
+    // Amendment (2026-12-14): the collapsed head's img carries
+    // .aspen-bubble-head-img — it replicates the .aspen-bubble-face
+    // tight crop on desktop/tablet and switches to the wide loop
+    // framing on phones (index.css); the phone-only "Tap to talk"
+    // label rides above the head (same frame.tapToTalk string the
+    // rectangle shows).
+    expect(head.querySelector('img')?.className).toContain('aspen-bubble-head-img');
+    expect(screen.getByText('Tap to talk', { selector: 'span' })).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Talk to Aspen' })).toBeNull();
     // Tapping the head re-expands the rectangle — still no open.
     fireEvent.click(head);

@@ -48,3 +48,34 @@ describe('WhatsApp button placement — never under the Aspen bubble (2026-12-14
     expect(css).toContain('.whatsapp-floating-anchor { right: auto; left: 0.75rem; }');
   });
 });
+
+describe('WhatsApp button drag — same handle and behaviour as the Aspen bubble (2026-12-14 amendment)', () => {
+  const component = read('src/components/WhatsAppFloatingButton.tsx');
+
+  it('carries the bubble\'s DRAG pill: drag starts from the [data-drag-handle] only', () => {
+    expect(component).toContain('data-drag-handle');
+    expect(component).toContain("closest<HTMLElement>('[data-drag-handle]')");
+    expect(component).toContain('GripVertical');
+  });
+
+  it('clamps drags with the shared floating-viewport helpers, like DraggableFloating', () => {
+    expect(component).toContain('fitFloatingPosition');
+    expect(component).toContain('readFloatingViewport');
+  });
+
+  it('the chat link stays a plain tap target — the pill is a sibling button, never inside the anchor', () => {
+    const anchorOpen = component.indexOf('data-testid="whatsapp-floating-button"');
+    const anchorClose = component.indexOf('</a>');
+    // The pill element itself (the handler's [data-drag-handle]
+    // mention earlier in the file doesn't count).
+    const pill = component.indexOf('data-drag-handle', anchorClose);
+    expect(anchorOpen).toBeGreaterThan(-1);
+    expect(anchorClose).toBeGreaterThan(anchorOpen);
+    expect(pill).toBeGreaterThan(anchorClose);
+  });
+
+  it('the CSS anchor seat is untouched — the drag layers a translate offset on top of it', () => {
+    expect(component).toContain('whatsapp-floating-anchor');
+    expect(component).toContain('translate(${dragOffset.x}px, ${dragOffset.y}px)');
+  });
+});

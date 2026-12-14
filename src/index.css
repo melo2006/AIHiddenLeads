@@ -264,6 +264,30 @@
 @media (max-width: 639px) {
   .aspen-bubble-rect { width: 132px; height: 108px; }
 }
+/* Collapsed round head (bubble polish amendment, 2026-12-14, Ron's
+   live phone test of the shipped design): desktop/tablet keep the
+   PR #229 build exactly — a 64×64 circle with the tight face crop
+   (.aspen-bubble-head-img's default rules replicate .aspen-bubble-face:
+   the 1.5× zoom past the hand). On phones (≤639px) Ron found the
+   64px face-only circle too tight and unexplained, so the circle
+   grows to 92×92 and the SAME animated loop is framed WIDE instead:
+   no zoom, so her whole head shows with room to move, her head reads
+   smaller inside the frame, shoulders show, and the waving hand
+   enters at bottom-right. Asset math (640×467 loop; head+shoulders
+   span x 174–466 with the head centred ≈ x 320; the hand reaches
+   x 579, y 326–467): a square cover window is 467 asset px wide, and
+   object-position 65% sets it to ≈ x 112–579 — the head sits just
+   left of centre and the hand's full reach stays inside the frame;
+   only the far left shoulder edge (from x 83) is cropped. The loop
+   itself is untouched — same <img>, still animating. A "Tap to talk"
+   label rides above the phone circle (the element is phone-only in
+   FloatingPersonFrame; desktop never renders it). */
+.aspen-bubble-head { width: 64px; height: 64px; }
+.aspen-bubble-head-img { object-fit: cover; object-position: 50% 12%; transform: scale(1.5); transform-origin: 50% 30%; }
+@media (max-width: 639px) {
+  .aspen-bubble-head { width: 92px; height: 92px; }
+  .aspen-bubble-head-img { object-position: 65% 0%; transform: none; }
+}
 /* WhatsApp floating button anchor (2026-12-14): the fixed offsets
    live here instead of inline in the component so the placement can
    respond to the viewport. The old inline right: 8.25rem dated from
