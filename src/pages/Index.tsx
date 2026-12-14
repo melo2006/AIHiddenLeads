@@ -7,10 +7,8 @@ import TeamSection from "@/components/landing/TeamSection";
 import StatsSection from "@/components/landing/StatsSection";
 import AvatarGallerySection from "@/components/landing/AvatarGallerySection";
 import SpokespersonSection from "@/components/landing/SpokespersonSection";
-import ServicesGrid from "@/components/landing/ServicesGrid";
 import HowItWorksSection from "@/components/landing/HowItWorksSection";
 import ExamplesGallerySection from "@/components/landing/ExamplesGallerySection";
-import WizardSection from "@/components/landing/WizardSection";
 import PricingSection from "@/components/landing/PricingSection";
 import AddOnPackages from "@/components/landing/AddOnPackages";
 import FAQSection from "@/components/landing/FAQSection";
@@ -45,12 +43,20 @@ const Index = () => {
           under the hero, Ron's call 2026-11-09; moved down by the film
           gallery 2026-11-20 and by the examples gallery 2026-11-21). */}
       <TeamSection />
+      {/* Homepage consolidation (Ron's approval, 2026-12-14):
+          StatsSection is now the combined "why" section — it also
+          carries the three surviving cards of the former "We find
+          the leads you're already losing" ServicesGrid section,
+          which no longer stands alone. HowItWorksSection likewise
+          absorbed the former WizardSection (setup steps, wizard
+          screenshots, small Alex portrait, CTA). The ServicesGrid
+          and WizardSection components stay in the tree unmounted —
+          ServicesGrid's source is pinned by homepage-copy-v2 tests
+          and both remain available if a future page wants them. */}
       <StatsSection niche={selectedNiche} />
       <AvatarGallerySection />
       <SpokespersonSection />
-      <ServicesGrid />
       <HowItWorksSection />
-      <WizardSection />
       <TryWebsiteCTA />
       <PricingSection />
       <AddOnPackages />

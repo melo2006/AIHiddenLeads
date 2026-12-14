@@ -13,10 +13,12 @@ import { ChevronLeft, ChevronRight, Play, X } from "lucide-react";
  *
  * Above the row sits the INTRO film (Ron, 2026-11-27): the 6:44
  * Aspen film that introduces the whole service. It is NOT part of
- * FILMS — it gets its own top slot with a clickable chapter index
- * beside the player (INTRO_CHAPTERS). A chapter tap seeks the
- * player to ~2s before the chapter starts so the first word is
- * never eaten.
+ * FILMS — it gets its own top slot: poster, play button and the
+ * one-line hook (INTRO_FILM.blurb). The clickable chapter index
+ * that used to sit beside the player was REMOVED in the homepage
+ * consolidation (Ron's approval, 2026-12-14) — nobody picks a
+ * film by its timestamps. INTRO_CHAPTERS stays exported as the
+ * film's chapter data for any future film page.
  *
  * Playback is a YouTube facade: each card and the intro slot show a
  * LOCAL poster + play button, and no iframe exists in the DOM until
@@ -35,6 +37,9 @@ export interface Film {
   narrator: string;
   business: string;
   industry: string;
+  /** Who the featured business sells to — the card's category tag
+   *  (homepage consolidation, 2026-12-14). */
+  category: "Business-to-consumer" | "Business-to-business";
   runtime: string;
   blurb: string;
   youtubeId: string;
@@ -47,6 +52,7 @@ export const FILMS: Film[] = [
     narrator: "Frank & his wife",
     business: "A-B-C Pool Cleaning",
     industry: "Pool Cleaning",
+    category: "Business-to-consumer",
     runtime: "2:04",
     blurb:
       "Told together: a pool emergency, a string of unanswered calls, and the one company that picked up.",
@@ -58,6 +64,7 @@ export const FILMS: Film[] = [
     narrator: "Dave",
     business: "SunCoast Marine",
     industry: "Marine Services",
+    category: "Business-to-business",
     runtime: "1:51",
     blurb:
       "The calls Dave's marina used to miss after hours now get answered, booked, and summarized.",
@@ -69,6 +76,7 @@ export const FILMS: Film[] = [
     narrator: "Karen",
     business: "Sunset Dental Studio",
     industry: "Dental",
+    category: "Business-to-consumer",
     runtime: "2:50",
     blurb:
       "A toothache on a Sunday, a string of voicemails — and the one practice whose Aspen picked up.",
@@ -80,6 +88,7 @@ export const FILMS: Film[] = [
     narrator: "Mike",
     business: "SunBay Roofing",
     industry: "Roofing",
+    category: "Business-to-consumer",
     runtime: "3:00",
     blurb:
       "A leak at 9 PM on a Saturday. Three roofers never answered. SunBay's Diego did.",
@@ -91,6 +100,7 @@ export const FILMS: Film[] = [
     narrator: "Linda",
     business: "SunHaven Chiropractic",
     industry: "Chiropractic",
+    category: "Business-to-consumer",
     runtime: "3:20",
     blurb:
       "Her back went out on a Saturday morning — and Monica had her booked for Monday before lunch.",
@@ -102,6 +112,7 @@ export const FILMS: Film[] = [
     narrator: "Ray",
     business: "Delgado Precision",
     industry: "Machine Shop",
+    category: "Business-to-business",
     runtime: "2:16",
     blurb:
       "Two years of paid ads sent visitors to a silent website. Now Aspen books them — and Ray wakes up to a filled calendar.",
@@ -138,9 +149,11 @@ export interface IntroChapter {
 }
 
 /**
- * Chapter index for the intro film — V7.8 timings (chapter map,
- * 2026-12-01). Jumps land CHAPTER_LEAD_IN_SECONDS before the listed
- * start so a tap never eats the chapter's first word.
+ * Chapter map for the intro film — V7.8 timings (2026-12-01). The
+ * homepage chapter index that used to render this list was removed
+ * in the 2026-12-14 consolidation; the data stays exported for any
+ * future film page. Jumps land CHAPTER_LEAD_IN_SECONDS before the
+ * listed start so a tap never eats the chapter's first word.
  */
 export const INTRO_CHAPTERS: IntroChapter[] = [
   {
@@ -395,21 +408,16 @@ const FilmLightbox = ({
 /**
  * Intro spotlight — the top slot of the section (2026-11-27). Same
  * facade pattern as the catalogue films (poster, no iframe until a
- * tap), plus the chapter index beside the player. A chapter tap
- * (re)mounts the embed with ?start= at the lead-in position, which
- * is the seek mechanism the facade architecture allows; the index
- * stays visible while the film plays so chapters remain tappable.
+ * tap): poster, play button, title and the one-line hook. The
+ * chapter index that used to sit beside the player was removed in
+ * the homepage consolidation (2026-12-14).
  */
 const IntroSpotlight = ({
   active,
-  startSeconds,
   onPlay,
-  onSeekChapter,
 }: {
   active: boolean;
-  startSeconds: number;
   onPlay: () => void;
-  onSeekChapter: (startSeconds: number) => void;
 }) => (
   <div
     data-intro-spotlight
@@ -421,8 +429,7 @@ const IntroSpotlight = ({
         <div className="overflow-hidden rounded-[1.6rem]">
           {active ? (
             <iframe
-              key={startSeconds}
-              src={`https://www.youtube-nocookie.com/embed/${INTRO_FILM.youtubeId}?autoplay=1&playsinline=1&rel=0${startSeconds > 0 ? `&start=${startSeconds}` : ""}`}
+              src={`https://www.youtube-nocookie.com/embed/${INTRO_FILM.youtubeId}?autoplay=1&playsinline=1&rel=0`}
               title={INTRO_FILM.title}
               allow="accelerometer; autoplay; encrypted-media; fullscreen; picture-in-picture"
               allowFullScreen
@@ -474,38 +481,6 @@ const IntroSpotlight = ({
             Watch the film
           </button>
         )}
-        <p className="mx-auto mt-6 max-w-xl text-sm text-muted-foreground lg:mx-0">
-          Short on time? Jump to a chapter below — but the film is best
-          watched whole: the two stories up front are what the numbers
-          mean.
-        </p>
-        <nav aria-label="Intro film chapters" data-intro-chapters>
-          <ul className="mt-3 max-h-80 space-y-1 overflow-y-auto pr-1 text-left">
-            {INTRO_CHAPTERS.map((chapter) => (
-              <li key={chapter.startSeconds}>
-                <button
-                  type="button"
-                  data-intro-chapter={chapter.startSeconds}
-                  onClick={() => onSeekChapter(chapter.startSeconds)}
-                  aria-label={`Jump to ${chapter.label} at ${chapter.time}`}
-                  className="flex w-full items-start gap-3 rounded-xl px-3 py-2 transition-colors hover:bg-muted focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-                >
-                  <span className="mt-0.5 shrink-0 rounded-full bg-primary/10 px-2 py-0.5 text-xs font-semibold tabular-nums text-primary">
-                    {chapter.time}
-                  </span>
-                  <span className="min-w-0">
-                    <span className="block text-sm font-semibold text-foreground">
-                      {chapter.label}
-                    </span>
-                    <span className="block text-sm text-muted-foreground">
-                      {chapter.description}
-                    </span>
-                  </span>
-                </button>
-              </li>
-            ))}
-          </ul>
-        </nav>
       </div>
     </div>
   </div>
@@ -514,15 +489,27 @@ const IntroSpotlight = ({
 const FilmCard = ({ film, onPlay }: { film: Film; onPlay: () => void }) => (
   <article
     data-film-card={film.slug}
-    className="w-[200px] shrink-0 snap-start overflow-hidden rounded-2xl border border-border bg-card shadow-sm sm:w-[220px] lg:w-[240px]"
+    className="flex w-[200px] shrink-0 snap-start flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-sm sm:w-[220px] lg:w-[240px]"
   >
     <FilmPosterButton film={film} onPlay={onPlay} />
-    <div className="px-3 py-3">
-      <p className="text-sm font-semibold leading-snug text-foreground">
+    {/* Label block (homepage consolidation, 2026-12-14): every card
+        now says up front who the film is for and what happens in it —
+        a bold headline, the category tag, and the film's own blurb —
+        so a visitor has a reason to click before they click. */}
+    <div className="flex flex-1 flex-col px-3 py-3">
+      <p className="text-sm font-bold leading-snug text-foreground">
         {film.narrator} — {film.business}
       </p>
-      <p className="mt-0.5 text-xs text-muted-foreground">
-        {film.industry} · {film.runtime}
+      <p className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
+        <span className="rounded-full bg-primary/10 px-2 py-0.5 font-semibold text-primary">
+          {film.category}
+        </span>
+        <span>
+          {film.industry} · {film.runtime}
+        </span>
+      </p>
+      <p className="mt-2 text-sm leading-snug text-muted-foreground">
+        {film.blurb}
       </p>
     </div>
   </article>
@@ -530,9 +517,6 @@ const FilmCard = ({ film, onPlay }: { film: Film; onPlay: () => void }) => (
 
 const FilmGallery = () => {
   const [playing, setPlaying] = useState<string | null>(null);
-  // Where the intro player (re)starts: 0 for a plain play, or the
-  // lead-in position of the last chapter tapped.
-  const [introStart, setIntroStart] = useState(0);
   const rowRef = useRef<HTMLDivElement>(null);
   const rest = FILMS;
 
@@ -543,12 +527,6 @@ const FilmGallery = () => {
   };
 
   const playIntro = () => {
-    setIntroStart(0);
-    setPlaying(INTRO_FILM.slug);
-  };
-
-  const seekIntroChapter = (startSeconds: number) => {
-    setIntroStart(chapterSeekSeconds(startSeconds));
     setPlaying(INTRO_FILM.slug);
   };
 
@@ -580,9 +558,7 @@ const FilmGallery = () => {
 
         <IntroSpotlight
           active={playing === INTRO_FILM.slug}
-          startSeconds={introStart}
           onPlay={playIntro}
-          onSeekChapter={seekIntroChapter}
         />
 
         <div className="mt-8">

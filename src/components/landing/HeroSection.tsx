@@ -6,7 +6,6 @@ import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { useNavigate } from "react-router-dom";
 import type { NicheData } from "@/data/nicheData";
-import aspenPortrait from "@/assets/aspen-hero-full.webp";
 import HeroSceneSlider from "@/components/landing/HeroSceneSlider";
 
 interface HeroSectionProps {
@@ -61,9 +60,16 @@ const HeroSection = ({ niche, onGetDemo }: HeroSectionProps) => {
           <HeroSceneSlider lines={copy.heroHeadlines} />
         </motion.div>
 
-        {/* Two-column layout: Text left, Aspen right */}
-        <div className="flex flex-col lg:flex-row items-center gap-8 lg:gap-10 mt-6 sm:mt-8">
-          {/* Left column - Main content */}
+        {/* Single-column layout (homepage consolidation, Ron's approval
+            2026-12-14): the standalone Aspen portrait column that used to
+            sit at the right of this row is REMOVED — her "Try it on your
+            website — free" pill duplicated the primary CTA above, her
+            tap-to-talk duplicated the Ask Aspen link below, and she
+            already appears in the widget bubble, the intro film, the
+            examples and the team section. The hero copy now runs the
+            full width of the row. */}
+        <div className="flex flex-col items-center gap-8 mt-6 sm:mt-8">
+          {/* Main content */}
           <div className="min-w-0 w-full flex-1 text-center lg:text-left">
             {/* Subheadline */}
             <motion.p
@@ -140,57 +146,6 @@ const HeroSection = ({ niche, onGetDemo }: HeroSectionProps) => {
               })}
             </ul>
           </div>
-
-          {/* Right column - Aspen portrait. The old founder intro video
-              that sat beside her here was removed 2026-11-20: the film
-              gallery directly under the hero now carries the homepage's
-              films (the testimonial example stories). */}
-          <motion.div
-            initial={{ opacity: 0, x: 40 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.7, delay: 0.3 }}
-            className="flex w-full min-w-0 flex-1 flex-col items-center justify-center"
-          >
-            <div className="flex w-full flex-col items-center lg:w-[300px] lg:shrink-0">
-            {/* CTA overlap rule: the demo pill sits in normal flow inside a
-                width-capped wrapper, pulled up over the portrait's bottom
-                edge with a negative margin. Its TOP edge is therefore pinned
-                just above the portrait's bottom at every width, language and
-                text-size setting — longer labels (fr-CA) wrap inside the
-                wide pill and grow DOWNWARD into flow space, never up over
-                Aspen's face. (The previous absolute bottom-5 pill was
-                shrink-to-fit-clamped to half the 240px portrait width below
-                lg, wrapped into a tall oval and rode up over her chin/mouth
-                in French.) The cap lives on the wrapper because index.css
-                forces max-width:100% + white-space:normal on section buttons
-                without an aria-label below 1024px, which would override a
-                max-w-* class on the button itself. */}
-            <div className="flex flex-col items-center">
-              <button
-                type="button"
-                aria-label="Talk to Aspen"
-                onClick={openAspen}
-                className="rounded-2xl cursor-pointer transition-transform hover:scale-[1.02] focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
-              >
-                <img
-                  src={aspenPortrait}
-                  alt="Aspen, your AI receptionist, speaking live"
-                  className="aspect-[4/5] w-full max-w-[280px] object-cover object-top rounded-2xl shadow-2xl sm:max-w-[360px] lg:aspect-auto lg:h-auto lg:max-h-[540px] lg:max-w-full"
-                />
-              </button>
-              <div className="relative z-10 -mt-9 w-full max-w-[300px] sm:max-w-[320px]">
-                <button
-                  type="button"
-                  onClick={() => navigate("/demo")}
-                  className="w-full whitespace-normal rounded-full bg-primary px-6 py-3 text-center text-sm font-semibold leading-snug text-primary-foreground shadow-lg transition-colors hover:bg-primary/90 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 sm:text-base"
-                >
-                  {i18n.language.startsWith('en') ? 'Try it on your website — free' : copy.demo}
-                </button>
-              </div>
-            </div>
-            {i18n.language.startsWith('en') && <p className="mt-3 text-center text-xs text-muted-foreground">Aspen, live on this page — tap to talk</p>}
-            </div>
-          </motion.div>
         </div>
       </div>
     </section>
