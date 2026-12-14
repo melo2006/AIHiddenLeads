@@ -42,7 +42,17 @@ export default function GeminiAgentWidget({ agentId, leadId, prospectId, busines
  useEffect(()=>{if(isGuide){setIdentity({name:'Alex',businessName:'AI Hidden Leads',avatarUrl:alexPortrait || '',videoAvatar:alexVideoAvatar});setIdentityReady(true);return;}let active=true;setIdentityReady(false);void preloadVoiceIdentity(agentId).then(data=>{if(!active)return;if(data?.name){setIdentity({...data,businessName:businessName||data.businessName});setIdentityReady(true);}});return()=>{active=false;};},[agentId,leadId,prospectId,businessName,isGuide]);
  const [prewarm,setPrewarm]=useState(floating && !agentId && !isGuide);
  const openWidget=()=>{setHasOpened(true);setClickedOpen(true);setMinimized(false);setOpen(true);};
- useEffect(()=>{if(agentId || isGuide || !floating)return;const show=(event:Event)=>{const next=(event as CustomEvent).detail?.mode==='chat'?'chat':'voice';setMode(next);setChatVisited(next==='chat');setHasOpened(true);setClickedOpen((event as CustomEvent).detail?.start===true);setMinimized(false);setOpen(true);};window.addEventListener('open-homepage-aspen',show);return()=>window.removeEventListener('open-homepage-aspen',show);},[agentId,floating]);
+ useEffect(()=>{if(agentId || isGuide || !floating)return;const show=(event:Event)=>{const detail=(event as CustomEvent).detail;const next=detail?.mode==='chat'?'chat':'voice';setMode(next);setChatVisited(next==='chat');setHasOpened(true);setClickedOpen(detail?.start===true);setMinimized(false);setOpen(true);
+ // Dead-button fix (2026-12-14, Ron's /demo report): a
+ // start=true launcher event on an ALREADY-OPEN panel whose
+ // session dropped ("Press play to reconnect") used to only
+ // re-fire "open" — nothing reconnected. Forward it to the
+ // conversation's restart (the play button's own action)
+ // whenever the published state says the session is waiting
+ // on reconnect. A fresh open has no such state (autoStart
+ // owns it), and a live/connecting session ignores restart.
+ if(detail?.start===true && shellStateRef.current?.needsReconnect){shellControlsRef.current?.restart();}
+ };window.addEventListener('open-homepage-aspen',show);return()=>window.removeEventListener('open-homepage-aspen',show);},[agentId,floating]);
  // Guide mode (Alex) passes its own Lukas portrait through: without this the
  // frame and the pre-live portrait fall back to Aspen's assets. The tenant
  // (agentId) and platform Aspen (no agentId) paths keep their semantics —
@@ -65,13 +75,18 @@ export default function GeminiAgentWidget({ agentId, leadId, prospectId, busines
  // Gemini session through its shell command surface.
  const shellControlsRef = useRef<GeminiShellControls | null>(null);
  const [shellState, setShellState] = useState<GeminiShellState | null>(null);
+ // Synchronous mirror of the shell state for event handlers
+ // (the open-homepage-aspen listener below must read the
+ // CURRENT state inside the event, not a render closure).
+ const shellStateRef = useRef<GeminiShellState | null>(null);
+ const publishShellState = (next: GeminiShellState | null) => { shellStateRef.current = next; setShellState(next); };
  // End-of-chat copy pop-up (chat-fix5): the typed chat registers a
  // close guard here; closeAssistant() consults it first — a TRUE
  // return means the chat intercepted the close with its pop-up and
  // the panel stays open until the pop-up resolves back through
  // closeAssistant(). Minimize never consults it.
  const chatCloseGuardRef = useRef<(() => boolean) | null>(null);
- const closeAssistant=()=>{if(chatCloseGuardRef.current?.())return;setOpen(false);setMinimized(true);setHasOpened(false);setClickedOpen(false);setPrewarm(false);setShellState(null);};
+ const closeAssistant=()=>{if(chatCloseGuardRef.current?.())return;setOpen(false);setMinimized(true);setHasOpened(false);setClickedOpen(false);setPrewarm(false);publishShellState(null);};
  const stage3: Stage3Controls | undefined = mode === 'voice' && shellState && (shellState.live || shellState.suspended) ? {
    suspended: shellState.suspended,
    muted: shellState.muted,
@@ -90,7 +105,7 @@ export default function GeminiAgentWidget({ agentId, leadId, prospectId, busines
  const content=<>
   <FloatingPersonFrame name={displayName} avatarUrl={displayFaceUrl} open={open} minimized={minimized} mode={mode} onOpen={openWidget} onMinimize={()=>{setOpen(false);setMinimized(true);}} onClose={closeAssistant} onMode={changeMode} keepRendered={canPrewarm} stage3={stage3} focus={shellState?.focus ?? false}>
    {hasOpened && mode==='voice' && !identityReady && <div className="aspen-voice-panel relative z-10 flex flex-col gap-1 rounded-lg border border-primary/40 bg-card p-2 shadow-lg ring-1 ring-foreground/10"><div data-testid="aspen-control-row" className="flex shrink-0 flex-nowrap items-center gap-1"><AspenModeToggle compact mode={mode} onMode={changeMode} /><div aria-hidden className="flex-1" /><AspenWindowControls onMinimize={()=>{setOpen(false);setMinimized(true);}} onClose={closeAssistant} /></div><p role="status" className="text-xs text-muted-foreground">{t("panel.connecting")}</p></div>}
-   {mounted && mode==='voice' && identityReady && <GeminiConversation compact faceFirst avatarUrl={displayFaceUrl} autoStart={clickedOpen || autoStart} consentOnOpen={clickedOpen} prewarm={canPrewarm} agentId={isGuide ? undefined : identity.id || agentId} leadId={leadId} prospectId={prospectId} name={identity.name} visitorName={callerName} onRecommendedPlan={setRecommendedPlan} videoAvatar={isGuide ? identity.videoAvatar : agentId ? identity.videoAvatar : matchingAspenVideo(identity.videoAvatar)} guide={guide} guideSurface={guideSurface} avatarInline shellControlsRef={shellControlsRef} onShellState={setShellState} onPersonaChange={handlePersonaChange} belowAvatar={<AspenModeToggle compact mode={mode} onMode={changeMode} />} windowControls={<AspenWindowControls onMinimize={()=>{setOpen(false);setMinimized(true);}} onClose={closeAssistant} />} />}
+   {mounted && mode==='voice' && identityReady && <GeminiConversation compact faceFirst avatarUrl={displayFaceUrl} autoStart={clickedOpen || autoStart} consentOnOpen={clickedOpen} prewarm={canPrewarm} agentId={isGuide ? undefined : identity.id || agentId} leadId={leadId} prospectId={prospectId} name={identity.name} visitorName={callerName} onRecommendedPlan={setRecommendedPlan} videoAvatar={isGuide ? identity.videoAvatar : agentId ? identity.videoAvatar : matchingAspenVideo(identity.videoAvatar)} guide={guide} guideSurface={guideSurface} avatarInline shellControlsRef={shellControlsRef} onShellState={publishShellState} onPersonaChange={handlePersonaChange} belowAvatar={<AspenModeToggle compact mode={mode} onMode={changeMode} />} windowControls={<AspenWindowControls onMinimize={()=>{setOpen(false);setMinimized(true);}} onClose={closeAssistant} />} />}
    {chatVisited && <div className={mode==='chat'?'aspen-panel min-h-80 overflow-hidden rounded-lg border border-border bg-card':'hidden'}><div className="aspen-chat-content"><ChatWidget embedded active={open && mode==='chat'} businessName={businessName || identity.businessName} businessNiche="general" websiteUrl={window.location.origin} businessInfo="AI Hidden Leads provides AI voice and chat assistants, B2B lead generation and search growth services. Refer visitors to the current homepage for pricing and package details." callerName={callerName} leadId={leadId} prospectId={prospectId} memoryKey={identity.id || agentId || 'homepage'} onVoiceMode={() => changeMode('voice')} closeGuardRef={chatCloseGuardRef} onRequestClose={closeAssistant} /></div></div>}
    {open && isGuide && <p className="aspen-guide-label text-center text-xs font-semibold text-muted-foreground">{ALEX_GUIDE_LABEL}</p>}
    {!isGuide && (!agentId || leadId || prospectId) && <div className="aspen-sales-actions"><AspenSalesActions plan={recommendedPlan} /></div>}

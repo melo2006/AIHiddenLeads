@@ -211,7 +211,11 @@ describe('client wiring — GeminiConversation', () => {
 
   it('the return path arms the probe only for an in-session come-back on a face session', () => {
     const ret = src.slice(src.indexOf('const onHandoffActive'), src.indexOf('const liftContactDraft'));
-    expect(ret).toContain('if (socketOpen && avatarRequestedRef.current) {');
+    // 2026-12-14 (lip-sync forensics §4): the gate reads the
+    // face-requested-at-start LATCH, not avatarRequestedRef —
+    // a pre-leg degrade clears the routing flag, which used to
+    // disarm this probe on exactly the returns that needed it.
+    expect(ret).toContain('if (socketOpen && faceRequestedAtStartRef.current) {');
     expect(ret).toContain('handoffFaceProbeOutcomeRef.current = endedOutcome;');
     expect(ret).toContain('handoffFaceProbePendingRef.current = true;');
     // The come-back send itself is unchanged and still comes first.
@@ -395,7 +399,9 @@ describe('client wiring — the reset gates the come-back send', () => {
     // avatarRef-only gate silently skipped the reset whenever a
     // no-swap session never assigned avatarRef.
     expect(ret).toContain('const returnFaceHandle = activeFaceHandle();');
-    expect(ret).toContain('if (socketOpen && avatarRequestedRef.current && returnFaceHandle) {');
+    // 2026-12-14: the gate reads the at-start latch (see the
+    // probe suite above) — same reasoning, same fix.
+    expect(ret).toContain('if (socketOpen && faceRequestedAtStartRef.current && returnFaceHandle) {');
     expect(ret).toContain('runHandoffFaceReset({');
     expect(ret).toContain('isSessionLive: () => liveRef.current,');
   });
@@ -411,13 +417,17 @@ describe('client wiring — the reset gates the come-back send', () => {
     // completeReturn is defined before the branch, called at the end
     // of BOTH paths, and the handoff_ended send lives inside it —
     // so on the reset path the send cannot precede the reset.
-    const branch = ret.indexOf('if (socketOpen && avatarRequestedRef.current && returnFaceHandle) {');
+    const branch = ret.indexOf('if (socketOpen && faceRequestedAtStartRef.current && returnFaceHandle) {');
     const send = ret.indexOf("type:'handoff_ended'");
     expect(send).toBeGreaterThan(ret.indexOf('const completeReturn = () => {'));
     expect(send).toBeLessThan(branch);
     expect(ret.slice(branch)).toContain('completeReturn();');
     expect(ret).toContain('stampHandoffDiag("face-revival", endedOutcome, handoffMicState(), handoffFaceResetDiag(outcome));');
     expect(ret).toContain('avatarLiveRef.current = outcome.succeeded;');
+    // 2026-12-14: a landed reset also restores the routing
+    // flag a pre-leg degrade cleared, so the come-back is
+    // authored paired.
+    expect(ret).toContain('if (outcome.succeeded) avatarRequestedRef.current = true;');
   });
 
   it('a session that died during the reset gets no come-back', () => {
@@ -432,7 +442,7 @@ describe('client wiring — the reset gates the come-back send', () => {
     // stamp is an HTTP post — it does not ride the voice
     // socket — so it now fires before the gate; only the
     // come-back delivery stays gated.
-    const branch = ret.slice(ret.indexOf('if (socketOpen && avatarRequestedRef.current && returnFaceHandle) {'));
+    const branch = ret.slice(ret.indexOf('if (socketOpen && faceRequestedAtStartRef.current && returnFaceHandle) {'));
     const stamp = branch.indexOf('stampHandoffDiag("face-revival", endedOutcome');
     const gate = branch.indexOf('if (!liveRef.current) return;');
     expect(stamp).toBeGreaterThan(-1);
