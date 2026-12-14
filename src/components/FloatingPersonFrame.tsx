@@ -248,6 +248,60 @@ export function AspenWindowControls({ onMinimize, onClose }: { onMinimize: () =>
   </div>;
 }
 
+/** Platform rectangle bubble (Stages 1 and 0, platform surfaces only —
+ * avatarUrl undefined): the trimmed Gemini-loop rectangle plus its
+ * "Tap to talk" / name label, and (2026-12-14 bubble polish, Ron's
+ * marked-up phone screenshot) a discreet dash control that collapses
+ * the rectangle to a small ROUND head-only button for visitors who
+ * want the page back. The dash is a SIBLING of the open button, never
+ * nested inside it, so collapsing can never trigger tap-to-talk; the
+ * rest of the rectangle still opens the conversation exactly as
+ * before. Tapping the round head re-expands the rectangle (it does
+ * NOT open the conversation). The head's size/crop live in index.css
+ * (.aspen-bubble-head / .aspen-bubble-head-img): desktop/tablet keep
+ * the tight face crop (the waving hand stays out of the circle),
+ * while phones (≤639px, 2026-12-14 amendment, Ron's live phone test)
+ * grow the circle to 92×92 framed WIDE on the same animated loop —
+ * whole head, shoulders, the hand entering at bottom-right — with
+ * the rectangle's own "Tap to talk" label above it, so the round
+ * button never reads as just another chat box. The rectangle's
+ * size/crop live in index.css (.aspen-bubble-rect). Collapse state is plain component
+ * state in the frame: the rectangle is the default on page load, and
+ * the only path into a conversation runs through the expanded
+ * rectangle, so Stage 0 always re-appears expanded. */
+function RectangleBubble({ photo, collapsed, onCollapse, onExpand, onOpen, buttonTitle, buttonAriaLabel, collapseLabel, expandLabel, collapsedLabel, labelGapClass, shadowClass, label, overlay }: {
+  photo?: string; collapsed: boolean; onCollapse: () => void; onExpand: () => void; onOpen: () => void;
+  buttonTitle: string; buttonAriaLabel: string; collapseLabel: string; expandLabel: string; collapsedLabel: string;
+  labelGapClass: string; shadowClass: string; label: ReactNode; overlay?: ReactNode;
+}) {
+  if (collapsed) {
+    return <span className="flex flex-col items-center gap-1.5">
+      {/* Phone-only label (2026-12-14 amendment): the SAME "Tap to
+          talk" wording the expanded rectangle carries (frame.tapToTalk),
+          riding above the circle so visitors know what the round
+          button is for. Hidden at ≥640px — the desktop/tablet
+          collapsed state stays exactly as built. The DRAG pill below
+          the shell is DraggableFloating's and is untouched. */}
+      <span aria-hidden className="w-fit rounded-md bg-card/90 px-2 py-0.5 text-center text-xs font-semibold leading-tight text-foreground shadow-sm min-[640px]:hidden">{collapsedLabel}</span>
+      <button type="button" data-testid="aspen-bubble-head" onClick={onExpand} title={expandLabel} aria-label={expandLabel} className="aspen-bubble-head aspen-bubble-pulse flex shrink-0 items-center justify-center overflow-hidden rounded-full border border-primary/60 bg-primary text-primary-foreground shadow-lg transition-transform hover:scale-105">
+        {photo ? <img src={photo} alt="" draggable={false} className="aspen-bubble-head-img h-full w-full" /> : <Mic className="h-7 w-7" />}
+      </button>
+    </span>;
+  }
+  return <span className="relative flex flex-col items-center">
+    <Button variant="ghost" onClick={onOpen} title={buttonTitle} aria-label={buttonAriaLabel} className={`flex h-auto flex-col items-center ${labelGapClass} p-0 hover:bg-transparent`}>
+      <span className={`aspen-bubble-rect aspen-bubble-pulse relative flex shrink-0 items-center justify-center overflow-hidden rounded-[22px] border border-primary/60 bg-primary text-primary-foreground ${shadowClass}`}>
+        {photo ? <img src={photo} alt="" draggable={false} className="h-full w-full object-cover" /> : <Mic className="h-8 w-8" />}
+        {overlay}
+      </span>
+      {label}
+    </Button>
+    <button type="button" data-testid="aspen-bubble-collapse" onClick={onCollapse} title={collapseLabel} aria-label={collapseLabel} className="absolute right-1.5 top-1.5 z-10 flex h-6 w-6 items-center justify-center rounded-full border border-border bg-card text-foreground shadow-md transition-colors hover:bg-secondary">
+      <Minus className="h-3.5 w-3.5" />
+    </button>
+  </span>;
+}
+
 /**
  * The three-stage Aspen shell (Ron, 2026-11-08):
  *  Stage 1 — idle bubble: one small round bubble (tight face/shoulders crop,
@@ -272,6 +326,12 @@ export default function FloatingPersonFrame({ name = 'Aspen', avatarUrl, open, m
   onOpen: () => void; onMinimize: () => void; onClose: () => void; onMode: (mode: 'voice' | 'chat') => void; keepRendered?: boolean; stage3?: Stage3Controls; /** Cold-email invite arrival: Stage 1 shows a play affordance + "Hear Aspen" instead of the generic label — the first tap is still the one gesture that unlocks audio and starts her invite greeting. */ inviteArrival?: boolean; /** FOCUS VIEW (2026-11-14): the conversation reports captions-off; the shell widens (CSS .aspen-person-focus) so the presenter floats ~25% larger with no frame around her. */ focus?: boolean; children?: ReactNode;
 }) {
   const { t } = useTranslation();
+  // Bubble polish (2026-12-14): the platform rectangle bubble can be
+  // collapsed to a round head via its dash control (see
+  // RectangleBubble). Plain in-page state — nothing persists it, and
+  // page load always starts from the rectangle (Ron's standing
+  // decision).
+  const [bubbleCollapsed, setBubbleCollapsed] = useState(false);
   const firstName = name?.trim().split(/\s+/)[0];
   const talkLabel = firstName ? t("frame.talkToName", { name: firstName }) : t("frame.talkToMe");
   // Chat-mode header avatar source: same semantics as the Stage 1
@@ -284,7 +344,7 @@ export default function FloatingPersonFrame({ name = 'Aspen', avatarUrl, open, m
   // photo ('') keeps the plain mic icon instead of borrowing Aspen's face.
   const bubblePhoto = avatarUrl === undefined ? aspenIdleBeckon : avatarUrl;
   const stage = open ? 2 : minimized ? (stage3 ? 3 : 0) : 1;
-  return <section aria-label={t("frame.shellAria", { name })} className={`aspen-person-shell relative ${open ? 'aspen-person-expanded' : 'aspen-person-collapsed'} ${open && mode === 'chat' ? 'aspen-person-chat' : ''} ${open && focus ? 'aspen-person-focus' : ''} ${stage === 1 ? 'aspen-person-stage1 items-center' : ''} ${stage === 3 ? 'aspen-person-stage3' : ''} ${stage === 0 ? (avatarUrl === undefined ? '!w-[192px] items-center' : '!w-[136px] items-center') : ''}`}>
+  return <section aria-label={t("frame.shellAria", { name })} className={`aspen-person-shell relative ${open ? 'aspen-person-expanded' : 'aspen-person-collapsed'} ${open && mode === 'chat' ? 'aspen-person-chat' : ''} ${open && focus ? 'aspen-person-focus' : ''} ${stage === 1 ? 'aspen-person-stage1 items-center' : ''} ${stage === 3 ? 'aspen-person-stage3' : ''} ${stage === 0 ? (avatarUrl === undefined ? (bubbleCollapsed ? '!w-[108px] min-[640px]:!w-[80px] items-center' : '!w-[168px] items-center') : '!w-[136px] items-center') : ''}`}>
     {/* CHAT DOCK (2026-11-14, Ron's phone test): in chat mode the window
         controls, the Voice/Type toggle and the chat surface used to be
         three bare siblings floating over the page under a portrait whose
@@ -325,13 +385,13 @@ export default function FloatingPersonFrame({ name = 'Aspen', avatarUrl, open, m
       </div>
       <div className="flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain">{children}</div>
     </div>}
-    {stage === 1 && <Button variant="ghost" onClick={onOpen} title={inviteArrival ? t("frame.hearName", { name: firstName || 'Aspen' }) : talkLabel} aria-label={inviteArrival ? t("frame.hearNameAria", { name: firstName || 'Aspen' }) : talkLabel} className="flex h-auto flex-col items-center gap-1.5 p-0 hover:bg-transparent">
-      <span className={`relative flex shrink-0 items-center justify-center overflow-hidden border border-primary/60 bg-primary text-primary-foreground shadow-lg ${avatarUrl === undefined ? 'aspen-bubble-pulse h-[128px] w-[176px] rounded-[22px]' : 'h-[104px] w-[104px] rounded-full'}`}>
-        {bubblePhoto ? <img src={bubblePhoto} alt="" draggable={false} className={avatarUrl === undefined ? 'h-full w-full object-cover' : 'aspen-bubble-face h-full w-full'} /> : <Mic className="h-8 w-8" />}
+    {stage === 1 && (avatarUrl === undefined ? <RectangleBubble photo={bubblePhoto} collapsed={bubbleCollapsed} onCollapse={() => setBubbleCollapsed(true)} onExpand={() => setBubbleCollapsed(false)} onOpen={onOpen} buttonTitle={inviteArrival ? t("frame.hearName", { name: firstName || 'Aspen' }) : talkLabel} buttonAriaLabel={inviteArrival ? t("frame.hearNameAria", { name: firstName || 'Aspen' }) : talkLabel} collapseLabel={t("frame.minimizeBubble", { name: firstName || 'Aspen' })} expandLabel={t("frame.expandBubble", { name: firstName || 'Aspen' })} collapsedLabel={t('frame.tapToTalk', { defaultValue: 'Tap to talk' })} labelGapClass="gap-1.5" shadowClass="shadow-lg" label={<span className="w-fit rounded-md bg-card/90 px-2 py-0.5 text-center text-xs font-semibold leading-tight text-foreground shadow-sm">{inviteArrival ? t("frame.hearNamePlay", { name: firstName || 'Aspen' }) : t('frame.tapToTalk', { defaultValue: 'Tap to talk' })}</span>} overlay={inviteArrival ? <span aria-hidden className="absolute inset-0 flex items-center justify-center bg-black/35"><Play className="h-7 w-7 fill-white text-white" /></span> : undefined} /> : <Button variant="ghost" onClick={onOpen} title={inviteArrival ? t("frame.hearName", { name: firstName || 'Aspen' }) : talkLabel} aria-label={inviteArrival ? t("frame.hearNameAria", { name: firstName || 'Aspen' }) : talkLabel} className="flex h-auto flex-col items-center gap-1.5 p-0 hover:bg-transparent">
+      <span className="relative flex h-[104px] w-[104px] shrink-0 items-center justify-center overflow-hidden rounded-full border border-primary/60 bg-primary text-primary-foreground shadow-lg">
+        {bubblePhoto ? <img src={bubblePhoto} alt="" draggable={false} className="aspen-bubble-face h-full w-full" /> : <Mic className="h-8 w-8" />}
         {inviteArrival && <span aria-hidden className="absolute inset-0 flex items-center justify-center bg-black/35"><Play className="h-7 w-7 fill-white text-white" /></span>}
       </span>
       <span className="w-fit rounded-md bg-card/90 px-2 py-0.5 text-center text-xs font-semibold leading-tight text-foreground shadow-sm">{inviteArrival ? t("frame.hearNamePlay", { name: firstName || 'Aspen' }) : t('frame.tapToTalk', { defaultValue: 'Tap to talk' })}</span>
-    </Button>}
+    </Button>)}
     {/* Stage 0 bubble sizing (2026-11-14): 72px → 86px → 103px (+~20%
         twice, Ron's live tests — the fully-minimized circle was hardly
         visible in the corner, and after Publish #52 the face was still
@@ -340,13 +400,13 @@ export default function FloatingPersonFrame({ name = 'Aspen', avatarUrl, open, m
         !w-[112px]; the "Talk to {name}" label layout under the circle
         is unchanged. Stages 1 (80px idle bubble) and 3 (79px live face
         in the minimized bar) are separate states and do NOT follow
-        this size. (2026-12-12: both bubbles grew again at Ron's direction — Stage 1 80px → 104px, Stage 0 103px → 124px, shell !w-[136px] — so the Gemini greeting loop's full face and the top of her waving hand read inside the circle; the loop asset gets .aspen-bubble-loop framing instead of the still's 1.5x .aspen-bubble-face zoom.) */}
-    {stage === 0 && <Button variant="ghost" onClick={onOpen} title={talkLabel} aria-label={talkLabel} className="flex h-auto flex-col items-center gap-1 p-0 hover:bg-transparent">
-      <span className={`flex shrink-0 items-center justify-center overflow-hidden border border-primary/60 bg-primary text-primary-foreground shadow-md ${avatarUrl === undefined ? 'aspen-bubble-pulse h-[128px] w-[176px] rounded-[22px]' : 'h-[124px] w-[124px] rounded-full'}`}>
+        this size. (2026-12-12: both bubbles grew again at Ron's direction — Stage 1 80px → 104px, Stage 0 103px → 124px, shell !w-[136px] — so the Gemini greeting loop's full face and the top of her waving hand read inside the circle; the loop asset gets .aspen-bubble-loop framing instead of the still's 1.5x .aspen-bubble-face zoom.) (2026-12-14 bubble polish: on platform surfaces Stages 1 and 0 render the RectangleBubble — the loop in the trimmed .aspen-bubble-rect rectangle (152×128, 132×108 on phones) instead of the old 176×128 full-asset-aspect box — so the stage-0 platform shell narrows !w-[192px] → !w-[168px], and its collapsed round-head state narrows further to !w-[80px] (2026-12-14 amendment: on phones the collapsed circle grows to 92px with its "Tap to talk" label, so the collapsed stage-0 shell widens to !w-[108px] below 640px and keeps !w-[80px] at/above it). The tenant circles above are unchanged.) */}
+    {stage === 0 && (avatarUrl === undefined ? <RectangleBubble photo={bubblePhoto} collapsed={bubbleCollapsed} onCollapse={() => setBubbleCollapsed(true)} onExpand={() => setBubbleCollapsed(false)} onOpen={onOpen} buttonTitle={talkLabel} buttonAriaLabel={talkLabel} collapseLabel={t("frame.minimizeBubble", { name: firstName || 'Aspen' })} expandLabel={t("frame.expandBubble", { name: firstName || 'Aspen' })} collapsedLabel={t('frame.tapToTalk', { defaultValue: 'Tap to talk' })} labelGapClass="gap-1" shadowClass="shadow-md" label={<span className="w-fit rounded-md bg-card/90 px-1.5 text-center text-[10px] font-medium leading-tight text-muted-foreground">{talkLabel}</span>} /> : <Button variant="ghost" onClick={onOpen} title={talkLabel} aria-label={talkLabel} className="flex h-auto flex-col items-center gap-1 p-0 hover:bg-transparent">
+      <span className="flex h-[124px] w-[124px] shrink-0 items-center justify-center overflow-hidden rounded-full border border-primary/60 bg-primary text-primary-foreground shadow-md">
         {bubblePhoto ? <img src={bubblePhoto} alt="" className="h-full w-full object-cover" draggable={false} /> : <Mic className="h-8 w-8" />}
       </span>
       <span className="w-fit rounded-md bg-card/90 px-1.5 text-center text-[10px] font-medium leading-tight text-muted-foreground">{talkLabel}</span>
-    </Button>}
+    </Button>)}
     {stage === 3 && stage3 && <div className="flex items-center gap-2">
       <button type="button" onClick={onOpen} title={t("frame.openName", { name })} aria-label={t("frame.openName", { name })} className="relative h-[79px] w-[79px] shrink-0 rounded-full">
         <span className="relative flex h-[79px] w-[79px] items-center justify-center overflow-hidden rounded-full border border-primary/60 bg-primary text-primary-foreground shadow-md">

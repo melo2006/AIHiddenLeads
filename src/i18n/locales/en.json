@@ -1351,6 +1351,8 @@
     "silenceSpeaker": "Silence speaker",
     "replay": "Replay last message",
     "maximize": "Maximize",
+    "minimizeBubble": "Shrink {{name}}'s bubble",
+    "expandBubble": "Expand {{name}}'s bubble",
     "talkToName": "Talk to {{name}}",
     "talkToMe": "Talk to Me",
     "tapToTalk": "Tap to talk",

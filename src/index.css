@@ -246,6 +246,64 @@
   .aspen-bubble-pulse { animation: none; }
 }
 .aspen-bubble-loop { object-fit: cover; object-position: 50% 0%; transform: scale(1.12); transform-origin: 50% 0%; }
+/* Rectangle bubble trim (2026-12-14, Ron's marked-up phone screenshot):
+   the platform idle/minimized rectangle used to render the 640×467
+   Gemini loop at 176×128 — the asset's own aspect, so the transparent
+   dead space baked around her (her cutout spans x 83–580 of 640, the
+   waving hand reaching x 580 at bottom-right) painted as empty green
+   on both sides, and the box covered too much of a phone screen. The
+   rectangle is now NARROWER than the asset aspect, so the img's
+   object-cover crops the sides to just past her shoulders: the
+   visible asset window is ≈ x 43–597 on desktop and ≈ x 35–605 on
+   phones, so a little curve of shoulder shows on each side, the face
+   and the waving hand stay in frame, and the empty green beyond is
+   gone. On compact phones (≤639px — the shell's existing breakpoint)
+   the whole rectangle renders smaller still; tablet/desktop keep the
+   152×128 size. The artwork itself is untouched. */
+.aspen-bubble-rect { width: 152px; height: 128px; }
+@media (max-width: 639px) {
+  .aspen-bubble-rect { width: 132px; height: 108px; }
+}
+/* Collapsed round head (bubble polish amendment, 2026-12-14, Ron's
+   live phone test of the shipped design): desktop/tablet keep the
+   PR #229 build exactly — a 64×64 circle with the tight face crop
+   (.aspen-bubble-head-img's default rules replicate .aspen-bubble-face:
+   the 1.5× zoom past the hand). On phones (≤639px) Ron found the
+   64px face-only circle too tight and unexplained, so the circle
+   grows to 92×92 and the SAME animated loop is framed WIDE instead:
+   no zoom, so her whole head shows with room to move, her head reads
+   smaller inside the frame, shoulders show, and the waving hand
+   enters at bottom-right. Asset math (640×467 loop; head+shoulders
+   span x 174–466 with the head centred ≈ x 320; the hand reaches
+   x 579, y 326–467): a square cover window is 467 asset px wide, and
+   object-position 65% sets it to ≈ x 112–579 — the head sits just
+   left of centre and the hand's full reach stays inside the frame;
+   only the far left shoulder edge (from x 83) is cropped. The loop
+   itself is untouched — same <img>, still animating. A "Tap to talk"
+   label rides above the phone circle (the element is phone-only in
+   FloatingPersonFrame; desktop never renders it). */
+.aspen-bubble-head { width: 64px; height: 64px; }
+.aspen-bubble-head-img { object-fit: cover; object-position: 50% 12%; transform: scale(1.5); transform-origin: 50% 30%; }
+@media (max-width: 639px) {
+  .aspen-bubble-head { width: 92px; height: 92px; }
+  .aspen-bubble-head-img { object-position: 65% 0%; transform: none; }
+}
+/* WhatsApp floating button anchor (2026-12-14): the fixed offsets
+   live here instead of inline in the component so the placement can
+   respond to the viewport. The old inline right: 8.25rem dated from
+   the 104px-circle era; once the bubble grew into the wide rectangle
+   it overlapped the button on EVERY viewport (the rectangle's zone
+   runs from the 12px corner inset to 164px from the right edge at
+   desktop size) and the button sat half-hidden behind it. Desktop:
+   right: 11rem parks the button just left of the trimmed rectangle
+   with a ~12px gap. Mobile (≤639px, Ron's direction — more toward
+   the center/left): the button moves to the bottom-LEFT corner,
+   where the bottom-right Aspen bubble can never cover it, in both
+   the rectangle and the collapsed-head states. */
+.whatsapp-floating-anchor { right: 11rem; bottom: 1.375rem; }
+@media (max-width: 639px) {
+  .whatsapp-floating-anchor { right: auto; left: 0.75rem; }
+}
   /* Stage 3 live indicator: a soft pulsing ring around her bubble head while
      the call is live; static and muted while suspended. */
   .aspen-live-ring { position: absolute; inset: 0; border-radius: 9999px; border: 2px solid hsl(var(--primary)); pointer-events: none; animation: aspen-live-pulse 1.8s cubic-bezier(0.22, 1, 0.36, 1) infinite; }

@@ -172,14 +172,45 @@ describe('widget chrome layout — three stages', () => {
     expect(baseProps.onOpen).toHaveBeenCalledTimes(1);
   });
 
-  it('stage 1: the bubble face crop class keeps the raised hand out of the small circle', () => {
+  it('stage 1: the platform bubble is the trimmed rectangle (bubble polish 2026-12-14)', () => {
     render(<FloatingPersonFrame {...baseProps} open={false} />);
     const bubble = screen.getByRole('button', { name: 'Talk to Aspen' });
     const img = bubble.querySelector('img');
-    expect(img?.className).toContain('aspen-bubble-face');
-    const circle = img?.closest('span');
-    expect(circle?.className).toContain('rounded-full');
-    expect(circle?.className).toContain('h-20');
+    // The rectangle's size/crop live in .aspen-bubble-rect (index.css):
+    // narrower than the 640×467 asset aspect, so object-cover crops
+    // the dead green at the sides to just past her shoulders. (This
+    // test previously pinned the pre-2026-12-12 small-circle design —
+    // h-20 + .aspen-bubble-face — and failed on the rectangle era
+    // until this update.)
+    expect(img?.className).toContain('object-cover');
+    const rect = img?.closest('span');
+    expect(rect?.className).toContain('aspen-bubble-rect');
+    expect(rect?.className).toContain('rounded-[22px]');
+  });
+
+  it('stage 1: the dash collapses the rectangle to a round head and back — neither tap opens the conversation', () => {
+    render(<FloatingPersonFrame {...baseProps} open={false} />);
+    // Default on page load is the rectangle.
+    expect(screen.queryByTestId('aspen-bubble-head')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: "Shrink Aspen's bubble" }));
+    expect(baseProps.onOpen).not.toHaveBeenCalled();
+    const head = screen.getByTestId('aspen-bubble-head');
+    // Amendment (2026-12-14): the collapsed head's img carries
+    // .aspen-bubble-head-img — it replicates the .aspen-bubble-face
+    // tight crop on desktop/tablet and switches to the wide loop
+    // framing on phones (index.css); the phone-only "Tap to talk"
+    // label rides above the head (same frame.tapToTalk string the
+    // rectangle shows).
+    expect(head.querySelector('img')?.className).toContain('aspen-bubble-head-img');
+    expect(screen.getByText('Tap to talk', { selector: 'span' })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Talk to Aspen' })).toBeNull();
+    // Tapping the head re-expands the rectangle — still no open.
+    fireEvent.click(head);
+    expect(baseProps.onOpen).not.toHaveBeenCalled();
+    expect(screen.queryByTestId('aspen-bubble-head')).toBeNull();
+    // The rectangle itself still opens Stage 2.
+    fireEvent.click(screen.getByRole('button', { name: 'Talk to Aspen' }));
+    expect(baseProps.onOpen).toHaveBeenCalledTimes(1);
   });
 
   it('stage 1: keeps the mic-icon fallback for a tenant record with no photo', () => {
@@ -226,14 +257,14 @@ describe('widget chrome layout — three stages', () => {
     const view = render(<FloatingPersonFrame {...baseProps} open={false} minimized />);
     const launcher = screen.getByRole('button', { name: 'Talk to Aspen' });
     const bubble = launcher.querySelector('span');
-    // 103px since 2026-11-14 (72px → 86px → 103px, +~20% twice at
-    // Ron's direction — the fully-minimized circle was hardly visible
-    // in the corner, and after Publish #52 the face was still too
-    // small to read). The shell widens to !w-[112px] to contain it;
-    // the "Talk to {name}" label is unchanged.
-    expect(bubble?.className).toContain('h-[103px]');
-    expect(bubble?.className).toContain('w-[103px]');
-    expect(view.container.querySelector('section')?.className).toContain('!w-[112px]');
+    // Platform Stage 0 is the same trimmed rectangle as Stage 1
+    // (bubble polish 2026-12-14: .aspen-bubble-rect, 152×128 /
+    // 132×108 on phones) in a !w-[168px] shell — the shell was
+    // !w-[192px] for the old 176px-wide rectangle, and the tenant
+    // circle sizes this test pinned before (103px in !w-[112px])
+    // predate both rectangle eras.
+    expect(bubble?.className).toContain('aspen-bubble-rect');
+    expect(view.container.querySelector('section')?.className).toContain('!w-[168px]');
     expect(screen.queryByRole('group', { name: 'Call controls' })).toBeNull();
     fireEvent.click(screen.getByText('Talk to Aspen', { selector: 'span' }));
     expect(baseProps.onOpen).toHaveBeenCalledTimes(1);
