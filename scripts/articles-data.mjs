@@ -56,7 +56,7 @@ export const ARTICLES = [
       },
       {
         type: "p",
-        text: "A part-time receptionist costs less and covers fewer hours.",
+        text: "A part-time hire costs less, covers less.",
       },
       { type: "h2", text: "What an answering service costs" },
       {
@@ -120,7 +120,7 @@ export const ARTICLES = [
       },
       {
         type: "p",
-        text: "The fastest way to price it is to watch it work: the [free live demo](/demo) puts Aspen on your website in 2 minutes. The [plans page](/plans) shows what is in each tier, and [AI receptionist vs answering service](/articles/ai-receptionist-vs-answering-service) covers how the two differ beyond price.",
+        text: "The fastest way to price it: watch it work: the [free live demo](/demo) puts Aspen on your website in 2 minutes. The [plans page](/plans) shows what is in each tier, and [AI receptionist vs answering service](/articles/ai-receptionist-vs-answering-service) covers how the two differ beyond price.",
       },
       {
         type: "p",
@@ -181,6 +181,10 @@ export const ARTICLES = [
       {
         type: "p",
         text: "See also: [mortgage and finance](/articles/ai-receptionist-for-mortgage-brokers-and-financial-advisors).",
+      },
+      {
+        type: "p",
+        text: "See also: [for associations](/articles/ai-receptionist-for-associations).",
       },
     ],
     faq: [
@@ -271,7 +275,7 @@ ARTICLES.push(
       },
       {
         type: "p",
-        text: "If most of your calls look like that, hire the humans. Most small-business calls are hours, prices, availability and booking — there, the differences run the other way.",
+        text: "If most calls look like that, hire the humans. Most small-business calls are hours, prices, availability and booking — there, the differences run the other way.",
       },
       { type: "stats" },
       { type: "h2", text: "Where an AI receptionist wins" },
@@ -288,7 +292,7 @@ ARTICLES.push(
       { type: "h2", text: "The hybrid most owners actually want" },
       {
         type: "p",
-        text: "For most businesses the answer is both, in sequence: the AI answers first — instantly, around the clock — handles the routine majority end to end, and transfers the calls that need a human to you or your team, with a summary of what was said. You keep the judgment where it matters and stop paying human rates, and human attention, for 'what time do you close?' That is how Aspen is configured at AI Hidden Leads: she answers, books and qualifies, and a caller who needs you gets you.",
+        text: "For most businesses the answer is both: the AI answers first — instantly, around the clock — handles the routine majority end to end, and transfers the calls that need a human to you or your team, with a summary of what was said. You keep the judgment where it matters and stop paying human rates, and human attention, for 'what time do you close?' That is how Aspen is configured at AI Hidden Leads: she answers, books and qualifies, and a caller who needs you gets you.",
       },
       { type: "h2", text: "What about cost?" },
       {
@@ -358,6 +362,10 @@ ARTICLES.push(
       {
         type: "p",
         text: "See also: [mortgage and finance](/articles/ai-receptionist-for-mortgage-brokers-and-financial-advisors).",
+      },
+      {
+        type: "p",
+        text: "See also: [for associations](/articles/ai-receptionist-for-associations).",
       },
     ],
     faq: [
@@ -523,6 +531,10 @@ ARTICLES.push(
         type: "p",
         text: "See also: [mortgage and finance](/articles/ai-receptionist-for-mortgage-brokers-and-financial-advisors).",
       },
+      {
+        type: "p",
+        text: "See also: [for associations](/articles/ai-receptionist-for-associations).",
+      },
     ],
     faq: [
       {
@@ -607,7 +619,7 @@ ARTICLES.push(
       { type: "h2", text: "What a great human hire does better" },
       {
         type: "p",
-        text: "Honesty matters here, because a good receptionist is genuinely valuable in ways software is not:",
+        text: "Honesty matters here, because a good receptionist is valuable in ways software is not:",
       },
       {
         type: "list",
@@ -640,7 +652,7 @@ ARTICLES.push(
       },
       {
         type: "p",
-        text: "Run your own math against your own call volume, then watch the AI work before you decide: the [free live demo](/demo) puts Aspen on your own website in about 2 minutes, and the [buyer's checklist](/articles/best-ai-receptionist-for-small-business) lists the tests any provider should pass. Comparing AI providers head to head? See [AiHiddenLeads vs Smith.ai](/articles/aihiddenleads-vs-smith-ai), [AiHiddenLeads vs Rosie](/articles/aihiddenleads-vs-rosie), and [AiHiddenLeads vs Goodcall](/articles/aihiddenleads-vs-goodcall).",
+        text: "Run the math against your call volume, then watch the AI work before you decide: the [free live demo](/demo) puts Aspen on your own website in about 2 minutes, and the [buyer's checklist](/articles/best-ai-receptionist-for-small-business) lists the tests any provider should pass. Comparing AI providers head to head? See [AiHiddenLeads vs Smith.ai](/articles/aihiddenleads-vs-smith-ai), [AiHiddenLeads vs Rosie](/articles/aihiddenleads-vs-rosie), and [AiHiddenLeads vs Goodcall](/articles/aihiddenleads-vs-goodcall).",
       },
       {
         type: "p",
@@ -697,6 +709,10 @@ ARTICLES.push(
       {
         type: "p",
         text: "See also: [mortgage and finance](/articles/ai-receptionist-for-mortgage-brokers-and-financial-advisors).",
+      },
+      {
+        type: "p",
+        text: "See also: [for associations](/articles/ai-receptionist-for-associations).",
       },
     ],
     faq: [
@@ -858,6 +874,10 @@ ARTICLES.push(
         type: "p",
         text: "See also: [mortgage and finance](/articles/ai-receptionist-for-mortgage-brokers-and-financial-advisors).",
       },
+      {
+        type: "p",
+        text: "See also: [for associations](/articles/ai-receptionist-for-associations).",
+      },
     ],
     faq: [
       {
@@ -1009,6 +1029,10 @@ ARTICLES.push(
       {
         type: "p",
         text: "See also: [mortgage and finance](/articles/ai-receptionist-for-mortgage-brokers-and-financial-advisors).",
+      },
+      {
+        type: "p",
+        text: "See also: [for associations](/articles/ai-receptionist-for-associations).",
       },
     ],
     faq: [
@@ -1192,6 +1216,10 @@ ARTICLES.push(
       {
         type: "p",
         text: "See also: [mortgage and finance](/articles/ai-receptionist-for-mortgage-brokers-and-financial-advisors).",
+      },
+      {
+        type: "p",
+        text: "See also: [for associations](/articles/ai-receptionist-for-associations).",
       },
     ],
     faq: [
@@ -1377,6 +1405,10 @@ ARTICLES.push(
         type: "p",
         text: "See also: [mortgage and finance](/articles/ai-receptionist-for-mortgage-brokers-and-financial-advisors).",
       },
+      {
+        type: "p",
+        text: "See also: [for associations](/articles/ai-receptionist-for-associations).",
+      },
     ],
     faq: [
       {
@@ -1537,6 +1569,10 @@ ARTICLES.push(
         type: "p",
         text: "See also: [mortgage and finance](/articles/ai-receptionist-for-mortgage-brokers-and-financial-advisors).",
       },
+      {
+        type: "p",
+        text: "See also: [for associations](/articles/ai-receptionist-for-associations).",
+      },
     ],
     faq: [
       {
@@ -1583,7 +1619,7 @@ ARTICLES.push(
     body: [
       {
         type: "lead",
-        text: "Yes — and the honest version matters more than the short one. Customers talk to a video avatar when the conversation is useful: when she greets them within seconds, answers their question, and can book the appointment on the spot. They stop when she is a decoration, a recorded pitch, or a maze that ends at 'please call us.' This page is about the difference, drawn from how visitors use Aspen, the [live video avatar](/articles/ai-receptionist-with-video-avatar) on our customers' websites.",
+        text: "Yes — and the honest version matters more. Customers talk to a video avatar when the conversation is useful: when she greets them within seconds, answers their question, and books the appointment on the spot. They stop when she is a decoration, a recorded pitch, or a maze that ends at 'please call us.' This page is about the difference, drawn from how visitors use Aspen, the [live video avatar](/articles/ai-receptionist-with-video-avatar) on our customers' websites.",
       },
       { type: "h2", text: "Do customers actually talk to a video avatar?" },
       {
@@ -1716,6 +1752,10 @@ ARTICLES.push(
         type: "p",
         text: "See also: [mortgage and finance](/articles/ai-receptionist-for-mortgage-brokers-and-financial-advisors).",
       },
+      {
+        type: "p",
+        text: "See also: [for associations](/articles/ai-receptionist-for-associations).",
+      },
     ],
     faq: [
       {
@@ -1767,7 +1807,7 @@ ARTICLES.push(
       { type: "h2", text: "What is an AI receptionist that shows a face on your website?" },
       {
         type: "p",
-        text: "Exactly what the name says, in three parts. A face: a real, lip-synced video presence on the page, not a cartoon bubble. A receptionist: she is trained on your business — your services, your prices, your hours, your service area — and her job is the receptionist's job, greeting, answering, and booking. And live: the conversation happens in real time, in the visitor's browser, on a phone or a computer, with nothing to install. Visitors can speak or type, interrupt, and change their minds mid-sentence, the way they would with a person at a front desk.",
+        text: "Exactly what the name says: A face: a lip-synced video presence on the page, not a cartoon bubble. A receptionist: she is trained on your business — your services, your prices, your hours, your service area — and her job is the receptionist's job, greeting, answering, and booking. And live: the conversation happens in real time, in the visitor's browser, on a phone or a computer, with nothing to install. Visitors can speak or type, interrupt, and change their minds mid-sentence, the way they would with a person at a front desk.",
       },
       {
         type: "p",
@@ -1873,6 +1913,10 @@ ARTICLES.push(
       {
         type: "p",
         text: "See also: [mortgage and finance](/articles/ai-receptionist-for-mortgage-brokers-and-financial-advisors).",
+      },
+      {
+        type: "p",
+        text: "See also: [for associations](/articles/ai-receptionist-for-associations).",
       },
     ],
     faq: [
@@ -2015,6 +2059,10 @@ ARTICLES.push(
         type: "p",
         text: "See also: [mortgage and finance](/articles/ai-receptionist-for-mortgage-brokers-and-financial-advisors).",
       },
+      {
+        type: "p",
+        text: "See also: [for associations](/articles/ai-receptionist-for-associations).",
+      },
     ],
     faq: [
       {
@@ -2147,6 +2195,10 @@ ARTICLES.push(
         type: "p",
         text: "See also: [mortgage and finance](/articles/ai-receptionist-for-mortgage-brokers-and-financial-advisors).",
       },
+      {
+        type: "p",
+        text: "See also: [for associations](/articles/ai-receptionist-for-associations).",
+      },
     ],
     faq: [
       {
@@ -2264,6 +2316,10 @@ ARTICLES.push(
       {
         type: "p",
         text: "See also: [mortgage and finance](/articles/ai-receptionist-for-mortgage-brokers-and-financial-advisors).",
+      },
+      {
+        type: "p",
+        text: "See also: [for associations](/articles/ai-receptionist-for-associations).",
       },
     ],
     faq: [
@@ -2391,6 +2447,10 @@ ARTICLES.push(
         type: "p",
         text: "See also: [mortgage and finance](/articles/ai-receptionist-for-mortgage-brokers-and-financial-advisors).",
       },
+      {
+        type: "p",
+        text: "See also: [for associations](/articles/ai-receptionist-for-associations).",
+      },
     ],
     faq: [
       {
@@ -2505,6 +2565,10 @@ ARTICLES.push(
         type: "p",
         text: "See also: [mortgage and finance](/articles/ai-receptionist-for-mortgage-brokers-and-financial-advisors).",
       },
+      {
+        type: "p",
+        text: "See also: [for associations](/articles/ai-receptionist-for-associations).",
+      },
     ],
     faq: [
       {
@@ -2618,6 +2682,10 @@ ARTICLES.push(
         type: "p",
         text: "See also: [mortgage and finance](/articles/ai-receptionist-for-mortgage-brokers-and-financial-advisors).",
       },
+      {
+        type: "p",
+        text: "See also: [for associations](/articles/ai-receptionist-for-associations).",
+      },
     ],
     faq: [
       {
@@ -2726,6 +2794,10 @@ ARTICLES.push(
         type: "p",
         text: "See also: [mortgage and finance](/articles/ai-receptionist-for-mortgage-brokers-and-financial-advisors).",
       },
+      {
+        type: "p",
+        text: "See also: [for associations](/articles/ai-receptionist-for-associations).",
+      },
     ],
     faq: [
       {
@@ -2783,7 +2855,7 @@ ARTICLES.push(
       { type: "h2", text: "Can she run intake and book a consultation while you are in court?" },
       {
         type: "p",
-        text: "Yes. She asks the intake questions you set — name, mobile number, the type of matter, the other party's name so you can run your own conflict check, and any date the caller says matters — then checks your calendar and books the consultation, the same flow [how an AI receptionist books appointments, step by step](/articles/how-an-ai-receptionist-books-appointments) walks through in full. She never runs the conflict check herself and never promises the firm will take the case; she collects the facts so your first look at the file is an informed one. You come out of court to a booked consultation and a clean intake note, not a voicemail and a callback race — and you avoid [the real cost of one missed call](/articles/the-real-cost-of-one-missed-call) quietly becoming a client signed with the firm down the street.",
+        text: "Yes. She asks the intake questions you set — name, mobile number, the type of matter, the other party's name so you can run a conflict check, and any date the caller says matters — then checks your calendar and books the consultation, the same flow [how an AI receptionist books appointments, step by step](/articles/how-an-ai-receptionist-books-appointments) walks through in full. She never runs the conflict check herself and never promises the firm will take the case; she collects the facts so your first look at the file is an informed one. You come out of court to a booked consultation and a clean intake note, not a voicemail and a callback race — and you avoid [the real cost of one missed call](/articles/the-real-cost-of-one-missed-call) quietly becoming a client signed with the firm down the street.",
       },
       { type: "h2", text: "How does she handle a caller who says a deadline is close?" },
       {
@@ -2812,7 +2884,7 @@ ARTICLES.push(
       },
       {
         type: "p",
-        text: "See her the way a client would: run the [free live demo](/demo) on your own website — about 2 minutes, nothing installed, no card. Ask her about a matter you accept, try to book a consultation, then ask her something she should not answer. If she handles your firm the way the preview promises, every call you take in court comes back to a calendar that filled itself while you were working.",
+        text: "See her the way a client would: run the [free live demo](/demo) on your website — about 2 minutes, nothing installed, no card. Ask her about a matter you accept, try to book a consultation, then ask her something she should not answer. If she handles your firm the way the preview promises, every call you take in court comes back to a calendar that filled itself while you were working.",
       },
       {
         type: "p",
@@ -2833,6 +2905,10 @@ ARTICLES.push(
       {
         type: "p",
         text: "See also: [mortgage and finance](/articles/ai-receptionist-for-mortgage-brokers-and-financial-advisors).",
+      },
+      {
+        type: "p",
+        text: "See also: [for associations](/articles/ai-receptionist-for-associations).",
       },
     ],
     faq: [
@@ -2912,7 +2988,7 @@ ARTICLES.push(
       },
       {
         type: "p",
-        text: "Home emergencies do not keep office hours: people search for a plumber at night, during a heat wave, or while a storm is passing. Most trade websites answer them with a contact form. With the [live video avatar](/articles/ai-receptionist-with-video-avatar), a visitor is greeted face to face, can describe the problem out loud, and can book a visit on the spot. [Do customers actually talk to a video avatar?](/articles/do-customers-talk-to-a-video-avatar) covers what visitors really do, and an [AI receptionist that shows a face on your website](/articles/ai-receptionist-that-shows-a-face-on-your-website) explains why the face holds attention a form never gets. It is one knowledge base behind both doors: update a service fact once and your phone and your website say the same thing.",
+        text: "Home emergencies do not keep office hours: people search for a plumber at night or during a heat wave. Most trade websites answer them with a contact form. With the [live video avatar](/articles/ai-receptionist-with-video-avatar), a visitor is greeted face to face, can describe the problem out loud, and can book a visit on the spot. [Do customers actually talk to a video avatar?](/articles/do-customers-talk-to-a-video-avatar) covers what visitors really do, and an [AI receptionist that shows a face on your website](/articles/ai-receptionist-that-shows-a-face-on-your-website) explains why the face holds attention a form never gets. It is one knowledge base behind both doors: update a service fact once and your phone and your website say the same thing.",
       },
       {
         type: "h2",
@@ -2957,6 +3033,10 @@ ARTICLES.push(
       {
         type: "p",
         text: "See also: [mortgage and finance](/articles/ai-receptionist-for-mortgage-brokers-and-financial-advisors).",
+      },
+      {
+        type: "p",
+        text: "See also: [for associations](/articles/ai-receptionist-for-associations).",
       },
     ],
     faq: [
@@ -3070,6 +3150,10 @@ ARTICLES.push(
         type: "p",
         text: "See also: [mortgage and finance](/articles/ai-receptionist-for-mortgage-brokers-and-financial-advisors).",
       },
+      {
+        type: "p",
+        text: "See also: [for associations](/articles/ai-receptionist-for-associations).",
+      },
     ],
     faq: [
       {
@@ -3178,6 +3262,10 @@ ARTICLES.push(
         type: "p",
         text: "See also: [mortgage and finance](/articles/ai-receptionist-for-mortgage-brokers-and-financial-advisors).",
       },
+      {
+        type: "p",
+        text: "See also: [for associations](/articles/ai-receptionist-for-associations).",
+      },
     ],
     faq: [
       {
@@ -3282,6 +3370,10 @@ ARTICLES.push(
         type: "p",
         text: "See also: [for insurance agencies](/articles/ai-receptionist-for-insurance-agencies).",
       },
+      {
+        type: "p",
+        text: "See also: [for associations](/articles/ai-receptionist-for-associations).",
+      },
     ],
     faq: [
       {
@@ -3301,6 +3393,110 @@ ARTICLES.push(
         a: "AI Hidden Leads Premium is $99/mo with 400 voice minutes included, and Professional is $199/mo with 1,200 minutes. The video avatar add-on is $79/mo and free for the first month for new customers this month, with setup waived — and the free live demo lets you preview her on your own website first.",
       },
     ],
+  },
+  {
+    "slug": "ai-receptionist-for-associations",
+    "path": "/articles/ai-receptionist-for-associations",
+    "headline": "AI Receptionist for Associations and Member Organizations: Answer Every Member Call",
+    "seoTitle": "AI Receptionist for Associations and Member Organizations | AI Hidden Leads",
+    "description": "An AI receptionist for associations answers member calls, books event registrations and routes renewals — without giving advice members must get from staff.",
+    "excerpt": "Your phones spike at renewal season, when event registration opens and at dues deadlines. Here is how an AI receptionist answers, books the call with staff and routes the urgent deadline — without ever waiving a fee or interpreting your bylaws.",
+    "image": "/articles/ai-receptionist-for-associations.webp",
+    "imageAlt": "Split illustration of an association office at night with a phone ringing unanswered beside blank membership folders and event chairs, and the same office in warm daylight where a member talks with a smiling video-avatar receptionist on a laptop",
+    "targetKeyword": "ai receptionist for associations",
+    "datePublished": "2026-12-14",
+    "dateModified": "2026-12-14",
+    "body": [
+      {
+        "type": "lead",
+        "text": "Yes — associations and member organizations are a strong fit, because your phones spike exactly when your small staff can least afford to miss them: renewal season, the week registration opens for the annual conference, dues deadlines, and the lunch hour when every member calls at once. A prospective member comparing associations is talking to more than one. A member whose renewal is due this week is not leaving a voicemail and waiting. In a CallRail survey of 1,000 U.S. consumers, published September 25, 2025, 82% of consumers say they would call a competitor if a business doesn't answer. [What that unanswered call costs](/articles/call-a-competitor-if-business-doesnt-answer) is the math behind this page."
+      },
+      {
+        "type": "h2",
+        "text": "Why do member calls get missed at an organization like yours?"
+      },
+      {
+        "type": "p",
+        "text": "Because they arrive in bursts your staff did not schedule. Registration opens on a Monday and questions arrive before noon. Your team is running the event members are calling about, while the main line rings back at the office. One person cannot greet the member at the desk, work line one, and catch line two at the same time. Voicemail feels like a safety net, but the same CallRail survey found that 78% of customers have abandoned a business after an unanswered call. [What happens when a customer calls after hours](/articles/what-happens-when-a-customer-calls-after-hours) is the rest of the story: members work during the day too, so they call in the evening — about renewals, events, and deadlines that will not wait until morning."
+      },
+      {
+        "type": "h2",
+        "text": "What does she tell a caller who asks about membership or events?"
+      },
+      {
+        "type": "p",
+        "text": "She answers from the facts you give her: the membership types and benefits you offer, your dues schedule exactly as you approved it, your hours, your location and parking, your upcoming events and registration deadlines, and how your organization handles renewals, applications, and member requests. [Can an AI receptionist answer questions about your business?](/articles/can-an-ai-receptionist-answer-questions-about-my-business) explains how that knowledge is built from your website and setup answers — and where it stops. If a caller asks whether membership is worth it for their situation, whether they qualify for an exception, or how a policy applies to them, she says that a staff member has to answer that, takes the caller's name and number, and flags the question instead of guessing about anyone's membership."
+      },
+      {
+        "type": "stats"
+      },
+      {
+        "type": "h2",
+        "text": "Can she take a registration and book a member in?"
+      },
+      {
+        "type": "p",
+        "text": "Yes — that intake work is what she is best at. She collects only the details you approve — a name, a callback number, whether the caller is joining, renewing, or registering for an event, and the timing that matters, such as a registration deadline — then books the caller into the right staff member's calendar or records the registration request, the same flow [how an AI receptionist books appointments, step by step](/articles/how-an-ai-receptionist-books-appointments) walks through in full. A prospective member who calls at 8 PM about joining leaves with a booked conversation, not a promise that someone will call back. Your staff open the next morning to booked calls and a tidy request list, instead of a voicemail queue — and your organization avoids [the real cost of one missed call](/articles/the-real-cost-of-one-missed-call)."
+      },
+      {
+        "type": "h2",
+        "text": "What does she never do with a caller?"
+      },
+      {
+        "type": "p",
+        "text": "She never promises that an application will be approved, never waives a fee or extends a deadline, never interprets your bylaws or policies for a member's specific situation, and never says what a membership will be worth to any one person. Those lines are absolute, not settings — that judgment belongs to your staff and your board. For the urgent situations you name at setup — a venue problem on event day, a member locked out of a registration that closes tonight, a sponsor who needs a person now — she uses the exact instruction you approved, such as transferring the caller to the staff member on call or flagging the call as urgent. She also collects only what you approve, and never asks for Social Security numbers, bank logins, or full account numbers. Your organization's judgment stays with your organization's people."
+      },
+      {
+        "type": "h2",
+        "text": "What happens on your website at 9 PM?"
+      },
+      {
+        "type": "p",
+        "text": "Members and prospects research at night: a professional weighing whether to join after dinner, a member checking an event date before a morning deadline, a sponsor comparing organizations. Most association websites answer them with a form. With the [live video avatar](/articles/ai-receptionist-with-video-avatar), a visitor is greeted face to face, can say out loud what they need, and can book a call with staff on the spot. [Do customers actually talk to a video avatar?](/articles/do-customers-talk-to-a-video-avatar) covers what visitors really do, and an [AI receptionist that shows a face on your website](/articles/ai-receptionist-that-shows-a-face-on-your-website) explains why the face holds attention a form never gets. One knowledge base sits behind both doors: update a fact once and phone and website say the same thing."
+      },
+      {
+        "type": "h2",
+        "text": "How is this different from an answering service?"
+      },
+      {
+        "type": "p",
+        "text": "An answering service takes a message and hands you a callback; [AI receptionist vs answering service](/articles/ai-receptionist-vs-answering-service) draws that line in detail. Human answering services are a genuine strength some organizations prefer for sensitive member conversations, priced accordingly — for an association whose after-hours calls are mostly urgent event-day conversations, that human layer can be the right choice, and we say so plainly. Among software, human-backed [Smith.ai](/articles/aihiddenleads-vs-smith-ai) puts real people behind its AI, [Rosie](/articles/aihiddenleads-vs-rosie) is a focused phone product, and [Goodcall](/articles/aihiddenleads-vs-goodcall) prices by unique caller. The [buyer's checklist](/articles/best-ai-receptionist-for-small-business) turns the differences into questions to ask any provider."
+      },
+      {
+        "type": "h2",
+        "text": "What does it cost an association or member organization?"
+      },
+      {
+        "type": "p",
+        "text": "AI Hidden Leads Premium is $99/mo with 400 voice minutes included — enough for many small organizations — and Professional is $199/mo with 1,200 minutes for associations with heavier call volume. The live video avatar is an optional add-on at $79/mo, free for the first month for new customers this month, with the standard setup fee waived. The [cost guide](/articles/ai-receptionist-cost) puts those numbers next to salaries, answering services, and per-minute rivals, and [AI receptionist vs hiring a receptionist](/articles/ai-receptionist-vs-hiring-a-receptionist) and [AI receptionist vs virtual receptionist](/articles/ai-receptionist-vs-virtual-receptionist) make the staffing comparison honestly. Setup takes [about 30 minutes on your website](/articles/how-to-put-an-ai-receptionist-on-your-website-in-30-minutes): teach her your membership types, hours, booking rules, and urgent-event instructions once, and she answers every day after. The same approach is already written up for [real estate agents](/articles/ai-receptionist-for-real-estate-agents), [law firms](/articles/ai-receptionist-for-law-firms), [plumbers, HVAC and roofers](/articles/ai-receptionist-for-plumbers-hvac-roofers), [dental and medical practices](/articles/ai-receptionist-for-dental-and-medical-practices), [insurance agencies](/articles/ai-receptionist-for-insurance-agencies), and [mortgage brokers and financial advisors](/articles/ai-receptionist-for-mortgage-brokers-and-financial-advisors)."
+      },
+      {
+        "type": "p",
+        "text": "See her the way a member would: run the [free live demo](/demo) on your own website — about 2 minutes, nothing installed, no card. Ask her about your hours, book a call, then ask her to waive a deadline and watch what she does. If she handles your organization as promised, every call your team cannot reach comes back as a booked conversation or a routed deadline instead of a lapsed membership."
+      },
+      {
+        "type": "p",
+        "text": "See also: [for mortgage brokers and financial advisors](/articles/ai-receptionist-for-mortgage-brokers-and-financial-advisors)."
+      }
+    ],
+    "faq": [
+      {
+        "q": "Can an AI receptionist take a membership inquiry and book it with staff?",
+        "a": "Yes. She collects only the details you approve — name, callback number, whether the caller is joining, renewing, or registering, and any deadline — then books the caller into the right staff member's calendar. Prospective members who call at 8 PM leave with a booked conversation, not a voicemail queue."
+      },
+      {
+        "q": "Will she approve an application, waive a fee, or interpret our bylaws?",
+        "a": "No — never. She does not approve applications, waive fees, extend deadlines, or interpret bylaws or policies for a specific situation. She states your approved facts, and anything beyond them goes to your staff, with the caller's name and number flagged for follow-up."
+      },
+      {
+        "q": "What happens when a member calls about an urgent event problem after hours?",
+        "a": "She follows the exact instruction you approved at setup — for example, transferring the caller to the staff member on call or flagging the call as urgent under your rules. She never improvises policy decisions, and urgent calls are marked so your team sees them first."
+      },
+      {
+        "q": "How much does an AI receptionist cost for an association?",
+        "a": "AI Hidden Leads Premium is $99/mo with 400 voice minutes included, and Professional is $199/mo with 1,200 minutes. The video avatar add-on is $79/mo and free for the first month for new customers this month, with setup waived — and the free live demo lets you preview her on your own website first."
+      }
+    ]
   },
 );
 
