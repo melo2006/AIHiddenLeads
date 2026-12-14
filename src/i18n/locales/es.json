@@ -267,6 +267,7 @@
         "description": "Conectamos a tu recepcionista con IA directamente con el sistema que tu empresa ya utiliza, para que responda desde tus datos en vivo y no desde un guion. Cada proyecto comienza con descubrimiento y mapeo de campos: aprendemos dónde viven tus productos, clientes y casos, acordamos exactamente qué campos puede leer y escribir el asistente, y luego conectamos mediante las API oficiales y seguras de la plataforma. Sin raspado de pantalla, sin contraseñas compartidas — y cada consulta se ejecuta con los permisos de tus propios usuarios.",
         "salesforce": "Con Salesforce, primero mapeamos tus datos — productos por código de producto, casos de servicio por número de caso, clientes por cuenta y contacto — y luego conectamos mediante la aplicación oficial External Client App de Salesforce con OAuth, o a través de su servidor Hosted MCP. Tu recepcionista busca las respuestas en vivo en tu organización mientras la persona sigue en la línea — el estado de una pieza, de un caso, de un pedido — y responde creando un caso cuando no encuentra la respuesta, para que ninguna solicitud se pierda. Está listo para Agentforce: la integración funciona junto a Agentforce y respeta los permisos de los usuarios en cuyo nombre actúa.",
         "platformTitle": "Funciona en toda la plataforma Salesforce",
+        "logoStripTitle": "Nos integramos con los sistemas que ya usa",
         "clouds": {
           "sales": {
             "name": "Sales Cloud",
@@ -576,6 +577,7 @@
     "help": "Ayuda y soporte",
     "articles": "Artículos y guías",
     "smsConsent": "Mensajes de texto: AI Hidden Leads solo envía SMS a quienes lo aceptan — por ejemplo, marcando la casilla opcional de SMS en nuestro formulario de demo o pidiéndonos un código de verificación por mensaje. Los mensajes pueden incluir códigos de verificación de un solo uso, notificaciones y alertas (como el enlace de tu demo, resultados y confirmaciones) y mensajes de seguimiento conversacionales sobre tu demo. La frecuencia varía. Responde STOP para cancelar, HELP para ayuda. Pueden aplicar tarifas de mensajes y datos. Enviar mensajes es opcional y nunca es condición de compra ni de usar la demo.",
+    "integratorDisclaimer": "AI Hidden Leads es un integrador independiente. Conectamos nuestro recepcionista de IA a las plataformas mostradas en este sitio; no somos revendedores de esas plataformas y no estamos afiliados ni respaldados por sus propietarios. Salesforce, Sales Cloud, Service Cloud y Marketing Cloud son marcas comerciales de Salesforce, Inc. SAP, Oracle, NetSuite, Zoho, Zapier y sus logotipos son marcas comerciales de sus respectivos propietarios.",
     "copyright": "Generación de leads y automatización de ventas con IA.",
     "rights": "Todos los derechos reservados."
   },
@@ -1415,10 +1417,12 @@
     "cardAltMobile": "Sitio web de {{name}} con la recepcionista de IA respondiendo en él — vista de teléfono",
     "presenterLine": "Responde {{name}}",
     "featured": {
-      "badge": "Nuevo — conectado en vivo a Salesforce",
+      "exampleCallout": "Vea un ejemplo en vivo de Salesforce",
       "title": "Meridian Flow Systems",
-      "oneLiner": "Un fabricante de piezas marinas e industriales — Aspen responde desde su CRM de Salesforce en vivo.",
+      "oneLiner": "Un fabricante de piezas marinas e industriales. Vea una demo en vivo: Aspen, nuestra recepcionista por video-avatar, conectada a un CRM real: Salesforce.",
+      "salesforceDetail": "En esta demo, Aspen trabaja en Sales Cloud y Service Cloud: busca productos y cuentas, y puede abrir un caso de Service Cloud (un ticket de soporte) mientras habla con usted. Siga los pasos en la página de la demo y pruébelo usted mismo en este ejemplo de manufactura.",
       "cta": "Probar la demo en vivo",
+      "detailsLink": "Vea los detalles de integración más abajo",
       "waveAlt": "Aspen saludando",
       "siteShotAction": "Ver la demostración de Meridian en vivo", "siteShotAlt": "El sitio web de Meridian Flow Systems con Aspen abierta, hablando con un visitante",
       "tryTitle": "Pruebe estas — dígalas en voz alta",

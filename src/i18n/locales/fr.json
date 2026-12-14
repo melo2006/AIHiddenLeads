@@ -267,6 +267,7 @@
         "description": "Nous relions votre réceptionniste IA directement au système que votre entreprise utilise déjà, pour qu'elle réponde à partir de vos données en direct plutôt que d'un script. Chaque mandat commence par une découverte et une cartographie des champs : nous apprenons où vivent vos produits, vos clients et vos dossiers, nous convenons exactement des champs que l'assistante peut lire et écrire, puis nous connectons via les API officielles et sécurisées de la plateforme. Aucun grattage d'écran, aucun mot de passe partagé — et chaque recherche s'exécute sous les permissions de vos propres utilisateurs.",
         "salesforce": "Avec Salesforce, nous cartographions d'abord vos données — produits par code produit, dossiers de service par numéro de dossier, clients par compte et par contact — puis nous connectons via l'application officielle External Client App de Salesforce avec OAuth, ou via son serveur Hosted MCP. Votre réceptionniste cherche alors les réponses en direct dans votre organisation pendant que l'appelant est toujours en ligne — l'état d'une pièce, d'un dossier, d'une commande — et répond en ouvrant un dossier chaque fois qu'elle ne trouve pas la réponse, pour qu'aucune demande ne passe entre les mailles. Compatible avec l'ère Agentforce : l'intégration fonctionne aux côtés d'Agentforce et respecte les permissions des utilisateurs pour lesquels elle agit.",
         "platformTitle": "Fonctionne sur toute la plateforme Salesforce",
+        "logoStripTitle": "Nous nous intégrons aux systèmes que vous utilisez déjà",
         "clouds": {
           "sales": {
             "name": "Sales Cloud",
@@ -793,6 +794,7 @@
     "help": "Aide et assistance",
     "articles": "Articles et guides",
     "smsConsent": "Textos : AI Hidden Leads n'envoie des textos qu'aux personnes qui l'acceptent — par exemple en cochant la case texto facultative de notre formulaire de démo ou en nous demandant un code de vérification par texto. Les messages peuvent inclure des codes de vérification à usage unique, des notifications et des alertes (comme votre lien de démo, vos résultats et des confirmations) et des suivis conversationnels au sujet de votre démo. La fréquence des messages varie. Répondez STOP pour vous désabonner, HELP pour de l'aide. Des frais de messagerie et de données peuvent s'appliquer. Les textos sont facultatifs et ne sont jamais une condition d'achat ni d'utilisation de la démo.",
+    "integratorDisclaimer": "AI Hidden Leads est un intégrateur indépendant. Nous connectons notre réceptionniste IA aux plateformes présentées sur ce site; nous ne sommes pas revendeurs de ces plateformes et ne sommes ni affiliés ni approuvés par leurs propriétaires. Salesforce, Sales Cloud, Service Cloud et Marketing Cloud sont des marques de commerce de Salesforce, Inc. SAP, Oracle, NetSuite, Zoho, Zapier ainsi que leurs logos sont des marques de commerce de leurs propriétaires respectifs.",
     "copyright": "Génération de prospects et automatisation des ventes propulsées par l'IA.",
     "rights": "Tous droits réservés."
   },
@@ -1415,10 +1417,12 @@
     "cardAltMobile": "Site de {{name}} avec la réceptionniste IA qui y répond — vue téléphone",
     "presenterLine": "Répondu par {{name}}",
     "featured": {
-      "badge": "Nouveau — connecté en direct à Salesforce",
+      "exampleCallout": "Voyez un exemple Salesforce en direct",
       "title": "Meridian Flow Systems",
-      "oneLiner": "Un fabricant de pièces marines et industrielles — Aspen répond depuis son CRM Salesforce en direct.",
+      "oneLiner": "Un fabricant de pièces marines et industrielles. Voyez une démo en direct : Aspen, notre réceptionniste vidéo-avatar, connectée à un vrai CRM : Salesforce.",
+      "salesforceDetail": "Dans cette démo, Aspen travaille dans Sales Cloud et Service Cloud — elle recherche des produits et des comptes, et peut ouvrir un dossier Service Cloud (un ticket de soutien) pendant qu'elle vous parle. Suivez les étapes sur la page de la démo et essayez-la vous-même sur cet exemple manufacturier.",
       "cta": "Essayer la démo en direct",
+      "detailsLink": "Voyez les détails d'intégration ci-dessous",
       "waveAlt": "Aspen qui fait signe de la main",
       "siteShotAction": "Voir la démo Meridian en direct", "siteShotAlt": "Le site web de Meridian Flow Systems avec Aspen ouverte, en conversation avec un visiteur",
       "tryTitle": "Essayez celles-ci — dites-les à voix haute",

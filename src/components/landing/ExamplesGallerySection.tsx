@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { Check, ChevronDown, ChevronUp } from "lucide-react";
 import aspenIdleWave from "@/assets/aspen-gemini-loop.webp";
 import meridianSiteShot from "@/assets/meridian-site-aspen-open.jpg";
+import salesforceLogo from "@/assets/integrations/salesforce.svg";
 import {
   EXAMPLES_GALLERY,
   GALLERY_CATEGORY_ORDER,
@@ -147,14 +148,32 @@ const ExamplesGallerySection = () => {
               className="mx-auto aspect-square w-36 rounded-2xl object-cover object-top sm:w-44"
             />
             <div className="text-center md:text-left">
-              <span className="inline-block rounded-full bg-primary px-3 py-1 text-xs font-semibold text-primary-foreground">
-                {t("examplesGallery.featured.badge")}
-              </span>
-              <h3 className="mt-3 text-2xl sm:text-3xl font-bold">
+              {/* Salesforce call-out (Ron's call, 2026-12-14): the
+                  official Salesforce cloud logo beside a big, bold
+                  "See a live Salesforce example" line leads the card,
+                  replacing the small green pill — this demo is the
+                  one wired into a real CRM, so the card says so up
+                  front, with the Sales/Service Cloud detail and a
+                  jump link to the integration add-ons below. */}
+              <div className="flex items-center justify-center gap-3 md:justify-start">
+                <img
+                  src={salesforceLogo}
+                  alt="Salesforce"
+                  loading="lazy"
+                  className="h-11 w-auto sm:h-14"
+                />
+                <span className="text-left text-2xl font-extrabold tracking-tight text-foreground sm:text-3xl">
+                  {t("examplesGallery.featured.exampleCallout")}
+                </span>
+              </div>
+              <h3 className="mt-3 text-xl sm:text-2xl font-bold">
                 {t("examplesGallery.featured.title")}
               </h3>
               <p className="mt-2 text-muted-foreground text-base sm:text-lg">
                 {t("examplesGallery.featured.oneLiner")}
+              </p>
+              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+                {t("examplesGallery.featured.salesforceDetail")}
               </p>
               <button
                 type="button"
@@ -163,6 +182,13 @@ const ExamplesGallerySection = () => {
               >
                 {t("examplesGallery.featured.cta")}
               </button>
+              <a
+                href="#addons"
+                className="mt-3 flex items-center justify-center gap-1 text-sm font-semibold text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:justify-start"
+              >
+                {t("examplesGallery.featured.detailsLink")}
+                <ChevronDown className="h-4 w-4" aria-hidden />
+              </a>
             </div>
           </div>
           {/* Real capture of the Meridian demo site with Aspen open

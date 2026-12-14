@@ -111,6 +111,16 @@ const Footer = () => {
               {t("footer.smsConsent")}
             </p>
           </div>
+          {/* Independent-integrator / trademark disclaimer (Ron's
+              call, 2026-12-14) for the vendor logos and platform
+              names shown in the examples and add-ons sections.
+              Platform footer only — tenant footers carry the
+              reseller's own brand and none of these marks. */}
+          <div className="text-center">
+            <p className="text-xs text-muted-foreground max-w-2xl mx-auto leading-relaxed">
+              {t("footer.integratorDisclaimer")}
+            </p>
+          </div>
           <div className="text-center">
             <p className="text-sm text-muted-foreground">
               © {new Date().getFullYear()} AI Hidden Leads. {t("footer.copyright")}

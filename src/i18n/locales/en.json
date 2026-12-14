@@ -267,6 +267,7 @@
         "description": "We connect your AI receptionist directly to the system your business already runs on, so it answers from your live data instead of a script. Every engagement starts with discovery and field mapping: we learn where your products, customers and cases live, agree on exactly which fields the assistant may read and write, then connect through the platform's secure, official APIs. No screen-scraping, no shared passwords — and every lookup runs under your own users' permissions.",
         "salesforce": "With Salesforce, we map your data first — products by product code, service cases by case number, customers by account and contact — then connect through Salesforce's official External Client App with OAuth, or through its Hosted MCP server. Your receptionist then looks answers up live in your org while the caller is still on the line — a part's status, a case's status, an order's status — and writes back by opening a case whenever it can't find the answer, so no request falls through the cracks. It is Agentforce-ready: the integration works alongside Agentforce and respects the permissions of the users it acts for.",
         "platformTitle": "Works across the Salesforce platform",
+        "logoStripTitle": "We integrate with the systems you already run",
         "clouds": {
           "sales": {
             "name": "Sales Cloud",
@@ -793,6 +794,7 @@
     "help": "Help & Support",
     "articles": "Articles & Guides",
     "smsConsent": "Text messages: AI Hidden Leads only texts people who opt in — for example by ticking the optional SMS box on our demo form, or by asking us to text a one-time verification code. Texts may include one-time verification codes, notifications and alerts (such as your demo link, results and confirmations), and conversational follow-ups about your demo. Message frequency varies. Reply STOP to opt out, HELP for help. Message and data rates may apply. Texting is optional and is never a condition of purchase or of using the demo.",
+    "integratorDisclaimer": "AI Hidden Leads is an independent integrator. We connect our AI receptionist to the platforms shown on this site; we are not a reseller of those platforms, and we are not affiliated with or endorsed by their owners. Salesforce, Sales Cloud, Service Cloud and Marketing Cloud are trademarks of Salesforce, Inc. SAP, Oracle, NetSuite, Zoho, Zapier and their logos are trademarks of their respective owners.",
     "copyright": "AI-powered lead generation & sales automation.",
     "rights": "All rights reserved."
   },
@@ -1415,10 +1417,12 @@
     "cardAltMobile": "{{name}}'s website with the AI receptionist answering on it — phone view",
     "presenterLine": "Answered by {{name}}",
     "featured": {
-      "badge": "New — connected live to Salesforce",
+      "exampleCallout": "See a live Salesforce example",
       "title": "Meridian Flow Systems",
-      "oneLiner": "A marine & industrial parts manufacturer — Aspen answers from its live Salesforce CRM.",
+      "oneLiner": "A marine & industrial parts manufacturer. Watch a live demo — Aspen, our video-avatar receptionist, connected to a real CRM: Salesforce.",
+      "salesforceDetail": "In this demo Aspen works in Sales Cloud and Service Cloud — she looks up products and accounts, and can open a Service Cloud case (a support ticket) while she talks to you. Follow the steps on the demo page and try it yourself on this manufacturing example.",
       "cta": "Try the live demo",
+      "detailsLink": "See the integration details below",
       "waveAlt": "Aspen waving hello",
       "siteShotAction": "See the live Meridian demo", "siteShotAlt": "The Meridian Flow Systems website with Aspen open, speaking with a visitor",
       "tryTitle": "Try these — say them out loud",
