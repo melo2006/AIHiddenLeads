@@ -246,6 +246,40 @@
   .aspen-bubble-pulse { animation: none; }
 }
 .aspen-bubble-loop { object-fit: cover; object-position: 50% 0%; transform: scale(1.12); transform-origin: 50% 0%; }
+/* Rectangle bubble trim (2026-12-14, Ron's marked-up phone screenshot):
+   the platform idle/minimized rectangle used to render the 640×467
+   Gemini loop at 176×128 — the asset's own aspect, so the transparent
+   dead space baked around her (her cutout spans x 83–580 of 640, the
+   waving hand reaching x 580 at bottom-right) painted as empty green
+   on both sides, and the box covered too much of a phone screen. The
+   rectangle is now NARROWER than the asset aspect, so the img's
+   object-cover crops the sides to just past her shoulders: the
+   visible asset window is ≈ x 43–597 on desktop and ≈ x 35–605 on
+   phones, so a little curve of shoulder shows on each side, the face
+   and the waving hand stay in frame, and the empty green beyond is
+   gone. On compact phones (≤639px — the shell's existing breakpoint)
+   the whole rectangle renders smaller still; tablet/desktop keep the
+   152×128 size. The artwork itself is untouched. */
+.aspen-bubble-rect { width: 152px; height: 128px; }
+@media (max-width: 639px) {
+  .aspen-bubble-rect { width: 132px; height: 108px; }
+}
+/* WhatsApp floating button anchor (2026-12-14): the fixed offsets
+   live here instead of inline in the component so the placement can
+   respond to the viewport. The old inline right: 8.25rem dated from
+   the 104px-circle era; once the bubble grew into the wide rectangle
+   it overlapped the button on EVERY viewport (the rectangle's zone
+   runs from the 12px corner inset to 164px from the right edge at
+   desktop size) and the button sat half-hidden behind it. Desktop:
+   right: 11rem parks the button just left of the trimmed rectangle
+   with a ~12px gap. Mobile (≤639px, Ron's direction — more toward
+   the center/left): the button moves to the bottom-LEFT corner,
+   where the bottom-right Aspen bubble can never cover it, in both
+   the rectangle and the collapsed-head states. */
+.whatsapp-floating-anchor { right: 11rem; bottom: 1.375rem; }
+@media (max-width: 639px) {
+  .whatsapp-floating-anchor { right: auto; left: 0.75rem; }
+}
   /* Stage 3 live indicator: a soft pulsing ring around her bubble head while
      the call is live; static and muted while suspended. */
   .aspen-live-ring { position: absolute; inset: 0; border-radius: 9999px; border: 2px solid hsl(var(--primary)); pointer-events: none; animation: aspen-live-pulse 1.8s cubic-bezier(0.22, 1, 0.36, 1) infinite; }

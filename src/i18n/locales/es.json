@@ -1351,6 +1351,8 @@
     "silenceSpeaker": "Silenciar el altavoz",
     "replay": "Repetir el último mensaje",
     "maximize": "Maximizar",
+    "minimizeBubble": "Reducir la burbuja de {{name}}",
+    "expandBubble": "Expandir la burbuja de {{name}}",
     "talkToName": "Hablar con {{name}}",
     "talkToMe": "Habla conmigo",
     "tapToTalk": "Toca para hablar",

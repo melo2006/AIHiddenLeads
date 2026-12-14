@@ -157,9 +157,13 @@ describe('item 5 + refinement A — chat box layouts and the horizontal control 
     expect(frame).toContain("data-live={live ? 'true' : 'false'}");
     expect(frame).toContain("live ? 'bg-primary' : 'invisible'");
   });
-  it('stage 0 reopen bubble is 103px (72px → 86px → 103px) in a !w-[112px] shell', () => {
-    expect(frame).toContain('h-[103px] w-[103px]');
-    expect(frame).toContain('!w-[112px]');
+  it('stage 0 reopen bubble is 124px (72px → 86px → 103px → 124px) in a !w-[136px] shell', () => {
+    // Updated 2026-12-14 (bubble polish): the pin still guards the
+    // TENANT stage-0 circle, which grew to 124px on 2026-12-12; the
+    // platform stage-0 rectangle is pinned separately via
+    // .aspen-bubble-rect / !w-[168px].
+    expect(frame).toContain('h-[124px] w-[124px]');
+    expect(frame).toContain('!w-[136px]');
     expect(frame).not.toContain('h-[86px] w-[86px]');
   });
   it('both widgets pass the focus flag into the frame', () => {

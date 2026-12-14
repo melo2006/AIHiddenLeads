@@ -5,10 +5,16 @@ import { buildWhatsAppLink, whatsappSourceKey } from '@/lib/whatsapp';
  * WhatsApp Phase 1 floating click-to-chat button.
  *
  * A separate, instantly recognisable GREEN button that sits BESIDE the
- * Aspen launcher (bottom-right corner, offset to its left, vertically
- * centred on Aspen's idle bubble). It is rendered by GeminiAgentWidget
- * only on public platform surfaces and only while Aspen is closed or
- * minimised, so it can never overlap Aspen's open panel.
+ * Aspen launcher (bottom-right corner, offset to its left). It is
+ * rendered by GeminiAgentWidget only on public platform surfaces and
+ * only while Aspen is closed or minimised, so it can never overlap
+ * Aspen's open panel. Placement lives in index.css
+ * (.whatsapp-floating-anchor, 2026-12-14): on desktop the button parks
+ * just left of Aspen's trimmed rectangle bubble; on phones (≤639px)
+ * it moves to the bottom-LEFT corner, clear of the bubble in both its
+ * rectangle and collapsed-head states — the old fixed right offset
+ * dated from the small-circle era and left the button half-hidden
+ * behind the grown rectangle.
  *
  * The link is a plain wa.me click-to-chat URL: tapping opens the
  * visitor's own WhatsApp with the localised, page-tagged message
@@ -31,8 +37,8 @@ export default function WhatsAppFloatingButton() {
       rel="noopener noreferrer"
       aria-label={t('whatsapp.chatAria')}
       title={t('whatsapp.chatAria')}
-      className="fixed flex flex-col items-center gap-1.5"
-      style={{ right: '8.25rem', bottom: '1.375rem', zIndex: 'var(--layer-floating)' } as React.CSSProperties}
+      className="whatsapp-floating-anchor fixed flex flex-col items-center gap-1.5"
+      style={{ zIndex: 'var(--layer-floating)' } as React.CSSProperties}
     >
       <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full shadow-lg ring-1 ring-black/10 transition-transform hover:scale-105" style={{ backgroundColor: '#25D366' }}>
         {/* WhatsApp-style glyph: white speech bubble + handset, inline
