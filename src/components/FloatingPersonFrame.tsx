@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { MessageSquare, Mic, MicOff, X, Minus, AudioLines, Play, Pause, PhoneOff, RotateCcw, Volume2, VolumeX, Maximize2, GripVertical } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import aspenPortrait from '@/assets/aspen-video-frame-final.webp';
+import aspenLiveboxStill from '@/assets/aspen-livebox-stream-frame.webp';
 import aspenIdleBeckon from '@/assets/aspen-gemini-loop.webp';
 
 /** Persona name badge (Ron, 2026-11-13): a lower-third style pill at
@@ -40,8 +41,8 @@ export function PersonaNameLabel({ name, variant = 'overlay' }: { name: string; 
   </span>;
 }
 
-export function PersonPortrait({ name = 'Aspen', avatarUrl, animated = true, nameLabel = false, flat = false }: { name?: string; avatarUrl?: string; animated?: boolean; /** Overlay the PersonaNameLabel at the portrait's bottom edge (chat mode + the consent screen). The livebox does NOT pass this: its label is driven by the conversation's active persona and rendered at livebox level, over portrait and live video alike. */ nameLabel?: boolean; /** TRUE transparency (2026-11-14): suppress the portrait backdrop gradient. The gradient is the LIVEBOX still's designed in-frame backdrop (2026-11-11 black-frame fix); every surface where the portrait floats undocked — chat mode above its dock, the voice consent card, the focus view — passes flat so no rectangular backdrop paints over the page. */ flat?: boolean }) {
-  const src = avatarUrl || (animated ? aspenIdleBeckon : aspenPortrait);
+export function PersonPortrait({ name = 'Aspen', avatarUrl, animated = true, nameLabel = false, flat = false, stillSrc }: { name?: string; avatarUrl?: string; animated?: boolean; /** Overlay the PersonaNameLabel at the portrait's bottom edge (chat mode + the consent screen). The livebox does NOT pass this: its label is driven by the conversation's active persona and rendered at livebox level, over portrait and live video alike. */ nameLabel?: boolean; /** TRUE transparency (2026-11-14): suppress the portrait backdrop gradient. The gradient is the LIVEBOX still's designed in-frame backdrop (2026-11-11 black-frame fix); every surface where the portrait floats undocked — chat mode above its dock, the voice consent card, the focus view — passes flat so no rectangular backdrop paints over the page. */ flat?: boolean; /** Livebox-only still override (size-match fix, 2026-12-14): the open panel's pre-live still must be framed EXACTLY like the live Simli stream it hands over to, so her face lands at the same size and position in both states. Only the livebox call site passes this — a frame captured from the real stream, aligned to the live face's measured mean position. Every other surface keeps the default portrait. Ignored when an explicit avatarUrl is set or the portrait is animated. */ stillSrc?: string }) {
+  const src = avatarUrl || (animated ? aspenIdleBeckon : (stillSrc ?? aspenPortrait));
   const img = <img src={src} alt={name} width={512} height={512} decoding="async" draggable={false} className={`aspen-person-portrait mx-auto object-cover object-top ${animated ? 'aspen-portrait-idle' : ''}${flat ? ' aspen-person-portrait-flat' : ''}`} />;
   if (!nameLabel) return img;
   return <span className="relative block shrink-0">{img}<PersonaNameLabel name={name} /></span>;
