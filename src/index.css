@@ -224,12 +224,16 @@
      does NOT by itself keep her size from jumping — the two sources must
      also FRAME her identically. The livebox still is therefore a frame
      captured from the real Simli stream (aspen-livebox-stream-frame.webp),
-     aligned to the live face's measured mean size and position; both
-     layers are square sources in the same box with the same fit, so the
-     connecting still and the talking face land on the same pixels. (The
-     earlier version of this note assumed any square still would do; the
-     old portrait framed her ~15% larger and higher, and she visibly
-     shrank the moment the stream took over — Ron's Dec 14 report.) */
+     shipped UNTRANSFORMED; both layers are square sources in the same box
+     with the same fit, so the connecting still and the talking face land
+     on the same pixels. (The earlier version of this note assumed any
+     square still would do; the old portrait framed her ~15% larger and
+     higher, and she visibly shrank the moment the stream took over —
+     Ron's Dec 14 report. Round 2, same day: the first stream-frame asset
+     was geometrically re-aligned to a grounding-measured live pool and
+     THAT transform was the residual jump Ron still saw — deterministic
+     pooled measurement puts the raw frame within ~2 thousandths of the
+     live mean on every metric, so no transform is applied.) */
   .aspen-person-live-media { object-fit: cover; object-position: top center; }
   /* Three-stage shell: Stage 1 (idle bubble) and Stage 3 (minimized bar) size
      to their content instead of the 280px panel width. */

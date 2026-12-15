@@ -11,13 +11,21 @@ import { describe, expect, it } from 'vitest';
 // lower (face ~35%, top at ~23% of the box height as rendered).
 // Identical object-fit cannot reconcile differently-framed sources.
 // The fix: the livebox still is a frame captured from the REAL stream
-// (the keyed canvas), geometrically aligned to the live face's measured
-// mean size/position across driven sessions, passed ONLY at the livebox
-// call site via PersonPortrait's stillSrc override — every other
-// surface keeps the shared default portrait, and the live stream itself
-// is never rescaled. The pixel-level proof (connecting vs live face
-// bounding boxes within ~5px) lives in the verification report:
-// research_notes/size-match-fix-2026-12-14/report.md.
+// (the keyed canvas), passed ONLY at the livebox call site via
+// PersonPortrait's stillSrc override — every other surface keeps the
+// shared default portrait, and the live stream itself is never
+// rescaled. Round 2 (same day, Ron's "still jumping" verdict on the
+// first version): the round-1 asset had been geometrically RE-ALIGNED
+// to a grounding-measured live pool, and that transform itself was the
+// residual jump — pooled production sessions measured with a
+// deterministic skin-mass instrument put the live face ~28–30
+// thousandths of the box bigger, higher and more centred than the
+// re-aligned still on every metric, while the UNTRANSFORMED captured
+// frame matches the pooled live mean to ~2 thousandths (~0.6px). The
+// shipped asset is therefore the raw captured frame, no transform.
+// The pixel-level proof (connecting vs live face bounding boxes
+// within ~5px at both phone viewport classes) lives in the
+// verification report: research_notes/size-match-fix-2026-12-14/report.md.
 const frame = readFileSync(resolve(__dirname, '../components/FloatingPersonFrame.tsx'), 'utf8');
 const conversation = readFileSync(resolve(__dirname, '../components/GeminiConversation.tsx'), 'utf8');
 
