@@ -2738,6 +2738,27 @@ Deno.serve(async (req) => {
     connectProvider(null)
   }
 
+  // Return-leg fix (2026-12-14, item 5 — diagnosis only): when an
+  // end_session lands while a handoff return is still owed — the
+  // leg is joined, or its row reached a terminal status within
+  // the last 10 s — log it. Session c79bdca7's end_session arrived
+  // 167 ms BEFORE its handoff row completed and nothing in the
+  // journal connected the two. Fire-and-forget: the lookup never
+  // blocks, delays or alters the close it accompanies.
+  const logReturnOwedEnd = (reason: string) => {
+    if (!managerTransferAvailable) return
+    void (async () => {
+      try {
+        const { data: owed } = await db.from('browser_voice_handoffs').select('status, updated_at').eq('session_id', session.id).maybeSingle()
+        const status = (owed as { status?: string } | null)?.status
+        const updatedAt = Date.parse((owed as { updated_at?: string } | null)?.updated_at ?? '')
+        if (status === 'joined' || (!!status && HANDOFF_TERMINAL_STATUSES.has(status) && Number.isFinite(updatedAt) && Date.now() - updatedAt < 10_000)) {
+          console.log(JSON.stringify({ event: 'handoff_return_owed_end', sessionId: session.id, handoffStatus: status, reason }))
+        }
+      } catch { /* diagnosis never breaks the close */ }
+    })()
+  }
+
   // Client → Gemini: audio chunks and control messages
   clientSocket.onmessage = async (event) => {
     if (!geminiWs || geminiWs.readyState !== WebSocket.OPEN) return
@@ -2773,8 +2794,30 @@ Deno.serve(async (req) => {
         }
         return
       }
+      // Return-leg fix (2026-12-14, item 3): the client's leg-end
+      // sequence stamps (leg-ended → return-delivered →
+      // face-reset-start), logged so the sequence is visible in
+      // the journal as it happens. Session c79bdca7's return died
+      // with no server-side trace of the sequence at all — the
+      // only stamps rode the session record, and the ones that
+      // would have bracketed the failure were exactly the ones
+      // missing. Logging only: a stamp never changes behavior.
+      if (msg.type === 'handoff_stamp') {
+        if (typeof msg.stage === 'string' && msg.stage.length <= 40) {
+          console.log(JSON.stringify({ event: 'handoff_client_stamp', sessionId: session.id, stage: msg.stage }))
+        }
+        return
+      }
       if (!begun) return
-      if(msg.type==='end_session' && (msg.reason==='silence_timeout' || msg.reason==='user_ended')) {if(endReason==='connection_closed'){endReason=msg.reason;closeCode=1000;}closeAll();return;}
+      if (msg.type === 'end_session' && (msg.reason === 'silence_timeout' || msg.reason === 'user_ended')) {
+        if (endReason === 'connection_closed') { endReason = msg.reason; closeCode = 1000; }
+        // Return-leg fix (2026-12-14, item 5): if a return is
+        // still owed, the journal says so (see logReturnOwedEnd).
+        // Diagnosis only — the close below is unchanged.
+        logReturnOwedEnd(msg.reason);
+        closeAll();
+        return;
+      }
       if (msg.type === 'confirm_action' && typeof msg.id === 'string') {
         let action = pendingActions.get(msg.id);
         if (!action) {

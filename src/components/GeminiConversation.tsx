@@ -63,7 +63,7 @@ import { shouldShowMicHint } from '@/lib/micAudibility';
 import { createMicFlowState, MIC_MUTED_START_GRACE_MS, MIC_SILENT_MIN_LOUD_FRAMES, micDiagPayload, micDiagSignature, micDiagStamp, micInputSeconds, micTrackStartVerdict, micWarningGreetingGraceActive, noteMicFrame, noteMicSessionLive, noteMicWatchdogFired, shouldShowMicWatchdog, shouldShowSilentMicNotice, type MicDiagEvent, type MicTrackState } from '@/lib/micWatchdog';
 import { createPlayoutStartupWatch, heardEngineWhy, STARTUP_BLOCKED_AFTER_MS, STARTUP_CHECK_AFTER_MS, startupDiagPayload, startupDiagSignature, type PlayoutProbe, type StartupDiagEvent, type StartupVerdict } from '@/lib/playoutStartup';
 import { classifyStartupError, STARTUP_READY_TIMEOUT_MS, STARTUP_RETRY_DELAY_MS, STARTUP_TIMEOUT_MS, startupRetryAllowed, tagStartupError, type StartupFailureKind } from '@/lib/startupRetry';
-import { clearRetainedHandoffMic, fitHandoffRecap, handoffDiagPayload, handoffDiagSignature, handoffFaceResetDiag, handoffFaceRevivalDiag, handoffVisitFact, isHandoffAnnouncement, micRequestPromise, micStreamIsLive, retainHandoffMic, reusableMicStream, runHandoffFaceReset, runHandoffFaceRevivalProbe, stripHandoffAnnouncement, takeRetainedHandoffMic, type HandoffDiagEvent, type HandoffDiagMic, type HandoffDiagOutcome, type HandoffFaceResetOutcome } from '@/lib/handoffRecovery';
+import { clearRetainedHandoffMic, fitHandoffRecap, handoffDiagPayload, handoffDiagSignature, handoffEndRoute, handoffFaceResetDiag, handoffFaceRevivalDiag, handoffVisitFact, isHandoffAnnouncement, micRequestPromise, micStreamIsLive, retainHandoffMic, reusableMicStream, runHandoffFaceReset, runHandoffFaceRevivalProbe, stripHandoffAnnouncement, takeRetainedHandoffMic, type HandoffDiagEvent, type HandoffDiagMic, type HandoffDiagOutcome, type HandoffFaceResetOutcome } from '@/lib/handoffRecovery';
 import { consumeEndConversationSignal, endSignalVisibleChunk, END_SIGNAL_DRAIN_POLL_MS, END_SIGNAL_MAX_WAIT_MS } from '@/lib/endConversation';
 import { windowRecapLines } from '../../supabase/functions/_shared/recap-builder';
 import { createMediaSink, mediaPlaybackNode, type MediaSink } from '@/lib/mediaSink';
@@ -849,6 +849,23 @@ const GeminiConversation = ({ agentId, leadId, prospectId, draft = false, compac
   const handoffFaceProbeOutcomeRef = useRef<HandoffDiagOutcome>('unknown');
   const handoffFaceProbeRef = useRef<() => void>(() => {});
   const lastHandoffDiagRef = useRef('');
+  // Return-leg fix (2026-12-14, session c79bdca7 — lib/handoffRecovery
+  // §6): the return guard. Armed by onHandoffActive(false) for the
+  // window between the come-back's delivery and the background face
+  // reset's settle, holding the idempotent delivery function. While
+  // armed, an end that is not the visitor's own (a watchdog, a
+  // recovery path, an error funnel, the end-signal close) is routed
+  // into the return path — the delivery runs, the teardown does
+  // not — instead of sending end_session over a session whose
+  // come-back was just delivered. deliberateEndRef is set ONLY by
+  // the genuine gesture ends (the transport End button, the shell's
+  // end control, Start Over) so a real visitor close always closes,
+  // even inside the window. returnAutoStartRef bounds item 4's
+  // owed-return auto-start to once per return cycle (a new leg
+  // re-arms it at leg start).
+  const returnGuardRef = useRef<{ deliver: () => void } | null>(null);
+  const deliberateEndRef = useRef(false);
+  const returnAutoStartRef = useRef(false);
   const consent = consentReadyRef.current;
   const [voice, setVoice] = useState(() => {
     try { const saved = localStorage.getItem("gemini-aspen-voice"); return VOICES.some(v => v.id === saved) ? saved ?? "Kore" : "Kore"; } catch { return "Kore"; }
@@ -2619,6 +2636,18 @@ const GeminiConversation = ({ agentId, leadId, prospectId, draft = false, compac
   // Teardown reaches the interrupted stamp through this mirror
   // (same pattern as stampMicDiagRef above).
   const stampHandoffDiagRef = useRef(stampHandoffDiag); stampHandoffDiagRef.current = stampHandoffDiag;
+  // Return-leg fix (2026-12-14, item 3): the leg-end sequence ALSO
+  // stamps over the voice socket ({type:'handoff_stamp'}), which
+  // the proxy logs to its journal — leg-ended → return-delivered →
+  // face-reset-start — so the sequence is visible server-side as it
+  // happens. In session c79bdca7 the sequence left no journal trace
+  // at all: the only stamps rode the session record, and the ones
+  // that would have bracketed the failure were exactly the ones
+  // missing. Best-effort by construction: a stamp must never break
+  // the return it describes.
+  const sendHandoffStamp = useCallback((stage: string) => {
+    try { if (wsRef.current?.readyState === WebSocket.OPEN) wsRef.current.send(JSON.stringify({ type: 'handoff_stamp', stage })); } catch { /* diagnostics never break the call */ }
+  }, []);
   // The mic state for a handoff stamp, in the stamp's vocabulary:
   // the live track's own state, read at stamp time.
   const handoffMicState = (): HandoffDiagMic => {
@@ -3059,6 +3088,13 @@ const GeminiConversation = ({ agentId, leadId, prospectId, draft = false, compac
       stampHandoffDiagRef.current("interrupted", "unknown", handoffMicState());
       if (micRetainedForReturn) retainHandoffMic(micRetainedForReturn);
     }
+    // Return-leg fix (2026-12-14): a teardown that PROCEEDS ends
+    // the return guard's window by definition — the guard only
+    // ever holds off teardowns, and this one was let through (a
+    // deliberate end, or a drop recovery). The background reset's
+    // settle checks identity before clearing, so this never
+    // disarms a newer leg's guard.
+    returnGuardRef.current = null;
     setHandoffToken(null);
     handoffRef.current = false;
     setHandoffActive(false);
@@ -3207,9 +3243,38 @@ const GeminiConversation = ({ agentId, leadId, prospectId, draft = false, compac
     setAspenSpeaking(false);
   }, [flushLine]);
 
-  const stopEverything = useCallback(() => teardown(true), [teardown]);
+  const stopEverything = useCallback(() => {
+    // Return-leg guard (2026-12-14, session c79bdca7 —
+    // lib/handoffRecovery §6): while a handoff return is being
+    // delivered (come-back sent, face reset settling), an INTERNAL
+    // end must not tear the session down. That session's teardown
+    // fired ~0.5 s after the leg ended, inside exactly this
+    // window, and its end_session killed the retained session
+    // before the come-back could play. The end is routed into the
+    // return path instead: the (idempotent) delivery runs and the
+    // teardown does not. Deliberate visitor ends mark themselves
+    // first and always close; a drop recovery already in progress
+    // keeps its teardown — its return rides the fresh-session
+    // recap path, not this session.
+    if (handoffEndRoute({ deliberate: deliberateEndRef.current, returnGuardArmed: !!returnGuardRef.current, recoveryInProgress: sessionRecoveringRef.current }) === 'return') {
+      returnGuardRef.current?.deliver();
+      return;
+    }
+    deliberateEndRef.current = false;
+    teardown(true);
+  }, [teardown]);
 
   const endByVisitor = useCallback(() => {
+    // Return-leg guard: an UNMARKED endByVisitor inside the
+    // return window — the end-signal close is the one
+    // programmatic caller — routes into the return path like any
+    // internal end (see stopEverything). The genuine End gestures
+    // mark deliberateEndRef first (the transport End button, the
+    // shell's end control) and always close.
+    if (handoffEndRoute({ deliberate: deliberateEndRef.current, returnGuardArmed: !!returnGuardRef.current, recoveryInProgress: sessionRecoveringRef.current }) === 'return') {
+      returnGuardRef.current?.deliver();
+      return;
+    }
     stopEverything();
     // Handoff-leg recovery: a DELIBERATE end drops any mic stream
     // the teardown retained for a return — the visitor ended the
@@ -3256,6 +3321,10 @@ const GeminiConversation = ({ agentId, leadId, prospectId, draft = false, compac
    * back to its first-visit state, so the next Start is a stranger's
    * greeting — no resume offer, no recap, no carried-over persona. */
   const restartAsNewVisitor = useCallback(() => {
+    // Start Over is a genuine visitor gesture (its only caller is
+    // the status-row button): mark it deliberate so it always
+    // closes, even inside the return guard's window.
+    deliberateEndRef.current = true;
     stopEverything();
     clearRetainedHandoffMic();
     resetVisitForNewVisitor();
@@ -6499,7 +6568,10 @@ const GeminiConversation = ({ agentId, leadId, prospectId, draft = false, compac
       suspend: suspendConversation,
       resume: resumeConversation,
       restart: restartConversation,
-      end: endByVisitor,
+      // The shell's end control is a genuine visitor tap (the
+      // frame's stop button): mark it deliberate so it always
+      // closes, even inside the return guard's window.
+      end: () => { deliberateEndRef.current = true; endByVisitor(); },
       toggleMic: toggleMicMute,
       toggleSpeaker: toggleSpeakerMute,
       replay: () => { void replayLastMessage(); },
@@ -6636,6 +6708,28 @@ const GeminiConversation = ({ agentId, leadId, prospectId, draft = false, compac
     else if (consentReadyRef.current || consentReady) { autoStartedRef.current = true; void startConversation(); }
   }, [compact, autoStart, previewOnly, startConversation, consentReady]);
 
+  // Return-leg fix (2026-12-14, item 4): a leg that ends while
+  // the session is ALREADY gone (the visitor closed the panel
+  // mid-call, or a teardown raced the leg) leaves a return owed:
+  // handoffReturnRef holds the outcome and the shell waits at
+  // "Ready to talk — Press play" for a tap that may never come.
+  // The session that comes back is the drop-recovery session —
+  // and that already-existing session IS the return session: the
+  // start path's recap carries the leg's facts into it (see
+  // handoffReturnRef's read in the start flow and the
+  // handoffRecap fact block). So when a return is owed and the
+  // component sits idle, start it — the same 400 ms delayed
+  // auto-start the drop recovery uses, bounded to once per return
+  // cycle by returnAutoStartRef (a new leg re-arms it). A visitor
+  // who ended the session by hand (endedByVisitor) is NOT
+  // auto-restarted, and if the start fails the panel simply stays
+  // at Press play — the tap remains the fallback.
+  useEffect(() => {
+    if (phase !== 'idle' || !handoffReturnRef.current || endedByVisitor || previewOnly || suspendedRef.current || returnAutoStartRef.current) return;
+    returnAutoStartRef.current = true;
+    const t = window.setTimeout(() => { startConversationRef.current(); }, 400);
+    return () => window.clearTimeout(t);
+  }, [phase, endedByVisitor, previewOnly]);
   const onHandoffEnded = (outcome: 'completed' | 'unavailable') => { handoffOutcomeRef.current = outcome; };
   const onHandoffActive = (active: boolean) => {
     handoffRef.current = active;
@@ -6650,6 +6744,10 @@ const GeminiConversation = ({ agentId, leadId, prospectId, draft = false, compac
       // A new leg supersedes any un-fired return probe from an
       // earlier leg — the next return arms its own.
       handoffFaceProbePendingRef.current = false;
+      // Return-leg fix (2026-12-14, item 4): a new leg begins a
+      // new return cycle — the owed-return auto-start may fire
+      // once for THIS leg's return.
+      returnAutoStartRef.current = false;
       stampHandoffDiag("leg-started", "-", handoffMicState());
       pauseCapture(); clearPlayback();
       captureRef.current.paused = true; setPaused(true);
@@ -6666,13 +6764,26 @@ const GeminiConversation = ({ agentId, leadId, prospectId, draft = false, compac
       const endedOutcome = handoffOutcomeRef.current ?? 'unavailable';
       handoffReturnRef.current = { outcome: endedOutcome };
       stampHandoffDiag("ended", endedOutcome, handoffMicState());
+      // Return-leg fix (2026-12-14, item 3): the leg-end sequence
+      // is also stamped over the voice socket, so the proxy
+      // journal shows it as it happens — leg-ended →
+      // return-delivered → face-reset-start. In session c79bdca7
+      // the sequence left no journal trace before the session
+      // died; the stamps that would have bracketed the failure
+      // were exactly the ones missing.
+      sendHandoffStamp('leg-ended');
       // The return delivery itself — unpause capture, resume the
       // playback context, deliver the outcome, arm the face
       // probe — is one tail with two callers: the plain path
-      // below runs it at once; the face-reset path runs it only
-      // once the recreated face has settled, so the come-back is
-      // never authored into a mid-reset face.
+      // below runs it at once; the face-reset path now ALSO runs
+      // it at once, FIRST, before the face is touched (see the
+      // branch below). It is IDEMPOTENT: the return guard can
+      // invoke it again while the face reset is in flight, and
+      // the first run wins.
+      let returnDelivered = false;
       const completeReturn = () => {
+        if (returnDelivered) return;
+        returnDelivered = true;
         captureRef.current.paused = false; setPaused(false);
         void playCtxRef.current?.resume();
         // Come-back after handoff (Handoff improvement batch,
@@ -6682,7 +6793,7 @@ const GeminiConversation = ({ agentId, leadId, prospectId, draft = false, compac
         // workflow beats + wizard close). This replaces the old
         // outcome-blind client-authored text line, which claimed
         // nothing and asked nothing the same way after every ending.
-        if (wsRef.current?.readyState === WebSocket.OPEN) wsRef.current.send(JSON.stringify({type:'handoff_ended',outcome:handoffOutcomeRef.current ?? 'unavailable'}));
+        if (wsRef.current?.readyState === WebSocket.OPEN) { wsRef.current.send(JSON.stringify({type:'handoff_ended',outcome:handoffOutcomeRef.current ?? 'unavailable'})); sendHandoffStamp('return-delivered'); }
         handoffOutcomeRef.current = null;
         // Handoff-leg recovery: a delivered outcome report completes
         // the come-back in-session — no new-session return is owed.
@@ -6716,15 +6827,11 @@ const GeminiConversation = ({ agentId, leadId, prospectId, draft = false, compac
       // the batched flush swallows the send errors, so nothing
       // degrades, revives or stamps (see runHandoffFaceReset in
       // lib/handoffRecovery for the full forensics). Recreate
-      // the avatar session BEFORE the come-back is authored: a
-      // fresh client is a fresh signaling socket and a fresh
-      // room, curing every variant of the class. Capture stays
-      // paused and handoff_ended stays unsent until the reset
-      // settles (bounded by the reset cap), so the first
-      // post-return chunk meets the face freshly live or
-      // honestly not-live — never mid-reset. A session with no
-      // face, or a dead socket (whose return is a fresh session
-      // with a fresh face), takes the plain path unchanged.
+      // the avatar session for the return: a fresh client is a
+      // fresh signaling socket and a fresh room, curing every
+      // variant of the class. A session with no face, or a dead
+      // socket (whose return is a fresh session with a fresh
+      // face), takes the plain path unchanged.
       // The face handle resolves through activeFaceHandle (main
       // slot first — see the probe above): the pre-fix branch
       // required avatarRef alone, which a no-swap session may
@@ -6739,38 +6846,81 @@ const GeminiConversation = ({ agentId, leadId, prospectId, draft = false, compac
       // and the welcome-back was spoken over the dead face.
       const returnFaceHandle = activeFaceHandle();
       if (socketOpen && faceRequestedAtStartRef.current && returnFaceHandle) {
+        // RETURN-LEG FIX (2026-12-14 — session c79bdca7): the
+        // come-back is delivered FIRST, synchronously, before the
+        // face is touched. The reset-first order made the reset
+        // the single point of failure in front of the return:
+        // that session's leg ended, the reset began, and ~0.5 s
+        // into the sequence the client tore its own session down
+        // — end_session landed before handoff_ended was ever
+        // sent, the handoff row completed 167 ms after the
+        // session was already closed, and the welcome-back never
+        // existed. Delivering first makes the return
+        // unconditional on everything that follows. The reset
+        // still runs — the §5 lip-sync cure is unchanged — but
+        // in the BACKGROUND, behind three protections:
+        //  - the return guard is armed for the window (see
+        //    returnGuardRef): an internal end in the window is
+        //    routed into the delivery instead of tearing the
+        //    session down;
+        //  - avatarLiveRef is cleared for the reset's duration,
+        //    so any come-back chunk arriving mid-reset routes
+        //    LOCAL — the honestly-not-live state — instead of
+        //    pairing into the mid-reset client (the §5 hazard,
+        //    inverted: the chunk meets a face that is not-live,
+        //    never one that is half-recreated);
+        //  - completeReturn is guaranteed by construction: it
+        //    has already run before this branch's async work
+        //    begins, and the guard's disarm lives in a finally,
+        //    so no reset verdict — success, failure, timeout,
+        //    abort — can leave the return undelivered or the
+        //    guard stuck armed.
+        completeReturn();
+        const guard = { deliver: completeReturn };
+        returnGuardRef.current = guard;
+        sendHandoffStamp('face-reset-start');
+        avatarLiveRef.current = false;
         void (async () => {
-          const outcome = await runHandoffFaceReset({
-            stop: () => returnFaceHandle.stop(),
-            start: async () => {
-              try { return (await returnFaceHandle.start({ silent: true, maxAttempts: 1 })) === true; }
-              catch { return false; }
-            },
-            activate: async () => {
-              try { await returnFaceHandle.activate(); }
-              catch (e) { if (e instanceof Error && e.message === SOUND_BLOCKED) setAudioNeedsTap(true); throw e; }
-            },
-            isSessionLive: () => liveRef.current,
-          });
-          // Stamp the reset's verdict BEFORE the liveness gate
-          // below: the stamp is an HTTP post that does not ride
-          // the voice socket, so a session that died during the
-          // reset still leaves its face verdict on the record.
-          // Session ceea423b (2026-12-03) closed seconds after
-          // its leg with no face-revival stamp at all — the
-          // record could not even say whether the reset ran.
-          stampHandoffDiag("face-revival", endedOutcome, handoffMicState(), handoffFaceResetDiag(outcome));
-          // The session ended while the face was resetting —
-          // no come-back is delivered into a dead session.
-          if (!liveRef.current) return;
-          avatarLiveRef.current = outcome.succeeded;
-          // LATCH RESTORE (2026-12-14): a landed reset restores
-          // the routing flag a pre-leg degrade cleared, so the
-          // come-back is authored PAIRED — without this, the
-          // fresh face would sit live while every chunk still
-          // routed local on the cleared flag.
-          if (outcome.succeeded) avatarRequestedRef.current = true;
-          completeReturn();
+          try {
+            const outcome = await runHandoffFaceReset({
+              stop: () => returnFaceHandle.stop(),
+              start: async () => {
+                try { return (await returnFaceHandle.start({ silent: true, maxAttempts: 1 })) === true; }
+                catch { return false; }
+              },
+              activate: async () => {
+                try { await returnFaceHandle.activate(); }
+                catch (e) { if (e instanceof Error && e.message === SOUND_BLOCKED) setAudioNeedsTap(true); throw e; }
+              },
+              isSessionLive: () => liveRef.current,
+            });
+            // Stamp the reset's verdict BEFORE the liveness gate
+            // below: the stamp is an HTTP post that does not ride
+            // the voice socket, so a session that died during the
+            // reset still leaves its face verdict on the record.
+            // Session ceea423b (2026-12-03) closed seconds after
+            // its leg with no face-revival stamp at all — the
+            // record could not even say whether the reset ran.
+            stampHandoffDiag("face-revival", endedOutcome, handoffMicState(), handoffFaceResetDiag(outcome));
+            // The session ended while the face was resetting —
+            // the face is not restored into a dead session. (The
+            // come-back itself was already delivered above; the
+            // guard disarms in the finally either way.)
+            if (!liveRef.current) return;
+            avatarLiveRef.current = outcome.succeeded;
+            // LATCH RESTORE (2026-12-14): a landed reset restores
+            // the routing flag a pre-leg degrade cleared, so the
+            // come-back is authored PAIRED — without this, the
+            // fresh face would sit live while every chunk still
+            // routed local on the cleared flag.
+            if (outcome.succeeded) avatarRequestedRef.current = true;
+          } finally {
+            // The guard window closes with the reset, whatever
+            // its verdict — it never outlives the return it
+            // protects. Identity check: a newer leg's guard is
+            // not this reset's to clear.
+            if (returnGuardRef.current === guard) returnGuardRef.current = null;
+          }
         })();
       } else {
         completeReturn();
@@ -7096,7 +7246,7 @@ const GeminiConversation = ({ agentId, leadId, prospectId, draft = false, compac
         <span>{t("voice.play")}</span>
       </Button>
     ) : (
-      <Button size="icon" variant="destructive" className="aspen-transport-btn" onClick={endByVisitor} title={t("voice.endConversation")} aria-label={t("voice.endConversation")}>
+      <Button size="icon" variant="destructive" className="aspen-transport-btn" onClick={() => { deliberateEndRef.current = true; endByVisitor(); }} title={t("voice.endConversation")} aria-label={t("voice.endConversation")}>
         <PhoneOff className="h-4 w-4" />
         <span>{t("voice.end")}</span>
       </Button>
