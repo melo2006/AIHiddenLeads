@@ -143,7 +143,7 @@ describe('CSS + conversation pins for the floating states', () => {
   });
 
   it('the voice consent portrait floats flat; the livebox still goes flat only in focus view', () => {
-    expect(conversation).toContain('<PersonPortrait name={name} avatarUrl={avatarUrl} nameLabel flat />');
-    expect(conversation).toContain('<PersonPortrait name={name} avatarUrl={avatarUrl} animated={false} flat={focusView} />');
+    expect(conversation).toContain('<PersonPortrait name={name} avatarUrl={avatarUrl} animated={false} nameLabel flat />');
+    expect(conversation).toContain('<PersonPortrait name={name} avatarUrl={avatarUrl} animated={false} flat={focusView} stillSrc={aspenLiveboxStill} />');
   });
 });
