@@ -121,7 +121,7 @@
   html[data-text-size="150"] { font-size: 150%; }
   body { overflow-wrap: anywhere; }
   #root { min-width: 0; }
-  section[id] { scroll-margin-top: 5rem; }
+  section[id] { scroll-margin-top: 5.5rem; }
   * {
     @apply border-border;
   }
