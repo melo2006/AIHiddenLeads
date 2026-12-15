@@ -109,6 +109,17 @@ describe('consent disclosure', () => {
     expect(DEMO_SMS_CONSENT_LABEL).toContain('STOP');
     expect(DEMO_SMS_CONSENT_LABEL).toContain('SMS');
   });
+
+  // Telnyx TFV case #883917 (2026-12-15): Allen Rhodes required the
+  // frequency disclosure at the opt-in, and the disclosure version bumped
+  // because the label text changed.
+  test('SMS checkbox label carries the message-frequency disclosure', () => {
+    expect(DEMO_SMS_CONSENT_LABEL).toContain('Message frequency may vary.');
+  });
+
+  test('consent disclosure version is demo-consent-v3', () => {
+    expect(DEMO_CONSENT_DISCLOSURE_VERSION).toBe('demo-consent-v3');
+  });
 });
 
 describe('TEST-ONLY verify toggle — gate decision', () => {

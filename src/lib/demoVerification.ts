@@ -12,7 +12,7 @@ import { supabase } from '@/integrations/supabase/client';
  * without a network or a browser session.
  */
 
-export const DEMO_CONSENT_DISCLOSURE_VERSION = 'demo-consent-v2';
+export const DEMO_CONSENT_DISCLOSURE_VERSION = 'demo-consent-v3';
 
 export const DEMO_CONSENT_DISCLOSURE =
   'By continuing, you agree AI Hidden Leads may contact you about your demo and our services by call and email. We only text you if you tick the SMS box above. Consent is not a condition of purchase. Message and data rates may apply. Reply STOP to end texts.';
@@ -26,10 +26,12 @@ export const DEMO_CONSENT_DISCLOSURE =
  * records SMS consent for a website demo lead. The label names all three
  * TFV use cases — one-time verification codes (2FA), notifications/alerts
  * about the demo, and conversational follow-ups — so the on-page opt-in
- * matches the mixed use case filed with Telnyx.
+ * matches the mixed use case filed with Telnyx. The closing
+ * "Message frequency may vary." was added 2026-12-15 after Allen Rhodes
+ * (case #883917) required the frequency disclosure at the opt-in.
  */
 export const DEMO_SMS_CONSENT_LABEL =
-  'Optional — text me by SMS: a one-time verification code if I ask for one, notifications and alerts about my demo (my demo link, my results, confirmations), and conversational follow-ups about my demo. The demo works either way. Msg & data rates may apply; reply STOP to end, HELP for help.';
+  'Optional — text me by SMS: a one-time verification code if I ask for one, notifications and alerts about my demo (my demo link, my results, confirmations), and conversational follow-ups about my demo. The demo works either way. Msg & data rates may apply; reply STOP to end, HELP for help. Message frequency may vary.';
 
 /** Phase 1 is email-only; SMS codes arrive when a Telnyx messaging lane is approved. Mirrors the server flag. */
 export const SMS_VERIFICATION_ENABLED = false;

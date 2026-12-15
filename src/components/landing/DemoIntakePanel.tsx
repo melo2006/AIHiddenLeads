@@ -521,9 +521,17 @@ export default function DemoIntakePanel({ url, onUrlChange, auditBusinessName, o
           aria-label={t("intake.smsConsentAria")}
           className="mt-0.5"
         />
-        <label htmlFor="demo-sms-consent" className="cursor-pointer text-[11px] leading-snug text-muted-foreground">
-          {t("consent.smsLabel", { defaultValue: DEMO_SMS_CONSENT_LABEL })}
-        </label>
+        <div>
+          <label htmlFor="demo-sms-consent" className="cursor-pointer text-[11px] leading-snug text-muted-foreground">
+            {t("consent.smsLabel", { defaultValue: DEMO_SMS_CONSENT_LABEL })}
+          </label>
+          {/* Privacy/Terms hyperlinks directly at the opt-in (Telnyx TFV
+              case #883917 — Allen Rhodes required them at the opt-in point;
+              same pattern as the in-conversation contact cards). */}
+          <p className="mt-1 text-[11px] leading-snug text-muted-foreground">
+            <a href="/privacy" className="underline underline-offset-2">Privacy Policy</a> {' · '} <a href="/terms" className="underline underline-offset-2">Terms</a>
+          </p>
+        </div>
       </div>
 
       <Button

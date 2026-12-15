@@ -112,6 +112,9 @@ describe('homepage LeadCaptureSection SMS consent (Publish #41 Pick 2 — mirror
     expect(box).toHaveAttribute('aria-checked', 'false');
     expect(screen.getByText(DEMO_SMS_CONSENT_LABEL)).toBeInTheDocument();
     expect(screen.getByText(DEMO_CONSENT_DISCLOSURE)).toBeInTheDocument();
+    // Privacy/Terms hyperlinks sit directly at the opt-in (Telnyx #883917).
+    expect(screen.getByRole('link', { name: 'Privacy Policy' })).toHaveAttribute('href', '/privacy');
+    expect(screen.getByRole('link', { name: 'Terms' })).toHaveAttribute('href', '/terms');
     // The retired Studio-local wording must never come back on this form.
     expect(screen.queryByText(/yes, text me about my demo/i)).not.toBeInTheDocument();
   });
