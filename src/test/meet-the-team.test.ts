@@ -104,6 +104,33 @@ describe("meet the team section", () => {
     expect(tryDemo).toContain("<GeminiAgentWidget");
   });
 
+  it("pre-recorded clips: every card's picture opens a labelled clip lightbox (Phase 1, 2026-12-15)", () => {
+    // The clips are real captures of the exact faces above (live Simli
+    // sessions fed each presenter's own TTS line — see the provenance
+    // comment in TeamSection.tsx), committed as static imports in the
+    // same never-glob style as the loops.
+    expect(section).not.toContain("import.meta.glob");
+    for (const name of ["aspen", "sara", "alex"]) {
+      expect(section).toContain(`import ${name}ClipWebm from "@/assets/team/${name}-clip.webm"`);
+      expect(section).toContain(`import ${name}ClipMp4 from "@/assets/team/${name}-clip.mp4"`);
+      const webm = readFileSync(new URL(`../assets/team/${name}-clip.webm`, import.meta.url));
+      const mp4 = readFileSync(new URL(`../assets/team/${name}-clip.mp4`, import.meta.url));
+      // Real containers, not renamed stills: WebM opens with the EBML
+      // magic, MP4 carries 'ftyp' at bytes 4-8.
+      expect([...webm.subarray(0, 4)]).toEqual([0x1a, 0x45, 0xdf, 0xa3]);
+      expect(mp4.subarray(4, 8).toString("latin1")).toBe("ftyp");
+      // A spoken introduction, not a GIF-length loop: every clip is
+      // comfortably over ten seconds of media. (WebM/MP4 durations are
+      // verified at production time; the byte floor keeps a stub out.)
+      expect(webm.length).toBeGreaterThan(200_000);
+      expect(mp4.length).toBeGreaterThan(200_000);
+    }
+    // The honesty label ships in the section copy, and the lightbox
+    // Talk button reuses the same per-person handler as the card's.
+    expect(section).toContain("Pre-recorded example");
+    expect(section).toContain('role="dialog"');
+  });
+
   it("captured loops: whatever has landed in src/assets/team is an animated asset, not a still renamed", () => {
     // State pin: at ship time the capture may not have landed yet (the
     // component falls back to the catalogue stills). When a loop file IS
