@@ -77,29 +77,33 @@ const LandingNavbar = ({ brand }: { brand?: ResolvedBrand }) => {
 
   return (
     <>
-    {/* Brand size step (2026-12-15): the header grows to h-16 /
-        sm:h-20 so the brand lockup can carry a bigger mark and
-        wordmark at the top of the page (see the lockup below). The
-        spacer and the mobile menu offsets move with it. */}
-    <div aria-hidden className="h-16 sm:h-20" />
+    {/* Brand tighten (2026-12-15, follow-up to the size step):
+        Ron judged the shipped h-16/sm:h-20 bar still carried too
+        much empty space above and below the name, so the phone bar
+        slims to 60px while the lockup itself grows (mark 48px,
+        wordmark 17px — the width freed by the tightened right-hand
+        cluster below), and at sm the bar stays h-20 but the mark
+        (64px) and wordmark (32px) grow to fill it. The spacer and
+        the mobile menu offsets move with the phone height. */}
+    <div aria-hidden className="h-[3.75rem] sm:h-20" />
     <nav className="fixed top-0 inset-x-0 z-[90] bg-background/80 backdrop-blur-xl border-b border-border">
-      <div className="container mx-auto px-4 sm:px-6 flex items-center justify-between h-16 sm:h-20">
-        <Link to="/" className="flex min-w-0 flex-1 lg:flex-none items-center gap-2 sm:gap-3">
+      <div className="container mx-auto px-3 sm:px-6 flex items-center justify-between h-[3.75rem] sm:h-20">
+        <Link to="/" className="flex min-w-0 flex-1 lg:flex-none items-center gap-1.5 sm:gap-3">
           {orgBrand ? (
             <>
               {orgBrand.logoUrl ? (
-                <img src={orgBrand.logoUrl} alt={orgBrand.name} className="w-11 h-11 shrink-0 rounded object-contain sm:w-14 sm:h-14" />
+                <img src={orgBrand.logoUrl} alt={orgBrand.name} className="w-12 h-12 shrink-0 rounded object-contain sm:w-16 sm:h-16" />
               ) : (
                 <span
                   aria-hidden
-                  className="flex w-11 h-11 shrink-0 items-center justify-center rounded text-sm font-bold text-white sm:w-14 sm:h-14 sm:text-base"
+                  className="flex w-12 h-12 shrink-0 items-center justify-center rounded text-sm font-bold text-white sm:w-16 sm:h-16 sm:text-lg"
                   style={{ backgroundColor: orgBrand.brandColor || "#10b981" }}
                 >
                   {initialsFor(orgBrand.name)}
                 </span>
               )}
               <span
-                className="min-w-0 truncate text-sm sm:text-2xl leading-tight font-extrabold text-foreground"
+                className="min-w-0 truncate text-[17px] sm:text-[2rem] leading-tight font-extrabold text-foreground"
                 style={orgBrand.brandColor ? { color: orgBrand.brandColor } : undefined}
               >
                 {orgBrand.name}
@@ -110,15 +114,16 @@ const LandingNavbar = ({ brand }: { brand?: ResolvedBrand }) => {
               {/* logo-mark.png is /logo.png pre-cropped to its artwork:
                   the source canvas is ~64% transparent padding, which made
                   the mark render at ~13px inside a 36px box. The cropped
-                  mark puts the artwork itself at ~36/46px in its 44/56px
-                  box (brand size step, 2026-12-15: 40/48px box before).
-                  The wordmark stays text-sm on phones — at 390px wide it
-                  exactly fills the row beside the right-hand controls,
-                  so the mobile step is the mark + header height; the
-                  font step lands at sm (18px -> 24px). tracking-tight
-                  buys back the width the bigger mark takes on phones. */}
-              <img src="/logo-mark.png" alt="AI Hidden Leads" className="w-11 h-11 shrink-0 sm:w-14 sm:h-14" />
-              <span className="min-w-0 truncate text-sm sm:text-2xl leading-tight font-extrabold tracking-tight text-foreground">
+                  mark puts the artwork itself at ~40/54px in its 48/64px
+                  box (brand tighten, 2026-12-15: 44/56px box in the
+                  first size step, 40/48px before that). The phone
+                  wordmark grows 14px -> 17px on the width freed by the
+                  tightened right-hand cluster (container px-3, cluster
+                  gap-0, 32px phone button, 36px menu button) plus
+                  tracking-tight; the sm step grows 24px -> 32px with
+                  the 64px mark filling the unchanged h-20 bar. */}
+              <img src="/logo-mark.png" alt="AI Hidden Leads" className="w-12 h-12 shrink-0 sm:w-16 sm:h-16" />
+              <span className="min-w-0 truncate text-[17px] sm:text-[2rem] leading-tight font-extrabold tracking-tighter sm:tracking-tight text-foreground">
                 AI <span className="text-primary">Hidden</span> Leads
               </span>
             </>
@@ -193,19 +198,23 @@ const LandingNavbar = ({ brand }: { brand?: ResolvedBrand }) => {
           <AccountMenu />
         </div>
 
-        <div className="lg:hidden flex items-center gap-1">
+        {/* Phone cluster tightened (brand tighten, 2026-12-15):
+            gap-0, a 32px call button and a 36px menu button free
+            the horizontal room the 17px phone wordmark needs; each
+            control keeps its own internal padding for the tap area. */}
+        <div className="lg:hidden flex items-center gap-0">
           <LanguageSwitcher />
           {/* Phone widths get a compact tap-to-call icon instead of
               the number text (platform hosts only, as above). */}
           {!effectiveBrand && (
-            <Button asChild size="icon" variant="ghost" className="h-9 w-9 shrink-0 text-muted-foreground hover:text-foreground">
+            <Button asChild size="icon" variant="ghost" className="h-8 w-8 shrink-0 text-muted-foreground hover:text-foreground">
               <a href={TOLL_FREE_DISPLAY.href} aria-label={`${t("nav.callUs")} ${TOLL_FREE_DISPLAY.vanity}`}>
                 <Phone className="w-5 h-5" />
               </a>
             </Button>
           )}
           <AccountMenu compact />
-          <Button size="icon" variant="ghost" aria-label={open ? "Close menu" : "Open menu"} aria-expanded={open} onClick={() => setOpen(!open)} className="shrink-0 text-muted-foreground hover:text-foreground">
+          <Button size="icon" variant="ghost" aria-label={open ? "Close menu" : "Open menu"} aria-expanded={open} onClick={() => setOpen(!open)} className="h-9 w-9 shrink-0 text-muted-foreground hover:text-foreground">
             {open ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
           </Button>
         </div>
@@ -218,8 +227,8 @@ const LandingNavbar = ({ brand }: { brand?: ResolvedBrand }) => {
         {/* Light scrim only: the page stays visible beside the narrow
             panel so live changes (text size, theme) can be judged with
             the menu open. Clicking the scrim closes the menu. */}
-        <div aria-hidden onClick={() => setOpen(false)} className="fixed inset-0 top-16 z-[80] bg-foreground/10 sm:top-20" />
-        <div role="dialog" aria-label="Menu" className="fixed bottom-0 right-0 top-16 z-[85] w-[min(88vw,360px)] space-y-1 overflow-y-auto overscroll-contain border-l border-border bg-background px-4 py-3 shadow-2xl sm:top-20">
+        <div aria-hidden onClick={() => setOpen(false)} className="fixed inset-0 top-[3.75rem] z-[80] bg-foreground/10 sm:top-20" />
+        <div role="dialog" aria-label="Menu" className="fixed bottom-0 right-0 top-[3.75rem] z-[85] w-[min(88vw,360px)] space-y-1 overflow-y-auto overscroll-contain border-l border-border bg-background px-4 py-3 shadow-2xl sm:top-20">
           {menuLinks.map((item) =>
             item.to ? (
               <Link
