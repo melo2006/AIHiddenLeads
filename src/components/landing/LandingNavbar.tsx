@@ -77,25 +77,29 @@ const LandingNavbar = ({ brand }: { brand?: ResolvedBrand }) => {
 
   return (
     <>
-    <div aria-hidden className="h-14 sm:h-16" />
+    {/* Brand size step (2026-12-15): the header grows to h-16 /
+        sm:h-20 so the brand lockup can carry a bigger mark and
+        wordmark at the top of the page (see the lockup below). The
+        spacer and the mobile menu offsets move with it. */}
+    <div aria-hidden className="h-16 sm:h-20" />
     <nav className="fixed top-0 inset-x-0 z-[90] bg-background/80 backdrop-blur-xl border-b border-border">
-      <div className="container mx-auto px-4 sm:px-6 flex items-center justify-between h-14 sm:h-16">
-        <Link to="/" className="flex min-w-0 flex-1 lg:flex-none items-center gap-2 sm:gap-2.5">
+      <div className="container mx-auto px-4 sm:px-6 flex items-center justify-between h-16 sm:h-20">
+        <Link to="/" className="flex min-w-0 flex-1 lg:flex-none items-center gap-2 sm:gap-3">
           {orgBrand ? (
             <>
               {orgBrand.logoUrl ? (
-                <img src={orgBrand.logoUrl} alt={orgBrand.name} className="w-10 h-10 shrink-0 rounded object-contain sm:w-12 sm:h-12" />
+                <img src={orgBrand.logoUrl} alt={orgBrand.name} className="w-11 h-11 shrink-0 rounded object-contain sm:w-14 sm:h-14" />
               ) : (
                 <span
                   aria-hidden
-                  className="flex w-10 h-10 shrink-0 items-center justify-center rounded text-xs font-bold text-white sm:w-12 sm:h-12 sm:text-sm"
+                  className="flex w-11 h-11 shrink-0 items-center justify-center rounded text-sm font-bold text-white sm:w-14 sm:h-14 sm:text-base"
                   style={{ backgroundColor: orgBrand.brandColor || "#10b981" }}
                 >
                   {initialsFor(orgBrand.name)}
                 </span>
               )}
               <span
-                className="min-w-0 truncate text-sm sm:text-lg leading-tight font-extrabold text-foreground"
+                className="min-w-0 truncate text-sm sm:text-2xl leading-tight font-extrabold text-foreground"
                 style={orgBrand.brandColor ? { color: orgBrand.brandColor } : undefined}
               >
                 {orgBrand.name}
@@ -106,9 +110,15 @@ const LandingNavbar = ({ brand }: { brand?: ResolvedBrand }) => {
               {/* logo-mark.png is /logo.png pre-cropped to its artwork:
                   the source canvas is ~64% transparent padding, which made
                   the mark render at ~13px inside a 36px box. The cropped
-                  mark at 40/48px puts the artwork itself at ~33/39px. */}
-              <img src="/logo-mark.png" alt="AI Hidden Leads" className="w-10 h-10 shrink-0 sm:w-12 sm:h-12" />
-              <span className="min-w-0 truncate text-sm sm:text-lg leading-tight font-extrabold text-foreground">
+                  mark puts the artwork itself at ~36/46px in its 44/56px
+                  box (brand size step, 2026-12-15: 40/48px box before).
+                  The wordmark stays text-sm on phones — at 390px wide it
+                  exactly fills the row beside the right-hand controls,
+                  so the mobile step is the mark + header height; the
+                  font step lands at sm (18px -> 24px). tracking-tight
+                  buys back the width the bigger mark takes on phones. */}
+              <img src="/logo-mark.png" alt="AI Hidden Leads" className="w-11 h-11 shrink-0 sm:w-14 sm:h-14" />
+              <span className="min-w-0 truncate text-sm sm:text-2xl leading-tight font-extrabold tracking-tight text-foreground">
                 AI <span className="text-primary">Hidden</span> Leads
               </span>
             </>
@@ -208,8 +218,8 @@ const LandingNavbar = ({ brand }: { brand?: ResolvedBrand }) => {
         {/* Light scrim only: the page stays visible beside the narrow
             panel so live changes (text size, theme) can be judged with
             the menu open. Clicking the scrim closes the menu. */}
-        <div aria-hidden onClick={() => setOpen(false)} className="fixed inset-0 top-14 z-[80] bg-foreground/10 sm:top-16" />
-        <div role="dialog" aria-label="Menu" className="fixed bottom-0 right-0 top-14 z-[85] w-[min(88vw,360px)] space-y-1 overflow-y-auto overscroll-contain border-l border-border bg-background px-4 py-3 shadow-2xl sm:top-16">
+        <div aria-hidden onClick={() => setOpen(false)} className="fixed inset-0 top-16 z-[80] bg-foreground/10 sm:top-20" />
+        <div role="dialog" aria-label="Menu" className="fixed bottom-0 right-0 top-16 z-[85] w-[min(88vw,360px)] space-y-1 overflow-y-auto overscroll-contain border-l border-border bg-background px-4 py-3 shadow-2xl sm:top-20">
           {menuLinks.map((item) =>
             item.to ? (
               <Link
