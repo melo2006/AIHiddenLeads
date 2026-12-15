@@ -84,11 +84,21 @@ const LandingNavbar = ({ brand }: { brand?: ResolvedBrand }) => {
         wordmark 17px — the width freed by the tightened right-hand
         cluster below), and at sm the bar stays h-20 but the mark
         (64px) and wordmark (32px) grow to fill it. The spacer and
-        the mobile menu offsets move with the phone height. */}
+        the mobile menu offsets move with the phone height.
+        Round 3 (same day): Ron's own phone is signed in, and the
+        wider signed-in header row clipped the name to "AI Hidden
+        Le.." — the fallback sans the wordmark inherited renders at
+        device-dependent widths and had zero slack. The wordmark now
+        uses the self-hosted Barlow Condensed Bold (font-wordmark,
+        @font-face in index.css): tall, narrow, bold strokes, roughly
+        92px for the full name at 17px instead of ~120px, so the
+        whole name fits on one line at 390px and 360px in BOTH the
+        signed-in and signed-out rows. The phone mark gap also drops
+        6px -> 4px; the mark itself stays 48px. */}
     <div aria-hidden className="h-[3.75rem] sm:h-20" />
     <nav className="fixed top-0 inset-x-0 z-[90] bg-background/80 backdrop-blur-xl border-b border-border">
       <div className="container mx-auto px-3 sm:px-6 flex items-center justify-between h-[3.75rem] sm:h-20">
-        <Link to="/" className="flex min-w-0 flex-1 lg:flex-none items-center gap-1.5 sm:gap-3">
+        <Link to="/" className="flex min-w-0 flex-1 lg:flex-none items-center gap-1 sm:gap-3">
           {orgBrand ? (
             <>
               {orgBrand.logoUrl ? (
@@ -103,7 +113,7 @@ const LandingNavbar = ({ brand }: { brand?: ResolvedBrand }) => {
                 </span>
               )}
               <span
-                className="min-w-0 truncate text-[17px] sm:text-[2rem] leading-tight font-extrabold text-foreground"
+                className="min-w-0 truncate font-wordmark text-[17px] sm:text-[2rem] leading-tight font-bold tracking-tight text-foreground"
                 style={orgBrand.brandColor ? { color: orgBrand.brandColor } : undefined}
               >
                 {orgBrand.name}
@@ -119,11 +129,17 @@ const LandingNavbar = ({ brand }: { brand?: ResolvedBrand }) => {
                   first size step, 40/48px before that). The phone
                   wordmark grows 14px -> 17px on the width freed by the
                   tightened right-hand cluster (container px-3, cluster
-                  gap-0, 32px phone button, 36px menu button) plus
-                  tracking-tight; the sm step grows 24px -> 32px with
-                  the 64px mark filling the unchanged h-20 bar. */}
+                  gap-0, 32px phone button, 36px menu button); the sm
+                  step grows 24px -> 32px with the 64px mark filling
+                  the unchanged h-20 bar. Round 3: the wordmark renders
+                  in Barlow Condensed Bold (font-wordmark) — the full
+                  name needs ~92px at 17px instead of ~120px in the old
+                  fallback sans, so it fits untruncated at 360px too,
+                  signed in or out; phone tracking relaxes from
+                  tracking-tighter to tracking-tight, which the
+                  condensed face carries better. */}
               <img src="/logo-mark.png" alt="AI Hidden Leads" className="w-12 h-12 shrink-0 sm:w-16 sm:h-16" />
-              <span className="min-w-0 truncate text-[17px] sm:text-[2rem] leading-tight font-extrabold tracking-tighter sm:tracking-tight text-foreground">
+              <span className="min-w-0 truncate font-wordmark text-[17px] sm:text-[2rem] leading-tight font-bold tracking-tight text-foreground">
                 AI <span className="text-primary">Hidden</span> Leads
               </span>
             </>
