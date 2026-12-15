@@ -836,7 +836,7 @@
     "leadNotCreated": "El lead de la demo no se creó"
   },
   "consent": {
-    "smsLabel": "Opcional: envíame por SMS un código de verificación de un solo uso si lo solicito, notificaciones y alertas sobre mi demo (el enlace de mi demo, mis resultados, confirmaciones) y mensajes de seguimiento conversacionales sobre mi demo. La demo funciona de cualquier manera. Pueden aplicar tarifas de mensajes y datos; responde STOP para cancelar, HELP para ayuda.",
+    "smsLabel": "Opcional: envíame por SMS un código de verificación de un solo uso si lo solicito, notificaciones y alertas sobre mi demo (el enlace de mi demo, mis resultados, confirmaciones) y mensajes de seguimiento conversacionales sobre mi demo. La demo funciona de cualquier manera. Pueden aplicar tarifas de mensajes y datos; responde STOP para cancelar, HELP para ayuda. La frecuencia de los mensajes puede variar.",
     "disclosure": "Al continuar, aceptas que AI Hidden Leads puede contactarte sobre tu demo y nuestros servicios por llamada y correo electrónico. Solo te enviamos mensajes de texto si marcas la casilla de SMS de arriba. El consentimiento no es condición de compra. Pueden aplicar tarifas de mensajes y datos. Responde STOP para dejar de recibir mensajes."
   },
   "demoSite": {

@@ -553,7 +553,7 @@
     "leadNotCreated": "Le prospect de démo n'a pas été créé"
   },
   "consent": {
-    "smsLabel": "Facultatif — envoyez-moi par texto : un code de vérification à usage unique si j'en demande un, des notifications et des alertes au sujet de ma démo (mon lien de démo, mes résultats, des confirmations) et des suivis conversationnels au sujet de ma démo. La démo fonctionne de toute façon. Des frais de messagerie et de données peuvent s'appliquer; répondez STOP pour cesser, HELP pour de l'aide.",
+    "smsLabel": "Facultatif — envoyez-moi par texto : un code de vérification à usage unique si j'en demande un, des notifications et des alertes au sujet de ma démo (mon lien de démo, mes résultats, des confirmations) et des suivis conversationnels au sujet de ma démo. La démo fonctionne de toute façon. Des frais de messagerie et de données peuvent s'appliquer; répondez STOP pour cesser, HELP pour de l'aide. La fréquence des messages peut varier.",
     "disclosure": "En continuant, vous acceptez qu'AI Hidden Leads puisse vous contacter au sujet de votre démo et de nos services par appel et par courriel. Nous ne vous textons que si vous cochez la case Texto ci-dessus. Le consentement n'est pas une condition d'achat. Des frais de messagerie et de données peuvent s'appliquer. Répondez STOP pour cesser les textos."
   },
   "demoSite": {

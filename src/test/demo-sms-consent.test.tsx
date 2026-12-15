@@ -93,6 +93,12 @@ describe('demo intake SMS consent checkbox (Telnyx TFV fix)', () => {
     expect(screen.getByText(DEMO_SMS_CONSENT_LABEL)).toBeInTheDocument();
   });
 
+  it('links Privacy Policy and Terms directly under the opt-in label (Telnyx #883917)', () => {
+    renderPanel();
+    expect(screen.getByRole('link', { name: 'Privacy Policy' })).toHaveAttribute('href', '/privacy');
+    expect(screen.getByRole('link', { name: 'Terms' })).toHaveAttribute('href', '/terms');
+  });
+
   it('submits fine with the box unticked and records sms_consent=false on the lead', async () => {
     const onReady = vi.fn();
     renderPanel(onReady);

@@ -537,9 +537,16 @@ const LeadCaptureSection = ({ selectedNiche }: LeadCaptureSectionProps) => {
                 aria-label="Optional: text me my verification code, demo notifications and follow-ups by SMS"
                 className="mt-0.5"
               />
-              <label htmlFor="lead-sms-consent" className="cursor-pointer text-[11px] leading-snug text-muted-foreground">
-                {DEMO_SMS_CONSENT_LABEL}
-              </label>
+              <div>
+                <label htmlFor="lead-sms-consent" className="cursor-pointer text-[11px] leading-snug text-muted-foreground">
+                  {DEMO_SMS_CONSENT_LABEL}
+                </label>
+                {/* Privacy/Terms hyperlinks directly at the opt-in (Telnyx
+                    TFV case #883917; same pattern as the contact cards). */}
+                <p className="mt-1 text-[11px] leading-snug text-muted-foreground">
+                  <a href="/privacy" className="underline underline-offset-2">Privacy Policy</a> {' · '} <a href="/terms" className="underline underline-offset-2">Terms</a>
+                </p>
+              </div>
             </div>
 
             <Button
