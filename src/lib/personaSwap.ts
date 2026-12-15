@@ -1555,6 +1555,12 @@ export interface SwapDiagEntry {
     // pending face later attached mid-segment via the takeover
     // watcher (deferred audio sync + routing flip).
     | 'voice-first-cutover' | 'face-takeover'
+    // Revival hold (2026-11-23): the pre-cut-over hold's verdict —
+    // recovered inside the hold, or expired into the voice-first
+    // resolution. (Used by executeSwap since 2026-11-23; admitted
+    // to this union 2026-12-15 — it had been a standing type error
+    // on main until the segment speech hold work touched the file.)
+    | 'face-revival-hold'
     // Takeover re-sync (2026-11-20): the takeover found the segment's
     // voice already ahead of the face (chunks played locally while
     // the attach pended) and re-primed the paired +0.4 s offset —
@@ -1580,7 +1586,17 @@ export interface SwapDiagEntry {
     // Scalone batch (2026-11-12): the no-dead-air bridging line was
     // requested on the outgoing session while a swap hold outlasted
     // SWAP_BRIDGE_AFTER_MS (client-trace only — never persisted).
-    | 'bridge';
+    | 'bridge'
+    // Segment speech hold (2026-12-15 — handoff face-lag forensics):
+    // a voice-first cut-over armed the speech hold (the incoming
+    // persona's opening chunks queue until its face takes over),
+    // and the hold later expired by deadline or audio cap, releasing
+    // the speech voice-first as the designed fallback. Client-trace
+    // only — never persisted: the gemini-session swapDiag zod enum
+    // has no such events (extending it is a server change), and the
+    // persisted 'voice-first-cutover' + 'face-takeover' pair already
+    // brackets the held window server-side.
+    | 'segment-speech-hold' | 'segment-speech-hold-expired';
   boundary?: PersonaBoundary;
   persona?: PersonaId;
   attempt?: number;
