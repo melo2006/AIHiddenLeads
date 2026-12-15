@@ -118,8 +118,8 @@ export function lateFaceAction(s: FaceStartSettlement): LateFaceAction {
 /* (voice-first, face attaches when it lands). The socket, the         */
 /* mic and the visitor's ability to speak are never held — only        */
 /* the assistant's opening audio waits, and only while no               */
-/* persona segment is pending (a segment's voice-first window is       */
-/* the takeover's own design, with its own re-sync).                   */
+/* persona segment is pending (a segment's voice-first window       */
+/* has its own hold — the SEGMENT SPEECH HOLD below).                 */
 /* ------------------------------------------------------------------ */
 
 /** How long the opening chunks may wait for the parent face to
@@ -137,12 +137,12 @@ export const GREETING_FACE_HOLD_MAX_SEC = 4;
 
 /** Should this chunk be held for the pending parent face?
  *  Only the parent start's own window holds: no persona
- *  segment pending (its takeover owns that window), the
- *  session not paused (a handoff leg's preserved frame must
- *  not be disturbed) and not a cached replay (replay is local
- *  by definition and never awaits a face). Once the hold has
- *  released — settle, deadline or cap — it never re-arms for
- *  this session. */
+ *  segment pending (the segment speech hold below owns that
+ *  window), the session not paused (a handoff leg's preserved
+ *  frame must not be disturbed) and not a cached replay
+ *  (replay is local by definition and never awaits a face).
+ *  Once the hold has released — settle, deadline or cap — it
+ *  never re-arms for this session. */
 export function greetingHoldActive(input: {
   released: boolean;
   parentFacePending: boolean;
@@ -153,6 +153,79 @@ export function greetingHoldActive(input: {
   return !input.released
     && input.parentFacePending
     && !input.segmentFacePending
+    && !input.paused
+    && !input.replaying;
+}
+
+/* ------------------------------------------------------------------ */
+/* SEGMENT SPEECH HOLD (2026-12-15 — handoff face-lag forensics).     */
+/*                                                                     */
+/* A presenter handoff whose incoming face is not ready at cut-over    */
+/* resolves VOICE-FIRST (lib/personaSwap cutoverMode): the segment     */
+/* socket connects at once and the incoming persona starts speaking    */
+/* over the OUTGOING persona's portrait, the face attaching whenever   */
+/* it lands. When the staged face start is merely slow, the takeover   */
+/* lands in a second or two and nobody notices. When Simli DROPS the   */
+/* staged start (settled failure, classified provider-drop), the       */
+/* post-drop cold re-start — fresh token, LiveKit reconnect, first     */
+/* frame, internal retries — outruns every bound in the system: in     */
+/* Ron's 2026-12-15 session Sara spoke for 17.7 s behind Aspen's       */
+/* face before her own face took over. Ron's rule: the outgoing        */
+/* avatar announces, then the incoming avatar must be ACTUALLY        */
+/* LOADED on screen before they start talking.                         */
+/*                                                                     */
+/* The cure mirrors the greeting hold above: when a cut-over resolves  */
+/* voice-first, the segment socket still connects (continuity, recap   */
+/* and mic all proceed — the hold is on SPEECH, not the socket, so     */
+/* watchdog-forced executions respect it too), but the incoming        */
+/* persona's opening chunks QUEUE in playPcmChunk instead of playing   */
+/* locally. The queue releases PAIRED at the face takeover             */
+/* (runFaceTakeover — the held line becomes the first speech the       */
+/* incoming face ever lip-syncs), or voice-first exactly as before     */
+/* when a bound expires: the 2026-11-10 invariant ("a face can delay   */
+/* its own picture, never the conversation") survives as the           */
+/* FALLBACK, not the default. The pre-cut-over revival hold            */
+/* (FACE_REVIVAL_HOLD_MS) is this hold's first phase: it can still     */
+/* win a face-first cut-over outright, and the speech hold covers      */
+/* whatever it could not recover.                                      */
+/* ------------------------------------------------------------------ */
+
+/** How long a voice-first segment's opening speech may wait for
+ *  its face to take over before the hold releases and the speech
+ *  plays voice-first exactly as it did before this hold existed.
+ *  Measured from the cut-over (where the component arms it).
+ *  Sized from the forensics session: a healthy cold face start
+ *  lands in ~2–9.4 s, and the post-drop recovery that motivated
+ *  this hold took 17.7 s — the deadline covers that recovery
+ *  with a small margin instead of cutting it off mid-heal. */
+export const SEGMENT_FACE_HOLD_MS = 20_000;
+
+/** How much opening audio (seconds of PCM) may queue before
+ *  the hold releases early — the burst backstop, the greeting
+ *  hold's shape: a segment opening is one short line, and a
+ *  model that overruns the cap releases rather than piling up
+ *  unbounded behind the wait. */
+export const SEGMENT_FACE_HOLD_MAX_SEC = 4;
+
+/** Should this chunk be held for the pending segment face?
+ *  Only the voice-first segment window holds: a segment face
+ *  attach is pending and the hold armed for it has not
+ *  released. The exclusions mirror the greeting hold's exactly:
+ *  a paused session never holds (while a Twilio handoff leg is
+ *  live the leg owns the session — its capture/playback pause
+ *  must not be disturbed, and the leg's return path owns what
+ *  plays next), and a cached replay never holds (replay is
+ *  local by definition and never awaits a face). Once the hold
+ *  has released — takeover, deadline or cap — it never re-arms
+ *  for that segment. */
+export function segmentHoldActive(input: {
+  released: boolean;
+  segmentFacePending: boolean;
+  paused: boolean;
+  replaying: boolean;
+}): boolean {
+  return !input.released
+    && input.segmentFacePending
     && !input.paused
     && !input.replaying;
 }
