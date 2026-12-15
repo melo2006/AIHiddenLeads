@@ -389,7 +389,7 @@ describe('return reset — the avatar session is recreated before the come-back'
   });
 });
 
-describe('client wiring — the reset gates the come-back send', () => {
+describe('client wiring — the come-back is delivered before the reset (2026-12-14)', () => {
   const src = read('src/components/GeminiConversation.tsx');
   const ret = src.slice(src.indexOf('const onHandoffActive'), src.indexOf('const liftContactDraft'));
 
@@ -412,16 +412,29 @@ describe('client wiring — the reset gates the come-back send', () => {
     expect(ret).toContain('await returnFaceHandle.activate();');
   });
 
-  it('the come-back tail is shared: the reset path delivers it only after the reset settles', () => {
+  it('the come-back tail is shared: the reset path delivers it FIRST, before the reset runs', () => {
     expect(ret).toContain('const completeReturn = () => {');
-    // completeReturn is defined before the branch, called at the end
-    // of BOTH paths, and the handoff_ended send lives inside it —
-    // so on the reset path the send cannot precede the reset.
+    // completeReturn is defined before the branch and the
+    // handoff_ended send lives inside it. PIN UPDATED 2026-12-14
+    // (return-leg fix, session c79bdca7): the reset path used to
+    // call completeReturn only AFTER the reset settled — and that
+    // session tore itself down ~0.5 s into the leg-end sequence,
+    // before the send, so the come-back never existed. The reset
+    // branch now calls completeReturn() synchronously BEFORE
+    // runHandoffFaceReset, arms the return guard for the reset's
+    // window, and routes mid-reset chunks local via the cleared
+    // avatarLiveRef. The plain path still calls it directly.
     const branch = ret.indexOf('if (socketOpen && faceRequestedAtStartRef.current && returnFaceHandle) {');
     const send = ret.indexOf("type:'handoff_ended'");
     expect(send).toBeGreaterThan(ret.indexOf('const completeReturn = () => {'));
     expect(send).toBeLessThan(branch);
-    expect(ret.slice(branch)).toContain('completeReturn();');
+    const branchBody = ret.slice(branch);
+    expect(branchBody).toContain('completeReturn();');
+    expect(branchBody.indexOf('completeReturn();')).toBeLessThan(branchBody.indexOf('runHandoffFaceReset({'));
+    expect(branchBody).toContain('returnGuardRef.current = guard;');
+    expect(branchBody).toContain("sendHandoffStamp('face-reset-start');");
+    expect(branchBody.indexOf("sendHandoffStamp('face-reset-start');")).toBeLessThan(branchBody.indexOf('runHandoffFaceReset({'));
+    expect(branchBody).toContain('avatarLiveRef.current = false;');
     expect(ret).toContain('stampHandoffDiag("face-revival", endedOutcome, handoffMicState(), handoffFaceResetDiag(outcome));');
     expect(ret).toContain('avatarLiveRef.current = outcome.succeeded;');
     // 2026-12-14: a landed reset also restores the routing
@@ -430,7 +443,7 @@ describe('client wiring — the reset gates the come-back send', () => {
     expect(ret).toContain('if (outcome.succeeded) avatarRequestedRef.current = true;');
   });
 
-  it('a session that died during the reset gets no come-back', () => {
+  it('a session that died during the reset gets no face restore (the come-back was already delivered)', () => {
     expect(ret).toContain('if (!liveRef.current) return;');
   });
 

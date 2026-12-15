@@ -451,6 +451,20 @@ export function handoffFaceRevivalDiag(outcome: HandoffFaceProbeOutcome): string
 /* frame-keeping surfaces (stop()'s unboxed keepFrame); the           */
 /* section-4 probe still arms after the come-back as the backstop      */
 /* for a fresh face that freezes mid-line.                             */
+/*                                                                     */
+/* SEQUENCING UPDATE (2026-12-14, session c79bdca7 — see section       */
+/* 6): the caller no longer holds the come-back for this reset.        */
+/* Holding it made the reset a single point of failure in front of     */
+/* the return — that session tore itself down ~0.5 s into the          */
+/* leg-end sequence, before handoff_ended was sent, and the            */
+/* come-back died with the session. The caller now delivers the        */
+/* come-back FIRST and runs this reset in the background with the      */
+/* face routing flag cleared for its duration. The invariant this      */
+/* section protects is unchanged — the first post-return chunk         */
+/* meets the face freshly live or honestly not-live, never             */
+/* mid-reset — only the mechanism moved: from holding the send to      */
+/* clearing the routing flag, so mid-reset chunks route local          */
+/* instead of pairing into the half-recreated client.                  */
 /* ------------------------------------------------------------------ */
 
 /** Upper bound on the return reset: the come-back waits at most
@@ -535,4 +549,58 @@ export function handoffFaceResetDiag(outcome: HandoffFaceResetOutcome): string {
   if (outcome.aborted) return "reset-aborted";
   if (outcome.timedOut) return "reset-timeout";
   return outcome.succeeded ? "reset-ok" : "reset-failed";
+}
+
+/* ------------------------------------------------------------------ */
+/* 6 — teardown routing while a return is owed (2026-12-14).           */
+/*                                                                     */
+/* Session c79bdca7 (Dec 14, Ron's laptop test): the transfer          */
+/* worked, the leg ended cleanly after ~13 s joined — and ~0.5 s       */
+/* later the client ran its own full teardown and sent                 */
+/* {type:'end_session', reason:'user_ended'}, killing the retained     */
+/* session before either return path (the client's handoff_ended,      */
+/* the proxy's handoff-clock tick) could deliver the come-back.        */
+/* The trigger was the leg-end sequence itself: the come-back was      */
+/* deferred behind this section's face reset (section 5), and the      */
+/* teardown landed inside that window. Two changes follow:             */
+/*                                                                     */
+/*  - the caller now delivers the come-back FIRST (handoff_ended       */
+/*    is sent before the face is touched) and runs the reset in        */
+/*    the background with the face routing flag cleared, so a          */
+/*    chunk arriving mid-reset routes local — the honestly             */
+/*    not-live state section 5's invariant requires — instead of       */
+/*    pairing into the half-recreated client;                          */
+/*  - while that window is open (come-back delivered, reset not        */
+/*    yet settled) the return guard is armed, and an end that is       */
+/*    not the visitor's own is routed into the return path: the        */
+/*    delivery (idempotent) runs, the teardown does not.               */
+/*                                                                     */
+/* This helper is the routing decision; the component owns the         */
+/* refs it reads.                                                      */
+/* ------------------------------------------------------------------ */
+
+/** Where an end request goes: 'close' runs the normal teardown;
+ *  'return' delivers the owed come-back instead and the session
+ *  lives. A deliberate visitor end (panel close / explicit stop)
+ *  always closes. A drop recovery already in progress keeps its
+ *  teardown — its return rides the fresh-session recap path, not
+ *  this session, so the guard never wedges it. */
+export type HandoffEndRoute = "close" | "return";
+
+export function handoffEndRoute(input: {
+  /** The end was marked deliberate by a genuine visitor gesture
+   *  (the transport End button, the shell's end control, Start
+   *  Over). Programmatic callers never set this. */
+  deliberate: boolean;
+  /** The return guard is armed: a handoff return has been
+   *  delivered and its face reset has not settled yet. */
+  returnGuardArmed: boolean;
+  /** A drop recovery is mid-teardown (sessionRecoveringRef):
+   *  the socket is already gone and the return belongs to the
+   *  fresh session the recovery is starting. */
+  recoveryInProgress: boolean;
+}): HandoffEndRoute {
+  if (input.deliberate) return "close";
+  if (input.returnGuardArmed && !input.recoveryInProgress) return "return";
+  return "close";
 }
