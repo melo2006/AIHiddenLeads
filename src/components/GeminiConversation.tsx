@@ -19,7 +19,7 @@ import { useTranslation } from "react-i18next";
 import "@/i18n";
 import { explicitUiLocale, prewarmLocaleMismatch, type UiLocale } from "@/lib/uiLocale";
 import { warmSessionUnusable } from "@/lib/warmSession";
-import { faceGateAction, lateFaceAction, greetingHoldActive, FACE_REFUSAL_WINDOW_MS, GREETING_FACE_HOLD_MAX_SEC, GREETING_FACE_HOLD_MS, type FaceStartOutcome, type FaceStartSettlement } from "@/lib/faceStartGate";
+import { faceGateAction, lateFaceAction, greetingHoldActive, segmentHoldActive, FACE_REFUSAL_WINDOW_MS, GREETING_FACE_HOLD_MAX_SEC, GREETING_FACE_HOLD_MS, SEGMENT_FACE_HOLD_MAX_SEC, SEGMENT_FACE_HOLD_MS, type FaceStartOutcome, type FaceStartSettlement } from "@/lib/faceStartGate";
 import { clearDemoResume, normalizeDictatedEmail, normalizeDictatedPhone } from "@/lib/demoVerification";
 import { FunctionsHttpError } from "@supabase/supabase-js";
 import { microphonePcm, pcmToBase64, shouldSendMicrophone, microphoneAutoGain, initialCaptureMode, createAmbientGateState, pushAmbientRms, createSpeechGateState, pushSpeechGateFrame, autoNoiseFilter, appliedAmbientLevel, appliedNoiseFilter, deadAirRelaxedFilter, type AmbientGateState, type NoiseFilter, type CaptureMode } from "@/lib/voiceLabAudio";
@@ -367,6 +367,29 @@ const GeminiConversation = ({ agentId, leadId, prospectId, draft = false, compac
   const faceHoldSecRef = useRef(0);
   const faceHoldTimerRef = useRef<number | null>(null);
   const faceHoldReleasedRef = useRef(false);
+  /** SEGMENT SPEECH HOLD (2026-12-15, lib/faceStartGate): a
+   *  voice-first cut-over's incoming persona used to speak over
+   *  the outgoing persona's portrait until its face attached —
+   *  17.7 s of it when Simli dropped Sara's staged start and the
+   *  cold re-start outran every bound (handoff face-lag
+   *  forensics). While the hold is armed (executeSwap's
+   *  voice-first branch arms it with the pending record), the
+   *  segment's opening chunks QUEUE here instead of playing
+   *  locally; the queue releases PAIRED at the face takeover, or
+   *  voice-first exactly as before when the deadline / size cap
+   *  releases it. segmentHoldReleasedRef reads as "not holding":
+   *  true while no hold is armed, once one has released, and
+   *  after any reset — arming is the only writer of false. The
+   *  arm record attributes the hold's diag to its boundary.
+   *  Same shape as the greeting hold above; reset in teardown
+   *  alongside it, superseded (queue dropped) at the next
+   *  cut-over that proceeds, so a held line can never leak into
+   *  a later segment or session. */
+  const segmentHoldRef = useRef<Array<{ base64: string; reserved?: ReturnType<PlaybackCaptions['reserve']> }>>([]);
+  const segmentHoldSecRef = useRef(0);
+  const segmentHoldTimerRef = useRef<number | null>(null);
+  const segmentHoldReleasedRef = useRef(true);
+  const segmentHoldArmRef = useRef<{ boundary: PersonaBoundary; persona: PersonaId } | null>(null);
   /** End-of-chunk timers for engine-routed chunks (they have no
    *  AudioBufferSourceNode, so onended bookkeeping runs here). */
   const engineTimersRef = useRef(new Set<ReturnType<typeof setTimeout>>());
@@ -1544,6 +1567,104 @@ const GeminiConversation = ({ agentId, leadId, prospectId, draft = false, compac
       }, GREETING_FACE_HOLD_MS);
     }
   }, [drainFaceHold]);
+
+  /** SEGMENT SPEECH HOLD (2026-12-15): replay every held
+   *  segment chunk through playPcmChunk, in order. Where they
+   *  land is decided by the routing at replay time: PAIRED when
+   *  the drain is the face takeover's (the pending record just
+   *  cleared and the face is live — the held line becomes the
+   *  first speech the incoming face ever lip-syncs), LOCAL when
+   *  the hold released by deadline/cap or the session-wide
+   *  fallback drained it (the pending record still set, or the
+   *  fallback's flags just cleared — either way the chunk takes
+   *  the voice-first routing it would have had before this hold
+   *  existed). A held chunk is delayed, never dropped, and never
+   *  re-held: every drain path first clears the pending record,
+   *  sets the release latch, or engages the fallback. */
+  const drainSegmentHold = useCallback(() => {
+    if (segmentHoldTimerRef.current !== null) {
+      window.clearTimeout(segmentHoldTimerRef.current);
+      segmentHoldTimerRef.current = null;
+    }
+    const held = segmentHoldRef.current;
+    segmentHoldRef.current = [];
+    segmentHoldSecRef.current = 0;
+    const play = playPcmChunkRef.current;
+    if (!play) return;
+    for (const chunk of held) play(chunk.base64, chunk.reserved);
+  }, []);
+  /** Release the segment speech hold WITHOUT the face: the
+   *  deadline or the audio cap expired, so the held speech
+   *  plays voice-first exactly as it did before this hold
+   *  existed (the 2026-11-10 invariant as fallback, not
+   *  default) and the face attaches whenever it lands. The
+   *  latch is set BEFORE the drain so the replayed chunks take
+   *  the local routing instead of re-queueing. */
+  const releaseSegmentSpeechHold = useCallback((reason: 'deadline' | 'cap') => {
+    if (segmentHoldReleasedRef.current) return;
+    segmentHoldReleasedRef.current = true;
+    const arm = segmentHoldArmRef.current;
+    if (arm) recordSwapDiag({ event: 'segment-speech-hold-expired', boundary: arm.boundary, persona: arm.persona, detail: `reason=${reason} heldSec=${segmentHoldSecRef.current.toFixed(1)}` });
+    drainSegmentHold();
+  }, [drainSegmentHold]);
+  /** Drop the segment speech hold WITHOUT playing its queue:
+   *  the hold's moment has passed — a later cut-over is taking
+   *  the conversation over (executeSwap supersedes before its
+   *  mode selection), the session is tearing down, or the
+   *  takeover/fallback already drained the queue and only the
+   *  bookkeeping remains. The superseded persona's unplayed
+   *  opening is stale by definition; playing it under the next
+   *  persona would be a wrong-face line of the opposite kind. */
+  const resetSegmentSpeechHold = useCallback(() => {
+    if (segmentHoldTimerRef.current !== null) {
+      window.clearTimeout(segmentHoldTimerRef.current);
+      segmentHoldTimerRef.current = null;
+    }
+    segmentHoldRef.current = [];
+    segmentHoldSecRef.current = 0;
+    segmentHoldReleasedRef.current = true;
+    segmentHoldArmRef.current = null;
+  }, []);
+  /** Hold one segment chunk for the pending segment face. The
+   *  deadline timer was armed at the cut-over (see
+   *  armSegmentSpeechHold) — the bound measures from the
+   *  cut-over, the instant the forensics measured the face's
+   *  recovery from — so this only queues and watches the size
+   *  cap, which drains immediately through the release. */
+  const holdChunkForSegment = useCallback((base64: string, reserved?: ReturnType<PlaybackCaptions['reserve']>) => {
+    segmentHoldRef.current.push({ base64, reserved });
+    // Same estimate as the other holds: base64 chars × 3/4 =
+    // bytes, ÷2 = samples, ÷24000 = seconds of 24 kHz PCM16.
+    segmentHoldSecRef.current += (base64.length * 3) / 4 / 2 / 24000;
+    if (segmentHoldSecRef.current >= SEGMENT_FACE_HOLD_MAX_SEC) {
+      releaseSegmentSpeechHold('cap');
+    }
+  }, [releaseSegmentSpeechHold]);
+  /** Arm the segment speech hold for a voice-first cut-over
+   *  (executeSwap calls this with the pending record, before
+   *  the segment socket connects — so no chunk of the incoming
+   *  persona can slip past the hold). Starts the deadline
+   *  timer: at SEGMENT_FACE_HOLD_MS the hold releases
+   *  voice-first — unless the session is paused at that moment
+   *  (a Twilio handoff leg owns it), in which case the check
+   *  re-runs every second until the leg releases the session;
+   *  the hold never drains into a leg. A re-arm supersedes any
+   *  previous segment's hold wholesale. */
+  const armSegmentSpeechHold = useCallback((boundary: PersonaBoundary, persona: PersonaId) => {
+    resetSegmentSpeechHold();
+    segmentHoldReleasedRef.current = false;
+    segmentHoldArmRef.current = { boundary, persona };
+    recordSwapDiag({ event: 'segment-speech-hold', boundary, persona });
+    const tick = (delayMs: number) => {
+      segmentHoldTimerRef.current = window.setTimeout(() => {
+        segmentHoldTimerRef.current = null;
+        if (segmentHoldReleasedRef.current || !segmentHoldArmRef.current) return;
+        if (captureRef.current.paused) { tick(1_000); return; }
+        releaseSegmentSpeechHold('deadline');
+      }, delayMs);
+    };
+    tick(SEGMENT_FACE_HOLD_MS);
+  }, [resetSegmentSpeechHold, releaseSegmentSpeechHold]);
 
   /** The live mic track's echo-cancellation setting as the
    *  platform reports it ('comm' = EC on, 'raw' = EC off,
@@ -3157,6 +3278,11 @@ const GeminiConversation = ({ agentId, leadId, prospectId, draft = false, compac
     faceHoldSecRef.current = 0;
     faceHoldReleasedRef.current = false;
     if (faceHoldTimerRef.current !== null) { window.clearTimeout(faceHoldTimerRef.current); faceHoldTimerRef.current = null; }
+    // Segment speech hold (2026-12-15): a held segment opening
+    // belongs to the dead session — drop the queue, its
+    // deadline timer and the arm record so no later session
+    // can inherit a hold (or a timer that releases into it).
+    resetSegmentSpeechHold();
     mediaElementFailureRef.current = null;
     // Publish #62: the recovery guard's budget and counter carry
     // belong to one conversation's engines — a fresh conversation
@@ -3439,7 +3565,15 @@ const GeminiConversation = ({ agentId, leadId, prospectId, draft = false, compac
     // cleared above, so the greeting is heard whole instead of
     // waiting out the hold's deadline behind a dead face.
     drainFaceHold();
-  }, [drainFaceHold]);
+    // SEGMENT SPEECH HOLD (2026-12-15): the same settle logic
+    // for a voice-first segment's held opening — the pending
+    // record cleared above means the replay routes local (the
+    // fallback's own voice-only mode), so the incoming persona
+    // is heard whole instead of waiting out the hold behind a
+    // face this fallback just stopped.
+    drainSegmentHold();
+    resetSegmentSpeechHold();
+  }, [drainFaceHold, drainSegmentHold, resetSegmentSpeechHold]);
 
   // Play a 24 kHz PCM chunk (base64) with gapless scheduling
   const playPcmChunk = useCallback((base64: string, reserved?: ReturnType<PlaybackCaptions['reserve']>) => {
@@ -3470,6 +3604,24 @@ const GeminiConversation = ({ agentId, leadId, prospectId, draft = false, compac
     // never holds, and a replay never holds.
     if (greetingHoldActive({ released: faceHoldReleasedRef.current, parentFacePending: parentFacePendingRef.current, segmentFacePending: segmentFacePendingRef.current != null, paused: captureRef.current.paused, replaying: captureRef.current.replaying })) {
       holdChunkForFace(base64, reserved);
+      return;
+    }
+    // SEGMENT SPEECH HOLD (2026-12-15, handoff face-lag
+    // forensics): a voice-first segment's opening chunks queue
+    // for its pending face instead of playing locally over the
+    // outgoing persona's portrait — Sara spoke 17.7 s behind
+    // Aspen's face when Simli dropped her staged start and the
+    // cold re-start outran the gate/revival bounds. The queue
+    // releases paired at the face takeover (runFaceTakeover
+    // drains it once the pending record clears), or voice-first
+    // exactly as before when the hold's deadline / size cap
+    // releases it. The exclusions mirror the greeting hold's:
+    // a paused session never holds (a Twilio leg owns it) and a
+    // replay never holds. The socket, the mic and the visitor's
+    // ability to speak are never held — only the incoming
+    // persona's opening audio waits.
+    if (segmentHoldActive({ released: segmentHoldReleasedRef.current, segmentFacePending: segmentFacePendingRef.current != null, paused: captureRef.current.paused, replaying: captureRef.current.replaying })) {
+      holdChunkForSegment(base64, reserved);
       return;
     }
     // ROUND-4 ENGINE-FIRST HOLD (volume round 4, 2026-11-14):
@@ -3733,7 +3885,7 @@ const GeminiConversation = ({ agentId, leadId, prospectId, draft = false, compac
         noteChunkEnded();
       };
     }
-  }, [stopEverything, engageVideoFallback, holdChunkForEngine, holdChunkForFace, noteStartupFirstAudio]);
+  }, [stopEverything, engageVideoFallback, holdChunkForEngine, holdChunkForFace, holdChunkForSegment, noteStartupFirstAudio]);
   playPcmChunkRef.current = playPcmChunk;
 
   // Interrupt: drop all queued playback instantly
@@ -5825,6 +5977,19 @@ const GeminiConversation = ({ agentId, leadId, prospectId, draft = false, compac
       setFaceLive(true);
       recordSwapDiag({ event: 'face-takeover', boundary: pending.boundary, persona: pending.persona });
       persistSwapDiagRef.current({ event: 'face-takeover', boundary: pending.boundary, persona: pending.persona, faceState: 'live' });
+      // SEGMENT SPEECH HOLD (2026-12-15): the takeover is the
+      // hold's paired release — the pending record just cleared
+      // and the face is live, so the drained chunks route PAIRED
+      // from the first one: the incoming persona's held opening
+      // line becomes the first speech its face ever lip-syncs,
+      // instead of having played locally over the outgoing
+      // portrait while the face warmed. The re-sync above does
+      // not fire for held chunks (they never reached the local
+      // schedule, so the local-chunk ledger never counted them).
+      // An already-expired hold drains nothing. The reset closes
+      // the hold's bookkeeping for this segment.
+      drainSegmentHold();
+      resetSegmentSpeechHold();
     } finally {
       faceTakeoverBusyRef.current = false;
     }
@@ -5946,6 +6111,17 @@ const GeminiConversation = ({ agentId, leadId, prospectId, draft = false, compac
       swapBusyRef.current = false;
       return;
     }
+    // SEGMENT SPEECH HOLD (2026-12-15): this cut-over proceeding
+    // supersedes any previous segment's hold — its unplayed
+    // opening is dropped and the latch closes, so the hold can
+    // never queue THIS persona's chunks behind a stale arm (the
+    // pending record itself keeps its existing lifecycle; only
+    // the hold is disarmed). The voice-first branch below arms
+    // a fresh hold for the new segment. The early returns above
+    // (stage-missing / token-stale) never reach here: a swap
+    // that did not proceed leaves the running segment's hold
+    // untouched.
+    resetSegmentSpeechHold();
     // VOICE-FIRST MODE SELECTION (voice-first batch, 2026-11-10 —
     // investigation Q3/Q5-1): the gate no longer ABORTS on a
     // not-ready face. With a fresh token in hand the cut-over ALWAYS
@@ -6107,6 +6283,16 @@ const GeminiConversation = ({ agentId, leadId, prospectId, draft = false, compac
           // SAME instance (never a second Simli session).
           segmentFacePendingRef.current = { boundary, persona: incoming, slot: staged.slot };
           voiceFirstLocalChunksRef.current = 0;
+          // SEGMENT SPEECH HOLD (2026-12-15): arm the hold with
+          // the pending record, BEFORE the segment socket
+          // connects below — the incoming persona's opening
+          // chunks queue for its face from the very first one
+          // (the revival hold above was this hold's first phase;
+          // a face it recovered never reaches here). The hold is
+          // on speech, not the socket, so a watchdog-forced
+          // execution (immediate) arms it too — forcing the
+          // cut-over no longer forces the voice out early.
+          armSegmentSpeechHold(boundary, incoming);
           recordSwapDiag({ event: 'voice-first-cutover', boundary, persona: incoming, attempt: segmentAttemptsFor(swapStateRef.current, boundary) + 1, detail: voiceFirstReason });
           // The classified face-failure reason rides the persisted
           // resolution (2026-11-23): 'face-failed:provider-drop'
