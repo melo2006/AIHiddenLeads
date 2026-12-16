@@ -1498,16 +1498,11 @@ async function dispatchSalesforceChatTool(
     }
     return { error: `Unknown tool ${name}.` };
   } catch (e) {
-    // TEMP-DIAG (Palmetto fix verification, 2026-12-16): the detail
-    // field names the failure step so a server-side test can read it
-    // back through the model; remove once the connection is proven.
-    const slot = (globalThis as Record<string, unknown>).__sfConnDiag;
-    const detail = `${e instanceof Error ? `${e.name}: ${e.message}` : String(e)} [conn: ${typeof slot === 'string' ? slot : 'n/a'}]`;
     if (e instanceof SalesforceNotConfiguredError) {
-      return { error: 'The live Salesforce connection is not available right now.', detail, instruction: 'Tell the visitor the live lookup is not connected at the moment, apologize briefly, and offer to take their name and callback number for the team. Do not invent an answer.' };
+      return { error: 'The live Salesforce connection is not available right now.', instruction: 'Tell the visitor the live lookup is not connected at the moment, apologize briefly, and offer to take their name and callback number for the team. Do not invent an answer.' };
     }
-    console.error('salesforce chat tool failed', JSON.stringify({ tool: name, error: detail }));
-    return { error: 'The live lookup failed.', detail, instruction: 'Apologize briefly, say the system could not complete the lookup, and offer to take their name and callback number. Do not invent an answer.' };
+    console.error('salesforce chat tool failed', JSON.stringify({ tool: name, error: e instanceof Error ? e.message : String(e) }));
+    return { error: 'The live lookup failed.', instruction: 'Apologize briefly, say the system could not complete the lookup, and offer to take their name and callback number. Do not invent an answer.' };
   }
 }
 
@@ -1623,7 +1618,6 @@ Deno.serve(async (req) => {
         };
 
         let completion: Record<string, unknown>;
-        let tempDiag: string | undefined;
         if (demoProfile) {
           const tools = salesforceChatTools(demoProfile);
           let convo: unknown[] = [
@@ -1663,7 +1657,6 @@ Deno.serve(async (req) => {
               }
               console.info('salesforce chat tool', JSON.stringify({ leadId: body.leadId, tool: fnName }));
               const payload = await dispatchSalesforceChatTool(fnName, fnArgs, demoProfile);
-              if (typeof payload.detail === 'string') tempDiag = payload.detail;
               convo = [...convo, { role: 'tool', tool_call_id: call.id, content: JSON.stringify(payload) }];
             }
             completion = await postCompletion(convo, tools);
@@ -1679,9 +1672,7 @@ Deno.serve(async (req) => {
         const content = (completion as { choices?: { message?: { content?: string } }[] })
           ?.choices?.[0]?.message?.content || 'I apologize, I had trouble processing that. Could you try again?';
 
-        // TEMP-DIAG: echoed only so the server-side verification can
-        // read the tool failure directly; removed with the diag.
-        return jsonResponse({ success: true, content, ...(tempDiag ? { diag: tempDiag } : {}) });
+        return jsonResponse({ success: true, content });
       } catch (err) {
         console.error('Chat completion error:', err);
         return jsonResponse({ error: err instanceof Error ? err.message : 'Chat failed' }, 500);

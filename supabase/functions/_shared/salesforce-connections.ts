@@ -194,14 +194,8 @@ function serviceRestBase(): { url: string; serviceKey: string } | null {
 export async function fetchActiveSalesforceConnection(): Promise<
   ResolvedSalesforceConnection | null
 > {
-  // TEMP-DIAG (Palmetto fix verification, 2026-12-16): record the
-  // exact null-return reason in a global slot the chat function can
-  // echo to a server-side test; remove with the diag.
-  const diag = (reason: string) => {
-    (globalThis as Record<string, unknown>).__sfConnDiag = reason;
-  };
   const base = serviceRestBase();
-  if (!base) { diag('no-service-env'); return null; }
+  if (!base) return null;
   let rows: SalesforceConnectionRow[];
   try {
     const res = await fetch(
@@ -214,14 +208,13 @@ export async function fetchActiveSalesforceConnection(): Promise<
         signal: AbortSignal.timeout(4000),
       },
     );
-    if (!res.ok) { diag(`rest-status-${res.status}`); return null; }
+    if (!res.ok) return null;
     rows = (await res.json()) as SalesforceConnectionRow[];
-  } catch (e) {
-    diag(`rest-threw-${e instanceof Error ? e.name : 'unknown'}`);
+  } catch {
     return null;
   }
   const row = rows[0];
-  if (!row) { diag('no-active-row'); return null; }
+  if (!row) return null;
   try {
     const [consumerKey, consumerSecret] = await Promise.all([
       decryptCredential(row.key_ciphertext, row.key_iv),
@@ -244,8 +237,6 @@ export async function fetchActiveSalesforceConnection(): Promise<
         error: e instanceof Error ? e.message : String(e),
       }),
     );
-    (globalThis as Record<string, unknown>).__sfConnDiag =
-      `decrypt-failed-${e instanceof Error ? e.name : 'unknown'}`;
     return null;
   }
 }
