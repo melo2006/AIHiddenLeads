@@ -1622,6 +1622,7 @@ Deno.serve(async (req) => {
         };
 
         let completion: Record<string, unknown>;
+        let tempDiag: string | undefined;
         if (demoProfile) {
           const tools = salesforceChatTools(demoProfile);
           let convo: unknown[] = [
@@ -1661,6 +1662,7 @@ Deno.serve(async (req) => {
               }
               console.info('salesforce chat tool', JSON.stringify({ leadId: body.leadId, tool: fnName }));
               const payload = await dispatchSalesforceChatTool(fnName, fnArgs, demoProfile);
+              if (typeof payload.detail === 'string') tempDiag = payload.detail;
               convo = [...convo, { role: 'tool', tool_call_id: call.id, content: JSON.stringify(payload) }];
             }
             completion = await postCompletion(convo, tools);
@@ -1676,7 +1678,9 @@ Deno.serve(async (req) => {
         const content = (completion as { choices?: { message?: { content?: string } }[] })
           ?.choices?.[0]?.message?.content || 'I apologize, I had trouble processing that. Could you try again?';
 
-        return jsonResponse({ success: true, content });
+        // TEMP-DIAG: echoed only so the server-side verification can
+        // read the tool failure directly; removed with the diag.
+        return jsonResponse({ success: true, content, ...(tempDiag ? { diag: tempDiag } : {}) });
       } catch (err) {
         console.error('Chat completion error:', err);
         return jsonResponse({ error: err instanceof Error ? err.message : 'Chat failed' }, 500);
