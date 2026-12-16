@@ -1,6 +1,20 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { encode as base64url } from "https://deno.land/std@0.203.0/encoding/base64url.ts";
 import { TEXT_MODEL } from '../_shared/text-models.ts';
+import {
+  createDemoCase,
+  lookupAccount,
+  lookupCase,
+  lookupProduct,
+  meridianCompanyKnowledge,
+  palmettoCompanyKnowledge,
+  palmettoSalesforceInstruction,
+  quoteShipping,
+  salesforceDemoInstruction,
+  salesforceDemoProfileForLead,
+  SalesforceNotConfiguredError,
+  type SalesforceDemoProfile,
+} from '../_shared/salesforce.ts';
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -1357,6 +1371,141 @@ async function sendSummaryEmail({
   };
 }
 
+// ---------------------------------------------------------------------------
+// SALESFORCE DEMO TYPED CHAT (Palmetto fix, 2026-12-16 — Ron's live
+// circuit forensics): the typed chat on a Salesforce demo page used
+// to be a plain text completion with NO tools, while its prompt
+// knowledge described the live Salesforce behavior. The model
+// role-played the missing tools — it narrated "*Searching system…*"
+// and "*Checking Salesforce…*", quoted invented Fort Lauderdale /
+// Miami stock (42 / 12 against the org's real 120 / 14), and
+// confirmed a case "#SCC-8842" that was never created (zero cases
+// exist in the org from that day). The voice demo never had this
+// problem: gemini-live-proxy attaches the real tools to stamped
+// sessions and the model answers from their results.
+//
+// The typed chat now carries the SAME tools, the SAME executors
+// (_shared/salesforce.ts) and the SAME result shaping + instruction
+// payloads as the voice proxy, keyed by the demo profile the server
+// resolves from the request's lead id (salesforceDemoProfileForLead
+// — the lead id is an identifier, never an authorization; every
+// other lead resolves to no profile and the chat stays the plain
+// completion it has always been). Declarations below mirror the
+// proxy's per-profile declarations in OpenAI tool format (the
+// chat-completion endpoint is Google's OpenAI-compatible surface):
+// Meridian keeps its five tools, Palmetto gets the four that apply
+// to a cigar distributor (NO quote_shipping).
+// ---------------------------------------------------------------------------
+
+const SALESFORCE_CHAT_GUARDRAIL = `
+TYPED CHAT — LIVE SYSTEM RULES: this typed chat carries the SAME live Salesforce tools as the voice demo. You MUST actually call a tool for every stock figure, partner price, account verification, case status and case creation — a lookup you did not call did not happen. Never narrate a lookup with stage directions such as "*Searching…*" or "*Checking Salesforce…*". NEVER state a stock count, a retailer/distributor price, a case status or a case number that did not come from a tool result in THIS conversation; the company knowledge covers only the facts it names as knowledge (for Palmetto: Tampa Lounge stock and the demo orders SO-7001, SO-7002 and SO-7003). If a tool fails, finds nothing, or the live connection is unavailable, say plainly that you could not reach the system right now and offer to take the visitor's name and callback number — never fill in a number, a price, a status or a confirmation.`;
+
+function salesforceChatPromptBlock(profile: SalesforceDemoProfile): string {
+  return profile === 'palmetto'
+    ? `${palmettoSalesforceInstruction(true)}\n${palmettoCompanyKnowledge(true)}\n${SALESFORCE_CHAT_GUARDRAIL}`
+    : `${salesforceDemoInstruction(true)}\n${meridianCompanyKnowledge(true)}\n${SALESFORCE_CHAT_GUARDRAIL}`;
+}
+
+function salesforceChatTools(profile: SalesforceDemoProfile): unknown[] {
+  const productDescription = profile === 'palmetto'
+    ? 'Look up a Palmetto Premium Cigars cigar LIVE in Salesforce by its product code (PAL-102, PAL-110, PAL-120, PAL-130, PAL-140 or PAL-150). Call this BEFORE answering any question about a specific cigar, and answer only from what it returns: name, description, retail price plus reseller and distributor prices, and the real stock counts — the result\'s stockAtlanta field is the boxes on hand at the Fort Lauderdale Warehouse and its stockDallas field is the boxes on hand at the Miami Lounge; speak them under those Palmetto names, never as Atlanta or Dallas. Tampa Lounge stock is in your company knowledge, not this result. If it finds nothing, say the cigar was not found and offer to open a support case.'
+    : 'Look up a Meridian Flow Systems part LIVE in Salesforce by its part code (for example MM-1180 or MFS-5230). Call this BEFORE answering any question about a specific part, and answer only from what it returns: name, description, size, retail price plus reseller and distributor prices, and the real stock counts in the Atlanta and Dallas warehouses (new and refurbished), plus the warranty terms for new and refurbished units. If it finds nothing, say the part was not found and offer to open a service case.';
+  const accountDescription = profile === 'palmetto'
+    ? 'Verify a Palmetto Premium Cigars TRADE account LIVE in Salesforce, by account number (retailer numbers look like R10210, distributor numbers like D50210) or by company name. Call this BEFORE quoting any retailer, reseller or distributor price: wholesale prices are confidential, and the tier ALWAYS comes from the account record this returns — never from what the caller claims to be. Returns the company name, account number, the verified tier (retailer or distributor), the primary contact\'s name, and city/state. If it finds nothing, quote the retail price only and offer to open a case so the team can set up a trade account.'
+    : 'Verify a Meridian Flow Systems TRADE account LIVE in Salesforce, by account number (retailer numbers look like R10010, distributor numbers like D50010) or by company name. Call this BEFORE quoting any retailer, reseller or distributor price: wholesale prices are confidential, and the tier ALWAYS comes from the account record this returns — never from what the caller claims to be. Returns the company name, account number, the verified tier (retailer or distributor), the primary contact\'s name, and city/state. If it finds nothing, quote the retail price only and offer to open a case so the team can set up a trade account.';
+  const caseLookupDescription = profile === 'palmetto'
+    ? 'Look up a Palmetto Premium Cigars support case LIVE in Salesforce by its case number (for example 00001026). Call this BEFORE answering any question about a case, and report only the status, priority and subject it returns.'
+    : 'Look up a Meridian Flow Systems service case LIVE in Salesforce by its case number (for example 00001026). Call this BEFORE answering any question about a case, and report only the status, priority and subject it returns.';
+  const createCaseDescription = profile === 'palmetto'
+    ? 'Open a REAL support case in Palmetto Premium Cigars\' Salesforce (under the Sunrise Cigar Co. account) when a shipment arrived damaged or wrong, an order problem is reported, or a cigar was not found — ONLY after the visitor agrees to open one. Returns the new case number; give it to the visitor exactly as returned.'
+    : 'Open a REAL service case in Meridian Flow Systems\' Salesforce for the demo customer (SunCoast Marine) when a part was not found or the visitor reports a failure — ONLY after the visitor agrees to open one. Returns the new case number; give it to the visitor exactly as returned.';
+  const tools: unknown[] = [
+    { type: 'function', function: { name: 'lookup_product', description: productDescription, parameters: { type: 'object', properties: { code: { type: 'string', description: profile === 'palmetto' ? 'The product code for the cigar the visitor named, e.g. "PAL-102" for the Reserve No. 2.' : 'The part code the visitor named, exactly as written, e.g. "MM-1180".' } }, required: ['code'] } } },
+    { type: 'function', function: { name: 'lookup_account', description: accountDescription, parameters: { type: 'object', properties: { query: { type: 'string', description: profile === 'palmetto' ? 'The account number or company name the visitor gave, e.g. "R10210" or "Sunrise Cigar Co.".' : 'The account number or company name the visitor gave, e.g. "R10010" or "SunCoast Marine".' } }, required: ['query'] } } },
+  ];
+  if (profile === 'meridian') {
+    tools.push({ type: 'function', function: { name: 'quote_shipping', description: 'Quote shipping for a Meridian Flow Systems part to a US state, priced LIVE from Salesforce\'s shipping-rate table by the part\'s weight. Returns which warehouse ships it — Atlanta or Dallas, the nearest one WITH stock (if the nearest is out of stock and the other warehouse has it, it ships from there; if both are out, it returns the restock date instead of rates) — and the price and transit time of each service: Standard Postal, FedEx Ground, FedEx 2Day and FedEx Standard Overnight. Call this only after lookup_product, once the visitor has named their destination state.', parameters: { type: 'object', properties: { code: { type: 'string', description: 'The part code, e.g. "MM-1180".' }, state: { type: 'string', description: 'The destination US state the visitor named, as a name or two-letter code, e.g. "California" or "CA".' } }, required: ['code', 'state'] } } });
+  }
+  tools.push(
+    { type: 'function', function: { name: 'lookup_case', description: caseLookupDescription, parameters: { type: 'object', properties: { caseNumber: { type: 'string', description: 'The case number the visitor named, digits as written, e.g. "00001026" or "1026".' } }, required: ['caseNumber'] } } },
+    { type: 'function', function: { name: 'create_case', description: createCaseDescription, parameters: { type: 'object', properties: { subject: { type: 'string', description: profile === 'palmetto' ? 'A short subject naming what the visitor needs, e.g. "Damaged shipment — order SO-7001 arrived with crushed boxes".' : 'A short subject naming what the visitor needs, e.g. "Part ZZ-9999 not found — visitor needs the parts team to identify it".' }, description: { type: 'string', description: 'Optional short description of the problem in the visitor\'s words.' } }, required: ['subject'] } } },
+  );
+  return tools;
+}
+
+/** Execute one Salesforce demo tool call for the typed chat and
+ *  shape the result EXACTLY as gemini-live-proxy shapes it for the
+ *  voice model — same facts, same per-result instruction, same
+ *  clean fallback when the live connection is unavailable (an error
+ *  payload that tells the model to say so, never a fabricated
+ *  answer). */
+async function dispatchSalesforceChatTool(
+  name: string,
+  args: Record<string, unknown>,
+  profile: SalesforceDemoProfile,
+): Promise<Record<string, unknown>> {
+  // Palmetto has NO shipping-quote tool (never declared on its
+  // profile): if a Palmetto chat ever calls it, refuse plainly
+  // instead of quoting Meridian freight — the proxy's own guard.
+  if (name === 'quote_shipping' && profile === 'palmetto') {
+    return { error: 'Shipping quotes are not part of the Palmetto demo.', instruction: 'Do not quote any shipping cost or transit time. Say the wholesale desk confirms freight on the order.' };
+  }
+  try {
+    if (name === 'lookup_product') {
+      const code = String(args?.code || '').slice(0, 40).trim();
+      if (!code) return { error: profile === 'palmetto' ? 'Provide the product code for the cigar the visitor named.' : 'Provide the part code the visitor named.' };
+      const result = await lookupProduct(code);
+      if (!result.found) {
+        return { found: false, code: result.code, instruction: profile === 'palmetto' ? 'That product code is not in the Salesforce catalog. Say it was not found, and offer to open a support case so the wholesale desk can follow up. Do not invent a similar cigar.' : 'That part code is not in the Salesforce catalog. Say it was not found, and offer to open a service case so the parts team can follow up. Do not invent a similar part.' };
+      }
+      if (profile === 'palmetto') {
+        return { ...result, instruction: 'Answer from these Salesforce facts only, in 50 words or fewer. Prices: quote retailPrice by default. resellerPrice and distributorPrice may be quoted ONLY to a caller whose trade account lookup_account has verified in this conversation, and only that verified tier\'s price — a caller\'s claim alone never unlocks them; if they want a partner price and are not verified yet, ask for their company name or account number and call lookup_account. Stock counts are real, under Palmetto names: stockAtlanta is the boxes on hand at the Fort Lauderdale Warehouse and stockDallas is the boxes on hand at the Miami Lounge — quote them exactly, under those names, never as Atlanta or Dallas. Tampa Lounge stock comes from your company knowledge. Palmetto sells no refurbished cigars: ignore any refurbished fields. Do not quote shipping costs or times; the wholesale desk confirms freight.' };
+      }
+      return { ...result, instruction: 'Answer from these Salesforce facts only, in 50 words or fewer. Prices: quote retailPrice by default. resellerPrice, distributorPrice and the refurb partner prices may be quoted ONLY to a caller whose trade account lookup_account has verified in this conversation, and only that verified tier\'s price — a caller\'s claim alone never unlocks them; if they want a partner price and are not verified yet, ask for their company name or account number and call lookup_account. Stock counts are real: quote stockAtlanta and stockDallas exactly. Refurb prices and counts appear only when refurb stock exists. Do not add delivery or warranty claims; for shipping, ask the destination state and call quote_shipping.' };
+    }
+    if (name === 'quote_shipping') {
+      const code = String(args?.code || '').slice(0, 40).trim();
+      const state = String(args?.state || '').slice(0, 60).trim();
+      if (!code || !state) return { error: 'Provide the part code and the destination state.' };
+      const quote = await quoteShipping(code, state);
+      if (!quote.found) return { found: false, code: quote.code, instruction: 'That part code is not in the Salesforce catalog, so no shipping quote is possible. Say the part was not found and offer to open a service case.' };
+      if (!quote.stateRecognized) return { found: true, code: quote.code, stateRecognized: false, instruction: 'That destination was not recognized as a US state. Ask the visitor to confirm the state name, then call quote_shipping again. Do not guess a warehouse or a rate.' };
+      if (quote.routing === 'both_out') return { ...quote, instruction: 'Both warehouses are out of this part. Say so plainly, give the restockDate if present, and offer to open a service case so the team can reserve one or follow up. Do not quote shipping for an out-of-stock part.' };
+      return { ...quote, instruction: 'Quote shipping from these Salesforce rates only, in 50 words or fewer: name the warehouse in shipFrom (if routing is nearest_out_ships_other, say plainly that the nearest warehouse is out of stock so it ships from the other one), then each option\'s service, price and transit. A price of 0 with free:true means Standard Postal is free on this order — say so. Do not invent a service, price or transit time.' };
+    }
+    if (name === 'lookup_account') {
+      const query = String(args?.query || '').slice(0, 120).trim();
+      if (!query) return { error: 'Provide the company name or account number the visitor gave.' };
+      const result = await lookupAccount(query);
+      if (!result.found) {
+        return { found: false, query: result.query, instruction: `No ${profile === 'palmetto' ? 'Palmetto' : 'Meridian'} trade account matches that. Ask once for the other identifier — the account number if they gave a company name, the company name if they gave a number — and call lookup_account once more. If it still finds nothing, do NOT quote any reseller or distributor price: quote the retail price only, and offer to open a case so the team can set up a trade account for them.` };
+      }
+      const greet = result.contactLastName
+        ? `Greet their contact by name — for example "I see your account here, Mr. ${result.contactLastName}" (use Ms. instead when the contact is a woman) —`
+        : 'Confirm the account by its company name —';
+      return { ...result, instruction: `This caller is VERIFIED as a ${result.tier} account: ${result.accountName}${result.accountNumber ? ` (${result.accountNumber})` : ''}. ${greet} and for the rest of this conversation quote this account's tier price from lookup_product (${result.tier === 'distributor' ? 'distributorPrice' : 'resellerPrice'}${profile === 'palmetto' ? '' : ', and its refurbished variant when refurb stock exists'}). Never quote the other tier's price to them. Keep it to 50 words or fewer.` };
+    }
+    if (name === 'lookup_case') {
+      const result = await lookupCase(String(args?.caseNumber || ''));
+      if (!result.found) return { found: false, instruction: 'That case number is not in Salesforce. Say it was not found and offer to open a new case if the visitor has a problem to report. Do not invent a status.' };
+      return { ...result, instruction: 'Report the status, priority and subject from this Salesforce result only, in 50 words or fewer.' };
+    }
+    if (name === 'create_case') {
+      const subject = String(args?.subject || '').slice(0, 200).trim();
+      if (!subject) return { error: 'Provide a short subject for the case.' };
+      const result = await createDemoCase({ subject, description: String(args?.description || '').slice(0, 1000) }, profile);
+      return { ...result, instruction: `The case is open in Salesforce. Give the visitor the case number ${result.caseNumber} exactly, and say the ${profile === 'palmetto' ? 'wholesale desk' : 'service team'} will follow up from it.` };
+    }
+    return { error: `Unknown tool ${name}.` };
+  } catch (e) {
+    if (e instanceof SalesforceNotConfiguredError) {
+      return { error: 'The live Salesforce connection is not available right now.', instruction: 'Tell the visitor the live lookup is not connected at the moment, apologize briefly, and offer to take their name and callback number for the team. Do not invent an answer.' };
+    }
+    console.error('salesforce chat tool failed', JSON.stringify({ tool: name, error: e instanceof Error ? e.message : String(e) }));
+    return { error: 'The live lookup failed.', instruction: 'Apologize briefly, say the system could not complete the lookup, and offer to take their name and callback number. Do not invent an answer.' };
+  }
+}
+
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') {
     return new Response(null, { headers: corsHeaders });
@@ -1428,29 +1577,100 @@ Deno.serve(async (req) => {
         ? `${systemPrompt}\n\nRESPONSE LANGUAGE (server directive): The visitor selected ${chatLanguage} with the website's language switch. Reply in ${chatLanguage} from the first message, and stay in it unless the visitor explicitly asks you to switch to another language.`
         : systemPrompt;
 
-      try {
-        const response = await fetch(GOOGLE_AI_BASE, {
-          method: 'POST',
-          headers: {
-            'Authorization': `Bearer ${googleApiKey}`,
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify({
-            model: TEXT_MODEL,
-            temperature: 0.7,
-            messages: [
-              { role: 'system', content: effectiveSystemPrompt },
-              ...outboundMessages,
-            ],
-          }),
-        });
+      // Salesforce demo typed chat (Palmetto fix, 2026-12-16): when
+      // the request's lead id resolves to a Salesforce demo profile,
+      // the chat prompt gains the profile's canonical instruction +
+      // knowledge + the typed-chat guardrail (appended LAST, after
+      // the language directive, so the tool discipline outranks the
+      // generic chat prompt's "use industry knowledge" line), and the
+      // completion runs the tool loop below with the profile's live
+      // tools. Every other lead keeps the plain single completion.
+      const demoProfile = salesforceDemoProfileForLead(
+        typeof body.leadId === 'string' ? body.leadId : null,
+      );
+      const chatSystemPrompt = demoProfile
+        ? `${effectiveSystemPrompt}\n${salesforceChatPromptBlock(demoProfile)}`
+        : effectiveSystemPrompt;
 
-        const completion = await response.json().catch(() => null);
-        if (!response.ok) {
-          throw new Error(`AI chat failed [${response.status}]: ${JSON.stringify(completion)}`);
+      try {
+        const postCompletion = async (
+          msgs: unknown[],
+          tools?: unknown[],
+        ): Promise<Record<string, unknown>> => {
+          const response = await fetch(GOOGLE_AI_BASE, {
+            method: 'POST',
+            headers: {
+              'Authorization': `Bearer ${googleApiKey}`,
+              'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+              model: TEXT_MODEL,
+              temperature: 0.7,
+              messages: msgs,
+              ...(tools ? { tools, tool_choice: 'auto' } : {}),
+            }),
+          });
+          const completion = await response.json().catch(() => null);
+          if (!response.ok) {
+            throw new Error(`AI chat failed [${response.status}]: ${JSON.stringify(completion)}`);
+          }
+          return completion as Record<string, unknown>;
+        };
+
+        let completion: Record<string, unknown>;
+        if (demoProfile) {
+          const tools = salesforceChatTools(demoProfile);
+          let convo: unknown[] = [
+            { role: 'system', content: chatSystemPrompt },
+            ...outboundMessages,
+          ];
+          try {
+            completion = await postCompletion(convo, tools);
+          } catch {
+            // The tool-carrying request itself failed (endpoint or
+            // model hiccup): retry ONCE without tools. The guardrail
+            // block stays in the prompt, so the model must say it
+            // cannot reach the system rather than invent figures.
+            completion = await postCompletion(convo);
+          }
+          // Tool loop: the assistant message is echoed back VERBATIM
+          // (Gemini 3 thought signatures ride in it and the next
+          // request needs them), each call is dispatched through the
+          // shared Salesforce executors, and the shaped result goes
+          // back as a tool message. Bounded at 4 rounds.
+          let rounds = 0;
+          while (rounds < 4) {
+            const msg = (completion as { choices?: { message?: Record<string, unknown> }[] })
+              ?.choices?.[0]?.message;
+            const calls = Array.isArray(msg?.tool_calls)
+              ? (msg.tool_calls as { id?: string; function?: { name?: string; arguments?: string } }[])
+              : [];
+            if (!calls.length) break;
+            convo = [...convo, msg];
+            for (const call of calls) {
+              const fnName = typeof call?.function?.name === 'string' ? call.function.name : '';
+              let fnArgs: Record<string, unknown> = {};
+              try {
+                fnArgs = JSON.parse(call?.function?.arguments || '{}') as Record<string, unknown>;
+              } catch {
+                fnArgs = {};
+              }
+              console.info('salesforce chat tool', JSON.stringify({ leadId: body.leadId, tool: fnName }));
+              const payload = await dispatchSalesforceChatTool(fnName, fnArgs, demoProfile);
+              convo = [...convo, { role: 'tool', tool_call_id: call.id, content: JSON.stringify(payload) }];
+            }
+            completion = await postCompletion(convo, tools);
+            rounds++;
+          }
+        } else {
+          completion = await postCompletion([
+            { role: 'system', content: chatSystemPrompt },
+            ...outboundMessages,
+          ]);
         }
 
-        const content = completion?.choices?.[0]?.message?.content || 'I apologize, I had trouble processing that. Could you try again?';
+        const content = (completion as { choices?: { message?: { content?: string } }[] })
+          ?.choices?.[0]?.message?.content || 'I apologize, I had trouble processing that. Could you try again?';
 
         return jsonResponse({ success: true, content });
       } catch (err) {
