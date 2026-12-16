@@ -2,7 +2,7 @@ import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { z } from 'npm:zod@3';
 import { DEFAULT_AGENT, VOICES, openingFor, renderOpeningTemplate, businessDemoConfig, businessDemoConfigSwapParent, businessInstalledConfig, businessLeanDemoConfig, businessLeanInstalledConfig, applyAdminTransferOverride, demoAgentIdentity, storedReceptionistGreeting, SIMULATION_GREETING_LEGACY_SLIM, hourInTimeZone, sanitizeVisitorName, segmentTimeZone } from '../_shared/voice-config.ts';
-import { isSalesforceDemoLead } from '../_shared/salesforce.ts';
+import { isSalesforceDemoLead, salesforceDemoProfileForLead } from '../_shared/salesforce.ts';
 
 import { DEFAULT_LIVE_MODEL, officialLivePricing } from '../_shared/live-models.ts';
 import { voiceQuotaClass, voiceLimitResponse } from '../_shared/voice-session-limit.ts';
@@ -720,6 +720,11 @@ Deno.serve(async req=>{
     // — never from the client — and the proxy declares the lookup
     // tools only on sessions carrying it.
     if(installedMode && isSalesforceDemoLead(b.leadId)) config.salesforceDemo=true;
+    // SALESFORCE DEMO PROFILE (Palmetto rebuild, 2026-12-16): the
+    // profile keys the proxy's prompt composition, tool declarations
+    // and case account (Meridian vs Palmetto). Resolved from the
+    // same server-fetched lead id, never from the client.
+    if(installedMode) { const sfProfile=salesforceDemoProfileForLead(b.leadId); if(sfProfile) config.salesforceDemoProfile=sfProfile; }
     // ADMIN LIVE-TRANSFER OVERRIDE, post-composition: the installed
     // session carries the audit stamp (its target already rode in
     // through the composition above); a SALES-mode composition is

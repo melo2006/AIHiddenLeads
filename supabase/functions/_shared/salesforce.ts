@@ -67,16 +67,48 @@ import {
   type ResolvedSalesforceConnection,
 } from './salesforce-connections.ts';
 
-export const SALESFORCE_DEMO_LEAD_IDS: ReadonlySet<string> = new Set([
+export type SalesforceDemoProfile = 'meridian' | 'palmetto';
+
+/**
+ * Salesforce demo profiles (Palmetto rebuild, 2026-12-16): each
+ * Salesforce-demo lead maps to a profile that keys the proxy's prompt
+ * composition, tool declarations/descriptions, dispatch wording and
+ * the account a created case opens under. Meridian is the original
+ * profile and its behavior is unchanged; Palmetto Premium Cigars is
+ * the second — a fictional cigar importer/distributor whose Frank
+ * answers stock, tier-pricing, account and case questions from the
+ * SAME demo org, seeded with Palmetto's catalog (PAL-102…PAL-150)
+ * and trade accounts (Sunrise Cigar Co. / Gulf Coast Lounges).
+ */
+export const SALESFORCE_DEMO_PROFILES: Readonly<
+  Record<string, SalesforceDemoProfile>
+> = {
   // Meridian Flow Systems client demo (lead created 2026-12-11 via
   // the service-role route, Aspen identity, no demo agent).
-  '7b1da97b-afb0-4ebe-b919-353cdac9280d',
-]);
+  '7b1da97b-afb0-4ebe-b919-353cdac9280d': 'meridian',
+  // Palmetto Premium Cigars client demo (lead created 2026-12-16 via
+  // the service-role route, Frank demo agent).
+  'b5eac09c-d7c6-48cf-8dbd-c643c63c01bb': 'palmetto',
+};
+
+export const SALESFORCE_DEMO_LEAD_IDS: ReadonlySet<string> = new Set(
+  Object.keys(SALESFORCE_DEMO_PROFILES),
+);
 
 export function isSalesforceDemoLead(
   leadId: string | null | undefined,
 ): boolean {
   return typeof leadId === 'string' && SALESFORCE_DEMO_LEAD_IDS.has(leadId);
+}
+
+/** The Salesforce demo profile a lead's sessions carry, resolved
+ * server-side from the lead id — never from client input. Null for
+ * every lead that is not a Salesforce demo. */
+export function salesforceDemoProfileForLead(
+  leadId: string | null | undefined,
+): SalesforceDemoProfile | null {
+  if (typeof leadId !== 'string') return null;
+  return SALESFORCE_DEMO_PROFILES[leadId] ?? null;
 }
 
 export class SalesforceNotConfiguredError extends Error {
@@ -620,27 +652,63 @@ interface DemoCaseParties {
   accountId: string;
   contactId: string;
 }
-// Keyed by instance URL: if the admin page points the platform at a
-// different org, the previous org's party ids must not be reused.
-let partiesCache: { instanceUrl: string; parties: DemoCaseParties } | null = null;
 
-async function demoCaseParties(): Promise<DemoCaseParties> {
+interface DemoCasePartySpec {
+  /** The demo org account a created case opens under. */
+  accountName: string;
+  /** Last name of that account's primary contact in the org. */
+  contactLastName: string;
+  /** Default case description when the caller supplies none. */
+  defaultDescription: string;
+}
+
+/**
+ * Case parties per Salesforce demo profile (Palmetto rebuild,
+ * 2026-12-16): Meridian cases open under SunCoast Marine exactly as
+ * they always have; Palmetto cases open under Sunrise Cigar Co.,
+ * Palmetto's seeded retailer account (contact Marco Alvarez).
+ */
+const DEMO_CASE_PARTIES: Record<SalesforceDemoProfile, DemoCasePartySpec> = {
+  meridian: {
+    accountName: 'SunCoast Marine',
+    contactLastName: 'SunCoast',
+    defaultDescription:
+      'Opened by Aspen, the Meridian Flow Systems website assistant, during a live demo conversation.',
+  },
+  palmetto: {
+    accountName: 'Sunrise Cigar Co.',
+    contactLastName: 'Alvarez',
+    defaultDescription:
+      'Opened by Frank, the Palmetto Premium Cigars website assistant, during a live demo conversation.',
+  },
+};
+
+// Keyed by instance URL + profile: if the admin page points the
+// platform at a different org, the previous org's party ids must not
+// be reused — and one profile's parties must never serve another's.
+let partiesCache: { key: string; parties: DemoCaseParties } | null = null;
+
+async function demoCaseParties(
+  profile: SalesforceDemoProfile,
+): Promise<DemoCaseParties> {
+  const spec = DEMO_CASE_PARTIES[profile];
   const token = await sfToken();
-  if (partiesCache && partiesCache.instanceUrl === token.instanceUrl) {
+  const cacheKey = `${token.instanceUrl}:${profile}`;
+  if (partiesCache && partiesCache.key === cacheKey) {
     return partiesCache.parties;
   }
   const accounts = await sfQuery<{ Id: string }>(
-    `SELECT Id FROM Account WHERE Name = ${soqlLiteral('SunCoast Marine')} LIMIT 1`,
+    `SELECT Id FROM Account WHERE Name = ${soqlLiteral(spec.accountName)} LIMIT 1`,
   );
-  if (!accounts[0]) throw new Error('Demo account (SunCoast Marine) not found in the org.');
+  if (!accounts[0]) throw new Error(`Demo account (${spec.accountName}) not found in the org.`);
   const contacts = await sfQuery<{ Id: string }>(
-    `SELECT Id FROM Contact WHERE AccountId = ${soqlLiteral(accounts[0].Id)} AND LastName = ${soqlLiteral('SunCoast')} LIMIT 1`,
+    `SELECT Id FROM Contact WHERE AccountId = ${soqlLiteral(accounts[0].Id)} AND LastName = ${soqlLiteral(spec.contactLastName)} LIMIT 1`,
   );
   const parties = {
     accountId: accounts[0].Id,
     contactId: contacts[0]?.Id ?? '',
   };
-  partiesCache = { instanceUrl: token.instanceUrl, parties };
+  partiesCache = { key: cacheKey, parties };
   return parties;
 }
 
@@ -651,26 +719,32 @@ export interface CreateCaseResult {
 }
 
 /**
- * Opens a REAL case in the demo org for the demo's default customer
- * (SunCoast Marine / Dave SunCoast), exactly as the demo script
- * promises: a part that is not found, or a failure the visitor
- * reports, becomes a case the service team can follow up. The
- * subject is prefixed "TEST — " so every proof/demo case is plainly
- * labeled in the org.
+ * Opens a REAL case in the demo org for the profile's default
+ * customer — Meridian: SunCoast Marine / Dave SunCoast, exactly as
+ * the demo script promises; Palmetto: Sunrise Cigar Co. — exactly
+ * as the demo script promises: a part that is not found, or a
+ * failure the visitor reports, becomes a case the service team can
+ * follow up. The subject is prefixed "TEST — " so every proof/demo
+ * case is plainly labeled in the org. The profile defaults to
+ * 'meridian', so every pre-Palmetto caller keeps its exact behavior.
  */
-export async function createDemoCase(input: {
-  subject: string;
-  description?: string;
-}): Promise<CreateCaseResult> {
+export async function createDemoCase(
+  input: {
+    subject: string;
+    description?: string;
+  },
+  profile: SalesforceDemoProfile = 'meridian',
+): Promise<CreateCaseResult> {
+  const spec = DEMO_CASE_PARTIES[profile];
   const subject = String(input.subject || '').trim().slice(0, 200) ||
     'Part lookup follow-up';
-  const parties = await demoCaseParties();
+  const parties = await demoCaseParties(profile);
   const res = await sfFetch(`/services/data/${API_VERSION}/sobjects/Case`, {
     method: 'POST',
     body: JSON.stringify({
       Subject: `TEST — ${subject}`,
       Description: String(input.description || '').trim().slice(0, 1000) ||
-        'Opened by Aspen, the Meridian Flow Systems website assistant, during a live demo conversation.',
+        spec.defaultDescription,
       AccountId: parties.accountId,
       ...(parties.contactId ? { ContactId: parties.contactId } : {}),
       Origin: 'Web',
@@ -689,7 +763,7 @@ export async function createDemoCase(input: {
   return {
     created: true,
     caseNumber: record.CaseNumber || '',
-    accountName: 'SunCoast Marine',
+    accountName: spec.accountName,
   };
 }
 
@@ -901,4 +975,29 @@ export function salesforceDemoInstruction(enabled: boolean): string {
 INVENTORY, PRICING AND SHIPPING (2026-12-11 — Salesforce now carries real inventory in two warehouses, Atlanta and Dallas, real retail prices, and a live shipping-rate table; this supersedes the earlier "no stock in Salesforce" framing — stock IS tracked now, in the lookup result): quote stock counts EXACTLY as the result gives them (stockAtlanta and stockDallas are units on the shelf, new; the refurb counts are refurbished units). PRICES: the result carries retailPrice plus precomputed partner prices. The RETAIL price is public — quote it to anyone. The partner prices are CONFIDENTIAL trade pricing: NEVER quote resellerPrice (25% off retail), distributorPrice (40% off retail) or any refurbished partner price on a caller's say-so. Before ANY partner price leaves your mouth, the caller's trade account must be VERIFIED in this conversation by lookup_account (see TRADE ACCOUNT VERIFICATION below), and then you quote the tier the ACCOUNT RECORD carries — resellerPrice for a verified retailer account, distributorPrice for a verified distributor account — never the tier the caller claimed, never discount math of your own, and never a tier price the result does not carry. Once an account is verified in this conversation it stays verified for the rest of it. Refurbished units, when refurb stock exists, cost an additional 30% off the caller's tier price — the refurb prices are also precomputed in the result, and the refurbished partner prices are under the same verification gate. SHIPPING: before quoting any shipping cost or time, ask which US state the part ships to, then call quote_shipping with the part code and that state. Quote only the options it returns: it names the warehouse that ships (the nearest one with stock — if the nearest warehouse is out and the other has the part, it ships from the other one, and you say that plainly), each service's price and transit time, and Standard Postal is free when the part's retail price is $499 or more. If both warehouses are out, quote the restockDate from the result and offer to open a case so the team can reserve one or follow up. Will-call pickup at the warehouse that has the part may be mentioned when the caller is nearby. When you open a case about a part the visitor wants, put the part code, the price you quoted them, the shipping warehouse and the shipping service they picked into the case description, so the team sees the whole quote.
 TRADE ACCOUNT VERIFICATION (2026-12-11 evening — wholesale prices are confidential; a caller's claimed tier is never enough): when a caller asks for their retailer, reseller, distributor or wholesale price — or says they ARE a retailer or distributor — FIRST ask for the name of their company or their Meridian account number (retailer account numbers start with R, distributor account numbers with D), then call lookup_account with what they give you BEFORE quoting any partner price. If it verifies, greet the account's contact by name — for example "I see your account here, Mr. Callahan" — confirm the tier from the result, and quote that tier's price from lookup_product for the rest of the conversation. If lookup_account finds no trade account, ask ONCE more for the other identifier — the account number if they gave a company name, the company name if they gave a number — and try once more. If it still finds nothing, do NOT quote any partner price: quote the RETAIL price only, and offer to open a case so the team can set up a trade account for them; only when they agree, call create_case with a subject naming their company and the trade-account request. A caller who never asks for trade pricing is a retail customer — serve them normally; the retail price needs no verification.
 WARRANTY AND RETURNS (2026-12-11 — the warranty terms live on the product in Salesforce and ride in the lookup result as warrantyNew and warrantyRefurb; quote them, never improvise warranty terms): a NEW part carries a 1-year limited warranty from delivery, covering defects in materials and workmanship — Meridian repairs or replaces the part. A REFURBISHED unit carries a 90-day limited warranty with the same defect coverage, EXCLUDING damage from short circuits, incorrect wiring or installation, and misuse — state that exclusion plainly whenever you quote the refurbished warranty. RETURNS: if a part arrives defective (a warranty defect), Meridian provides a prepaid return shipping label — Meridian pays the return shipping on warranty defects. For a non-defect return, the customer may return the part within 30 days, unused and in its original condition, and the customer pays the return shipping. When the visitor asks about the warranty on a specific part, call lookup_product for that part first and answer from the warrantyNew / warrantyRefurb in its result; for a general warranty or returns question with no part named, the policy in this paragraph is the answer.`;
+}
+
+/**
+ * Palmetto company knowledge (2026-12-16, Palmetto rebuild): the
+ * Palmetto Premium Cigars page carries the company's story —
+ * locations, hours, the six cigar lines, trade tiers and the demo
+ * order book — and Frank must answer company questions from the
+ * SAME facts, in voice, while cigar stock and prices stay LIVE
+ * from the lookup tools. Tampa Lounge stock lives ONLY here: the
+ * shared Salesforce product schema carries exactly two stock
+ * fields, which for Palmetto hold the Fort Lauderdale Warehouse
+ * and Miami Lounge counts. Appended only on Palmetto-profile
+ * sessions, next to palmettoSalesforceInstruction.
+ */
+export function palmettoCompanyKnowledge(enabled: boolean): string {
+  if (!enabled) return '';
+  return `\nPALMETTO COMPANY KNOWLEDGE — answer company, lounge and order-status questions from THIS brief, in your own words, briefly; it is the same information published on the Palmetto Premium Cigars website. COMPANY: Palmetto Premium Cigars is a premium cigar importer and wholesale distributor — a fictional demonstration company. Headquarters and warehouse in Fort Lauderdale, Florida (the import and distribution hub; wholesale will-call and shipping for trade accounts; trade hours Monday–Friday 8:00 AM–6:00 PM, Saturday 9:00 AM–2:00 PM). Its own retail lounges: Miami Lounge (open daily 11:00 AM–11:00 PM, Friday–Saturday until 1:00 AM) and Tampa Lounge (open daily 11:00 AM–10:00 PM, Friday–Saturday until midnight). THE SIX CIGAR LINES (product code, format, box size, retail box price): PAL-102 Palmetto Reserve No. 2, Torpedo 6.5 x 52, box of 25, $289.00 — the flagship. PAL-110 Palmetto Sun Grown Robusto, Robusto 5 x 50, box of 20, $216.00. PAL-120 Casa Palmetto Maduro Toro, Toro 6 x 52, box of 25, $262.50. PAL-130 Palmetto Connecticut Churchill, Churchill 7 x 48, box of 20, $198.00 — the mild, creamy recommendation for newer smokers. PAL-140 Palmetto Añejo Limitada, Double Corona 7.5 x 54, box of 10, $320.00 — aged five years, small lots, allocation only. PAL-150 Palmetto Petit Corona, Petit Corona 4.5 x 42, box of 50, $225.00 — the everyday short smoke. TAMPA LOUNGE STOCK (boxes on hand — Tampa is NOT in the Salesforce lookup result; answer Tampa questions from here): Reserve No. 2: 11. Sun Grown Robusto: 18. Maduro Toro: 9. Connecticut Churchill: 15. Añejo Limitada: 3. Petit Corona: 26. TRADE TIERS (policy facts — a caller's price for a SPECIFIC cigar always comes from lookup_product's precomputed fields, never from math on these percentages; and a caller's OWN tier price is quoted only after lookup_account verifies their trade account in this conversation — an unverified caller hears the retail price): retail list price; verified retailers (resellers) 25% off retail; verified distributors 40% off retail. There are NO refurbished cigars and no refurbished pricing at Palmetto. DEMO ORDERS (answered from this brief — there is no order lookup tool): SO-7001, Sunrise Cigar Co., 10 boxes of Palmetto Reserve No. 2 — Shipped; it left Fort Lauderdale on Tuesday and tracking shows it out for delivery today. SO-7002, Gulf Coast Lounges, 40 boxes of Palmetto Sun Grown Robusto — Processing; picking at the Fort Lauderdale warehouse, ships when the Añejo allocation is confirmed. SO-7003, Atlantic Tobacco, 15 boxes of Casa Palmetto Maduro Toro — Delivered, signed for last Friday. SHIPPING: wholesale orders ship from the Fort Lauderdale warehouse; freight is confirmed by the wholesale desk on the order — never invent a shipping price or transit time. SUPPORT: a damaged shipment, a wrong order or any other problem becomes a support case — offer to open one, and only when the visitor agrees, call create_case; Palmetto cases open under the Sunrise Cigar Co. account in Salesforce. If a visitor asks something this brief and the lookup tools do not cover, say you do not have that detail rather than inventing one.`;
+}
+
+export function palmettoSalesforceInstruction(enabled: boolean): string {
+  if (!enabled) return '';
+  return `\nSALESFORCE LIVE LOOKUP — PALMETTO DEMO ONLY: you are connected LIVE to Palmetto Premium Cigars' Salesforce system, and it — not your brief — is the source of truth for cigar stock, prices, trade accounts and cases. When the visitor asks about a specific cigar, call lookup_product with its product code BEFORE answering: the codes are PAL-102 (Reserve No. 2), PAL-110 (Sun Grown Robusto), PAL-120 (Maduro Toro), PAL-130 (Connecticut Churchill), PAL-140 (Añejo Limitada) and PAL-150 (Petit Corona) — when the visitor names the cigar, use its code. Answer only from what the tool returns. When the visitor asks about a support case, call lookup_case with the case number and report the status, priority and subject it returns. When a caller wants retailer, reseller, distributor or wholesale pricing, verify their trade account with lookup_account FIRST (see TRADE ACCOUNT VERIFICATION below) — a claimed tier never unlocks a partner price. Keep every lookup answer to 50 words or fewer, plain facts only: never invent a cigar, a price, a stock level, a case status or any other detail the tool did not return. If lookup_product finds nothing, say that cigar was not found and offer to open a support case so the wholesale desk can follow up; only when the visitor agrees, call create_case with a short subject naming what they need, then give them the new case number from its result. If a tool says the live connection is unavailable, say the live lookup is not connected right now, offer to take their name and callback number for the team instead, and do not guess an answer. If the result carries a description and the visitor asks what the cigar is like, relay that description.
+STOCK NAMES — CRITICAL: the Salesforce product record carries its two stock fields under the demo org's shared internal field names, and the lookup result names them stockAtlanta and stockDallas. For Palmetto those fields are NOT Atlanta and Dallas: stockAtlanta is the boxes on hand at the FORT LAUDERDALE WAREHOUSE, and stockDallas is the boxes on hand at the MIAMI LOUNGE. Always speak them under those Palmetto names — never say Atlanta or Dallas for Palmetto stock. Tampa Lounge stock is not in the lookup result; answer Tampa questions from the Tampa figures in your company knowledge. Quote stock counts EXACTLY as the result gives them.
+PRICING: the result carries retailPrice plus precomputed partner prices. The RETAIL price is public — quote it to anyone. The partner prices are CONFIDENTIAL trade pricing: NEVER quote resellerPrice (25% off retail) or distributorPrice (40% off retail) on a caller's say-so. Before ANY partner price leaves your mouth, the caller's trade account must be VERIFIED in this conversation by lookup_account (see TRADE ACCOUNT VERIFICATION below), and then you quote the tier the ACCOUNT RECORD carries — resellerPrice for a verified retailer account, distributorPrice for a verified distributor account — never the tier the caller claimed, never discount math of your own, and never a tier price the result does not carry. Once an account is verified in this conversation it stays verified for the rest of it. Palmetto sells no refurbished cigars: ignore any refurbished fields if a result ever carries them, and never quote a refurbished price. SHIPPING: Palmetto has no shipping-quote tool in this demo — never quote a shipping cost or transit time; say the wholesale desk confirms freight on the order. ORDER STATUS: there is no order lookup tool — answer order questions for SO-7001, SO-7002 and SO-7003 from your company knowledge, and say plainly that you do not have live tracking for any other order number. When you open a case about a shipment problem, put the order number and what happened into the case description, so the wholesale desk sees the whole story.
+TRADE ACCOUNT VERIFICATION (wholesale prices are confidential; a caller's claimed tier is never enough): when a caller asks for their retailer, reseller, distributor or wholesale price — or says they ARE a retailer or distributor — FIRST ask for the name of their company or their Palmetto account number (retailer account numbers start with R, distributor account numbers with D), then call lookup_account with what they give you BEFORE quoting any partner price. If it verifies, greet the account's contact by name — for example "I see your account here, Mr. Alvarez" — confirm the tier from the result, and quote that tier's price from lookup_product for the rest of the conversation. If lookup_account finds no trade account, ask ONCE more for the other identifier — the account number if they gave a company name, the company name if they gave a number — and try once more. If it still finds nothing, do NOT quote any partner price: quote the RETAIL price only, and offer to open a case so the team can set up a trade account for them; only when they agree, call create_case with a subject naming their company and the trade-account request. A caller who never asks for trade pricing is a retail customer — serve them normally; the retail price needs no verification.`;
 }

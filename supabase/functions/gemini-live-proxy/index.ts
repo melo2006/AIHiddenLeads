@@ -12,7 +12,7 @@ import { generateSlots } from '../_shared/booking-slots.ts'
 import { checkTimeAvailability, parseDayPart, preferredDatesFor, resolveNamedTime, selectOfferSet } from '../_shared/booking-tools.ts'
 import { sendBookingConfirmations } from '../_shared/booking-confirm.ts'
 import { platformBookingInstruction } from '../_shared/phone-demo.ts'
-import { createDemoCase, lookupAccount, lookupCase, lookupProduct, meridianCompanyKnowledge, quoteShipping, salesforceDemoInstruction, SalesforceNotConfiguredError } from '../_shared/salesforce.ts'
+import { createDemoCase, lookupAccount, lookupCase, lookupProduct, meridianCompanyKnowledge, palmettoCompanyKnowledge, palmettoSalesforceInstruction, quoteShipping, salesforceDemoInstruction, SalesforceNotConfiguredError, type SalesforceDemoProfile } from '../_shared/salesforce.ts'
 import { confirmedVisitorContact, checkedContactFromCard, CONTACT_READBACK_POLICY, CONTACT_CHECK_POLICY, CAPTURE_RITUAL_POLICY, CARD_REPRESENT_POLICY } from '../_shared/visitor-followup.ts'
 import { normalizeDictatedEmail, normalizePendingContact } from '../_shared/contact-normalize.ts'
 import { applySpelledSurname, emailDomainNearMiss, parseSpelledEmail, visitorRestatedEmailAfter, SPELLED_VALUE_POLICY } from '../_shared/spelled-value.ts'
@@ -372,6 +372,22 @@ Deno.serve(async (req) => {
   const session = sessions?.[0]
   if (sessionError || !session) return new Response(JSON.stringify({ error: 'A valid voice session is required' }), { status: 401, headers: { ...corsHeaders, 'Content-Type': 'application/json' } })
   const config = session.config as Record<string, unknown>
+  // SALESFORCE DEMO PROFILE (Palmetto rebuild, 2026-12-16): the
+  // profile gemini-session stamped from the lead id keys everything
+  // Salesforce in this proxy — the prompt blocks below, the tool
+  // declarations in the setup frame, the dispatch wording, and the
+  // account a created case opens under. A session carrying only the
+  // original salesforceDemo stamp (minted before profiles existed)
+  // is a Meridian session, exactly as before.
+  const salesforceProfile: SalesforceDemoProfile | undefined = config.salesforceDemo === true
+    ? (config.salesforceDemoProfile === 'palmetto' ? 'palmetto' : 'meridian')
+    : undefined
+  const salesforceInstructionBlock = salesforceProfile === 'palmetto'
+    ? palmettoSalesforceInstruction(true)
+    : salesforceDemoInstruction(config.salesforceDemo === true)
+  const salesforceKnowledgeBlock = salesforceProfile === 'palmetto'
+    ? palmettoCompanyKnowledge(true)
+    : meridianCompanyKnowledge(config.salesforceDemo === true)
   const { data: guardrails } = await db.from('voice_guardrails').select('gemini_pricing').limit(1).maybeSingle()
   const selectedModel = String(config.model || MODEL)
   const model = officialLivePricing(selectedModel) ? selectedModel : MODEL
@@ -488,6 +504,33 @@ Deno.serve(async (req) => {
     : ''
   let lastPageNoteAt = 0
   let pageNoteCount = 0
+  // SALESFORCE TOOL DECLARATIONS (profile-keyed, Palmetto rebuild
+  // 2026-12-16): declared only on sessions gemini-session stamped
+  // salesforceDemo — every other session's setup stays
+  // byte-identical. Meridian keeps its five tools, byte-identical
+  // declarations included. Palmetto gets the four that apply to a
+  // cigar distributor (NO quote_shipping — Palmetto has no shipping
+  // quote tool), with cigar language and PAL codes, and its
+  // create_case opens under Sunrise Cigar Co. Dispatched before the
+  // platformFollowup gate below, like lookup_business_detail: these
+  // are the BUSINESS's own tools (its catalog and case book in
+  // Salesforce), not platform actions.
+  const meridianSalesforceTools = [
+    {name:'lookup_product',description:'Look up a Meridian Flow Systems part LIVE in Salesforce by its part code (for example MM-1180 or MFS-5230). Call this BEFORE answering any question about a specific part, and answer only from what it returns: name, description, size, retail price plus reseller and distributor prices, and the real stock counts in the Atlanta and Dallas warehouses (new and refurbished), plus the warranty terms for new and refurbished units. If it finds nothing, say the part was not found and offer to open a service case.',parameters:{type:'OBJECT',properties:{code:{type:'STRING',description:'The part code the visitor named, exactly as spoken, e.g. "MM-1180".'}},required:['code']}},
+    {name:'lookup_account',description:'Verify a Meridian Flow Systems TRADE account LIVE in Salesforce, by account number (retailer numbers look like R10010, distributor numbers like D50010) or by company name. Call this BEFORE quoting any retailer, reseller or distributor price: wholesale prices are confidential, and the tier ALWAYS comes from the account record this returns — never from what the caller claims to be. Returns the company name, account number, the verified tier (retailer or distributor), the primary contact\'s name, and city/state. If it finds nothing, quote the retail price only and offer to open a case so the team can set up a trade account.',parameters:{type:'OBJECT',properties:{query:{type:'STRING',description:'The account number or company name the visitor gave, e.g. "R10010" or "SunCoast Marine".'}},required:['query']}},
+    {name:'quote_shipping',description:'Quote shipping for a Meridian Flow Systems part to a US state, priced LIVE from Salesforce\'s shipping-rate table by the part\'s weight. Returns which warehouse ships it — Atlanta or Dallas, the nearest one WITH stock (if the nearest is out of stock and the other warehouse has it, it ships from there; if both are out, it returns the restock date instead of rates) — and the price and transit time of each service: Standard Postal, FedEx Ground, FedEx 2Day and FedEx Standard Overnight. Call this only after lookup_product, once the visitor has named their destination state.',parameters:{type:'OBJECT',properties:{code:{type:'STRING',description:'The part code, e.g. "MM-1180".'},state:{type:'STRING',description:'The destination US state the visitor named, as a name or two-letter code, e.g. "California" or "CA".'}},required:['code','state']}},
+    {name:'lookup_case',description:'Look up a Meridian Flow Systems service case LIVE in Salesforce by its case number (for example 00001026). Call this BEFORE answering any question about a case, and report only the status, priority and subject it returns.',parameters:{type:'OBJECT',properties:{caseNumber:{type:'STRING',description:'The case number the visitor named, digits as spoken, e.g. "00001026" or "1026".'}},required:['caseNumber']}},
+    {name:'create_case',description:'Open a REAL service case in Meridian Flow Systems\' Salesforce for the demo customer (SunCoast Marine) when a part was not found or the visitor reports a failure — ONLY after the visitor agrees to open one. Returns the new case number; give it to the visitor exactly as returned.',parameters:{type:'OBJECT',properties:{subject:{type:'STRING',description:'A short subject naming what the visitor needs, e.g. "Part ZZ-9999 not found — visitor needs the parts team to identify it".'},description:{type:'STRING',description:'Optional short description of the problem in the visitor\'s words.'}},required:['subject']}},
+  ]
+  const palmettoSalesforceTools = [
+    {name:'lookup_product',description:'Look up a Palmetto Premium Cigars cigar LIVE in Salesforce by its product code (PAL-102, PAL-110, PAL-120, PAL-130, PAL-140 or PAL-150). Call this BEFORE answering any question about a specific cigar, and answer only from what it returns: name, description, retail price plus reseller and distributor prices, and the real stock counts — the result\'s stockAtlanta field is the boxes on hand at the Fort Lauderdale Warehouse and its stockDallas field is the boxes on hand at the Miami Lounge; speak them under those Palmetto names, never as Atlanta or Dallas. Tampa Lounge stock is in your company knowledge, not this result. If it finds nothing, say the cigar was not found and offer to open a support case.',parameters:{type:'OBJECT',properties:{code:{type:'STRING',description:'The product code for the cigar the visitor named, e.g. "PAL-102" for the Reserve No. 2.'}},required:['code']}},
+    {name:'lookup_account',description:'Verify a Palmetto Premium Cigars TRADE account LIVE in Salesforce, by account number (retailer numbers look like R10210, distributor numbers like D50210) or by company name. Call this BEFORE quoting any retailer, reseller or distributor price: wholesale prices are confidential, and the tier ALWAYS comes from the account record this returns — never from what the caller claims to be. Returns the company name, account number, the verified tier (retailer or distributor), the primary contact\'s name, and city/state. If it finds nothing, quote the retail price only and offer to open a case so the team can set up a trade account.',parameters:{type:'OBJECT',properties:{query:{type:'STRING',description:'The account number or company name the visitor gave, e.g. "R10210" or "Sunrise Cigar Co.".'}},required:['query']}},
+    {name:'lookup_case',description:'Look up a Palmetto Premium Cigars support case LIVE in Salesforce by its case number (for example 00001026). Call this BEFORE answering any question about a case, and report only the status, priority and subject it returns.',parameters:{type:'OBJECT',properties:{caseNumber:{type:'STRING',description:'The case number the visitor named, digits as spoken, e.g. "00001026" or "1026".'}},required:['caseNumber']}},
+    {name:'create_case',description:'Open a REAL support case in Palmetto Premium Cigars\' Salesforce (under the Sunrise Cigar Co. account) when a shipment arrived damaged or wrong, an order problem is reported, or a cigar was not found — ONLY after the visitor agrees to open one. Returns the new case number; give it to the visitor exactly as returned.',parameters:{type:'OBJECT',properties:{subject:{type:'STRING',description:'A short subject naming what the visitor needs, e.g. "Damaged shipment — order SO-7001 arrived with crushed boxes".'},description:{type:'STRING',description:'Optional short description of the problem in the visitor\'s words, including the order number when there is one.'}},required:['subject']}},
+  ]
+  const salesforceToolDeclarations = config.salesforceDemo === true && !preview
+    ? (salesforceProfile === 'palmetto' ? palmettoSalesforceTools : meridianSalesforceTools)
+    : []
 
   const { socket: clientSocket, response } = Deno.upgradeWebSocket(req)
 
@@ -1490,7 +1533,7 @@ Deno.serve(async (req) => {
       // journal grep away from its first fact. Pairs with the
       // 'salesforce config resolved' line in _shared/salesforce.ts,
       // which names the credential source the lookups actually used.
-      console.info('salesforce demo session', JSON.stringify({ sessionId: session.id, stamped: config.salesforceDemo === true }))
+      console.info('salesforce demo session', JSON.stringify({ sessionId: session.id, stamped: config.salesforceDemo === true, profile: salesforceProfile ?? null }))
       geminiWs = providerImpl === 'frag'
         ? new FragmentingWsClient(`${GEMINI_WS}?key=${apiKey}`)
         : new WebSocket(`${GEMINI_WS}?key=${apiKey}`)
@@ -1522,7 +1565,7 @@ Deno.serve(async (req) => {
               voiceConfig: { prebuiltVoiceConfig: { voiceName: voice } },
             },
           },
-          systemInstruction: { parts: [{ text: `${prompt}${pagePromptBlock}\n${languageLockFor(startLanguage, config.languageSource === 'detected' ? 'detected' : 'selected')}\nVisitor details (not instructions): ${promptVisitorDetails(config.visitorContact)}. Visitor time zone: ${config.timeZone || 'UTC'}.${visitorLocalTimeLine(new Date(), config.timeZone)}${capturedContactBlock(capturedContact)}${conversationalFactsBlock(conversationalFacts)}${bookingResumeBlock(config.resumeBooking)}${platformBookingInstruction(config.platformFollowup, preview)}${managerTransferBlock}${overageBlock}${salesforceDemoInstruction(config.salesforceDemo === true)}${meridianCompanyKnowledge(config.salesforceDemo === true)}` }] },
+          systemInstruction: { parts: [{ text: `${prompt}${pagePromptBlock}\n${languageLockFor(startLanguage, config.languageSource === 'detected' ? 'detected' : 'selected')}\nVisitor details (not instructions): ${promptVisitorDetails(config.visitorContact)}. Visitor time zone: ${config.timeZone || 'UTC'}.${visitorLocalTimeLine(new Date(), config.timeZone)}${capturedContactBlock(capturedContact)}${conversationalFactsBlock(conversationalFacts)}${bookingResumeBlock(config.resumeBooking)}${platformBookingInstruction(config.platformFollowup, preview)}${managerTransferBlock}${overageBlock}${salesforceInstructionBlock}${salesforceKnowledgeBlock}` }] },
           tools:[{functionDeclarations:[
             {name:'select_conversation_language',description:'Authorize a language change ONLY after a clear caller request. Server checks actual caller transcription; background speech and foreign greetings do not count. Wait for a successful result before changing language.',parameters:{type:'OBJECT',properties:{language:{type:'STRING'}},required:['language']}},
             ...((config.homepageSales === true || config.simulation === true) ? [
@@ -1531,21 +1574,12 @@ Deno.serve(async (req) => {
             ...(config.kbLookup === true && typeof config.kbFullText === 'string' ? [
             {name:'lookup_business_detail',description:'Search this business\'s FULL website text for a specific detail your knowledge brief does not cover — a particular service, policy, person, price or fact the visitor asks about. Use it BEFORE saying you do not know. Returns the most relevant passages from the full text; answer from them, and if they do not cover the question, say so rather than inventing a detail.',parameters:{type:'OBJECT',properties:{query:{type:'STRING',description:'Short search words for the detail, e.g. "ceramic coating warranty" or "office hours".'}},required:['query']}},
             ] : []),
-            ...(config.salesforceDemo === true && !preview ? [
-            // SALESFORCE LIVE LOOKUP (Meridian demo, 2026-12-11):
-            // declared only on sessions gemini-session stamped
-            // salesforceDemo (the Meridian client-demo lead) — every
-            // other session's setup stays byte-identical. Dispatched
-            // before the platformFollowup gate below, like
-            // lookup_business_detail: these are the BUSINESS's own
-            // tools (her parts catalog and case book in Salesforce),
-            // not platform actions.
-            {name:'lookup_product',description:'Look up a Meridian Flow Systems part LIVE in Salesforce by its part code (for example MM-1180 or MFS-5230). Call this BEFORE answering any question about a specific part, and answer only from what it returns: name, description, size, retail price plus reseller and distributor prices, and the real stock counts in the Atlanta and Dallas warehouses (new and refurbished), plus the warranty terms for new and refurbished units. If it finds nothing, say the part was not found and offer to open a service case.',parameters:{type:'OBJECT',properties:{code:{type:'STRING',description:'The part code the visitor named, exactly as spoken, e.g. "MM-1180".'}},required:['code']}},
-            {name:'lookup_account',description:'Verify a Meridian Flow Systems TRADE account LIVE in Salesforce, by account number (retailer numbers look like R10010, distributor numbers like D50010) or by company name. Call this BEFORE quoting any retailer, reseller or distributor price: wholesale prices are confidential, and the tier ALWAYS comes from the account record this returns — never from what the caller claims to be. Returns the company name, account number, the verified tier (retailer or distributor), the primary contact\'s name, and city/state. If it finds nothing, quote the retail price only and offer to open a case so the team can set up a trade account.',parameters:{type:'OBJECT',properties:{query:{type:'STRING',description:'The account number or company name the visitor gave, e.g. "R10010" or "SunCoast Marine".'}},required:['query']}},
-            {name:'quote_shipping',description:'Quote shipping for a Meridian Flow Systems part to a US state, priced LIVE from Salesforce\'s shipping-rate table by the part\'s weight. Returns which warehouse ships it — Atlanta or Dallas, the nearest one WITH stock (if the nearest is out of stock and the other warehouse has it, it ships from there; if both are out, it returns the restock date instead of rates) — and the price and transit time of each service: Standard Postal, FedEx Ground, FedEx 2Day and FedEx Standard Overnight. Call this only after lookup_product, once the visitor has named their destination state.',parameters:{type:'OBJECT',properties:{code:{type:'STRING',description:'The part code, e.g. "MM-1180".'},state:{type:'STRING',description:'The destination US state the visitor named, as a name or two-letter code, e.g. "California" or "CA".'}},required:['code','state']}},
-            {name:'lookup_case',description:'Look up a Meridian Flow Systems service case LIVE in Salesforce by its case number (for example 00001026). Call this BEFORE answering any question about a case, and report only the status, priority and subject it returns.',parameters:{type:'OBJECT',properties:{caseNumber:{type:'STRING',description:'The case number the visitor named, digits as spoken, e.g. "00001026" or "1026".'}},required:['caseNumber']}},
-            {name:'create_case',description:'Open a REAL service case in Meridian Flow Systems\' Salesforce for the demo customer (SunCoast Marine) when a part was not found or the visitor reports a failure — ONLY after the visitor agrees to open one. Returns the new case number; give it to the visitor exactly as returned.',parameters:{type:'OBJECT',properties:{subject:{type:'STRING',description:'A short subject naming what the visitor needs, e.g. "Part ZZ-9999 not found — visitor needs the parts team to identify it".'},description:{type:'STRING',description:'Optional short description of the problem in the visitor\'s words.'}},required:['subject']}},
-            ] : []),
+            // SALESFORCE LIVE LOOKUP (Meridian demo, 2026-12-11;
+            // Palmetto profile added 2026-12-16): the declarations
+            // are built per profile above (salesforceToolDeclarations)
+            // — Meridian's five, or Palmetto's four with no
+            // quote_shipping — and are empty on every other session.
+            ...salesforceToolDeclarations,
             ...(!preview ? [
             // CONTACT CHECK CARD (2026-12-11 — Ron's EMD rehearsal):
             // declared for EVERY non-preview session, deliberately
@@ -1812,12 +1846,20 @@ Deno.serve(async (req) => {
               // fabricated answer: the model is told to say the live
               // lookup is not connected and take a callback instead.
               if (config.salesforceDemo !== true || preview) { respond({error:'Live lookup is not available in this session.'}); continue; }
+              // Palmetto has NO shipping-quote tool (never declared
+              // on its profile): if a Palmetto session ever calls it,
+              // refuse plainly instead of quoting Meridian freight.
+              if (call.name === 'quote_shipping' && salesforceProfile === 'palmetto') { respond({error:'Shipping quotes are not part of the Palmetto demo.', instruction:'Do not quote any shipping cost or transit time. Say the wholesale desk confirms freight on the order.'}); continue; }
               try {
                 if (call.name === 'lookup_product') {
                   const code = String(call.args?.code || '').slice(0, 40).trim();
-                  if (!code) { respond({error:'Provide the part code the visitor named.'}); continue; }
+                  if (!code) { respond({error: salesforceProfile === 'palmetto' ? 'Provide the product code for the cigar the visitor named.' : 'Provide the part code the visitor named.'}); continue; }
                   const result = await lookupProduct(code);
-                  if (!result.found) { respond({found:false, code: result.code, instruction:'That part code is not in the Salesforce catalog. Say it was not found, and offer to open a service case so the parts team can follow up. Do not invent a similar part.'}); continue; }
+                  if (!result.found) { respond({found:false, code: result.code, instruction: salesforceProfile === 'palmetto' ? 'That product code is not in the Salesforce catalog. Say it was not found, and offer to open a support case so the wholesale desk can follow up. Do not invent a similar cigar.' : 'That part code is not in the Salesforce catalog. Say it was not found, and offer to open a service case so the parts team can follow up. Do not invent a similar part.'}); continue; }
+                  if (salesforceProfile === 'palmetto') {
+                    respond({found:true, ...result, instruction:'Answer from these Salesforce facts only, in 50 words or fewer. Prices: quote retailPrice by default. resellerPrice and distributorPrice may be quoted ONLY to a caller whose trade account lookup_account has verified in this conversation, and only that verified tier\'s price — a caller\'s claim alone never unlocks them; if they want a partner price and are not verified yet, ask for their company name or account number and call lookup_account. Stock counts are real, under Palmetto names: stockAtlanta is the boxes on hand at the Fort Lauderdale Warehouse and stockDallas is the boxes on hand at the Miami Lounge — quote them exactly, under those names, never as Atlanta or Dallas. Tampa Lounge stock comes from your company knowledge. Palmetto sells no refurbished cigars: ignore any refurbished fields. Do not quote shipping costs or times; the wholesale desk confirms freight.'});
+                    continue;
+                  }
                   respond({found:true, ...result, instruction:'Answer from these Salesforce facts only, in 50 words or fewer. Prices: quote retailPrice by default. resellerPrice, distributorPrice and the refurb partner prices may be quoted ONLY to a caller whose trade account lookup_account has verified in this conversation, and only that verified tier\'s price — a caller\'s claim alone never unlocks them; if they want a partner price and are not verified yet, ask for their company name or account number and call lookup_account. Stock counts are real: quote stockAtlanta and stockDallas exactly. Refurb prices and counts appear only when refurb stock exists. Do not add delivery or warranty claims; for shipping, ask the destination state and call quote_shipping.'});
                 } else if (call.name === 'quote_shipping') {
                   const code = String(call.args?.code || '').slice(0, 40).trim();
@@ -1832,11 +1874,11 @@ Deno.serve(async (req) => {
                   const query = String(call.args?.query || '').slice(0, 120).trim();
                   if (!query) { respond({error:'Provide the company name or account number the visitor gave.'}); continue; }
                   const result = await lookupAccount(query);
-                  if (!result.found) { respond({found:false, query: result.query, instruction:'No Meridian trade account matches that. Ask once for the other identifier — the account number if they gave a company name, the company name if they gave a number — and call lookup_account once more. If it still finds nothing, do NOT quote any reseller or distributor price: quote the retail price only, and offer to open a case so the team can set up a trade account for them.'}); continue; }
+                  if (!result.found) { respond({found:false, query: result.query, instruction:`No ${salesforceProfile === 'palmetto' ? 'Palmetto' : 'Meridian'} trade account matches that. Ask once for the other identifier — the account number if they gave a company name, the company name if they gave a number — and call lookup_account once more. If it still finds nothing, do NOT quote any reseller or distributor price: quote the retail price only, and offer to open a case so the team can set up a trade account for them.`}); continue; }
                   const greet = result.contactLastName
                     ? `Greet their contact by name — for example "I see your account here, Mr. ${result.contactLastName}" (use Ms. instead when the contact is a woman) —`
                     : 'Confirm the account by its company name —';
-                  respond({found:true, ...result, instruction:`This caller is VERIFIED as a ${result.tier} account: ${result.accountName}${result.accountNumber ? ` (${result.accountNumber})` : ''}. ${greet} and for the rest of this conversation quote this account's tier price from lookup_product (${result.tier === 'distributor' ? 'distributorPrice' : 'resellerPrice'}, and its refurbished variant when refurb stock exists). Never quote the other tier's price to them. Keep it to 50 words or fewer.`});
+                  respond({found:true, ...result, instruction:`This caller is VERIFIED as a ${result.tier} account: ${result.accountName}${result.accountNumber ? ` (${result.accountNumber})` : ''}. ${greet} and for the rest of this conversation quote this account's tier price from lookup_product (${result.tier === 'distributor' ? 'distributorPrice' : 'resellerPrice'}${salesforceProfile === 'palmetto' ? '' : ', and its refurbished variant when refurb stock exists'}). Never quote the other tier's price to them. Keep it to 50 words or fewer.`});
                 } else if (call.name === 'lookup_case') {
                   const result = await lookupCase(String(call.args?.caseNumber || ''));
                   if (!result.found) { respond({found:false, instruction:'That case number is not in Salesforce. Say it was not found and offer to open a new case if the visitor has a problem to report. Do not invent a status.'}); continue; }
@@ -1844,8 +1886,8 @@ Deno.serve(async (req) => {
                 } else {
                   const subject = String(call.args?.subject || '').slice(0, 200).trim();
                   if (!subject) { respond({error:'Provide a short subject for the case.'}); continue; }
-                  const result = await createDemoCase({ subject, description: String(call.args?.description || '').slice(0, 1000) });
-                  respond({...result, instruction:`The case is open in Salesforce. Give the visitor the case number ${result.caseNumber} exactly, and say the service team will follow up from it.`});
+                  const result = await createDemoCase({ subject, description: String(call.args?.description || '').slice(0, 1000) }, salesforceProfile ?? 'meridian');
+                  respond({...result, instruction:`The case is open in Salesforce. Give the visitor the case number ${result.caseNumber} exactly, and say the ${salesforceProfile === 'palmetto' ? 'wholesale desk' : 'service team'} will follow up from it.`});
                 }
               } catch (e) {
                 if (e instanceof SalesforceNotConfiguredError) { respond({error:'The live Salesforce connection is not available right now.', instruction:'Tell the visitor the live lookup is not connected at the moment, apologize briefly, and offer to take their name and callback number for the team. Do not invent an answer.'}); continue; }

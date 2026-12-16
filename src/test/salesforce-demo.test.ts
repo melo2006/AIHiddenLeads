@@ -20,9 +20,12 @@ import {
   meridianCompanyKnowledge,
   normalizeAccountNumber,
   normalizeCaseNumber,
+  palmettoCompanyKnowledge,
+  palmettoSalesforceInstruction,
   quoteShipping,
   SalesforceNotConfiguredError,
   salesforceDemoInstruction,
+  salesforceDemoProfileForLead,
   shapeAccountLookup,
   shippingOptionsFor,
   tierPrices,
@@ -31,16 +34,27 @@ import {
 } from "../../supabase/functions/_shared/salesforce";
 
 const MERIDIAN_LEAD = "7b1da97b-afb0-4ebe-b919-353cdac9280d";
+const PALMETTO_LEAD = "b5eac09c-d7c6-48cf-8dbd-c643c63c01bb";
 
 describe("salesforce demo gate", () => {
-  it("stamps only the Meridian lead", () => {
+  it("stamps only the Meridian and Palmetto leads", () => {
     expect(isSalesforceDemoLead(MERIDIAN_LEAD)).toBe(true);
+    expect(isSalesforceDemoLead(PALMETTO_LEAD)).toBe(true);
     // EMD Serono and Pro Car leads are NOT Salesforce demos.
     expect(isSalesforceDemoLead("8e5c4aff-3c98-4a15-bbe8-b6e3fc445c48")).toBe(false);
     expect(isSalesforceDemoLead("488bae46-10ef-48db-85b0-60fa0dd80449")).toBe(false);
     expect(isSalesforceDemoLead(null)).toBe(false);
     expect(isSalesforceDemoLead(undefined)).toBe(false);
     expect(isSalesforceDemoLead("")).toBe(false);
+  });
+
+  it("resolves each demo lead to its profile, and nothing else to one", () => {
+    expect(salesforceDemoProfileForLead(MERIDIAN_LEAD)).toBe("meridian");
+    expect(salesforceDemoProfileForLead(PALMETTO_LEAD)).toBe("palmetto");
+    expect(salesforceDemoProfileForLead("8e5c4aff-3c98-4a15-bbe8-b6e3fc445c48")).toBeNull();
+    expect(salesforceDemoProfileForLead(null)).toBeNull();
+    expect(salesforceDemoProfileForLead(undefined)).toBeNull();
+    expect(salesforceDemoProfileForLead("")).toBeNull();
   });
 
   it("the proxy instruction block exists only when enabled", () => {
@@ -153,6 +167,68 @@ describe("salesforce demo gate", () => {
     const kb = meridianCompanyKnowledge(true);
     expect(kb).toContain("lookup_account verifies their trade account");
     expect(kb).toContain("an unverified caller hears the retail price");
+  });
+});
+
+describe("palmetto profile (2026-12-16 rebuild)", () => {
+  it("the Palmetto instruction exists only when enabled", () => {
+    expect(palmettoSalesforceInstruction(false)).toBe("");
+    expect(palmettoCompanyKnowledge(false)).toBe("");
+    const block = palmettoSalesforceInstruction(true);
+    expect(block).toContain("lookup_product");
+    expect(block).toContain("lookup_account");
+    expect(block).toContain("lookup_case");
+    expect(block).toContain("create_case");
+    expect(block).toContain("50 words or fewer");
+    expect(block).toContain("never invent");
+  });
+
+  it("speaks the shared stock fields under Palmetto's location names, never Atlanta/Dallas", () => {
+    const block = palmettoSalesforceInstruction(true);
+    // The critical stock-naming rule: the tool's internal fields are
+    // spoken as Fort Lauderdale Warehouse / Miami Lounge.
+    expect(block).toContain("stockAtlanta is the boxes on hand at the FORT LAUDERDALE WAREHOUSE");
+    expect(block).toContain("stockDallas is the boxes on hand at the MIAMI LOUNGE");
+    expect(block).toContain("never say Atlanta or Dallas for Palmetto stock");
+    // No shipping-quote tool on this profile, and no refurb pricing.
+    expect(block).not.toContain("quote_shipping");
+    expect(block).toContain("no shipping-quote tool");
+    expect(block).toContain("no refurbished cigars");
+  });
+
+  it("gates Palmetto partner prices behind trade-account verification, same as Meridian", () => {
+    const block = palmettoSalesforceInstruction(true);
+    expect(block).toContain("TRADE ACCOUNT VERIFICATION");
+    expect(block).toContain("CONFIDENTIAL trade pricing");
+    expect(block).toContain("resellerPrice (25% off retail)");
+    expect(block).toContain("distributorPrice (40% off retail)");
+    expect(block).toContain("the tier the ACCOUNT RECORD carries");
+    expect(block).toContain("quote the RETAIL price only");
+  });
+
+  it("the Palmetto knowledge carries the catalog, Tampa stock, tiers and the demo order book", () => {
+    const kb = palmettoCompanyKnowledge(true);
+    for (const code of ["PAL-102", "PAL-110", "PAL-120", "PAL-130", "PAL-140", "PAL-150"]) {
+      expect(kb).toContain(code);
+    }
+    expect(kb).toContain("Fort Lauderdale");
+    expect(kb).toContain("Miami Lounge");
+    expect(kb).toContain("Tampa Lounge");
+    // Tampa stock lives in knowledge only (the org's two stock
+    // fields hold Fort Lauderdale + Miami).
+    expect(kb).toContain("TAMPA LOUNGE STOCK");
+    expect(kb).toContain("Reserve No. 2: 11");
+    expect(kb).toContain("Petit Corona: 26");
+    // Orders are answered from knowledge — no order tool exists.
+    expect(kb).toContain("SO-7001");
+    expect(kb).toContain("SO-7002");
+    expect(kb).toContain("SO-7003");
+    expect(kb).toContain("no order lookup tool");
+    // Cases open under Sunrise Cigar Co. on this profile.
+    expect(kb).toContain("Sunrise Cigar Co.");
+    // No Meridian geography or freight promises leak in.
+    expect(kb).not.toContain("Atlanta");
+    expect(kb).not.toContain("FedEx");
   });
 });
 
@@ -660,6 +736,16 @@ describe("salesforce lookups (mocked org)", () => {
     expect(result.accountName).toBe("SunCoast Marine");
   });
 
+  it("creates a Palmetto-profile TEST case on the Sunrise Cigar Co. account", async () => {
+    const result = await createDemoCase(
+      { subject: "Damaged shipment — order SO-7001" },
+      "palmetto",
+    );
+    expect(result.created).toBe(true);
+    expect(result.caseNumber).toBe("00001031");
+    expect(result.accountName).toBe("Sunrise Cigar Co.");
+  });
+
   it("fails cleanly (not fabricated) when the credential is absent", async () => {
     delete envMap.SF_CONSUMER_KEY;
     delete envMap.SF_CONSUMER_SECRET;
@@ -703,6 +789,27 @@ describe("session + proxy wiring (source pins)", () => {
     expect(proxySrc).toContain("the tier ALWAYS comes from the account record");
     expect(proxySrc).toContain("lookup_account has verified in this conversation");
     expect(proxySrc).not.toContain("identifies as that account type");
+  });
+
+  it("gemini-session also stamps the Salesforce demo profile from the lead gate", () => {
+    expect(sessionSrc).toContain("salesforceDemoProfileForLead(b.leadId)");
+    expect(sessionSrc).toContain("config.salesforceDemoProfile=sfProfile");
+  });
+
+  it("the proxy keys composition, declarations and case creation by profile", () => {
+    expect(proxySrc).toContain("palmettoSalesforceInstruction(true)");
+    expect(proxySrc).toContain("palmettoCompanyKnowledge(true)");
+    expect(proxySrc).toContain("salesforceProfile === 'palmetto'");
+    // Palmetto's declaration set carries no quote_shipping: the four
+    // Palmetto tools are built as their own array, separate from
+    // Meridian's five.
+    expect(proxySrc).toContain("const palmettoSalesforceTools");
+    expect(proxySrc).toContain("const meridianSalesforceTools");
+    expect(proxySrc).toContain("...salesforceToolDeclarations");
+    // A Palmetto session calling quote_shipping is refused, and
+    // case creation receives the session's profile.
+    expect(proxySrc).toContain("Shipping quotes are not part of the Palmetto demo.");
+    expect(proxySrc).toContain("salesforceProfile ?? 'meridian'");
   });
 
   it("the diagnosis guards are logged (session stamp + credential source)", () => {
