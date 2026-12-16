@@ -1498,11 +1498,15 @@ async function dispatchSalesforceChatTool(
     }
     return { error: `Unknown tool ${name}.` };
   } catch (e) {
+    // TEMP-DIAG (Palmetto fix verification, 2026-12-16): the detail
+    // field names the failure step so a server-side test can read it
+    // back through the model; remove once the connection is proven.
+    const detail = e instanceof Error ? `${e.name}: ${e.message}` : String(e);
     if (e instanceof SalesforceNotConfiguredError) {
-      return { error: 'The live Salesforce connection is not available right now.', instruction: 'Tell the visitor the live lookup is not connected at the moment, apologize briefly, and offer to take their name and callback number for the team. Do not invent an answer.' };
+      return { error: 'The live Salesforce connection is not available right now.', detail, instruction: 'Tell the visitor the live lookup is not connected at the moment, apologize briefly, and offer to take their name and callback number for the team. Do not invent an answer.' };
     }
-    console.error('salesforce chat tool failed', JSON.stringify({ tool: name, error: e instanceof Error ? e.message : String(e) }));
-    return { error: 'The live lookup failed.', instruction: 'Apologize briefly, say the system could not complete the lookup, and offer to take their name and callback number. Do not invent an answer.' };
+    console.error('salesforce chat tool failed', JSON.stringify({ tool: name, error: detail }));
+    return { error: 'The live lookup failed.', detail, instruction: 'Apologize briefly, say the system could not complete the lookup, and offer to take their name and callback number. Do not invent an answer.' };
   }
 }
 
