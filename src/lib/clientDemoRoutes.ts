@@ -89,6 +89,26 @@ export const CLIENT_DEMO_ROUTES: Record<string, ClientDemoRoute> = {
     businessName: "Meridian Flow Systems",
     mirrorUrl: "/mirrors/meridian-flow-systems/index.html",
   },
+  "palmetto-premium-cigars": {
+    // Palmetto Premium Cigars demo (built 2026-12-16 for Ron's
+    // Tabacalera interview): a FICTIONAL cigar importer/distributor,
+    // so — like Meridian — the backdrop is a purpose-built
+    // demonstration page served from public/mirrors/
+    // palmetto-premium-cigars/ (the same page the public
+    // /palmetto/ site carries, with the standard demo banner on
+    // top). Frank fronts it (the lead's own demo agent), and his
+    // sessions are stamped salesforceDemo + salesforceDemoProfile
+    // 'palmetto' server-side: his stock, tier-price, account and
+    // case answers come from LIVE lookups into the same Salesforce
+    // Developer Edition org, seeded with Palmetto's catalog and
+    // trade accounts, and he can open a real case there under
+    // Sunrise Cigar Co. (see _shared/salesforce.ts). The lead's
+    // stored website URL is the public Palmetto page itself.
+    leadId: "b5eac09c-d7c6-48cf-8dbd-c643c63c01bb",
+    websiteUrl: "https://aihiddenleads.com/palmetto/",
+    businessName: "Palmetto Premium Cigars",
+    mirrorUrl: "/mirrors/palmetto-premium-cigars/index.html",
+  },
   "pro-car-auto-body-shop": {
     leadId: "488bae46-10ef-48db-85b0-60fa0dd80449",
     websiteUrl: "https://procarautobodyshop.com/",

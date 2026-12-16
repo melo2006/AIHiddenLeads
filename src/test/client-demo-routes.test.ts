@@ -34,6 +34,21 @@ describe("client demo routes", () => {
     ).toBe("/mirrors/meridian-flow-systems/index.html");
   });
 
+  it("resolves the Palmetto Premium Cigars slug to its stored lead and purpose-built page", () => {
+    const route = clientDemoForSlug("palmetto-premium-cigars");
+    expect(route).toBeDefined();
+    expect(route?.leadId).toBe("b5eac09c-d7c6-48cf-8dbd-c643c63c01bb");
+    expect(route?.websiteUrl).toBe("https://aihiddenleads.com/palmetto/");
+    expect(route?.businessName).toBe("Palmetto Premium Cigars");
+    // Fictional distributor: no real site to capture, so the
+    // backdrop is the purpose-built demonstration page, served
+    // through the same same-origin mirror mechanics as Meridian's.
+    expect(route?.mirrorUrl).toBe("/mirrors/palmetto-premium-cigars/index.html");
+    expect(
+      clientDemoMirrorUrl(clientDemoForSlug("palmetto-premium-cigars")),
+    ).toBe("/mirrors/palmetto-premium-cigars/index.html");
+  });
+
   it("returns undefined for unknown, empty and missing slugs", () => {
     expect(clientDemoForSlug("no-such-client")).toBeUndefined();
     expect(clientDemoForSlug("")).toBeUndefined();
@@ -82,9 +97,11 @@ describe("client demo routes", () => {
     }
   });
 
-  it("carries the captured-HTML mirror on the EMD Serono route only", () => {
+  it("carries the captured-HTML mirror on the EMD, Meridian and Palmetto routes — never on Pro Car", () => {
     // EMD Serono's site refuses embedding and walls our capture
     // browsers, so its demo backdrop is the same-origin HTML mirror;
+    // Meridian and Palmetto are fictional companies whose backdrops
+    // are purpose-built pages on the same mirror mechanics;
     // Pro Car stays on the standard screenshot / live-view chain.
     expect(clientDemoForSlug("emd-serono")?.mirrorUrl).toBe(
       "/mirrors/emd-serono/index.html",
@@ -185,6 +202,61 @@ describe("client demo routes", () => {
           );
         }
       }
+    });
+  });
+
+  // The Palmetto mirror + public page (2026-12-16 rebuild): light
+  // redesign, photo-led, wholesale-first, with the scripted chat
+  // panel and ALL mirror/local data gone — Frank is the LIVE
+  // platform agent launched through this route, never a script in
+  // the page. These read the shipped static files.
+  describe("Palmetto Premium Cigars pages", () => {
+    const mirrorPage = readFileSync(
+      resolve(process.cwd(), "public/mirrors/palmetto-premium-cigars/index.html"),
+      "utf8",
+    );
+    const publicPage = readFileSync(
+      resolve(process.cwd(), "public/palmetto/index.html"),
+      "utf8",
+    );
+
+    it("ships the mirror page with the standard demo banner", () => {
+      expect(mirrorPage).toContain('class="aihl-demo-banner"');
+      expect(mirrorPage).toContain("Simulation preview");
+      expect(mirrorPage).toContain("Palmetto Premium Cigars");
+      expect(mirrorPage).toContain("Your real website is not changed.");
+      expect(mirrorPage).toContain("Mock-up — site untouched");
+      expect(mirrorPage).toContain("purpose-built demonstration site");
+    });
+
+    it("carries the fictional-demo disclosure and retail prices with tier percentages in prose only", () => {
+      for (const page of [mirrorPage, publicPage]) {
+        expect(page).toContain("fictional company");
+        expect(page).toContain("25% off");
+        expect(page).toContain("40% off");
+        // Retail box prices are public and printed…
+        expect(page).toContain("$289.00");
+        expect(page).toContain("$320.00");
+        // …but a fixed TIER price must never be printed: it could
+        // disagree with Frank's live Salesforce tool.
+        expect(page).not.toContain("$216.75");
+        expect(page).not.toContain("$173.40");
+        expect(page).not.toContain("$202.30");
+        expect(page).not.toContain("$151.20");
+      }
+    });
+
+    it("has no scripted chat panel, no mirror data and no admin switch", () => {
+      for (const page of [mirrorPage, publicPage]) {
+        expect(page).not.toContain("palmetto.js");
+        expect(page).not.toContain("frankPanel");
+        expect(page).not.toContain("adminOverlay");
+        expect(page).not.toContain("localStorage");
+        expect(page).not.toContain("SF_PROXY_URL");
+      }
+      // The public page launches the LIVE Frank through the
+      // platform client-demo route bound to the Palmetto lead.
+      expect(publicPage).toContain("/clients/palmetto-premium-cigars");
     });
   });
 });
