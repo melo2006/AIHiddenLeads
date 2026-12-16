@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Palmetto Premium Cigars — Wholesale Premium Cigars, Importer &amp; Distributor</title>
+<meta name="description" content="Palmetto Premium Cigars is a premium cigar importer and wholesale distributor serving independent cigar retailers and lounges nationwide, with retail lounges in Miami and Tampa.">
+<style>
+  :root{
+    --brown-950:#1c1008; --brown-900:#241611; --brown-800:#2e1b10; --brown-700:#3d2415;
+    --gold:#c9a227; --gold-soft:#e3c766; --cream:#f3e9d2; --cream-dim:#cdbd97;
+    --ink:#17100a; --card:#2a1a0f; --line:#4a301c;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{font-family:Georgia,'Times New Roman',serif; background:var(--brown-950); color:var(--cream); line-height:1.55;}
+  a{color:var(--gold-soft);}
+  .wrap{max-width:1120px; margin:0 auto; padding:0 20px;}
+  header.topbar{background:var(--brown-900); border-bottom:2px solid var(--gold); position:sticky; top:0; z-index:40;}
+  .topbar .wrap{display:flex; align-items:center; justify-content:space-between; padding:14px 20px; gap:16px; flex-wrap:wrap;}
+  .brand{display:flex; align-items:center; gap:12px;}
+  .brand .mark{width:44px;height:44px;border:2px solid var(--gold);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:22px;color:var(--gold);font-weight:bold;}
+  .brand h1{font-size:22px; letter-spacing:1px; color:var(--cream); font-variant:small-caps;}
+  .brand small{display:block; font-size:11px; letter-spacing:2px; color:var(--gold); text-transform:uppercase; font-family:Arial,sans-serif;}
+  nav.main a{color:var(--cream); text-decoration:none; margin-left:18px; font-family:Arial,sans-serif; font-size:14px; letter-spacing:.5px;}
+  nav.main a:hover{color:var(--gold-soft);}
+  .hero{background:linear-gradient(160deg,#2e1b10 0%,#1c1008 70%); padding:64px 0 56px; border-bottom:1px solid #4a301c;}
+  .hero .kicker{font-family:Arial,sans-serif; letter-spacing:3px; font-size:12px; color:var(--gold); text-transform:uppercase; margin-bottom:14px;}
+  .hero h2{font-size:42px; line-height:1.15; max-width:720px; font-weight:normal;}
+  .hero h2 em{color:var(--gold-soft); font-style:normal;}
+  .hero p{margin-top:18px; max-width:640px; color:var(--cream-dim); font-size:17px;}
+  .hero .cta{margin-top:26px; display:flex; gap:14px; flex-wrap:wrap;}
+  .btn{display:inline-block; padding:12px 22px; border-radius:4px; text-decoration:none; font-family:Arial,sans-serif; font-size:15px; cursor:pointer; border:1px solid var(--gold);}
+  .btn.gold{background:var(--gold); color:var(--ink); font-weight:bold;}
+  .btn.ghost{background:transparent; color:var(--gold-soft);}
+  section{padding:52px 0;}
+  section h3{font-size:28px; font-variant:small-caps; letter-spacing:1px; color:var(--cream); margin-bottom:8px;}
+  section .sub{color:var(--cream-dim); max-width:680px; margin-bottom:28px;}
+  .rule{width:64px; height:3px; background:var(--gold); margin:10px 0 18px;}
+  .grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:20px;}
+  .card{background:var(--card); border:1px solid #4a301c; border-radius:8px; padding:22px;}
+  .card h4{color:var(--gold-soft); font-size:19px; margin-bottom:6px;}
+  .card p{color:var(--cream-dim); font-size:15px;}
+  .card .price{margin-top:12px; font-family:Arial,sans-serif; font-size:14px; color:var(--cream);}
+  .card .price b{color:var(--gold-soft);}
+  table.stock{width:100%; border-collapse:collapse; font-family:Arial,sans-serif; font-size:14px;}
+  table.stock th, table.stock td{border-bottom:1px solid #4a301c; padding:9px 8px; text-align:left;}
+  table.stock th{color:var(--gold); text-transform:uppercase; font-size:12px; letter-spacing:1px;}
+  .loc h4{font-size:20px;}
+  .loc .tag{display:inline-block; font-family:Arial,sans-serif; font-size:11px; letter-spacing:1px; text-transform:uppercase; color:var(--ink); background:var(--gold); border-radius:3px; padding:2px 8px; margin-bottom:10px;}
+  footer{background:var(--brown-900); border-top:2px solid var(--gold); padding:36px 0 90px; color:var(--cream-dim); font-size:14px;}
+  footer .cols{display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:24px;}
+  footer h5{color:var(--cream); font-variant:small-caps; letter-spacing:1px; margin-bottom:8px; font-size:16px;}
+  .disclosure{margin-top:26px; border:1px dashed #6b4d26; border-radius:6px; padding:12px 16px; font-size:13px;}
+  #adminBtn{margin-top:16px; background:none; border:1px solid #6b4d26; color:var(--cream-dim); padding:6px 14px; border-radius:4px; cursor:pointer; font-family:Arial,sans-serif; font-size:12px;}
+  /* Frank widget */
+  #frankFab{position:fixed; right:18px; bottom:18px; z-index:60; background:var(--gold); color:var(--ink); border:none; border-radius:28px; padding:13px 20px; font-family:Arial,sans-serif; font-weight:bold; font-size:15px; cursor:pointer; box-shadow:0 6px 24px rgba(0,0,0,.5);}
+  #frankPanel{position:fixed; right:18px; bottom:80px; z-index:60; width:min(380px,calc(100vw - 24px)); height:min(560px,calc(100vh - 110px)); background:#fffaf0; color:#241611; border-radius:12px; box-shadow:0 12px 40px rgba(0,0,0,.55); display:none; flex-direction:column; overflow:hidden; border:2px solid var(--gold);}
+  #frankPanel.open{display:flex;}
+  #frankHead{background:var(--brown-800); color:var(--cream); padding:12px 16px; display:flex; align-items:center; gap:12px;}
+  #frankHead .face{width:42px;height:42px;border-radius:50%;background:var(--gold);color:var(--ink);display:flex;align-items:center;justify-content:center;font-weight:bold;font-size:19px;font-family:Georgia,serif;}
+  #frankHead b{font-size:16px;} #frankHead small{display:block; color:var(--gold-soft); font-family:Arial,sans-serif; font-size:11px;}
+  #frankHead .x{margin-left:auto; background:none;border:none;color:var(--cream);font-size:20px;cursor:pointer;}
+  #frankMsgs{flex:1; overflow-y:auto; padding:14px; font-family:Arial,sans-serif; font-size:14px;}
+  .msg{margin-bottom:10px; max-width:88%; padding:9px 12px; border-radius:10px; white-space:pre-wrap;}
+  .msg.frank{background:#efe3c2; border:1px solid #d8c690;}
+  .msg.user{background:#2e1b10; color:var(--cream); margin-left:auto;}
+  .chips{display:flex; flex-wrap:wrap; gap:6px; padding:0 14px 8px;}
+  .chip{font-family:Arial,sans-serif; font-size:12px; border:1px solid var(--gold); background:#fff; color:#5a4300; border-radius:14px; padding:5px 10px; cursor:pointer;}
+  #frankInputRow{display:flex; border-top:1px solid #d8c690;}
+  #frankInput{flex:1; border:none; padding:12px; font-size:14px; font-family:Arial,sans-serif; outline:none;}
+  #frankSend{background:var(--gold); border:none; padding:0 18px; font-weight:bold; cursor:pointer; font-family:Arial,sans-serif;}
+  /* Admin overlay */
+  #adminOverlay{position:fixed; inset:0; background:rgba(10,5,2,.82); z-index:80; display:none; overflow-y:auto;}
+  #adminOverlay.open{display:block;}
+  #adminBox{max-width:860px; margin:36px auto; background:#fffaf0; color:#241611; border-radius:10px; padding:26px; font-family:Arial,sans-serif;}
+  #adminBox h3{color:#241611; font-variant:normal; letter-spacing:0; font-size:22px;}
+  #adminBox table{width:100%; border-collapse:collapse; font-size:13px; margin:10px 0 20px;}
+  #adminBox th,#adminBox td{border-bottom:1px solid #d8c690; padding:6px; text-align:left;}
+  #adminBox th{background:#efe3c2;}
+  .switchRow{display:flex; gap:10px; margin:14px 0; flex-wrap:wrap;}
+  .switchOpt{border:2px solid #b08d2e; border-radius:8px; padding:12px 16px; cursor:pointer; flex:1; min-width:240px; background:#fff;}
+  .switchOpt.active{border-color:#241611; background:#efe3c2;}
+  .switchOpt b{font-size:16px;}
+  .statusLine{font-size:13px; margin-top:4px;}
+  .ok{color:#1d6b1d; font-weight:bold;} .warn{color:#9a6a00; font-weight:bold;}
+  code{background:#efe3c2; padding:1px 5px; border-radius:3px; font-size:12px;}
+  @media (max-width:640px){ .hero h2{font-size:32px;} nav.main{display:none;} }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="wrap">
+    <div class="brand">
+      <div class="mark">P</div>
+      <div>
+        <h1>Palmetto Premium Cigars</h1>
+        <small>Importer &middot; Wholesale Distributor &middot; Est. Fort Lauderdale</small>
+      </div>
+    </div>
+    <nav class="main">
+      <a href="#trade">Wholesale</a>
+      <a href="#brands">Our Cigars</a>
+      <a href="#locations">Locations</a>
+      <a href="#about">About</a>
+      <a href="#contact">Contact</a>
+    </nav>
+  </div>
+</header>
+
+<div class="hero">
+  <div class="wrap">
+    <div class="kicker">Wholesale first &middot; Retail lounges in Miami &amp; Tampa</div>
+    <h2>Premium cigars, imported and distributed to <em>America&rsquo;s finest cigar retailers</em>.</h2>
+    <p>Palmetto Premium Cigars imports hand-rolled premium cigars and distributes them wholesale to independent cigar retailers and lounges across the Southeast and beyond. If you stock a humidor, we keep it full &mdash; with warehouse-direct case pricing, dependable stock, and a real person&rsquo;s promise behind every shipment.</p>
+    <div class="cta">
+      <a class="btn gold" href="#trade">Open a Wholesale Account</a>
+      <a class="btn ghost" href="#brands">See Our Cigars</a>
+    </div>
+  </div>
+</div>
+
+<section id="trade">
+  <div class="wrap">
+    <h3>For Retailers &amp; Lounges &mdash; Wholesale Program</h3>
+    <div class="rule"></div>
+    <p class="sub">Our main business is trade. Independent retailers and lounges buy from Palmetto because the warehouse actually answers: live stock by location, case and box pricing by account tier, order status on demand, and support that opens a case the moment a shipment arrives wrong.</p>
+    <div class="grid">
+      <div class="card">
+        <h4>Case &amp; Box Pricing by Tier</h4>
+        <p>Retail partners and distributors each see their own price book. Verify your account with Frank, our receptionist, and he quotes your tier &mdash; never the other tier&rsquo;s numbers.</p>
+      </div>
+      <div class="card">
+        <h4>Live Warehouse Stock</h4>
+        <p>Stock is held at our Fort Lauderdale warehouse and both lounges. Ask Frank what&rsquo;s on hand before you promise a box to your own customer.</p>
+      </div>
+      <div class="card">
+        <h4>Support That Opens a Case</h4>
+        <p>Damaged shipment? Wrong order? Tell Frank. He opens a support case on the spot and gives you the case number &mdash; no phone tree, no ticket black hole.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="brands" style="background:var(--brown-900);">
+  <div class="wrap">
+    <h3>Our Cigars</h3>
+    <div class="rule"></div>
+    <p class="sub">Six lines, rolled for us and imported through Fort Lauderdale. Retail box prices shown; wholesale tiers are quoted per verified account.</p>
+    <div class="grid" id="productGrid"></div>
+  </div>
+</section>
+
+<section id="stock">
+  <div class="wrap">
+    <h3>Warehouse Stock Snapshot</h3>
+    <div class="rule"></div>
+    <p class="sub">Boxes on hand right now. Frank reads the same numbers when you ask him.</p>
+    <div style="overflow-x:auto;">
+      <table class="stock" id="stockTable">
+        <thead><tr><th>Cigar</th><th>Fort Lauderdale Warehouse</th><th>Miami Lounge</th><th>Tampa Lounge</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section id="locations" style="background:var(--brown-900);">
+  <div class="wrap">
+    <h3>Locations</h3>
+    <div class="rule"></div>
+    <div class="grid">
+      <div class="card loc">
+        <span class="tag">Headquarters &amp; Warehouse</span>
+        <h4>Fort Lauderdale Warehouse</h4>
+        <p>Our import and distribution hub. Wholesale will-call and shipping for trade accounts.<br><br>
+        Trade hours: Mon&ndash;Fri, 8:00 AM &ndash; 6:00 PM<br>Sat, 9:00 AM &ndash; 2:00 PM</p>
+      </div>
+      <div class="card loc">
+        <span class="tag">Retail Lounge</span>
+        <h4>Miami Lounge</h4>
+        <p>Our own retail lounge &mdash; walk in, pick a stick, stay for the game. Full Palmetto line at retail, plus guest brands.<br><br>
+        Open daily: 11:00 AM &ndash; 11:00 PM<br>Fri&ndash;Sat until 1:00 AM</p>
+      </div>
+      <div class="card loc">
+        <span class="tag">Retail Lounge</span>
+        <h4>Tampa Lounge</h4>
+        <p>Retail lounge in the heart of cigar country. Retail sales, events, and local retailer pickup point.<br><br>
+        Open daily: 11:00 AM &ndash; 10:00 PM<br>Fri&ndash;Sat until midnight</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="about">
+  <div class="wrap">
+    <h3>About Palmetto</h3>
+    <div class="rule"></div>
+    <p class="sub" style="max-width:820px;">Palmetto Premium Cigars began as an importer bringing hand-rolled cigars through South Florida, and grew into a wholesale distributor serving independent retailers and lounges who were tired of being small fish in a big distributor&rsquo;s pond. We run one warehouse, two lounges of our own, and a simple promise: the stock we show you is the stock we have, the price we quote your tier is the price you pay, and when something goes wrong with a shipment, a case gets opened &mdash; with a number you can hold us to.</p>
+  </div>
+</section>
+
+<section id="contact" style="background:var(--brown-900);">
+  <div class="wrap">
+    <h3>Contact</h3>
+    <div class="rule"></div>
+    <p class="sub">Trade accounts: talk to Frank, our receptionist, any time &mdash; he&rsquo;s the gold button at the bottom right. He checks stock, quotes your tier, tracks orders, and opens support cases around the clock.<br><br>
+    Wholesale desk: Mon&ndash;Fri, 8:00 AM &ndash; 6:00 PM Eastern.</p>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div class="cols">
+      <div>
+        <h5>Palmetto Premium Cigars</h5>
+        <p>Importer &amp; wholesale distributor of premium hand-rolled cigars. Fort Lauderdale Warehouse &middot; Miami Lounge &middot; Tampa Lounge.</p>
+      </div>
+      <div>
+        <h5>Trade</h5>
+        <p>Wholesale accounts<br>Case &amp; box pricing<br>Order status<br>Support cases</p>
+      </div>
+      <div>
+        <h5>Visit</h5>
+        <p>Miami Lounge &mdash; daily 11 AM&ndash;11 PM<br>Tampa Lounge &mdash; daily 11 AM&ndash;10 PM</p>
+      </div>
+    </div>
+    <div class="disclosure">
+      <b>Demonstration notice:</b> Palmetto Premium Cigars is a fictional company created to demonstrate the AiHiddenLeads AI receptionist platform. Product names, prices, stock, accounts and orders on this page are sample data for demonstration. Frank, the receptionist on this site, is an AiHiddenLeads AI agent.
+    </div>
+    <button id="adminBtn" type="button">Admin</button>
+  </div>
+</footer>
+
+<!-- ===================== FRANK — AiHiddenLeads receptionist ===================== -->
+<button id="frankFab" type="button">Talk to Frank</button>
+<div id="frankPanel" role="dialog" aria-label="Chat with Frank, Palmetto Premium Cigars receptionist">
+  <div id="frankHead">
+    <div class="face">F</div>
+    <div><b>Frank</b><small>Palmetto Premium Cigars &middot; Receptionist (AiHiddenLeads)</small></div>
+    <button class="x" id="frankClose" type="button" aria-label="Close chat">&times;</button>
+  </div>
+  <div id="frankMsgs"></div>
+  <div class="chips" id="frankChips"></div>
+  <div id="frankInputRow">
+    <input id="frankInput" type="text" placeholder="Type your message to Frank&hellip;" autocomplete="off">
+    <button id="frankSend" type="button">Send</button>
+  </div>
+</div>
+
+<!-- ===================== ADMIN ===================== -->
+<div id="adminOverlay">
+  <div id="adminBox">
+    <h3>Palmetto Demo &mdash; Admin</h3>
+    <p style="font-size:13px;">Demo admin for the AiHiddenLeads presentation. The switch below chooses which system Frank reads and writes. <b>Salesforce is the default</b> and is the position used for the live Monday demo.</p>
+
+    <div class="switchRow">
+      <div class="switchOpt" id="optSalesforce">
+        <b>Salesforce</b> <span style="font-size:12px;">(default)</span>
+        <div class="statusLine" id="sfStatus"></div>
+        <div style="font-size:12px; margin-top:6px;">Org: Meridian-pattern Developer Edition demo org<br>Instance: <code id="sfInstance"></code><br>Connection runs through the AiHiddenLeads platform proxy (<code id="sfProxy"></code>), the same integration the Meridian demo uses. API credentials never live in this page.</div>
+      </div>
+      <div class="switchOpt" id="optNetsuite">
+        <b>NetSuite</b>
+        <div class="statusLine" id="nsStatus"></div>
+        <div style="font-size:12px; margin-top:6px;">Account slot: <code>TD3145267</code> (NetSuite Next Test Drive, Supremo Corp demo data). The test drive exposes <b>no API access</b>, so this position runs on NetSuite-shaped records stored for this demo and is labeled demo data everywhere it appears. A clean SuiteTalk config slot (<code>SUITETALK_CONFIG</code> in palmetto.js) is reserved for real credentials if Oracle grants an API-capable account.</div>
+      </div>
+    </div>
+
+    <h4>Records on the active backend &mdash; <span id="activeBackendName"></span></h4>
+    <div id="adminRecords"></div>
+
+    <h4>Frank activity log (this browser)</h4>
+    <div id="adminLog"></div>
+
+    <button class="btn ghost" id="adminClose" type="button" style="color:#5a4300; border-color:#b08d2e;">Close admin</button>
+  </div>
+</div>
+
+<script src="palmetto.js"></script>
+</body>
+</html>
