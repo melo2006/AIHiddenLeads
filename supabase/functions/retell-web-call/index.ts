@@ -1501,7 +1501,8 @@ async function dispatchSalesforceChatTool(
     // TEMP-DIAG (Palmetto fix verification, 2026-12-16): the detail
     // field names the failure step so a server-side test can read it
     // back through the model; remove once the connection is proven.
-    const detail = e instanceof Error ? `${e.name}: ${e.message}` : String(e);
+    const slot = (globalThis as Record<string, unknown>).__sfConnDiag;
+    const detail = `${e instanceof Error ? `${e.name}: ${e.message}` : String(e)} [conn: ${typeof slot === 'string' ? slot : 'n/a'}]`;
     if (e instanceof SalesforceNotConfiguredError) {
       return { error: 'The live Salesforce connection is not available right now.', detail, instruction: 'Tell the visitor the live lookup is not connected at the moment, apologize briefly, and offer to take their name and callback number for the team. Do not invent an answer.' };
     }
