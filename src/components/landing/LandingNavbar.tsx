@@ -63,6 +63,7 @@ const LandingNavbar = ({ brand }: { brand?: ResolvedBrand }) => {
     { id: "examples", label: t("nav.examples", "Examples") },
     { to: "/articles", label: t("nav.articles", "Articles") },
     { to: "/ai-at-work", label: t("nav.aiAtWork", "AI at Work") },
+    { to: "/secret-shopper", label: t("nav.secretShopper", "Secret Shopper") },
     { id: "benefits", label: t("nav.benefits", "Benefits") },
     { id: "avatar-gallery", label: t("nav.avatars", "Avatars") },
     { id: "how-it-works", label: t("nav.howItWorks") },

@@ -5,6 +5,8 @@
     "customers": "Clientes",
     "examples": "Ejemplos",
     "articles": "Artículos",
+    "aiAtWork": "AI at Work",
+    "secretShopper": "Cliente Misterioso",
     "benefits": "Beneficios",
     "avatars": "Avatares",
     "howItWorks": "Cómo Funciona",
@@ -318,6 +320,11 @@
         "title": "Avatar Personalizado",
         "description": "Tu propia cara en el asistente: un avatar personalizado creado desde tu foto, para que los clientes hablen con un rostro que reconocen. Cualquier rostro de nuestra biblioteca de avatares es gratis; una creación personalizada cuesta $50 por única vez.",
         "note": "$50 único"
+      },
+      "secretShopper": {
+        "title": "Cliente Misterioso con IA",
+        "description": "Probamos cómo contestan el teléfono tus locales: llamadas misteriosas con IA en horarios aleatorios, calificadas con una puntuación de 10 puntos que tú apruebas, con un informe cada lunes. Solo tus propios locales, solo con tu inscripción — nunca competidores. La semana piloto gratuita prueba cada local 10 veces.",
+        "note": "Semana piloto gratuita, luego $49 por local/mes (mínimo de $99/mes para un solo local)"
       }
     }
   },
@@ -576,6 +583,8 @@
     "terms": "Términos de Servicio",
     "help": "Ayuda y soporte",
     "articles": "Artículos y guías",
+    "aiAtWork": "AI at Work",
+    "secretShopper": "Cliente Misterioso",
     "smsConsent": "Mensajes de texto: AI Hidden Leads solo envía SMS a quienes lo aceptan — por ejemplo, marcando la casilla opcional de SMS en nuestro formulario de demo o pidiéndonos un código de verificación por mensaje. Los mensajes pueden incluir códigos de verificación de un solo uso, notificaciones y alertas (como el enlace de tu demo, resultados y confirmaciones) y mensajes de seguimiento conversacionales sobre tu demo. La frecuencia varía. Responde STOP para cancelar, HELP para ayuda. Pueden aplicar tarifas de mensajes y datos. Enviar mensajes es opcional y nunca es condición de compra ni de usar la demo.",
     "integratorDisclaimer": "AI Hidden Leads es un integrador independiente. Conectamos nuestro recepcionista de IA a las plataformas mostradas en este sitio; no somos revendedores de esas plataformas y no estamos afiliados ni respaldados por sus propietarios. Salesforce, Sales Cloud, Service Cloud y Marketing Cloud son marcas comerciales de Salesforce, Inc. SAP, Oracle, NetSuite, Zoho, Zapier y sus logotipos son marcas comerciales de sus respectivos propietarios.",
     "copyright": "Generación de leads y automatización de ventas con IA.",

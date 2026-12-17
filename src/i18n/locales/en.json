@@ -6,6 +6,7 @@
     "examples": "Examples",
     "articles": "Articles",
     "aiAtWork": "AI at Work",
+    "secretShopper": "Secret Shopper",
     "benefits": "Benefits",
     "avatars": "Avatars",
     "howItWorks": "How It Works",
@@ -319,6 +320,11 @@
         "title": "Custom Avatar",
         "description": "Your own face on the assistant: a custom avatar built from your photo, so customers talk to a face they recognize. Any face from our avatar library is free; a custom build is a one-time $50.",
         "note": "$50 one-time"
+      },
+      "secretShopper": {
+        "title": "AI Secret Shopper",
+        "description": "We test how your locations answer the phone: AI mystery calls at random times, graded on a 10-point scorecard you approve, with one report every Monday. Only your own locations, only with your sign-up — never competitors. The free pilot week shops every location 10 times.",
+        "note": "Free pilot week, then $49 per location/month ($99/month single-location minimum)"
       }
     }
   },
@@ -795,6 +801,7 @@
     "help": "Help & Support",
     "articles": "Articles & Guides",
     "aiAtWork": "AI at Work",
+    "secretShopper": "Secret Shopper",
     "smsConsent": "Text messages: AI Hidden Leads only texts people who opt in — for example by ticking the optional SMS box on our demo form, or by asking us to text a one-time verification code. Texts may include one-time verification codes, notifications and alerts (such as your demo link, results and confirmations), and conversational follow-ups about your demo. Message frequency varies. Reply STOP to opt out, HELP for help. Message and data rates may apply. Texting is optional and is never a condition of purchase or of using the demo.",
     "integratorDisclaimer": "AI Hidden Leads is an independent integrator. We connect our AI receptionist to the platforms shown on this site; we are not a reseller of those platforms, and we are not affiliated with or endorsed by their owners. Salesforce, Sales Cloud, Service Cloud and Marketing Cloud are trademarks of Salesforce, Inc. SAP, Oracle, NetSuite, Zoho, Zapier and their logos are trademarks of their respective owners.",
     "copyright": "AI-powered lead generation & sales automation.",
