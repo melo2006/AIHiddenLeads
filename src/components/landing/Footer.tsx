@@ -90,6 +90,9 @@ const Footer = () => {
               <Link to="/articles" className="text-sm text-muted-foreground hover:text-foreground transition-colors">
                 {t("footer.articles")}
               </Link>
+              <Link to="/ai-at-work" className="text-sm text-muted-foreground hover:text-foreground transition-colors">
+                {t("footer.aiAtWork")}
+              </Link>
             </div>
           </div>
           <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2">
