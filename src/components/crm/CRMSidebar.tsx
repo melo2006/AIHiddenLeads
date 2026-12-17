@@ -1,5 +1,5 @@
 import {
-  LayoutDashboard, Search, Megaphone, LayoutGrid, FileText, Radar, PhoneIncoming, FolderInput, Monitor, Play, Activity, Image, Brain, Target, MessageSquare, Presentation, ShieldCheck, Video, Wand2, Phone, BarChart3, Users, UserCheck, Building2, Receipt, KeyRound, Cloud
+  LayoutDashboard, Search, Megaphone, Mail, LayoutGrid, FileText, Radar, PhoneIncoming, FolderInput, Monitor, Play, Activity, Image, Brain, Target, MessageSquare, Presentation, ShieldCheck, Video, Wand2, Phone, BarChart3, Users, UserCheck, Building2, Receipt, KeyRound, Cloud
 } from "lucide-react";
 import { NavLink } from "@/components/NavLink";
 import {
@@ -20,6 +20,7 @@ const navGroups: { label: string; items: NavItem[] }[] = [
   ]},
   { label: "Outreach", items: [
     { title: "Campaigns", url: "/dashboard/campaigns", icon: Megaphone },
+    { title: "Newsletter", url: "/dashboard/newsletter", icon: Mail },
     { title: "Outreach Report", url: "/dashboard/outreach", icon: Radar },
     { title: "Templates", url: "/dashboard/templates", icon: FileText },
     { title: "SMS Delivery", url: "/dashboard/sms", icon: MessageSquare },
