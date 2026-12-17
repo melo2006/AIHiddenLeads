@@ -93,6 +93,9 @@ const Footer = () => {
               <Link to="/ai-at-work" className="text-sm text-muted-foreground hover:text-foreground transition-colors">
                 {t("footer.aiAtWork")}
               </Link>
+              <Link to="/secret-shopper" className="text-sm text-muted-foreground hover:text-foreground transition-colors">
+                {t("footer.secretShopper", "Secret Shopper")}
+              </Link>
             </div>
           </div>
           <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2">

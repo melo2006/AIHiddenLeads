@@ -1,5 +1,5 @@
 import { motion } from "framer-motion";
-import { Blocks, CalendarCheck2, DatabaseZap, MessageSquareText, ScanFace, Wrench, Zap } from "lucide-react";
+import { Blocks, CalendarCheck2, DatabaseZap, MessageSquareText, PhoneCall, ScanFace, Wrench, Zap } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import { Badge } from "@/components/ui/badge";
@@ -66,6 +66,16 @@ const addOns = [
     icon: ScanFace,
     price: "$50",
     priceBRL: null as string | null,
+  },
+  {
+    // AI Secret Shopper (Ron's go-ahead, 2026-12-17): the one card in
+    // this grid that links to its own page instead of scrolling to the
+    // demo form — the pilot claim form lives on /secret-shopper.
+    key: "secretShopper",
+    icon: PhoneCall,
+    price: "$49",
+    priceBRL: null as string | null,
+    href: "/secret-shopper",
   },
 ];
 
@@ -182,7 +192,7 @@ const AddOnPackages = () => {
           </Button>
         </motion.div>
 
-        <div className="grid md:grid-cols-2 xl:grid-cols-4 gap-4 max-w-5xl mx-auto">
+        <div className="grid md:grid-cols-2 xl:grid-cols-5 gap-4 max-w-6xl mx-auto">
           {addOns.map((addon, i) => (
             <motion.div
               key={addon.key}
@@ -214,14 +224,20 @@ const AddOnPackages = () => {
 
               <p className="text-xs text-muted-foreground italic mb-4">{t(`addons.items.${addon.key}.note`)}</p>
 
-              <Button
-                onClick={scrollToDemo}
-                variant="outline"
-                size="sm"
-                className="w-full"
-              >
-                {t("addons.learnMore")}
-              </Button>
+              {"href" in addon && addon.href ? (
+                <Button asChild variant="outline" size="sm" className="w-full">
+                  <Link to={addon.href}>{t("addons.learnMore")}</Link>
+                </Button>
+              ) : (
+                <Button
+                  onClick={scrollToDemo}
+                  variant="outline"
+                  size="sm"
+                  className="w-full"
+                >
+                  {t("addons.learnMore")}
+                </Button>
+              )}
             </motion.div>
           ))}
         </div>

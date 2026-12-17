@@ -37,6 +37,7 @@ const BookCall = lazy(() => import("./pages/BookCall.tsx"));
 const BookingCalendar = lazy(() => import("./pages/BookingCalendar.tsx"));
 const Plans = lazy(() => import("./pages/Plans.tsx"));
 const Newsletter = lazy(() => import("./pages/Newsletter.tsx"));
+const SecretShopper = lazy(() => import("./pages/SecretShopper.tsx"));
 const ServiceDetail = lazy(() => import("./pages/ServiceDetail.tsx"));
 const CustomerSetup = lazy(() => import('./pages/CustomerSetup.tsx'));
 const Realtors = lazy(() => import("./pages/Realtors.tsx"));
@@ -91,6 +92,7 @@ const App = () => {
             <Route path="/marketing" element={<MarketingHub />} />
             <Route path="/checkout" element={<Checkout />} />
             <Route path="/plans" element={<Plans />} />
+            <Route path="/secret-shopper" element={<SecretShopper />} />
             <Route path="/ai-at-work" element={<Newsletter />} />
             <Route path="/newsletter" element={<Newsletter />} />
             <Route path="/agents/realtors" element={<Realtors />} />
