@@ -52,7 +52,7 @@ const LandingNavbar = ({ brand }: { brand?: ResolvedBrand }) => {
   // spread across the bar they ate the whole header on smaller
   // screens. The desktop dropdown and the mobile panel both render
   // this same list, stacked. Most entries jump to a homepage section
-  // (`id`); Articles and Help are real routes (`to`) in the same
+  // (`id`); Articles, AI at Work and Help are real routes (`to`)
   // list. Menu cleanup (2026-11-24): the old FAQ section jump and
   // the separate Help route entry merged into ONE Help
   // entry → /help — the homepage FAQ section itself is untouched.
@@ -62,6 +62,7 @@ const LandingNavbar = ({ brand }: { brand?: ResolvedBrand }) => {
     { id: "customers", label: t("nav.customers", "Customers") },
     { id: "examples", label: t("nav.examples", "Examples") },
     { to: "/articles", label: t("nav.articles", "Articles") },
+    { to: "/ai-at-work", label: t("nav.aiAtWork", "AI at Work") },
     { id: "benefits", label: t("nav.benefits", "Benefits") },
     { id: "avatar-gallery", label: t("nav.avatars", "Avatars") },
     { id: "how-it-works", label: t("nav.howItWorks") },
