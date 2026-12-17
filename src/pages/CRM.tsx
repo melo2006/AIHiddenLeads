@@ -40,6 +40,7 @@ import FollowUpIntelligence from "@/components/crm/FollowUpIntelligence";
 import ProspectsView from "@/components/crm/ProspectsView";
 import IntentLeadsView from "@/components/crm/IntentLeadsView";
 import CampaignsView from "@/components/crm/CampaignsView";
+import NewsletterView from "@/components/crm/NewsletterView";
 import OutreachReportView from "@/components/crm/OutreachReportView";
 import CampaignDetailView from "@/components/crm/CampaignDetailView";
 import PipelinePageView from "@/components/crm/PipelinePageView";
@@ -277,6 +278,7 @@ const CRM = () => {
               <Route path="prospects" element={<ProspectsView />} />
               <Route path="intent-leads" element={<IntentLeadsView />} />
               <Route path="campaigns" element={<CampaignsView />} />
+              <Route path="newsletter" element={<NewsletterView />} />
               <Route path="outreach" element={<OutreachReportView />} />
               <Route path="campaigns/:id" element={<CampaignDetailView />} />
               <Route path="pipeline" element={<PipelinePageView />} />
