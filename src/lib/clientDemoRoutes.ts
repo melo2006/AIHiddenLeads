@@ -94,18 +94,23 @@ export const CLIENT_DEMO_ROUTES: Record<string, ClientDemoRoute> = {
     // Tabacalera interview): a FICTIONAL cigar importer/distributor,
     // so — like Meridian — the backdrop is a purpose-built
     // demonstration page served from public/mirrors/
-    // palmetto-premium-cigars/ (the same page the public
-    // /palmetto/ site carries, with the standard demo banner on
+    // palmetto-premium-cigars/ (with the standard demo banner on
     // top). Frank fronts it (the lead's own demo agent), and his
     // sessions are stamped salesforceDemo + salesforceDemoProfile
     // 'palmetto' server-side: his stock, tier-price, account and
     // case answers come from LIVE lookups into the same Salesforce
     // Developer Edition org, seeded with Palmetto's catalog and
     // trade accounts, and he can open a real case there under
-    // Sunrise Cigar Co. (see _shared/salesforce.ts). The lead's
-    // stored website URL is the public Palmetto page itself.
+    // Sunrise Cigar Co. (see _shared/salesforce.ts).
+    // 2026-12-18 (Ron's direction): this route IS the Palmetto
+    // page — client demos live under /clients/, never at the root.
+    // The old root URL /palmetto/ redirects here (VPS nginx 301 +
+    // a static redirect page in public/palmetto/), and the route's
+    // websiteUrl is this page's own canonical URL. (The lead's
+    // stored website field still spells the old /palmetto/ URL;
+    // sessions bind by leadId, and that URL now redirects here.)
     leadId: "b5eac09c-d7c6-48cf-8dbd-c643c63c01bb",
-    websiteUrl: "https://aihiddenleads.com/palmetto/",
+    websiteUrl: "https://aihiddenleads.com/clients/palmetto-premium-cigars",
     businessName: "Palmetto Premium Cigars",
     mirrorUrl: "/mirrors/palmetto-premium-cigars/index.html",
   },

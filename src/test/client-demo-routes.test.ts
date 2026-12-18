@@ -38,7 +38,12 @@ describe("client demo routes", () => {
     const route = clientDemoForSlug("palmetto-premium-cigars");
     expect(route).toBeDefined();
     expect(route?.leadId).toBe("b5eac09c-d7c6-48cf-8dbd-c643c63c01bb");
-    expect(route?.websiteUrl).toBe("https://aihiddenleads.com/palmetto/");
+    // 2026-12-18: the route IS the Palmetto page (client demos live
+    // under /clients/, never at the root); the old /palmetto/ URL
+    // redirects here, so the canonical website URL is this one.
+    expect(route?.websiteUrl).toBe(
+      "https://aihiddenleads.com/clients/palmetto-premium-cigars",
+    );
     expect(route?.businessName).toBe("Palmetto Premium Cigars");
     // Fictional distributor: no real site to capture, so the
     // backdrop is the purpose-built demonstration page, served
@@ -210,6 +215,10 @@ describe("client demo routes", () => {
   // panel and ALL mirror/local data gone — Frank is the LIVE
   // platform agent launched through this route, never a script in
   // the page. These read the shipped static files.
+  // 2026-12-18: the /clients/ route IS the Palmetto page now (the
+  // mirror below is its visible site); the old root /palmetto/ page
+  // is a redirect stub, so the content assertions apply to the
+  // mirror only and the stub is pinned as a redirect.
   describe("Palmetto Premium Cigars pages", () => {
     const mirrorPage = readFileSync(
       resolve(process.cwd(), "public/mirrors/palmetto-premium-cigars/index.html"),
@@ -230,7 +239,7 @@ describe("client demo routes", () => {
     });
 
     it("carries the fictional-demo disclosure and retail prices with tier percentages in prose only", () => {
-      for (const page of [mirrorPage, publicPage]) {
+      for (const page of [mirrorPage]) {
         expect(page).toContain("fictional company");
         expect(page).toContain("25% off");
         expect(page).toContain("40% off");
@@ -246,6 +255,29 @@ describe("client demo routes", () => {
       }
     });
 
+    it("shows Frank himself in the Meet Frank section of the page", () => {
+      // 2026-12-18 (Ron's live check): the section named Meet Frank
+      // showed a lounge photo, so the page named Frank without ever
+      // showing him. The section now carries his own portrait.
+      expect(mirrorPage).toContain("/palmetto/img/frank-portrait.webp");
+      expect(mirrorPage).toContain(
+        "Frank, Palmetto Premium Cigars' receptionist",
+      );
+    });
+
+    it("keeps the old root /palmetto/ URL as a redirect to the /clients/ page", () => {
+      // The static stub is the fallback for the VPS nginx 301: any
+      // existing /palmetto/ link must land on the /clients/ page.
+      expect(publicPage).toContain(
+        'content="0; url=/clients/palmetto-premium-cigars"',
+      );
+      expect(publicPage).toContain(
+        'location.replace("/clients/palmetto-premium-cigars")',
+      );
+      // …and the stub carries none of the old page's content.
+      expect(publicPage).not.toContain("Premium cigars, imported");
+    });
+
     it("has no scripted chat panel, no mirror data and no admin switch", () => {
       for (const page of [mirrorPage, publicPage]) {
         expect(page).not.toContain("palmetto.js");
@@ -254,8 +286,9 @@ describe("client demo routes", () => {
         expect(page).not.toContain("localStorage");
         expect(page).not.toContain("SF_PROXY_URL");
       }
-      // The public page launches the LIVE Frank through the
-      // platform client-demo route bound to the Palmetto lead.
+      // The old public page only points at the platform
+      // client-demo route bound to the Palmetto lead, where the
+      // LIVE Frank runs.
       expect(publicPage).toContain("/clients/palmetto-premium-cigars");
     });
   });
