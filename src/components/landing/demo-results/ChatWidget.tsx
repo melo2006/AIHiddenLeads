@@ -934,6 +934,15 @@ ${responseLanguageLine}`;
       action: "chat-completion",
       locale: effectiveChatLocale,
       systemPrompt,
+      // Salesforce demo leads only (Palmetto fix, 2026-12-16): the
+      // lead id lets the chat-completion endpoint resolve the lead's
+      // demo profile SERVER-SIDE and attach the same live Salesforce
+      // tools the voice demo carries. It is an identifier, not an
+      // authorization — the endpoint re-derives the profile from its
+      // own map and ignores every other lead. Without it the typed
+      // chat had no tools at all and invented stock figures and a
+      // case number while narrating lookups it never made.
+      ...(leadId ? { leadId } : {}),
       // A message with an attachment carries the bracketed note as
       // its payload suffix (the thread itself shows the chip, not
       // the note). A PHOTO additionally rides as `image` — the

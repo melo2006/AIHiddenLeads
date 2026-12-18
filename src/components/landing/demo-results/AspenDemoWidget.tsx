@@ -142,6 +142,18 @@ function AspenDemoWidgetContent({ voiceRequested = false, framePosition = 'botto
   const demoName = presenterName ?? (leadIdentity?.name || undefined);
   const demoPortrait = presenterPortrait ?? (leadIdentity ? (leadIdentity.avatarUrl || presenterPortraitImage(leadIdentity.videoAvatar?.faceId)) : undefined);
   const presenterKnowledge = presenter ? presenterChatKnowledge(chatProps.websiteUrl) : undefined;
+  // Typed-chat identity (Palmetto fix, 2026-12-16): the chat must
+  // front the SAME presenter as the frame and the voice demo. The
+  // sample path resolves its presenter synchronously above; a client
+  // demo's presenter arrives as the lead identity (Frank for
+  // Palmetto, Sara for EMD) — until today that identity drove the
+  // frame and the voice session but was never handed to ChatWidget,
+  // so the typed chat defaulted to Aspen and answered as Aspen
+  // ("I'm Aspen, your AI assistant here at Palmetto Premium Cigars")
+  // while Frank fronted the page. A lead whose identity IS the
+  // homepage Aspen (Pro Car) never sets leadIdentity, so its chat
+  // keeps the Aspen default exactly as before.
+  const chatPresenterName = presenterName ?? (clientDemo ? (leadIdentity?.name || undefined) : undefined);
   // Stage 3 (minimized while talking): the frame's slim bar drives the live
   // Gemini session through its shell command surface.
   const stage3: Stage3Controls | undefined = mode === 'voice' && shellState && (shellState.live || shellState.suspended) ? {
@@ -170,7 +182,7 @@ function AspenDemoWidgetContent({ voiceRequested = false, framePosition = 'botto
           <GeminiConversation compact faceFirst avatarInline autoStart={expanded} consentOnOpen={expanded} prewarm={prewarm} onPrewarmed={() => onAssistantReady?.()} leadId={chatProps.leadId} prospectId={chatProps.prospectId} name={demoName} avatarUrl={demoPortrait} visitorName={chatProps.callerName} onRecommendedPlan={setRecommendedPlan} videoAvatar={matchingAspenVideo(videoAvatar)} verification={verification} invite={invite} sample={sample} clientDemo={clientDemo} lean={lean} transferOverride={transferOverride} onUserTranscript={onUserTranscript} shellControlsRef={shellControlsRef} onShellState={setShellState} belowAvatar={<AspenModeToggle compact mode={mode} onMode={next => { setMode(next); if (next === 'chat') setChatVisited(true); }} />} windowControls={<AspenWindowControls onMinimize={minimize} onClose={close} />} />
         </div>
       </>}
-      {chatVisited && <div className={mode === 'chat' ? 'aspen-panel min-h-80 overflow-hidden rounded-lg border border-border bg-card' : 'hidden'}><div className="aspen-chat-content"><ChatWidget {...chatProps} presenterName={presenterName} presenterKnowledge={presenterKnowledge} embedded active={expanded && mode === 'chat'} memoryKey="homepage" onVoiceMode={() => setMode('voice')} closeGuardRef={chatCloseGuardRef} onRequestClose={close} /></div></div>}
+      {chatVisited && <div className={mode === 'chat' ? 'aspen-panel min-h-80 overflow-hidden rounded-lg border border-border bg-card' : 'hidden'}><div className="aspen-chat-content"><ChatWidget {...chatProps} presenterName={chatPresenterName} presenterKnowledge={presenterKnowledge} embedded active={expanded && mode === 'chat'} memoryKey="homepage" onVoiceMode={() => setMode('voice')} closeGuardRef={chatCloseGuardRef} onRequestClose={close} /></div></div>}
       <div className="aspen-sales-actions"><AspenSalesActions plan={recommendedPlan} /></div>
     </FloatingPersonFrame>
   </DraggableFloating>;

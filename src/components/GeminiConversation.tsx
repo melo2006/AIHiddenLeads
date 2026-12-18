@@ -47,6 +47,7 @@ import { ALEX_FACE_ID } from '../../supabase/functions/_shared/alex-guide';
 import type { VideoAvatar } from '../../supabase/functions/_shared/video-avatar';
 import { PersonPortrait, PersonaNameLabel } from '@/components/FloatingPersonFrame';
 import aspenLiveboxStill from '@/assets/aspen-livebox-stream-frame.webp';
+import frankLiveboxStill from '@/assets/frank-livebox-stream-frame.webp';
 import { assistantOutput, pairedAudioShouldDegrade, pairedCaptionDelaySec, takeoverShouldResync, voiceChunkStartAt, PAIRED_CAPTION_DELAY_SEC } from '@/lib/avatarAudioTransition';
 import { resolvePairedAudibleMode, pairedAudiblePlatformFallback, resolveHeardEngine, PAIRED_AUDIBLE_STORAGE_KEY, HEARD_ENGINE_STORAGE_KEY, type PairedAudibleMode, type HeardEngine } from '@/lib/pairedAudible';
 import { playoutDiagPayload, playoutDiagSignature, streamPlayoutAudible, type PlayoutDiagSnapshot, type PlayoutTerminalDiag } from '@/lib/playoutDiag';
@@ -7205,9 +7206,21 @@ const GeminiConversation = ({ agentId, leadId, prospectId, draft = false, compac
   // instead of the voice-controls row, where it wrapped onto its own
   // row on phones.
   const transferPill = phase === 'live' && handoffToken ? <BrowserVoiceHandoff pill token={handoffToken} onActive={onHandoffActive} onEnded={onHandoffEnded} microphone={microphone} startSignal={handoffStartSignal} endSignal={handoffEndSignal}/> : null;
+  // Stream-matched waiting still for Frank (size-match, 2026-12-16,
+  // Ron's Palmetto phone report): Frank's portrait is a tight cutout
+  // whose face renders ~40% taller than his Simli stream framing, so
+  // he visibly SHRANK the moment the session connected. Following the
+  // homepage size-match approach (2026-12-14), the waiting surfaces
+  // show a still framed like the stream instead: his cutout
+  // re-composited at the stream geometry measured from Aspen's
+  // captured stream frame (face height, eye line and centre matched
+  // within ~1–2%). Gated on Frank's face id — every other tenant
+  // face keeps its own portrait (undefined) until it has a measured
+  // still of its own.
+  const frankStillSrc = avatarUrl && videoAvatar?.faceId === PERSONAS.frank.faceId ? frankLiveboxStill : undefined;
 
   if (!previewOnly && !consentReady && !prewarm) return <div className="space-y-3 p-3 text-foreground">
-    {faceFirst && <PersonPortrait name={name} avatarUrl={avatarUrl} animated={false} nameLabel flat />}
+    {faceFirst && <PersonPortrait name={name} avatarUrl={avatarUrl} animated={false} nameLabel flat stillSrc={frankStillSrc} />}
     {windowControls}
     {belowAvatar}
     <div className="space-y-3 rounded-md bg-card p-3">
@@ -7637,10 +7650,18 @@ const GeminiConversation = ({ agentId, leadId, prospectId, draft = false, compac
       {!focusView && <div className="flex min-w-[12.5rem] flex-1 justify-center">{transportControls}</div>}
     </div>
   );
+  // Livebox still selection (size-match): the platform surface (no
+  // tenant portrait) keeps Aspen's captured stream frame; a client
+  // demo shows the stream-matched still for its face when one exists
+  // (Frank, 2026-12-16 — selected off the SAME effective avatar the
+  // main Simli slot mounts, so the still and the stream always belong
+  // to the same face); any other tenant face passes undefined and
+  // keeps its portrait exactly as before.
+  const liveboxStillSrc = !avatarUrl ? aspenLiveboxStill : ((activeVideoAvatar ?? videoAvatar)?.faceId === PERSONAS.frank.faceId ? frankLiveboxStill : undefined);
   if (compact) {
     return (
       <div className={faceFirst ? "flex h-full min-h-0 flex-1 flex-col px-2 pb-2 pt-0 text-foreground" : "space-y-2 p-2 text-foreground"}>
-        {faceFirst ? <div className="aspen-person-livebox relative z-0 mx-auto shrink-0 overflow-hidden"><div className={`h-full w-full ${faceLive ? 'invisible' : ''}`}><PersonPortrait name={name} avatarUrl={avatarUrl} animated={false} flat={focusView} stillSrc={aspenLiveboxStill} /></div>{avatarView}{stagedAvatarView}</div> : <>{avatarView}{stagedAvatarView}</>}
+        {faceFirst ? <div className="aspen-person-livebox relative z-0 mx-auto shrink-0 overflow-hidden"><div className={`h-full w-full ${faceLive ? 'invisible' : ''}`}><PersonPortrait name={name} avatarUrl={avatarUrl} animated={false} flat={focusView} stillSrc={liveboxStillSrc} /></div>{avatarView}{stagedAvatarView}</div> : <>{avatarView}{stagedAvatarView}</>}
         {!faceFirst && windowControls}
         {!faceFirst && toggleManagerRow}
         <div className={(faceFirst ? 'aspen-voice-panel relative z-10 flex min-h-0 flex-1 flex-col space-y-1.5 rounded-lg border border-primary/40 bg-card p-2 shadow-lg ring-1 ring-foreground/10' : 'space-y-2') + (faceFirst && focusView ? ' aspen-voice-panel-focus' : '')}>

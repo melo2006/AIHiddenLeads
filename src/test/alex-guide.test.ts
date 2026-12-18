@@ -303,7 +303,7 @@ describe('widget mount: wizard only, visually distinct, no double-mount', () => 
     // The frame's fallback semantics themselves are untouched.
     const frame = read('components/FloatingPersonFrame.tsx');
     expect(frame).toContain('const bubblePhoto = avatarUrl === undefined ? aspenIdleBeckon : avatarUrl;');
-    expect(frame).toContain('const src = avatarUrl || (animated ? aspenIdleBeckon : (stillSrc ?? aspenPortrait));');
+    expect(frame).toContain('const src = animated ? (avatarUrl || aspenIdleBeckon) : (stillSrc ?? avatarUrl ?? aspenPortrait);');
   });
 });
 
