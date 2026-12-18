@@ -53,6 +53,34 @@ describe("webmOpusInitSegment", () => {
     // TrackType element (0x83) with value 2 (audio) appears inside the entry.
     expect(findSub(init, [0x83, 0x81, 0x02])).toBeGreaterThan(0);
   });
+
+  it("carries NO Duration element by default (the live-segment form is byte-stable)", () => {
+    // Duration element ID 0x4489 must not appear anywhere in the
+    // duration-less init segment: the MSE engine appends this
+    // exact form to a live MediaSource.
+    expect(findSub(init, [0x44, 0x89])).toBe(-1);
+  });
+
+  it("declares the file duration in Info when a duration is given (lip-sync fix, 2026-12-16)", () => {
+    // Without it, Chrome's WebM pipeline ends every file one
+    // 20 ms frame early (see lib/webmOpusMux.ts). Duration is a
+    // float64 in TimecodeScale units (milliseconds here).
+    const withDur = webmOpusInitSegment(opusHead(24000), 1.5);
+    const at = findSub(withDur, [0x44, 0x89, 0x88]); // ID + 8-byte size
+    expect(at).toBeGreaterThan(0);
+    expect(new DataView(withDur.buffer, withDur.byteOffset + at + 3).getFloat64(0, false)).toBe(1500);
+    // The rest of the structure is untouched: scale, track, head.
+    expect(findSub(withDur, [0x2a, 0xd7, 0xb1, 0x83, 0x0f, 0x42, 0x40])).toBeGreaterThan(0);
+    expect(findSub(withDur, ascii("A_OPUS"))).toBeGreaterThan(0);
+    // Exactly the Duration element (2-byte ID + 1-byte size +
+    // 8-byte float) is added — nothing else grows.
+    expect(withDur.length).toBe(init.length + 11);
+  });
+
+  it("ignores a non-positive or non-finite duration", () => {
+    expect(findSub(webmOpusInitSegment(opusHead(24000), 0), [0x44, 0x89])).toBe(-1);
+    expect(findSub(webmOpusInitSegment(opusHead(24000), Number.NaN), [0x44, 0x89])).toBe(-1);
+  });
 });
 
 describe("webmOpusCluster", () => {

@@ -16,6 +16,22 @@
  * Block timestamps are absolute on the caller's media timeline;
  * a cluster's Timestamp carries the block's millisecond and the
  * SimpleBlock's relative timecode is therefore 0.
+ *
+ * Duration (lip-sync fix, 2026-12-16): a file WITHOUT an Info
+ * Duration element makes Chrome's WebM media pipeline end
+ * playback one 20 ms Opus frame early — the element reports
+ * duration = (last cluster timecode) and fires 'ended' there,
+ * discarding the final frame of EVERY file (measured in the lab:
+ * a 0.30 s file's element duration reads 0.28 s; decodeAudioData
+ * of the same bytes returns the full 0.30 s, so the media is
+ * intact — only the element's timeline is short). The blob
+ * engine seals a file every ~0.3–1.5 s, so the heard voice lost
+ * ~20 ms per file and compressed steadily against Simli's
+ * real-time lip feed (field rate witness 1.03–1.09 on Android
+ * local-mode sessions; drift grows with utterance length).
+ * Callers that know a file's full duration at seal time pass it
+ * here and the init segment declares it; the MSE engine's live
+ * append passes nothing, exactly as before.
  */
 
 const concat = (parts: Uint8Array[]): Uint8Array => {
@@ -91,6 +107,7 @@ const ID = {
   Segment: [0x18, 0x53, 0x80, 0x67],
   Info: [0x15, 0x49, 0xa9, 0x66],
   TimecodeScale: [0x2a, 0xd7, 0xb1],
+  Duration: [0x44, 0x89],
   Tracks: [0x16, 0x54, 0xae, 0x6b],
   TrackEntry: [0xae],
   TrackNumber: [0xd7],
@@ -132,8 +149,16 @@ export function opusHead(inputSampleRate: number, channels = 1, preSkip = 0): Ui
   return head;
 }
 
-/** The MSE init segment: everything before the first Cluster. */
-export function webmOpusInitSegment(codecPrivate: Uint8Array): Uint8Array {
+/**
+ * The init segment: everything before the first Cluster. When
+ * `durationSec` is given (a whole file whose full length is known
+ * — the blob engine at seal time), the Info carries a Duration
+ * element (float64, in TimecodeScale units = milliseconds) so
+ * the media pipeline plays the file's final frame instead of
+ * ending one frame early (see the module header). Omitted, the
+ * output is byte-identical to the original live-segment form.
+ */
+export function webmOpusInitSegment(codecPrivate: Uint8Array, durationSec?: number): Uint8Array {
   const ebml = element(
     ID.EBML,
     concat([
@@ -146,7 +171,11 @@ export function webmOpusInitSegment(codecPrivate: Uint8Array): Uint8Array {
       uintElement(ID.DocTypeReadVersion, 2),
     ]),
   );
-  const info = element(ID.Info, uintElement(ID.TimecodeScale, 1_000_000));
+  const infoParts = [uintElement(ID.TimecodeScale, 1_000_000)];
+  if (durationSec !== undefined && Number.isFinite(durationSec) && durationSec > 0) {
+    infoParts.push(float64Element(ID.Duration, durationSec * 1000));
+  }
+  const info = element(ID.Info, concat(infoParts));
   const audio = element(
     ID.Audio,
     concat([float64Element(ID.SamplingFrequency, 48000), uintElement(ID.Channels, 1)]),

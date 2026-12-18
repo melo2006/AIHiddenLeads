@@ -608,6 +608,27 @@ export class BlobElementPlayout implements HeardElementEngine {
         (seg.assembledSec >= MIN_SEGMENT_SEC && idle) ||
         dryTail;
     if (!due) return;
+    // Lip-sync fix (2026-12-16): stamp the segment's true
+    // duration into the file's Info before sealing. The init
+    // segment was written when the first cluster landed, long
+    // before the segment's length was known — and a WebM file
+    // with no Duration element makes Chrome's media pipeline
+    // end EVERY file one 20 ms frame early (lab: a 0.30 s
+    // file's element duration reads 0.28 s while decodeAudioData
+    // of the same bytes returns the full 0.30 s; field: the
+    // rate witness read 1.03–1.09 on every Android local-mode
+    // session, Ron's Dec 16 Palmetto test included). At a file
+    // every ~0.3–1.5 s the heard voice shed ~20 ms per file and
+    // compressed steadily against Simli's real-time lip feed —
+    // inaudible on short turns, unmissable by the end of
+    // Frank's ~31 s greeting. The init bytes are deterministic
+    // (the same OpusHead the first cluster wrote), so rebuilding
+    // part 0 here with the now-known duration changes nothing
+    // else in the file. See lib/webmOpusMux.ts.
+    seg.parts[0] = webmOpusInitSegment(
+      opusHead(this.encoderRate ?? MEDIA_ELEMENT_INPUT_RATE, 1, 0),
+      seg.assembledSec,
+    );
     const blob = new Blob(seg.parts as BlobPart[], { type: "audio/webm" });
     const url = this.deps.createObjectUrl(blob);
     this.playQueue.push({ url, durationSec: seg.assembledSec });

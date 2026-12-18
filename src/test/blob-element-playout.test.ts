@@ -183,18 +183,60 @@ describe("BlobElementPlayout", () => {
     expect(h.element.play).toHaveBeenCalled();
     const blob = h.blobs.get(h.createdUrls[0])!;
     expect(blob.type).toBe("audio/webm");
-    // The file is byte-for-byte the muxed stream the MSE engine
-    // would have appended: init segment, then one cluster per
-    // encoded chunk with timecodes rebased to the segment's zero.
+    // The file is the muxed stream: init segment — carrying the
+    // segment's Duration since the lip-sync fix (2026-12-16),
+    // stamped at seal time when the length became known — then
+    // one cluster per encoded chunk with timecodes rebased to
+    // the segment's zero.
     const frame = new Uint8Array(FRAME);
     const expected =
-      webmOpusInitSegment(opusHead(24000, 1, 0)).length +
+      webmOpusInitSegment(opusHead(24000, 1, 0), 0.4).length +
       webmOpusCluster(0, frame).length +
       webmOpusCluster(200, frame).length;
     expect(blob.size).toBe(expected);
     // Heard delay bookkeeping: 0.4 s fed, nothing heard yet.
     expect(engine.trailSec()).toBeCloseTo(0.4, 5);
     expect(engine.encoderRate).toBe(24000);
+    engine.dispose();
+  });
+
+  it("stamps each sealed file with its true Duration so the element plays the final frame (lip-sync fix, 2026-12-16)", async () => {
+    // A WebM file with no Info Duration element makes Chrome's
+    // media pipeline end every file one 20 ms Opus frame early
+    // (element.duration reads assembled − 0.02 in the lab), so
+    // the heard voice shed ~20 ms per file and drifted against
+    // Simli's lips over long utterances — the field rate witness
+    // read 1.03–1.09 on Android local-mode sessions. The engine
+    // rebuilds the init segment at seal time with the segment's
+    // assembled duration; these bytes are the proof.
+    const durationOf = async (blob: Blob): Promise<number> => {
+      // jsdom's Blob has no arrayBuffer(); FileReader is its
+      // byte route.
+      const buf = await new Promise<ArrayBuffer>((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result as ArrayBuffer);
+        reader.onerror = () => reject(reader.error);
+        reader.readAsArrayBuffer(blob);
+      });
+      const bytes = new Uint8Array(buf);
+      for (let i = 0; i + 11 <= bytes.length; i++) {
+        if (bytes[i] === 0x44 && bytes[i + 1] === 0x89 && bytes[i + 2] === 0x88) {
+          return new DataView(bytes.buffer, bytes.byteOffset + i + 3).getFloat64(0, false);
+        }
+      }
+      return Number.NaN;
+    };
+    const h = makeDeps();
+    const engine = await startWithFirstSegment(h); // 0.4 s file
+    // The next segment (1.6 s) carries its own duration.
+    for (let i = 0; i < 4; i++) engine.enqueuePcm16(pcm(0.4), 4);
+    await settle();
+    expect(h.createdUrls.length).toBe(2);
+    // FileReader completes on the real event loop; the fake
+    // timers governing the engine above would starve it.
+    vi.useRealTimers();
+    expect(await durationOf(h.blobs.get(h.createdUrls[0])!)).toBe(400);
+    expect(await durationOf(h.blobs.get(h.createdUrls[1])!)).toBe(1600);
     engine.dispose();
   });
 
