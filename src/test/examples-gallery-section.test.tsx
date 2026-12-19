@@ -150,9 +150,13 @@ describe("ExamplesGallerySection (business-first, 2026-11-21)", () => {
     expect(featured?.textContent).not.toContain(
       "Open a case for me about a pump problem.",
     );
-    fireEvent.click(
-      getByRole("button", { name: /Tap here to see all the steps/ }),
-    );
+    // Since 2026-12-19 the Palmetto card below carries the same
+    // accordion with the same button label, so reach the Meridian
+    // one inside its own card.
+    const meridianSeeAll = [
+      ...(featured as HTMLElement).querySelectorAll("button"),
+    ].find((b) => b.textContent?.includes("Tap here to see all the steps"));
+    fireEvent.click(meridianSeeAll!);
     expect(featured?.textContent).toContain(
       "Open a case for me about a pump problem.",
     );
@@ -162,8 +166,84 @@ describe("ExamplesGallerySection (business-first, 2026-11-21)", () => {
     expect(featured?.textContent).toContain(
       "We can connect Aspen to your company's CRM the same way.",
     );
-    fireEvent.click(getByRole("button", { name: "Try the live demo" }));
+    const meridianCta = [
+      ...(featured as HTMLElement).querySelectorAll("button"),
+    ].find((b) => b.textContent === "Try the live demo");
+    fireEvent.click(meridianCta!);
     expect(mockNavigate).toHaveBeenCalledWith("/clients/meridian-flow-systems");
+  });
+
+  it("the CRM intro above the featured demos states the integration offer plainly", () => {
+    const { container } = render(<ExamplesGallerySection />);
+    const intro = container.querySelector("[data-examples-gallery-crm-intro]");
+    expect(intro).toBeTruthy();
+    expect(intro?.textContent).toContain(
+      "Connected to your CRM — answering from your live data",
+    );
+    expect(intro?.textContent).toContain("connected to a real CRM — Salesforce");
+    expect(intro?.textContent).toContain(
+      "other CRM and ERP back-office systems",
+    );
+    expect(intro?.textContent).toContain("looks answers up live");
+    expect(intro?.textContent).toContain(
+      "your visitors, your leads and your existing customers",
+    );
+    expect(intro?.textContent).toContain("sales and support questions");
+    // The intro leads both featured cards.
+    const featured = container.querySelector("[data-examples-gallery-featured]");
+    expect(
+      intro!.compareDocumentPosition(featured!) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+  });
+
+  it("the featured Palmetto demo sits alongside Meridian with its try-it script", () => {
+    const { container, getByRole } = render(<ExamplesGallerySection />);
+    const palmetto = container.querySelector(
+      "[data-examples-gallery-featured-palmetto]",
+    );
+    expect(palmetto).toBeTruthy();
+    // Below the Meridian card, above the filter chips.
+    const featured = container.querySelector("[data-examples-gallery-featured]");
+    expect(
+      featured!.compareDocumentPosition(palmetto!) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+    const filters = container.querySelector("[data-examples-gallery-filters]");
+    expect(
+      palmetto!.compareDocumentPosition(filters!) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+    expect(palmetto?.textContent).toContain("See a live Salesforce example");
+    expect(palmetto?.textContent).toContain("Palmetto Premium Cigars");
+    expect(palmetto?.textContent).toContain(
+      "In this demo Frank works in Sales Cloud and Service Cloud",
+    );
+    expect(palmetto?.textContent).toContain(
+      "Do you have the Palmetto Reserve No. 2 — and is it in stock?",
+    );
+    // Same steps accordion shape as Meridian: later steps wait for the tap.
+    expect(palmetto?.textContent).not.toContain(
+      "A shipment arrived damaged — open a case for me.",
+    );
+    // Both cards' accordions share the button label, so reach the
+    // Palmetto one inside its own card.
+    const palmettoCard = palmetto as HTMLElement;
+    const seeAll = [...palmettoCard.querySelectorAll("button")].find((b) =>
+      b.textContent?.includes("Tap here to see all the steps"),
+    );
+    fireEvent.click(seeAll!);
+    expect(palmetto?.textContent).toContain(
+      "A shipment arrived damaged — open a case for me.",
+    );
+    expect(palmetto?.textContent).toContain(
+      "He opens a real Salesforce case while you talk",
+    );
+    expect(palmetto?.textContent).toContain(
+      "We can connect Frank to your company's CRM the same way.",
+    );
+    const cta = [...palmettoCard.querySelectorAll("button")].find(
+      (b) => b.textContent === "Try the live demo",
+    );
+    fireEvent.click(cta!);
+    expect(mockNavigate).toHaveBeenCalledWith("/clients/palmetto-premium-cigars");
   });
 
   it("the industry strip lists niches as plain text (not demos) with the free-demo CTA", () => {

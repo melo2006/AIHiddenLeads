@@ -1435,7 +1435,8 @@
       "cta": "Essayer la démo en direct",
       "detailsLink": "Voyez les détails d'intégration ci-dessous",
       "waveAlt": "Aspen qui fait signe de la main",
-      "siteShotAction": "Voir la démo Meridian en direct", "siteShotAlt": "Le site web de Meridian Flow Systems avec Aspen ouverte, en conversation avec un visiteur",
+      "siteShotAction": "Voir la démo Meridian en direct",
+      "siteShotAlt": "Le site web de Meridian Flow Systems avec Aspen ouverte, en conversation avec un visiteur",
       "tryTitle": "Essayez celles-ci — dites-les à voix haute",
       "seeAllSteps": "Touchez ici pour voir toutes les étapes",
       "showFewerSteps": "Afficher moins d'étapes",
@@ -1456,6 +1457,37 @@
         "Elle ouvre un vrai dossier Salesforce pendant que vous parlez"
       ],
       "closing": "Nous pouvons connecter Aspen au CRM de votre entreprise de la même façon."
+    },
+    "crmIntro": {
+      "title": "Connecté à votre CRM — des réponses tirées de vos données en direct",
+      "text": "Les deux démos en direct ci-dessous fonctionnent connectées à un vrai CRM — Salesforce. Nous connectons et intégrons votre assistant à Salesforce, et nous pouvons aussi l'intégrer à d'autres systèmes CRM et ERP de back-office que votre entreprise utilise déjà. Branché sur vos propres données, l'assistant cherche les réponses en direct pendant qu'il parle — il peut donc aider vos visiteurs, vos prospects et vos clients actuels pour les questions de vente comme de soutien : vérification de produits et de stocks, prix par compte, état des commandes et ouverture d'un cas de soutien sur-le-champ."
+    },
+    "palmettoFeatured": {
+      "exampleCallout": "Voir un exemple Salesforce en direct",
+      "title": "Palmetto Premium Cigars",
+      "oneLiner": "Un importateur et distributeur en gros de cigares premium. Regardez une démo en direct — Frank, notre réceptionniste en avatar vidéo, connecté à un vrai CRM : Salesforce.",
+      "salesforceDetail": "Dans cette démo, Frank travaille dans Sales Cloud et Service Cloud — il consulte les stocks de cigares et les comptes commerciaux, donne le prix du niveau propre à un compte vérifié, vérifie l'état des commandes et peut ouvrir un cas Service Cloud (un ticket de soutien) pendant qu'il vous parle. Suivez les étapes sur la page de la démo et essayez-le vous-même sur cet exemple de vente en gros.",
+      "cta": "Essayer la démo en direct",
+      "detailsLink": "Voir les détails d'intégration ci-dessous",
+      "frankAlt": "Frank, réceptionniste de Palmetto Premium Cigars",
+      "tryTitle": "Essayez celles-ci — dites-les à voix haute",
+      "seeAllSteps": "Touchez ici pour voir toutes les étapes",
+      "showFewerSteps": "Afficher moins d'étapes",
+      "tryItems": [
+        "Avez-vous le Palmetto Reserve No. 2 — et est-il en stock ?",
+        "Je suis un détaillant — quel est mon prix ? (Il vous arrêtera — les prix commerciaux sont vérifiés d'abord)",
+        "Sunrise Cigar Co. — vérifiez mon compte commercial (il donne le niveau propre à ce compte — le dossier prime sur l'affirmation)",
+        "Où est ma commande — SO-7001 ?",
+        "Une livraison est arrivée endommagée — ouvrez un cas pour moi."
+      ],
+      "points": [
+        "Catalogue de cigares en direct dans Salesforce — 6 lignes avec prix par boîte",
+        "Stocks réels — l'entrepôt de Fort Lauderdale et le Miami Lounge",
+        "Prix commerciaux vérifiés par rapport à votre compte Salesforce avant d'être donnés",
+        "État des commandes répondu sur-le-champ",
+        "Il ouvre un vrai cas Salesforce pendant que vous parlez"
+      ],
+      "closing": "Nous pouvons connecter Frank au CRM de votre entreprise de la même façon."
     }
   },
   "cta": {

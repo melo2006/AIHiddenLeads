@@ -1456,6 +1456,37 @@
         "She opens a real Salesforce case while you talk"
       ],
       "closing": "We can connect Aspen to your company's CRM the same way."
+    },
+    "crmIntro": {
+      "title": "Connected to your CRM — answering from your live data",
+      "text": "Both live demos below run connected to a real CRM — Salesforce. We connect and integrate your assistant with Salesforce, and we can also integrate it with other CRM and ERP back-office systems your business already runs. Plugged into your own data, the assistant looks answers up live while it talks — so it can help your visitors, your leads and your existing customers with sales and support questions alike: product and stock checks, account pricing, order status, and opening a support case on the spot."
+    },
+    "palmettoFeatured": {
+      "exampleCallout": "See a live Salesforce example",
+      "title": "Palmetto Premium Cigars",
+      "oneLiner": "A premium cigar importer & wholesale distributor. Watch a live demo — Frank, our video-avatar receptionist, connected to a real CRM: Salesforce.",
+      "salesforceDetail": "In this demo Frank works in Sales Cloud and Service Cloud — he looks up cigar stock and trade accounts, quotes a verified account's own tier price, checks order status, and can open a Service Cloud case (a support ticket) while he talks to you. Follow the steps on the demo page and try it yourself on this wholesale example.",
+      "cta": "Try the live demo",
+      "detailsLink": "See the integration details below",
+      "frankAlt": "Frank, Palmetto Premium Cigars' receptionist",
+      "tryTitle": "Try these — say them out loud",
+      "seeAllSteps": "Tap here to see all the steps",
+      "showFewerSteps": "Show fewer steps",
+      "tryItems": [
+        "Do you have the Palmetto Reserve No. 2 — and is it in stock?",
+        "I'm a retailer — what's my price? (He'll stop you — trade prices are verified first)",
+        "Sunrise Cigar Co. — verify my trade account (he quotes that account's own tier — the record overrules the claim)",
+        "Where's my order — SO-7001?",
+        "A shipment arrived damaged — open a case for me."
+      ],
+      "points": [
+        "Live cigar catalog in Salesforce — 6 lines with box prices",
+        "Real stock counts — the Fort Lauderdale warehouse and the Miami Lounge",
+        "Trade pricing verified against your Salesforce account before it's quoted",
+        "Order status answered on the spot",
+        "He opens a real Salesforce case while you talk"
+      ],
+      "closing": "We can connect Frank to your company's CRM the same way."
     }
   },
   "cta": {
