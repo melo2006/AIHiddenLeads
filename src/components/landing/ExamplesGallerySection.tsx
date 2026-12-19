@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { Check, ChevronDown, ChevronUp } from "lucide-react";
 import aspenIdleWave from "@/assets/aspen-gemini-loop.webp";
+import frankTile from "@/assets/frank-gallery-tile.webp";
 import meridianSiteShot from "@/assets/meridian-site-aspen-open.jpg";
 import salesforceLogo from "@/assets/integrations/salesforce.svg";
 import {
@@ -82,10 +83,15 @@ const ExamplesGallerySection = () => {
 
   const niches = (t("examplesGallery.moreNiches", { returnObjects: true }) as string[]) || [];
   const [tryExpanded, setTryExpanded] = useState(false);
+  const [palmettoTryExpanded, setPalmettoTryExpanded] = useState(false);
   const featuredTryItems =
     (t("examplesGallery.featured.tryItems", { returnObjects: true }) as string[]) || [];
   const featuredPoints =
     (t("examplesGallery.featured.points", { returnObjects: true }) as string[]) || [];
+  const palmettoTryItems =
+    (t("examplesGallery.palmettoFeatured.tryItems", { returnObjects: true }) as string[]) || [];
+  const palmettoPoints =
+    (t("examplesGallery.palmettoFeatured.points", { returnObjects: true }) as string[]) || [];
 
   const selectCategory = (category: CategoryFilter) => {
     setActiveCategory(category);
@@ -127,6 +133,26 @@ const ExamplesGallerySection = () => {
           </p>
           <p className="text-muted-foreground text-base sm:text-lg mt-3">
             {t("examplesGallery.devices")}
+          </p>
+        </div>
+
+        {/* CRM demos intro (Ron's call, 2026-12-19): the two live
+            CRM demos below get one shared explanation up front —
+            Salesforce is the live integration both demos run on,
+            other CRM and ERP back-office systems are "can also
+            connect" (the same framing as the integration add-on
+            card below), and the point of the connection is live
+            lookups from the business's own data for sales AND
+            support questions. */}
+        <div
+          data-examples-gallery-crm-intro
+          className="max-w-3xl mx-auto text-center mb-8"
+        >
+          <h3 className="text-2xl sm:text-3xl font-bold mb-3">
+            {t("examplesGallery.crmIntro.title")}
+          </h3>
+          <p className="text-muted-foreground text-base sm:text-lg">
+            {t("examplesGallery.crmIntro.text")}
           </p>
         </div>
 
@@ -256,6 +282,112 @@ const ExamplesGallerySection = () => {
           </div>
           <p className="border-t border-border px-5 py-4 text-center text-sm sm:text-base font-medium text-foreground">
             {t("examplesGallery.featured.closing")}
+          </p>
+        </div>
+
+        {/* Second featured CRM demo (Ron's call, 2026-12-19):
+            Palmetto Premium Cigars sits alongside Meridian — the
+            same live Salesforce connection, a different business
+            and a different presenter. Frank fronts it; his stock,
+            tier-price, account, order and case answers come from
+            live lookups into the same Salesforce org, under the
+            Palmetto profile. Same card system as the Meridian card
+            above, minus the site-shot block (no real capture of the
+            Palmetto demo exists yet — no placeholder in its place). */}
+        <div
+          data-examples-gallery-featured-palmetto
+          className="max-w-5xl mx-auto mb-8 overflow-hidden rounded-2xl border-2 border-primary/50 bg-card shadow-md"
+        >
+          <div className="grid items-center gap-5 p-5 sm:p-7 md:grid-cols-[auto_1fr]">
+            <img
+              src={frankTile}
+              alt={t("examplesGallery.palmettoFeatured.frankAlt")}
+              loading="lazy"
+              className="mx-auto aspect-square w-36 rounded-2xl object-cover object-top sm:w-44"
+            />
+            <div className="text-center md:text-left">
+              <div className="flex items-center justify-center gap-3 md:justify-start">
+                <img
+                  src={salesforceLogo}
+                  alt="Salesforce"
+                  loading="lazy"
+                  className="h-11 w-auto sm:h-14"
+                />
+                <span className="text-left text-2xl font-extrabold tracking-tight text-foreground sm:text-3xl">
+                  {t("examplesGallery.palmettoFeatured.exampleCallout")}
+                </span>
+              </div>
+              <h3 className="mt-3 text-xl sm:text-2xl font-bold">
+                {t("examplesGallery.palmettoFeatured.title")}
+              </h3>
+              <p className="mt-2 text-muted-foreground text-base sm:text-lg">
+                {t("examplesGallery.palmettoFeatured.oneLiner")}
+              </p>
+              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+                {t("examplesGallery.palmettoFeatured.salesforceDetail")}
+              </p>
+              <button
+                type="button"
+                onClick={() => navigate("/clients/palmetto-premium-cigars")}
+                className="mt-4 inline-flex items-center rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+              >
+                {t("examplesGallery.palmettoFeatured.cta")}
+              </button>
+              <a
+                href="#addons"
+                className="mt-3 flex items-center justify-center gap-1 text-sm font-semibold text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:justify-start"
+              >
+                {t("examplesGallery.palmettoFeatured.detailsLink")}
+                <ChevronDown className="h-4 w-4" aria-hidden />
+              </a>
+            </div>
+          </div>
+          <div className="grid gap-6 border-t border-border px-5 py-5 sm:px-7 md:grid-cols-2">
+            <div>
+              <h4 className="text-sm font-semibold uppercase tracking-wide text-foreground">
+                {t("examplesGallery.palmettoFeatured.tryTitle")}
+              </h4>
+              <ol className="mt-3 list-decimal space-y-2 pl-5 text-left text-sm sm:text-base text-muted-foreground">
+                {palmettoTryItems.slice(0, 2).map((item) => (
+                  <li key={item}>{item}</li>
+                ))}
+                {palmettoTryExpanded &&
+                  palmettoTryItems.slice(2).map((item) => (
+                    <li key={item}>{item}</li>
+                  ))}
+              </ol>
+              {palmettoTryItems.length > 2 && (
+                <button
+                  type="button"
+                  aria-expanded={palmettoTryExpanded}
+                  onClick={() => setPalmettoTryExpanded((v) => !v)}
+                  className="mt-3 inline-flex items-center gap-1 text-sm font-semibold text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                >
+                  {palmettoTryExpanded
+                    ? t("examplesGallery.palmettoFeatured.showFewerSteps")
+                    : t("examplesGallery.palmettoFeatured.seeAllSteps")}
+                  {palmettoTryExpanded ? (
+                    <ChevronUp className="h-4 w-4" aria-hidden />
+                  ) : (
+                    <ChevronDown className="h-4 w-4" aria-hidden />
+                  )}
+                </button>
+              )}
+            </div>
+            <ul className="space-y-2 text-left">
+              {palmettoPoints.map((point) => (
+                <li
+                  key={point}
+                  className="flex items-start gap-2 text-sm sm:text-base text-muted-foreground"
+                >
+                  <Check className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden />
+                  <span>{point}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+          <p className="border-t border-border px-5 py-4 text-center text-sm sm:text-base font-medium text-foreground">
+            {t("examplesGallery.palmettoFeatured.closing")}
           </p>
         </div>
 

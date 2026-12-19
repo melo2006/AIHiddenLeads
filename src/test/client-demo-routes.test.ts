@@ -265,6 +265,28 @@ describe("client demo routes", () => {
       );
     });
 
+    it("follows the Meridian demo page system (2026-12-19 rebuild, Ron's order)", () => {
+      // Ron: "create this new Palmetto website very similar to the
+      // Meridian look, but with our Frank as the avatar." The mirror
+      // now runs on the Meridian page system — sticky dark header,
+      // photo hero with the stats strip inside it, tagged why
+      // panels, catalog grid with a view-all expander, split
+      // service section with a "Try it — ask Frank" panel, FAQ
+      // accordion and a split company section — with Palmetto's own
+      // content throughout.
+      expect(mirrorPage).toContain('class="site-header"');
+      expect(mirrorPage).toContain('class="hero"');
+      expect(mirrorPage).toContain('class="stats"');
+      expect(mirrorPage).toContain('id="why"');
+      expect(mirrorPage).toContain('id="cigars"');
+      expect(mirrorPage).toContain('id="frank"');
+      expect(mirrorPage).toContain('id="support"');
+      expect(mirrorPage).toContain("Try it — ask Frank");
+      expect(mirrorPage).toContain('id="faq"');
+      expect(mirrorPage).toContain('id="company"');
+      expect(mirrorPage).toContain("View all 6 cigar lines");
+    });
+
     it("keeps the old root /palmetto/ URL as a redirect to the /clients/ page", () => {
       // The static stub is the fallback for the VPS nginx 301: any
       // existing /palmetto/ link must land on the /clients/ page.

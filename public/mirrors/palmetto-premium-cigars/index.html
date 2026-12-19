@@ -1,27 +1,35 @@
 <!DOCTYPE html>
 <!--
-  Palmetto Premium Cigars — DEMO BACKDROP page (rebuilt 2026-12-16). This file is the
-  mirror served inside the /clients/palmetto-premium-cigars demo route — since
-  2026-12-18 that route IS the Palmetto page (Ron's direction: client demos live
-  under /clients/, never at the root); the old /palmetto/ URL redirects here.
-  The Meet Frank section below carries Frank's own portrait (2026-12-18: the
-  section previously showed a lounge photo, so the page named Frank without
-  ever showing him).
+  Palmetto Premium Cigars — DEMO BACKDROP page (rebuilt 2026-12-19 in
+  the Meridian look, Ron's order). This file is the mirror served
+  inside the /clients/palmetto-premium-cigars demo route — since
+  2026-12-18 that route IS the Palmetto page (Ron's direction: client
+  demos live under /clients/, never at the root); the old /palmetto/
+  URL redirects here. The 2026-12-19 rebuild restyles the page on the
+  Meridian Flow Systems demo's page system — same sticky dark header,
+  photo hero with the stats strip inside it, tagged why-panels,
+  catalog grid with a view-all expander, split service section with
+  a "Try it — ask Frank" panel, FAQ accordion and split company
+  section — re-paletted to Palmetto's deep brown and gold, with all
+  of Palmetto's own substance (six cigar lines, trade tiers,
+  locations and hours, the Meet Frank section) carried over. The
+  Meet Frank section carries Frank's own portrait (2026-12-18: the
+  section previously showed a lounge photo, so the page named Frank
+  without ever showing him).
 
   EMBED: Frank, the live AiHiddenLeads receptionist (voice + Simli
   video avatar), is NOT scripted into this page. He is launched
   through the platform's client-demo route bound to the Palmetto
   lead — /clients/palmetto-premium-cigars (see
   src/lib/clientDemoRoutes.ts) — the same route pattern the
-  Meridian Flow Systems demo uses. Every "Talk to Frank" button
-  below points there. His stock, tier-price, account and case
-  answers come from live Salesforce lookups keyed to the Palmetto
-  profile in supabase/functions/_shared/salesforce.ts.
+  Meridian Flow Systems demo uses. His stock, tier-price, account
+  and case answers come from live Salesforce lookups keyed to the
+  Palmetto profile in supabase/functions/_shared/salesforce.ts.
 
-  ADMIN SWITCH — DROPPED in this rebuild, on purpose: the first
-  version of this page carried a Salesforce/NetSuite admin switch
-  whose Salesforce side ran on browser-local mirror data and whose
-  NetSuite side ran on browser-local demo records. With a real
+  ADMIN SWITCH — DROPPED in the 2026-12-16 rebuild, on purpose: the
+  first version of this page carried a Salesforce/NetSuite admin
+  switch whose Salesforce side ran on browser-local mirror data and
+  whose NetSuite side ran on browser-local demo records. With a real
   Salesforce-backed Frank on the page, the switch has no honest
   function, so it was removed rather than kept as decoration.
   NetSuite remains demo-shaped records only (the NetSuite Next Test
@@ -36,92 +44,96 @@
 -->
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Palmetto Premium Cigars — Wholesale Premium Cigars, Importer &amp; Distributor</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Palmetto Premium Cigars — Wholesale Premium Cigars, Importer &amp; Distributor | Fort Lauderdale, FL</title>
 <meta name="description" content="Palmetto Premium Cigars is a premium cigar importer and wholesale distributor serving independent cigar retailers and lounges nationwide, with retail lounges in Miami and Tampa.">
 <style>
   :root{
-    --cream:#faf6ec; --ivory:#fffdf7; --sand:#f3ead6; --tan:#e9dcc3;
-    --gold:#b08d2e; --gold-deep:#8a6d1f; --brown:#3d2415; --brown-deep:#241611;
-    --ink:#2b1c10; --muted:#6d5b43; --line:#ddd0b4; --card:#fffdf7;
+    --ink:#2b1c10; --ink2:#6d5b43; --line:#ddd0b4; --bg:#faf6ec; --card:#fffdf7;
+    --brand:#8a6d1f; --brand2:#241611; --accent:#b08d2e; --accent2:#8a6d1f;
   }
-  *{box-sizing:border-box; margin:0; padding:0;}
+  *{box-sizing:border-box}
   html{scroll-behavior:smooth}
-  body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif; background:var(--cream); color:var(--ink); line-height:1.6;}
-  h1,h2,h3,.serif{font-family:Georgia,'Times New Roman',serif; font-weight:normal;}
-  a{color:var(--gold-deep);}
-  .wrap{max-width:1160px; margin:0 auto; padding:0 20px;}
-  header.topbar{background:var(--ivory); border-bottom:3px solid var(--gold); position:sticky; top:44px; z-index:40;}
-  .topbar .wrap{display:flex; align-items:center; justify-content:space-between; padding:14px 20px; gap:16px; flex-wrap:wrap;}
-  .brand{display:flex; align-items:center; gap:12px; text-decoration:none;}
-  .brand .mark{width:46px;height:46px;border:2px solid var(--gold);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:23px;color:var(--gold-deep);font-family:Georgia,serif;}
-  .brand .name{font-family:Georgia,serif; font-size:22px; letter-spacing:.5px; color:var(--brown-deep); font-variant:small-caps; line-height:1.1;}
-  .brand small{display:block; font-size:10.5px; letter-spacing:2px; color:var(--gold-deep); text-transform:uppercase; font-family:system-ui,sans-serif;}
-  nav.main{display:flex; gap:20px; flex-wrap:wrap;}
-  nav.main a{color:var(--brown); text-decoration:none; font-size:14.5px; font-weight:600;}
-  nav.main a:hover{color:var(--gold-deep);}
-  .hero{background:linear-gradient(165deg,#fffdf7 0%,var(--sand) 78%); border-bottom:1px solid var(--line);}
-  .hero .wrap{display:grid; grid-template-columns:1.05fr .95fr; gap:36px; align-items:center; padding-top:52px; padding-bottom:52px;}
-  .kicker{letter-spacing:3px; font-size:12px; color:var(--gold-deep); text-transform:uppercase; font-weight:700; margin-bottom:14px;}
-  .hero h2{font-size:43px; line-height:1.14; color:var(--brown-deep);}
-  .hero h2 em{color:var(--gold-deep); font-style:normal;}
-  .hero p{margin-top:18px; color:var(--muted); font-size:17px; max-width:560px;}
-  .cta{margin-top:26px; display:flex; gap:14px; flex-wrap:wrap;}
-  .btn{display:inline-block; padding:13px 24px; border-radius:6px; text-decoration:none; font-size:15px; font-weight:700; border:1.5px solid var(--gold); cursor:pointer;}
-  .btn.gold{background:var(--gold); color:#fff;}
-  .btn.gold:hover{background:var(--gold-deep);}
-  .btn.ghost{background:transparent; color:var(--gold-deep);}
-  .btn.ghost:hover{background:var(--tan);}
-  .hero figure{border-radius:14px; overflow:hidden; box-shadow:0 18px 44px rgba(61,36,21,.22); border:1px solid var(--line);}
-  .hero figure img{width:100%; height:100%; min-height:320px; object-fit:cover; display:block;}
-  .stats{display:grid; grid-template-columns:repeat(4,1fr); gap:0; border-top:1px solid var(--line); background:var(--ivory);}
-  .stat{padding:20px 22px 24px; border-left:1px solid var(--line);}
-  .stat:first-child{border-left:none;}
-  .stat .n{font-family:Georgia,serif; font-size:29px; color:var(--brown-deep); line-height:1;}
-  .stat .l{font-size:13px; color:var(--muted); margin-top:6px; line-height:1.45;}
-  section{padding:56px 0;}
-  section.alt{background:var(--ivory); border-top:1px solid var(--line); border-bottom:1px solid var(--line);}
-  section h3{font-size:29px; color:var(--brown-deep); margin-bottom:8px;}
-  .rule{width:64px; height:3px; background:var(--gold); margin:12px 0 18px;}
-  .sub{color:var(--muted); max-width:720px; margin-bottom:30px; font-size:16px;}
-  .grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:20px;}
-  .card{background:var(--card); border:1px solid var(--line); border-radius:12px; padding:24px; box-shadow:0 2px 10px rgba(61,36,21,.05);}
-  .card h4{font-family:Georgia,serif; color:var(--brown-deep); font-size:20px; margin-bottom:8px;}
-  .card p{color:var(--muted); font-size:15px;}
-  .card .tag{display:inline-block; font-size:11px; font-weight:700; letter-spacing:1.2px; text-transform:uppercase; color:var(--gold-deep); background:var(--sand); border:1px solid var(--line); border-radius:999px; padding:3px 10px; margin-bottom:12px;}
-  .products{display:grid; grid-template-columns:repeat(auto-fill,minmax(250px,1fr)); gap:18px;}
-  .product{background:var(--card); border:1px solid var(--line); border-radius:12px; overflow:hidden; display:flex; flex-direction:column; box-shadow:0 2px 10px rgba(61,36,21,.05);}
-  .product img{width:100%; aspect-ratio:3/2; object-fit:cover; display:block; background:var(--tan);}
-  .product .body{padding:16px 18px 18px; display:flex; flex-direction:column; gap:5px; flex:1;}
-  .product .code{font-size:12px; font-weight:700; letter-spacing:1px; color:var(--gold-deep); text-transform:uppercase;}
-  .product h4{font-family:Georgia,serif; font-size:18px; color:var(--brown-deep);}
-  .product p{font-size:14px; color:var(--muted); flex:1;}
-  .product .price{margin-top:8px; font-size:15px; color:var(--brown-deep);}
-  .product .price b{font-size:17px;}
-  .product .price small{display:block; font-size:12.5px; color:var(--muted); font-weight:600;}
-  .frank{background:var(--brown-deep); color:#f3e9d2;}
-  .frank .wrap{display:grid; grid-template-columns:1.1fr .9fr; gap:36px; align-items:center;}
-  .frank h3{color:#fff;}
-  .frank p{color:#d8c9a3; font-size:16px; max-width:600px;}
-  .frank figure{border-radius:14px; overflow:hidden; border:1px solid #6b4d26;}
-  .frank figure img{width:100%; height:100%; min-height:260px; object-fit:cover; display:block;}
-  .frank figcaption{padding:10px 14px; font-size:13.5px; color:#d8c9a3; background:#1c110a;}
-  .frank .btn.gold{background:var(--gold); border-color:var(--gold); color:#fff;}
-  .loc img{width:100%; aspect-ratio:16/9; object-fit:cover; display:block; border-radius:8px; margin-bottom:14px; background:var(--tan);}
-  .loc h4{font-size:21px;}
-  footer{background:var(--brown-deep); color:#cdbd97; padding:40px 0 56px; font-size:14px;}
-  footer .cols{display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:24px;}
-  footer h5{color:#fff; font-family:Georgia,serif; font-variant:small-caps; letter-spacing:1px; margin-bottom:8px; font-size:17px;}
-  .disclosure{margin-top:28px; border:1px dashed #6b4d26; border-radius:8px; padding:14px 18px; font-size:13.5px; color:#d8c9a3;}
-  .credits{margin-top:16px; font-size:12px; color:#9a855e;}
-  @media (max-width:820px){
-    .hero .wrap,.frank .wrap{grid-template-columns:1fr;}
-    .hero h2{font-size:33px;}
-    .stats{grid-template-columns:repeat(2,1fr);}
-    .stat{border-left:none; padding-left:0;}
-    nav.main{display:none;}
-  }
+  body{margin:0;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--ink);background:var(--bg)}
+  a{color:var(--brand)}
+  .site-header{position:sticky;top:44px;z-index:900;background:var(--brand2);color:#fff;box-shadow:0 1px 8px rgba(36,22,17,.35)}
+  .site-header .bar{max-width:1160px;margin:0 auto;padding:14px 20px;display:flex;align-items:center;gap:28px;flex-wrap:wrap}
+  .logo{font-size:20px;font-weight:800;letter-spacing:.2px;color:#fff;text-decoration:none}
+  .logo span{color:var(--accent)}
+  .site-header nav{display:flex;gap:20px;flex-wrap:wrap;margin-left:auto}
+  .site-header nav a{color:#e8dcc0;text-decoration:none;font-size:14px;font-weight:600}
+  .site-header nav a:hover{color:#fff}
+  .hero{color:#fff;background-color:#241611;background-image:linear-gradient(100deg,rgba(28,17,10,.9) 0%,rgba(28,17,10,.66) 52%,rgba(28,17,10,.38) 100%),url('/palmetto/img/hero-humidor.jpg');background-size:cover;background-position:center 38%}
+  .hero .in{max-width:1160px;margin:0 auto;padding:56px 20px 0;min-height:392px}
+  .hero h1,.hero .sub,.hero .hq{text-shadow:0 1px 10px rgba(20,11,5,.5)}
+  @media (max-width:720px){.hero .in{min-height:0;padding-top:40px}.hero{background-image:linear-gradient(180deg,rgba(28,17,10,.86) 0%,rgba(28,17,10,.7) 100%),url('/palmetto/img/hero-humidor.jpg')}}
+  .eyebrow{font-size:12.5px;font-weight:700;letter-spacing:2.2px;text-transform:uppercase;color:#e3c766;margin:0 0 14px}
+  .hero h1{font-size:44px;line-height:1.08;margin:0 0 16px;max-width:760px}
+  .hero .sub{font-size:17.5px;line-height:1.55;color:#f0e6cd;max-width:680px;margin:0 0 10px}
+  .hero .hq{font-size:14.5px;color:#d8c9a3;margin:0 0 30px}
+  .hero .hq strong{color:#fff}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid rgba(255,255,255,.22)}
+  .stat{padding:20px 18px 24px;border-left:1px solid rgba(255,255,255,.14)}
+  .stat:first-child{border-left:none;padding-left:0}
+  .stat .n{font-size:30px;font-weight:800;line-height:1;color:#fff}
+  .stat .l{font-size:13px;color:#e0d3ac;margin-top:6px;line-height:1.4}
+  @media (max-width:720px){.stats{grid-template-columns:repeat(2,1fr)}.stat{padding-left:18px}.stat:first-child{padding-left:18px}.hero h1{font-size:34px}}
+  main{max-width:1160px;margin:0 auto;padding:40px 20px 8px}
+  section{margin:0 0 48px;scroll-margin-top:16px}
+  h2{font-size:27px;margin:0 0 8px}
+  .lede{color:var(--ink2);font-size:15.5px;line-height:1.6;max-width:780px;margin:0 0 22px}
+  .why{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+  .why .panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px 22px}
+  .why h3{margin:0 0 8px;font-size:17px}
+  .why p{font-size:14.5px;color:var(--ink2);line-height:1.6;margin:0}
+  .why .tag{display:inline-block;font-size:11.5px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:var(--accent2);margin-bottom:10px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;display:flex;flex-direction:column}
+  .card img{width:100%;aspect-ratio:3/2;object-fit:cover;display:block;background:#e9dcc3}
+  .card .body{padding:14px 18px 16px;display:flex;flex-direction:column;gap:5px;flex:1}
+  .card .code{font-size:12px;font-weight:700;letter-spacing:.8px;color:var(--brand);text-transform:uppercase}
+  .card h3{font-size:16.5px;margin:0}
+  .card p{font-size:13.5px;color:var(--ink2);line-height:1.5;margin:0;flex:1}
+  .card .price{font-size:16px;font-weight:800;color:var(--ink);margin-top:6px}
+  .card .price small{font-size:12px;font-weight:600;color:var(--ink2)}
+  details.allparts{margin-top:18px}
+  details.allparts>summary{list-style:none;cursor:pointer;display:inline-flex;align-items:center;gap:10px;background:var(--accent);color:#fff;font-weight:700;font-size:15px;border-radius:10px;padding:13px 22px;border:none}
+  details.allparts>summary::-webkit-details-marker{display:none}
+  details.allparts>summary:hover{background:var(--brand)}
+  details.allparts>summary .chev{transition:transform .2s}
+  details.allparts[open ]>summary .chev{transform:rotate(180deg)}
+  details.allparts .grid{margin-top:18px}
+  .split{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px 22px}
+  .panel h3{margin:0 0 8px;font-size:18px}
+  .panel p,.panel li{font-size:14.5px;color:var(--ink2);line-height:1.6}
+  .panel ul{margin:8px 0 0;padding-left:18px}
+  .frank-card{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;display:flex;flex-direction:column}
+  .frank-card img{width:100%;aspect-ratio:3/2;object-fit:cover;object-position:top;display:block;background:#e9dcc3}
+  .frank-card .body{padding:14px 18px 16px;display:flex;flex-direction:column;gap:5px}
+  .frank-card .code{font-size:12px;font-weight:700;letter-spacing:.8px;color:var(--brand);text-transform:uppercase}
+  .frank-card h3{font-size:16.5px;margin:0}
+  .frank-card p{font-size:13.5px;color:var(--ink2);line-height:1.5;margin:0}
+  .ask{background:#f7ecd2;border:1px solid #e3d3a8;border-radius:12px;padding:20px 22px}
+  .ask h3{margin:0 0 8px;font-size:18px}
+  .ask p{font-size:14.5px;color:#5b4630;line-height:1.6;margin:0 0 10px}
+  .ask p:last-child{margin-bottom:0}
+  .ask code{background:#fff;border:1px solid #e5cf9f;border-radius:6px;padding:1px 6px;font-size:13.5px}
+  .faq details{background:var(--card);border:1px solid var(--line);border-radius:10px;margin:0 0 10px}
+  .faq summary{cursor:pointer;list-style:none;padding:16px 20px;font-weight:700;font-size:15.5px;display:flex;justify-content:space-between;align-items:center;gap:14px}
+  .faq summary::-webkit-details-marker{display:none}
+  .faq summary .chev{color:var(--brand);transition:transform .2s;flex-shrink:0}
+  .faq details[open ] summary .chev{transform:rotate(180deg)}
+  .faq .a{padding:0 20px 18px;font-size:14.5px;color:var(--ink2);line-height:1.65}
+  .faq .a p{margin:0}
+  footer{background:var(--brand2);color:#cdbd97;margin-top:12px}
+  footer .in{max-width:1160px;margin:0 auto;padding:30px 20px;font-size:13.5px;line-height:1.7}
+  footer strong{color:#fff}
+  footer .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px;margin-bottom:16px}
+  footer .cols div span{display:block}
+  footer .demo-note{border-top:1px solid rgba(255,255,255,.18);padding-top:14px;font-size:12.5px;color:#a68f5f}
+  footer .credits{font-size:12px;color:#8a744a;margin-top:8px}
 </style>
 <style id="aihl-demo-banner-style">
 .aihl-demo-banner{position:fixed;top:0;left:0;right:0;height:44px;display:flex;align-items:center;z-index:1001;box-sizing:border-box;background:#ffffff;border-bottom:1px solid #d6d9e1;padding:6px 12px;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:#131720;text-align:left}
@@ -144,39 +156,27 @@ body{padding-top:44px!important}
 </head>
 <body>
 <div class="aihl-demo-banner" role="note" aria-label="Website safety reassurance"><div class="aihl-demo-banner-row"><span class="aihl-demo-banner-id"><span class="aihl-demo-banner-kicker">Simulation preview</span><span class="aihl-demo-banner-name">Palmetto Premium Cigars</span></span><span class="aihl-demo-banner-unchanged">Your real website is not changed.</span><span class="aihl-demo-banner-pill" title="Demo mock-up — your website is untouched, nothing on your server is changed."><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg><span>Mock-up — site untouched</span></span><span class="aihl-demo-banner-note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="M12 8v4"/><path d="M12 16h.01"/></svg><span>This demo runs on a purpose-built demonstration site for Palmetto Premium Cigars.</span></span></div></div>
-<header class="topbar">
-  <div class="wrap">
-    <a class="brand" href="#top">
-      <span class="mark">P</span>
-      <span>
-        <span class="name">Palmetto Premium Cigars</span>
-        <small>Importer &middot; Wholesale Distributor &middot; Fort Lauderdale</small>
-      </span>
-    </a>
-    <nav class="main">
-      <a href="#trade">Wholesale</a>
+
+<header class="site-header">
+  <div class="bar">
+    <a class="logo" href="#top">PALMETTO <span>PREMIUM CIGARS</span></a>
+    <nav>
       <a href="#cigars">Our Cigars</a>
-      <a href="#frank">Talk to Frank</a>
-      <a href="#locations">Locations</a>
-      <a href="#about">About</a>
+      <a href="#why">Why Palmetto</a>
+      <a href="#frank">Meet Frank</a>
+      <a href="#support">Service &amp; Support</a>
+      <a href="#faq">FAQ</a>
+      <a href="#company">Company</a>
     </nav>
   </div>
 </header>
 
 <div class="hero" id="top">
-  <div class="wrap">
-    <div>
-      <div class="kicker">Wholesale first &middot; Retail lounges in Miami &amp; Tampa</div>
-      <h2>Premium cigars, imported and distributed to <em>America&rsquo;s finest cigar retailers</em>.</h2>
-      <p>Palmetto Premium Cigars imports hand-rolled premium cigars and distributes them wholesale to independent cigar retailers and lounges across the Southeast and beyond. If you stock a humidor, we keep it full — warehouse-direct pricing by account tier, dependable stock, and support that opens a case the moment a shipment arrives wrong.</p>
-      <div class="cta">
-        <a class="btn gold" href="#frank">Meet Frank — Live on This Page</a>
-        <a class="btn ghost" href="#trade">Open a Wholesale Account</a>
-      </div>
-    </div>
-    <figure><img src="/palmetto/img/hero-humidor.jpg" alt="Premium cigars resting in a wooden humidor box"></figure>
-  </div>
-  <div class="wrap">
+  <div class="in">
+    <p class="eyebrow">Wholesale first · Retail lounges in Miami &amp; Tampa</p>
+    <h1>Premium cigars, imported and distributed to America&rsquo;s finest cigar retailers.</h1>
+    <p class="sub">Palmetto Premium Cigars imports hand-rolled premium cigars and distributes them wholesale to independent cigar retailers and lounges across the Southeast and beyond. If you stock a humidor, we keep it full — warehouse-direct pricing by account tier, dependable stock, and support that opens a case the moment a shipment arrives wrong.</p>
+    <p class="hq"><strong>Headquarters &amp; warehouse:</strong> Fort Lauderdale, Florida · <strong>Retail lounges:</strong> Miami and Tampa</p>
     <div class="stats">
       <div class="stat"><div class="n">6</div><div class="l">Cigar lines, rolled for Palmetto and imported through Fort Lauderdale</div></div>
       <div class="stat"><div class="n">3</div><div class="l">Locations — the Fort Lauderdale warehouse and our Miami &amp; Tampa lounges</div></div>
@@ -186,181 +186,150 @@ body{padding-top:44px!important}
   </div>
 </div>
 
-<section id="trade">
-  <div class="wrap">
-    <h3>For Retailers &amp; Lounges — the Wholesale Program</h3>
-    <div class="rule"></div>
-    <p class="sub">Our main business is trade. Independent retailers and lounges buy from Palmetto because the warehouse actually answers: live stock by location, box pricing by verified account tier, order status on demand, and support that opens a case the moment a shipment arrives wrong.</p>
-    <div class="grid">
-      <div class="card">
+<main>
+  <section id="why">
+    <h2>Why retailers buy from Palmetto</h2>
+    <p class="lede">Our main business is trade. Independent retailers and lounges buy from Palmetto because the warehouse actually answers: live stock by location, box pricing by verified account tier, order status on demand, and support that opens a case the moment a shipment arrives wrong.</p>
+    <div class="why">
+      <div class="panel">
         <span class="tag">Trade pricing</span>
-        <h4>Your tier, verified — never quoted on a claim</h4>
+        <h3>Your tier, verified — never quoted on a claim</h3>
         <p>Verified retailer accounts buy at <strong>25% off</strong> the retail box prices below; verified distributor accounts buy at <strong>40% off</strong>. Frank verifies your account against our records before he quotes your tier — the tier on your account is the tier you get, and partner prices are never printed or quoted publicly.</p>
       </div>
-      <div class="card">
+      <div class="panel">
         <span class="tag">Live stock</span>
-        <h4>Warehouse stock, read live</h4>
+        <h3>Warehouse stock, read live</h3>
         <p>Stock is held at our Fort Lauderdale warehouse and both lounges. Ask Frank what&rsquo;s on hand before you promise a box to your own customer — he reads the same live records our wholesale desk works from.</p>
       </div>
-      <div class="card">
+      <div class="panel">
         <span class="tag">Support</span>
-        <h4>Support that opens a case</h4>
+        <h3>Support that opens a case</h3>
         <p>Damaged shipment? Wrong order? Tell Frank. He opens a support case on the spot and gives you the case number — no phone tree, no ticket black hole.</p>
       </div>
-    </div>
-  </div>
-</section>
-
-<section id="cigars" class="alt">
-  <div class="wrap">
-    <h3>Our Cigars</h3>
-    <div class="rule"></div>
-    <p class="sub">Six lines, rolled for us and imported through Fort Lauderdale. Retail box prices shown — trade accounts hear their own tier price from Frank after verification.</p>
-    <div class="products">
-      <div class="product">
-        <img src="/palmetto/img/hero-humidor.jpg" alt="Palmetto Reserve No. 2 cigars in a humidor">
-        <div class="body">
-          <span class="code">PAL-102</span>
-          <h4>Palmetto Reserve No. 2</h4>
-          <p>Torpedo 6.5 &times; 52 &middot; Box of 25. Our flagship — dark, leathery, slow-burning; the cigar retailers reorder without being asked.</p>
-          <div class="price">Retail box <b>$289.00</b><small>Single stick $14.00 at our lounges</small></div>
-        </div>
-      </div>
-      <div class="product">
-        <img src="/palmetto/img/cigars-texture.jpg" alt="Close-up of Palmetto Sun Grown Robusto cigars">
-        <div class="body">
-          <span class="code">PAL-110</span>
-          <h4>Palmetto Sun Grown Robusto</h4>
-          <p>Robusto 5 &times; 50 &middot; Box of 20. Sun-grown wrapper, medium-full body, cedar and spice. A humidor staple at a friendly price.</p>
-          <div class="price">Retail box <b>$216.00</b><small>Single stick $12.00 at our lounges</small></div>
-        </div>
-      </div>
-      <div class="product">
-        <img src="/palmetto/img/cedar-box.jpg" alt="Casa Palmetto Maduro Toro cigars in a cedar box">
-        <div class="body">
-          <span class="code">PAL-120</span>
-          <h4>Casa Palmetto Maduro Toro</h4>
-          <p>Toro 6 &times; 52 &middot; Box of 25. Broadleaf maduro, cocoa and espresso. The evening cigar our lounges sell by the box.</p>
-          <div class="price">Retail box <b>$262.50</b><small>Single stick $13.00 at our lounges</small></div>
-        </div>
-      </div>
-      <div class="product">
-        <img src="/palmetto/img/luxury-box.jpg" alt="Palmetto Connecticut Churchill cigars in a wooden box">
-        <div class="body">
-          <span class="code">PAL-130</span>
-          <h4>Palmetto Connecticut Churchill</h4>
-          <p>Churchill 7 &times; 48 &middot; Box of 20. Shade-grown Connecticut, mild and creamy — the recommendation for newer smokers and morning coffee.</p>
-          <div class="price">Retail box <b>$198.00</b><small>Single stick $11.00 at our lounges</small></div>
-        </div>
-      </div>
-      <div class="product">
-        <img src="/palmetto/img/cedar-box.jpg" alt="Palmetto Añejo Limitada cigars in a cedar box" style="object-position:bottom">
-        <div class="body">
-          <span class="code">PAL-140</span>
-          <h4>Palmetto A&ntilde;ejo Limitada</h4>
-          <p>Double Corona 7.5 &times; 54 &middot; Box of 10. Aged five years before release, in small annual lots. Full-bodied; allocation only for trade accounts.</p>
-          <div class="price">Retail box <b>$320.00</b><small>Single stick $34.00 at our lounges</small></div>
-        </div>
-      </div>
-      <div class="product">
-        <img src="/palmetto/img/cigars-texture.jpg" alt="Close-up of Palmetto Petit Corona cigars" style="object-position:bottom">
-        <div class="body">
-          <span class="code">PAL-150</span>
-          <h4>Palmetto Petit Corona</h4>
-          <p>Petit Corona 4.5 &times; 42 &middot; Box of 50. The everyday short smoke — a big-box value format built for retailer volume.</p>
-          <div class="price">Retail box <b>$225.00</b><small>Single stick $5.00 at our lounges</small></div>
-        </div>
+      <div class="panel">
+        <span class="tag">Wholesale first</span>
+        <h3>One warehouse, shipped direct</h3>
+        <p>Every wholesale order is picked at the Fort Lauderdale warehouse and shipped from there; the wholesale desk confirms freight on the order. New trade accounts are set up by the desk — Frank can open a case to start the conversation any hour of the day.</p>
       </div>
     </div>
-  </div>
-</section>
+  </section>
 
-<section id="frank" class="frank">
-  <div class="wrap">
-    <div>
-      <div class="kicker" style="color:var(--gold-soft,#e3c766)">Live on this site</div>
-      <h3>Meet Frank — he answers for Palmetto, around the clock</h3>
-      <p style="margin:14px 0 10px;">Frank is our receptionist — a live AiHiddenLeads voice and video agent, not a script and not a form. Retailers: he checks warehouse stock, verifies your trade account and quotes your tier, tracks your orders, and opens a support case when a shipment arrives damaged or wrong. Visiting a lounge instead? He knows the hours, the stock on the shelf, and which cigar to reach for.</p>
-      <p>He opens with one question — <em>&ldquo;Are you a retailer buying wholesale, or visiting one of our lounges?&rdquo;</em> — and takes it from there.</p>
-      <p style="margin-top:18px;"><strong style="color:#fff;">Frank is live on this page</strong> — use the assistant in the corner of your screen to talk with him by voice or text.</p>
-    </div>
-    <figure><img src="/palmetto/img/frank-portrait.webp" alt="Frank, Palmetto Premium Cigars' receptionist"><figcaption><strong style="color:#fff;">Frank</strong> — Palmetto&rsquo;s receptionist. He is live on this page: tap the assistant in the corner to talk with him.</figcaption></figure>
-  </div>
-</section>
-
-<section id="locations">
-  <div class="wrap">
-    <h3>Locations</h3>
-    <div class="rule"></div>
+  <section id="cigars">
+    <h2>Our cigars</h2>
+    <p class="lede">Six lines, rolled for us and imported through Fort Lauderdale. Retail box prices shown — trade accounts hear their own tier price from Frank after verification. Ask Frank about any line by its code — he checks live stock at the warehouse and the Miami Lounge while you wait.</p>
     <div class="grid">
-      <div class="card loc">
-        <img src="/palmetto/img/warehouse.jpg" alt="Shelves of boxed stock inside the Fort Lauderdale warehouse">
-        <span class="tag">Headquarters &amp; Warehouse</span>
-        <h4>Fort Lauderdale Warehouse</h4>
-        <p>Our import and distribution hub. Wholesale will-call and shipping for trade accounts.<br><br>
-        Trade hours: Mon&ndash;Fri, 8:00 AM &ndash; 6:00 PM<br>Sat, 9:00 AM &ndash; 2:00 PM</p>
-      </div>
-      <div class="card loc">
-        <img src="/palmetto/img/lounge.jpg" alt="Leather armchairs in the Miami Lounge">
-        <span class="tag">Retail Lounge</span>
-        <h4>Miami Lounge</h4>
-        <p>Our own retail lounge — walk in, pick a stick, stay for the game. The full Palmetto line at retail, plus guest brands.<br><br>
-        Open daily: 11:00 AM &ndash; 11:00 PM<br>Fri&ndash;Sat until 1:00 AM</p>
-      </div>
-      <div class="card loc">
-        <img src="/palmetto/img/luxury-box.jpg" alt="Cigars in a humidor at the Tampa Lounge">
-        <span class="tag">Retail Lounge</span>
-        <h4>Tampa Lounge</h4>
-        <p>Retail lounge in the heart of cigar country. Retail sales, events, and a local pickup point for Tampa-area retailers.<br><br>
-        Open daily: 11:00 AM &ndash; 10:00 PM<br>Fri&ndash;Sat until midnight</p>
-      </div>
+      <div class="card"><img src="/palmetto/img/hero-humidor.jpg" alt="Palmetto Reserve No. 2 cigars in a humidor"><div class="body"><div class="code">PAL-102</div><h3>Palmetto Reserve No. 2</h3><p>Torpedo 6.5 &times; 52 · Box of 25. Our flagship — dark, leathery, slow-burning; the cigar retailers reorder without being asked.</p><div class="price">$289.00 <small>retail box · single stick $14.00 at our lounges</small></div></div></div>
+      <div class="card"><img src="/palmetto/img/cigars-texture.jpg" alt="Close-up of Palmetto Sun Grown Robusto cigars"><div class="body"><div class="code">PAL-110</div><h3>Palmetto Sun Grown Robusto</h3><p>Robusto 5 &times; 50 · Box of 20. Sun-grown wrapper, medium-full body, cedar and spice. A humidor staple at a friendly price.</p><div class="price">$216.00 <small>retail box · single stick $12.00 at our lounges</small></div></div></div>
+      <div class="card"><img src="/palmetto/img/cedar-box.jpg" alt="Casa Palmetto Maduro Toro cigars in a cedar box"><div class="body"><div class="code">PAL-120</div><h3>Casa Palmetto Maduro Toro</h3><p>Toro 6 &times; 52 · Box of 25. Broadleaf maduro, cocoa and espresso. The evening cigar our lounges sell by the box.</p><div class="price">$262.50 <small>retail box · single stick $13.00 at our lounges</small></div></div></div>
+      <div class="card"><img src="/palmetto/img/luxury-box.jpg" alt="Palmetto Connecticut Churchill cigars in a wooden box"><div class="body"><div class="code">PAL-130</div><h3>Palmetto Connecticut Churchill</h3><p>Churchill 7 &times; 48 · Box of 20. Shade-grown Connecticut, mild and creamy — the recommendation for newer smokers and morning coffee.</p><div class="price">$198.00 <small>retail box · single stick $11.00 at our lounges</small></div></div></div>
     </div>
-  </div>
-</section>
+    <details class="allparts">
+      <summary>View all 6 cigar lines <span class="chev">▾</span></summary>
+      <div class="grid">
+        <div class="card"><img src="/palmetto/img/cedar-box.jpg" alt="Palmetto Añejo Limitada cigars in a cedar box" loading="lazy"><div class="body"><div class="code">PAL-140</div><h3>Palmetto A&ntilde;ejo Limitada</h3><p>Double Corona 7.5 &times; 54 · Box of 10. Aged five years before release, in small annual lots. Full-bodied; allocation only for trade accounts.</p><div class="price">$320.00 <small>retail box · single stick $34.00 at our lounges</small></div></div></div>
+        <div class="card"><img src="/palmetto/img/cigars-texture.jpg" alt="Close-up of Palmetto Petit Corona cigars" loading="lazy"><div class="body"><div class="code">PAL-150</div><h3>Palmetto Petit Corona</h3><p>Petit Corona 4.5 &times; 42 · Box of 50. The everyday short smoke — a big-box value format built for retailer volume.</p><div class="price">$225.00 <small>retail box · single stick $5.00 at our lounges</small></div></div></div>
+      </div>
+    </details>
+  </section>
 
-<section id="about" class="alt">
-  <div class="wrap">
-    <h3>About Palmetto</h3>
-    <div class="rule"></div>
-    <p class="sub" style="max-width:840px;">Palmetto Premium Cigars began over 25 years ago as an importer bringing hand-rolled cigars through South Florida, and grew into one of America&rsquo;s best-known premium cigar houses — a wholesale distributor supplying more than 120 retail partners nationwide, with sister companies serving every corner of the tobacco trade. Along the way we have earned a shelf of service awards and a 4.8-star Google rating we work every day to keep. We run one warehouse, two lounges of our own, and a simple promise: the stock Frank quotes you is the stock we have, the price he quotes your tier is the price you pay, and when something goes wrong with a shipment, a case gets opened — with a number you can hold us to.</p>
-    <div class="stats" style="margin:26px 0 30px; border:1px solid var(--line);">
-      <div class="stat"><div class="n">25+</div><div class="l">Years importing and distributing premium hand-rolled cigars</div></div>
-      <div class="stat"><div class="n">120+</div><div class="l">Retail partners supplied nationwide, and growing</div></div>
-      <div class="stat"><div class="n">4.8</div><div class="l">Star Google rating, earned one retailer and one guest at a time</div></div>
-      <div class="stat"><div class="n">Awarded</div><div class="l">Service awards across the trade — and sister companies serving every corner of it</div></div>
-    </div>
-    <div class="grid">
-      <div class="card">
-        <h4>Wholesale desk</h4>
-        <p>Mon&ndash;Fri, 8:00 AM &ndash; 6:00 PM Eastern. New trade accounts are set up by the desk; Frank can open a case to start the conversation any hour of the day.</p>
+  <section id="frank">
+    <h2>Meet Frank</h2>
+    <p class="lede">Frank is our receptionist — a live AiHiddenLeads voice and video agent, not a script and not a form. He is live on this page: use the assistant in the corner of your screen to talk with him by voice or text.</p>
+    <div class="split">
+      <div class="frank-card">
+        <img src="/palmetto/img/frank-portrait.webp" alt="Frank, Palmetto Premium Cigars' receptionist">
+        <div class="body">
+          <div class="code">Live on this site</div>
+          <h3>Frank</h3>
+          <p>Frank — Palmetto&rsquo;s receptionist. He is live on this page: tap the assistant in the corner to talk with him.</p>
+        </div>
       </div>
-      <div class="card">
-        <h4>Distribution floor</h4>
-        <p>Every wholesale order is picked at the Fort Lauderdale warehouse and shipped from there; the wholesale desk confirms freight on the order.</p>
+      <div class="panel">
+        <h3>What Frank does</h3>
+        <p>Retailers: he checks warehouse stock, verifies your trade account and quotes your tier, tracks your orders, and opens a support case when a shipment arrives damaged or wrong. Visiting a lounge instead? He knows the hours, the stock on the shelf, and which cigar to reach for.</p>
+        <p style="margin-top:10px">He opens with one question — <em>&ldquo;Are you a retailer buying wholesale, or visiting one of our lounges?&rdquo;</em> — and takes it from there.</p>
       </div>
     </div>
-  </div>
-</section>
+  </section>
+
+  <section id="support">
+    <h2>Service &amp; support</h2>
+    <p class="lede">Every shipment problem, wrong order and trade-account request runs as a numbered support case. Quote your case number at any time and Frank will pull it up on the spot.</p>
+    <div class="split">
+      <div class="panel">
+        <h3>Open a case</h3>
+        <p>Damaged shipment? Wrong order? Tell Frank what happened. He opens a support case on the spot and gives you the case number — no phone tree, no ticket black hole. The wholesale desk works cases Monday&ndash;Friday, 8:00 AM &ndash; 6:00 PM Eastern; Frank can open one any hour of the day.</p>
+      </div>
+      <div class="ask">
+        <h3>Try it — ask Frank</h3>
+        <p>Tap the assistant and ask: <em>&ldquo;Do you have the Palmetto Reserve No. 2?&rdquo;</em> Then: <em>&ldquo;I&rsquo;m a retailer — what&rsquo;s my price?&rdquo;</em> He will not quote it — trade pricing is verified. Name a trade account instead: <em>&ldquo;Sunrise Cigar Co.&rdquo;</em> — he verifies it and quotes that account&rsquo;s own tier.</p>
+        <p>Then check an order: <em>&ldquo;Where&rsquo;s my order — <code>SO-7001</code>?&rdquo;</em> And if something arrived wrong: <em>&ldquo;A shipment arrived damaged — open a case for me.&rdquo;</em></p>
+      </div>
+    </div>
+  </section>
+
+  <section id="faq" class="faq">
+    <h2>Frequently asked questions</h2>
+    <p class="lede">Straight answers — the same ones Frank gives, because he works from the same page.</p>
+    <details>
+      <summary>How does trade pricing work? <span class="chev">▾</span></summary>
+      <div class="a"><p>Published tiers, no negotiation games: <strong>verified retailers buy at 25% off retail box prices, verified distributors at 40% off</strong>. Frank verifies your trade account against our records before he quotes your tier — a claimed tier never unlocks a partner price, and partner prices are never printed publicly.</p></div>
+    </details>
+    <details>
+      <summary>Where is stock held — and can I check it before I order? <span class="chev">▾</span></summary>
+      <div class="a"><p>At our <strong>Fort Lauderdale warehouse</strong> and our <strong>Miami and Tampa lounges</strong>. Ask Frank what&rsquo;s on hand before you promise a box to your own customer — he reads the same live records our wholesale desk works from.</p></div>
+    </details>
+    <details>
+      <summary>What if a shipment arrives damaged or wrong? <span class="chev">▾</span></summary>
+      <div class="a"><p>Tell Frank. He <strong>opens a support case on the spot</strong> and gives you the case number — quote it at any time and he pulls the case up, with its status and what it is about.</p></div>
+    </details>
+    <details>
+      <summary>Can Frank check my order status? <span class="chev">▾</span></summary>
+      <div class="a"><p>Yes — give him your order number and he tells you where it stands: shipped, processing at the warehouse, or delivered. Wholesale orders ship from the <strong>Fort Lauderdale warehouse</strong>, and the wholesale desk confirms freight on the order.</p></div>
+    </details>
+    <details>
+      <summary>What are the lounge and warehouse hours? <span class="chev">▾</span></summary>
+      <div class="a"><p><strong>Miami Lounge:</strong> open daily 11:00 AM&ndash;11:00 PM, Friday&ndash;Saturday until 1:00 AM. <strong>Tampa Lounge:</strong> open daily 11:00 AM&ndash;10:00 PM, Friday&ndash;Saturday until midnight. <strong>Fort Lauderdale warehouse trade desk:</strong> Monday&ndash;Friday 8:00 AM&ndash;6:00 PM, Saturday 9:00 AM&ndash;2:00 PM.</p></div>
+    </details>
+    <details>
+      <summary>I&rsquo;m a retail customer, not trade — can Frank help me? <span class="chev">▾</span></summary>
+      <div class="a"><p>Of course. Retail box prices are printed on this page, singles are sold at our lounges, and Frank can recommend a cigar for your taste — the <strong>Connecticut Churchill</strong> is the mild, creamy pick for newer smokers and morning coffee.</p></div>
+    </details>
+  </section>
+
+  <section id="company">
+    <h2>Company</h2>
+    <div class="split">
+      <div class="panel">
+        <h3>Over 25 years in the cigar trade</h3>
+        <p>Palmetto Premium Cigars began over <strong>25 years ago</strong> as an importer bringing hand-rolled cigars through South Florida, and grew into one of America&rsquo;s best-known premium cigar houses — a wholesale distributor supplying <strong>more than 120 retail partners nationwide</strong>, with sister companies serving every corner of the tobacco trade. Along the way we have earned a shelf of service awards and a <strong>4.8-star Google rating</strong> we work every day to keep.</p>
+        <p style="margin-top:10px">We run one warehouse, two lounges of our own, and a simple promise: the stock Frank quotes you is the stock we have, the price he quotes your tier is the price you pay, and when something goes wrong with a shipment, a case gets opened — with a number you can hold us to.</p>
+      </div>
+      <div class="panel">
+        <h3>Where we are</h3>
+        <ul>
+          <li><strong>Fort Lauderdale Warehouse</strong> — our import and distribution hub; wholesale will-call and shipping for trade accounts. Trade hours: Mon&ndash;Fri 8:00 AM&ndash;6:00 PM, Sat 9:00 AM&ndash;2:00 PM.</li>
+          <li><strong>Miami Lounge</strong> — our own retail lounge: walk in, pick a stick, stay for the game. Open daily 11:00 AM&ndash;11:00 PM, Fri&ndash;Sat until 1:00 AM.</li>
+          <li><strong>Tampa Lounge</strong> — retail lounge in the heart of cigar country, and a local pickup point for Tampa-area retailers. Open daily 11:00 AM&ndash;10:00 PM, Fri&ndash;Sat until midnight.</li>
+        </ul>
+        <h3 style="margin-top:16px">Who we serve</h3>
+        <ul>
+          <li>Independent cigar retailers and lounges — wholesale, by verified account tier</li>
+          <li>Retail guests at our Miami and Tampa lounges</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+</main>
 
 <footer>
-  <div class="wrap">
+  <div class="in">
     <div class="cols">
-      <div>
-        <h5>Palmetto Premium Cigars</h5>
-        <p>Importer &amp; wholesale distributor of premium hand-rolled cigars. Fort Lauderdale Warehouse &middot; Miami Lounge &middot; Tampa Lounge.</p>
-      </div>
-      <div>
-        <h5>Trade</h5>
-        <p>Wholesale accounts<br>Box pricing by verified tier<br>Order status<br>Support cases</p>
-      </div>
-      <div>
-        <h5>Visit</h5>
-        <p>Miami Lounge — daily 11 AM&ndash;11 PM<br>Tampa Lounge — daily 11 AM&ndash;10 PM</p>
-      </div>
+      <div><strong>Palmetto Premium Cigars</strong><span>Importer &amp; wholesale distributor of premium hand-rolled cigars</span><span>Wholesale accounts · Box pricing by verified tier · Order status · Support cases</span></div>
+      <div><strong>Headquarters &amp; warehouse</strong><span>Fort Lauderdale, Florida</span><span>Trade hours: Mon&ndash;Fri 8:00 AM&ndash;6:00 PM, Sat 9:00 AM&ndash;2:00 PM</span></div>
+      <div><strong>Retail lounges</strong><span>Miami — daily 11 AM&ndash;11 PM</span><span>Tampa — daily 11 AM&ndash;10 PM</span></div>
     </div>
-    <div class="disclosure">
-      <b>Demonstration notice:</b> Palmetto Premium Cigars is a fictional company created to demonstrate the AiHiddenLeads AI receptionist platform. Product names, prices, accounts and orders on this page are sample data for demonstration. Frank, the receptionist on this demo, is an AiHiddenLeads AI agent answering from a live demo Salesforce org.
-    </div>
+    <div class="demo-note"><strong>Demonstration notice:</strong> Palmetto Premium Cigars is a fictional company created to demonstrate the AiHiddenLeads AI receptionist platform. Product names, prices, accounts and orders on this page are sample data for demonstration. Frank, the receptionist on this demo, is an AiHiddenLeads AI agent answering from a live demo Salesforce org.</div>
     <p class="credits">Photography: Yuting Gao, Luis Ruiz, Anıl Karakaya, Du_ Black, snazzy Photography, Maor Attias and Tiger Lily via Pexels (free to use under the Pexels license).</p>
   </div>
 </footer>

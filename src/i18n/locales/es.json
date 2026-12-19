@@ -1435,7 +1435,8 @@
       "cta": "Probar la demo en vivo",
       "detailsLink": "Vea los detalles de integración más abajo",
       "waveAlt": "Aspen saludando",
-      "siteShotAction": "Ver la demostración de Meridian en vivo", "siteShotAlt": "El sitio web de Meridian Flow Systems con Aspen abierta, hablando con un visitante",
+      "siteShotAction": "Ver la demostración de Meridian en vivo",
+      "siteShotAlt": "El sitio web de Meridian Flow Systems con Aspen abierta, hablando con un visitante",
       "tryTitle": "Pruebe estas — dígalas en voz alta",
       "seeAllSteps": "Toque aquí para ver todos los pasos",
       "showFewerSteps": "Mostrar menos pasos",
@@ -1456,6 +1457,37 @@
         "Ella abre un caso real de Salesforce mientras usted habla"
       ],
       "closing": "Podemos conectar a Aspen con el CRM de su empresa de la misma manera."
+    },
+    "crmIntro": {
+      "title": "Conectado a su CRM — respondiendo desde sus datos en vivo",
+      "text": "Las dos demos en vivo a continuación funcionan conectadas a un CRM real: Salesforce. Conectamos e integramos su asistente con Salesforce, y también podemos integrarlo con otros sistemas CRM y ERP de back-office que su empresa ya utiliza. Conectado a sus propios datos, el asistente busca las respuestas en vivo mientras habla, para poder ayudar a sus visitantes, a sus prospectos y a sus clientes actuales con preguntas de ventas y de soporte por igual: consulta de productos y existencias, precios por cuenta, estado de pedidos y apertura de un caso de soporte en el momento."
+    },
+    "palmettoFeatured": {
+      "exampleCallout": "Vea un ejemplo en vivo de Salesforce",
+      "title": "Palmetto Premium Cigars",
+      "oneLiner": "Un importador y distribuidor mayorista de puros premium. Vea una demo en vivo: Frank, nuestro recepcionista con videoavatar, conectado a un CRM real: Salesforce.",
+      "salesforceDetail": "En esta demo, Frank trabaja en Sales Cloud y Service Cloud: consulta existencias de puros y cuentas comerciales, cotiza el precio del nivel propio de una cuenta verificada, revisa el estado de pedidos y puede abrir un caso de Service Cloud (un ticket de soporte) mientras habla con usted. Siga los pasos en la página de la demo y pruébelo usted mismo en este ejemplo mayorista.",
+      "cta": "Probar la demo en vivo",
+      "detailsLink": "Vea los detalles de integración más abajo",
+      "frankAlt": "Frank, recepcionista de Palmetto Premium Cigars",
+      "tryTitle": "Pruebe estas — dígalas en voz alta",
+      "seeAllSteps": "Toque aquí para ver todos los pasos",
+      "showFewerSteps": "Mostrar menos pasos",
+      "tryItems": [
+        "¿Tiene el Palmetto Reserve No. 2 — y hay existencias?",
+        "Soy un minorista — ¿cuál es mi precio? (Lo detendrá: los precios comerciales se verifican primero)",
+        "Sunrise Cigar Co. — verifique mi cuenta comercial (cotiza el nivel propio de esa cuenta: el registro manda sobre lo que se afirma)",
+        "¿Dónde está mi pedido — SO-7001?",
+        "Un envío llegó dañado — abra un caso para mí."
+      ],
+      "points": [
+        "Catálogo de puros en vivo en Salesforce — 6 líneas con precios por caja",
+        "Existencias reales — el almacén de Fort Lauderdale y el Miami Lounge",
+        "Precios comerciales verificados contra su cuenta de Salesforce antes de cotizarse",
+        "Estado de pedidos respondido en el momento",
+        "Abre un caso real de Salesforce mientras usted habla"
+      ],
+      "closing": "Podemos conectar a Frank con el CRM de su empresa de la misma manera."
     }
   },
   "cta": {
