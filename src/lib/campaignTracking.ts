@@ -1,5 +1,11 @@
 import { supabase } from '@/integrations/supabase/client';
-export const PUBLIC_CAMPAIGN_PATHS = ['/', '/demo', '/demo-site', '/checkout', '/checkout/return', '/book', '/agents/realtors'] as const;
+// '/secret-shopper' added 2026-12-19: the Secret Shopper page is a
+// public sales page with the live Aspen widget, so its visits and
+// voice sessions are campaign milestones exactly like /agents/realtors
+// (kept in lockstep with PUBLIC_PATHS in _shared/report-context.ts —
+// gemini-session validates entryPath against that set, and the Secret
+// Shopper landing stamp keys on it).
+export const PUBLIC_CAMPAIGN_PATHS = ['/', '/demo', '/demo-site', '/checkout', '/checkout/return', '/book', '/agents/realtors', '/secret-shopper'] as const;
 export const PUBLIC_CAMPAIGN_SECTIONS = ['services', 'pricing', 'map-visibility', 'demo-form', 'how-it-works', 'faq', 'addons'] as const;
 export type CampaignEvent = 'page_view' | 'scan_started' | 'voice_started' | 'voice_ended' | 'section_view';
 const campaignLabel = (value: string) => value.replace(/[^\w .-]/g, '').slice(0, 100);
