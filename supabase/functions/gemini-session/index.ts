@@ -33,6 +33,7 @@ import { openBookingThread } from '../_shared/booking-thread.ts';
 import { conversationalFactsFromConfig, extractConversationalFactsFromRecap, mergeConversationalFacts, type ConversationalFacts } from '../_shared/conversational-facts.ts';
 import { composeSessionKnowledge } from '../_shared/kb-distill.ts';
 import { extractVoiceIdentity, sanitizeVoiceIdentity, voiceIdentitySection } from '../_shared/voice-identity.ts';
+import { libraryClonedVoiceForFace } from '../_shared/library-cloned-voices.ts';
 const personaSegmentSchema=z.object({persona:z.enum(['aspen','sara','alex','frank','latina','black-professional-lady','james','diego']),boundary:z.enum(['doorway','stepout','meet-alex','return','summon-aspen','intro-sara','intro-return-1','intro-alex','intro-return-2','offer-sara','offer-return']),parentSessionId:z.string().uuid(),swapRecap:z.string().max(8000),drops:z.number().int().min(0).max(99).default(0),dropRecovery:z.boolean().default(false),manualResume:z.boolean().default(false),swap:z.boolean().default(false),teamIntroSeen:z.boolean().default(false)});
 // SWAP DIAG (voice-first batch, 2026-11-10): the client posts a doorway
 // attempt's RESOLUTION (gate-abort, fallback, forced-execute,
@@ -268,11 +269,24 @@ Deno.serve(async req=>{
   // listens/thinks but ElevenLabs speaks; without it the session is
   // byte-identical to before. Default is Gemini — the toggle ships off,
   // and a config that never heard of it stamps nothing.
+  // LIBRARY FACE BINDING (2026-12-19): when the row supplies no ready
+  // clone but the config's FACE is a library face whose voice is bound
+  // to one specific clone (Tony → Ron's own clone; the server-known
+  // table in _shared/library-cloned-voices.ts), the same toggle stamps
+  // the bound clone — so an agent set up by picking that face from the
+  // avatar library speaks with the face's voice even though the clone
+  // lives on the owner's row, not this agent's. The agent's OWN ready
+  // clone always wins; the binding only fills the gap.
   const stampElevenLabsVoice=(target:Record<string,unknown>,agentRow:Record<string,unknown>|null|undefined)=>{
     const id=typeof agentRow?.cloned_voice_id==='string'?agentRow.cloned_voice_id:'';
     const status=typeof agentRow?.cloned_voice_status==='string'?agentRow.cloned_voice_status:'';
-    if(id && status==='ready' && target.elevenLabsLiveVoice===true) target.elevenLabsVoiceId=id;
-    else delete target.elevenLabsVoiceId;
+    if(id && status==='ready' && target.elevenLabsLiveVoice===true) { target.elevenLabsVoiceId=id; return; }
+    delete target.elevenLabsVoiceId;
+    if(target.elevenLabsLiveVoice===true) {
+      const va=target.videoAvatar as Record<string,unknown>|undefined;
+      const bound=libraryClonedVoiceForFace(typeof va?.faceId==='string' ? va.faceId : '');
+      if(bound) target.elevenLabsVoiceId=bound.voiceId;
+    }
   };
   // Avatar-swap master flag (Stage 1 lands dark): server env, same pattern
   // as DEMO_VERIFICATION_SMS_ENABLED. Read once per request; the parent

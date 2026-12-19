@@ -85,6 +85,18 @@ export default function AvatarSettings({ value, onChange, agentId, beforePreview
     set({ faceId: pick.faceId });
     if (pick.voice && onVoiceChange) onVoiceChange(pick.voice);
     if (pick.suggestedName && onNameChange) onNameChange(pick.suggestedName);
+    // A face whose voice is a bound ElevenLabs clone (Tony → Ron's own
+    // clone): the pick also selects the cloned voice and turns the
+    // live-voice toggle on, so a session started from this pick speaks
+    // with the clone — gemini-session resolves the binding server-side
+    // from the face. Applied AFTER the matched voice above, whose
+    // handler resets the clone selection; the clone flags are the
+    // pick's final word. Surfaces that don't wire the clone callbacks
+    // (the admin Video Avatars page) keep the face-only behavior.
+    if (pick.clonedVoiceId) {
+      onClonedVoiceSelectedChange?.(true);
+      onElevenLabsLiveVoiceChange?.(true);
+    }
   }
 
   // Poll a new face's generation; Simli spaces generations about ten minutes apart.
