@@ -42,9 +42,11 @@ describe("scan-website preserves pinned example leads' website_url", () => {
   });
 
   it("routes EVERY website_url write on a lead row through the pinned guard", () => {
-    // Both lead-row saves (early preview save + final save) spread the
-    // guarded write; a pinned lead's payload omits website_url entirely.
-    expect(occurrences(scanSource, "...websiteUrlWriteFor(isPinnedExampleLead, formattedUrl),")).toBe(2);
+    // All three lead-row saves (early preview save + final save + the
+    // scan-cache donor-copy save added by the 2026-12-18 fast path)
+    // spread the guarded write; a pinned lead's payload omits
+    // website_url entirely.
+    expect(occurrences(scanSource, "...websiteUrlWriteFor(isPinnedExampleLead, formattedUrl),")).toBe(3);
     // The only raw `website_url: formattedUrl` left in the file is the
     // guard helper itself, whose pinned arm is the empty object.
     expect(occurrences(scanSource, "website_url: formattedUrl")).toBe(1);

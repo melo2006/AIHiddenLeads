@@ -1462,6 +1462,8 @@
       "text": "Both live demos below run connected to a real CRM — Salesforce. We connect and integrate your assistant with Salesforce, and we can also integrate it with other CRM and ERP back-office systems your business already runs. Plugged into your own data, the assistant looks answers up live while it talks — so it can help your visitors, your leads and your existing customers with sales and support questions alike: product and stock checks, account pricing, order status, and opening a support case on the spot."
     },
     "palmettoFeatured": {
+      "siteShotAction": "See the live Palmetto demo",
+      "siteShotAlt": "The Palmetto Premium Cigars website at its Meet Frank section, with Frank's portrait on the page and his assistant ready to talk",
       "exampleCallout": "See a live Salesforce example",
       "title": "Palmetto Premium Cigars",
       "oneLiner": "A premium cigar importer & wholesale distributor. Watch a live demo — Frank, our video-avatar receptionist, connected to a real CRM: Salesforce.",

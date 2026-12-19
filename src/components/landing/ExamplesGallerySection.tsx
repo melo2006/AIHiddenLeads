@@ -5,6 +5,7 @@ import { Check, ChevronDown, ChevronUp } from "lucide-react";
 import aspenIdleWave from "@/assets/aspen-gemini-loop.webp";
 import frankTile from "@/assets/frank-gallery-tile.webp";
 import meridianSiteShot from "@/assets/meridian-site-aspen-open.jpg";
+import palmettoSiteShot from "@/assets/palmetto-site-frank-open.jpg";
 import salesforceLogo from "@/assets/integrations/salesforce.svg";
 import {
   EXAMPLES_GALLERY,
@@ -292,8 +293,9 @@ const ExamplesGallerySection = () => {
             tier-price, account, order and case answers come from
             live lookups into the same Salesforce org, under the
             Palmetto profile. Same card system as the Meridian card
-            above, minus the site-shot block (no real capture of the
-            Palmetto demo exists yet — no placeholder in its place). */}
+            above, including the site-shot block (a real capture of
+            the live Palmetto demo was taken 2026-12-19 once the demo
+            loaded reliably again — see below). */}
         <div
           data-examples-gallery-featured-palmetto
           className="max-w-5xl mx-auto mb-8 overflow-hidden rounded-2xl border-2 border-primary/50 bg-card shadow-md"
@@ -341,6 +343,27 @@ const ExamplesGallerySection = () => {
                 <ChevronDown className="h-4 w-4" aria-hidden />
               </a>
             </div>
+          </div>
+          {/* Real capture of the live Palmetto demo site at its
+              Meet Frank section — Frank's portrait in the page and
+              his live "Tap to talk" assistant in the corner
+              (captured from the production page, 2026-12-19).
+              Framed like the Meridian shot above; tapping it opens
+              the live demo. */}
+          <div className="border-t border-border px-5 py-5 sm:px-7">
+            <button
+              type="button"
+              onClick={() => navigate("/clients/palmetto-premium-cigars")}
+              aria-label={t("examplesGallery.palmettoFeatured.siteShotAction")}
+              className="block w-full overflow-hidden rounded-xl shadow-lg ring-1 ring-foreground/15 transition-opacity hover:opacity-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              <img
+                src={palmettoSiteShot}
+                alt={t("examplesGallery.palmettoFeatured.siteShotAlt")}
+                loading="lazy"
+                className="block w-full"
+              />
+            </button>
           </div>
           <div className="grid gap-6 border-t border-border px-5 py-5 sm:px-7 md:grid-cols-2">
             <div>

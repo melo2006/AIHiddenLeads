@@ -1216,12 +1216,20 @@ const DemoSite = () => {
   // homepage mismatch is an entry-link alias/vanity host vs the record's
   // canonical host, never the wrong site — and this early return renders
   // ABOVE the pinned reveal machinery, so holding here would hang a pinned
-  // demo forever.
+  // demo forever. CLIENT DEMO routes are exempt for the same reason
+  // (2026-12-19): the route table binds leadId + URL by construction, so
+  // the stored record IS this demo's site; a mismatch can only be the
+  // record's stored URL drifting from the route's canonical URL — which
+  // is exactly what happened to Palmetto when the page moved under
+  // /clients/ (route URL updated, the lead kept the old /palmetto/ URL):
+  // the merged record flipped leadData.websiteUrl to the old URL and
+  // this wait held the building screen forever, above every reveal
+  // mechanism, with no scan running and no session ever minted.
   const isWaitingForFreshLeadData = shouldWaitForFreshLeadData(
     requestedDemoHomepage,
     currentLeadHomepage,
     Boolean(latestLeadData),
-    isPinnedExample,
+    isPinnedExample || isClientDemo,
   );
 
   if (isWaitingForFreshLeadData) {
@@ -1682,7 +1690,14 @@ const DemoSite = () => {
 
         </div>
 
-        {shouldHoldLoadingOverlay(isPreviewLoading, hasAnyPreview, assistantReady, isPinnedExample) && <DemoLoadingState websiteUrl={homepageUrl} businessName={siteName} overlay language={detectedSiteLocale ?? undefined} />}
+        {/* Client demos get the pinned fast-reveal treatment too
+            (2026-12-19): they are pre-built showcases (stored record +
+            static mirror/screenshot), so once a preview exists the
+            curtain lifts and the widget carries its own connecting
+            state — holding the full-screen curtain on the voice
+            prewarm (network + session minting on the visitor's phone)
+            can stall a ready demo indefinitely. */}
+        {shouldHoldLoadingOverlay(isPreviewLoading, hasAnyPreview, assistantReady, isPinnedExample || isClientDemo) && <DemoLoadingState websiteUrl={homepageUrl} businessName={siteName} overlay language={detectedSiteLocale ?? undefined} />}
 
         {/* ===== Local Google Maps Geo-Grid Blind-Spot Diagnostic ===== */}
         {hasAnyPreview && !isClientDemo && (

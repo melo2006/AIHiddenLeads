@@ -1463,6 +1463,8 @@
       "text": "Les deux démos en direct ci-dessous fonctionnent connectées à un vrai CRM — Salesforce. Nous connectons et intégrons votre assistant à Salesforce, et nous pouvons aussi l'intégrer à d'autres systèmes CRM et ERP de back-office que votre entreprise utilise déjà. Branché sur vos propres données, l'assistant cherche les réponses en direct pendant qu'il parle — il peut donc aider vos visiteurs, vos prospects et vos clients actuels pour les questions de vente comme de soutien : vérification de produits et de stocks, prix par compte, état des commandes et ouverture d'un cas de soutien sur-le-champ."
     },
     "palmettoFeatured": {
+      "siteShotAction": "Voir la démo Palmetto en direct",
+      "siteShotAlt": "Le site web de Palmetto Premium Cigars à sa section Rencontrez Frank, avec le portrait de Frank sur la page et son assistant prêt à parler",
       "exampleCallout": "Voir un exemple Salesforce en direct",
       "title": "Palmetto Premium Cigars",
       "oneLiner": "Un importateur et distributeur en gros de cigares premium. Regardez une démo en direct — Frank, notre réceptionniste en avatar vidéo, connecté à un vrai CRM : Salesforce.",
