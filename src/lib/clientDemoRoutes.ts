@@ -107,8 +107,11 @@ export const CLIENT_DEMO_ROUTES: Record<string, ClientDemoRoute> = {
     // The old root URL /palmetto/ redirects here (VPS nginx 301 +
     // a static redirect page in public/palmetto/), and the route's
     // websiteUrl is this page's own canonical URL. (The lead's
-    // stored website field still spells the old /palmetto/ URL;
-    // sessions bind by leadId, and that URL now redirects here.)
+    // stored website field was aligned to this canonical URL on
+    // 2026-12-19 — while it still spelled the old /palmetto/ URL,
+    // the merged record flipped the demo's on-screen URL and
+    // DemoSite's fresh-lead-data wait held the building screen
+    // forever. Sessions bind by leadId either way.)
     leadId: "b5eac09c-d7c6-48cf-8dbd-c643c63c01bb",
     websiteUrl: "https://aihiddenleads.com/clients/palmetto-premium-cigars",
     businessName: "Palmetto Premium Cigars",

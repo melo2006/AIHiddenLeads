@@ -28,6 +28,16 @@ export const pendingScanProgress = (elapsedMs: number) => Math.min(88, 88 * (1 -
  * on a vanity-domain link, while canonical (grid) links revealed.
  * For a pinned leadId the merged record is sufficient regardless of
  * homepage equality, in any URL form.
+ *
+ * CLIENT DEMO ROUTES (/clients/<slug>, 2026-12-19) share the same
+ * exemption through the same parameter: the route table binds leadId
+ * + URL by construction, so the stored record IS that demo's site and
+ * a mismatch can only be stored-URL drift — which is exactly how the
+ * Palmetto demo hung forever after its page moved under /clients/
+ * (route URL updated; the lead kept the old /palmetto/ URL; the
+ * merged record flipped the on-screen URL to the old one and this
+ * wait held the building screen above every reveal mechanism, with
+ * no scan running and no session ever minted).
  */
 export const shouldWaitForFreshLeadData = (
   requestedHomepage: string | null,
@@ -231,6 +241,12 @@ export const isCapturedCopyPreview = (
  * until the voice session warms up is what made pre-scanned examples
  * look stuck at the progress asymptote (2026-11-13, Ron's phone test of
  * the Saperstein/Steinberg pinned links).
+ *
+ * CLIENT DEMO ROUTES pass fastReveal too (2026-12-19): they are
+ * pre-built showcases with a stored record and a static mirror or
+ * screenshot, so the same reasoning applies — the preview is real the
+ * moment it paints, and the curtain must not outlive it waiting on a
+ * voice-session prewarm.
  */
 export const shouldHoldLoadingOverlay = (
   isPreviewLoading: boolean,

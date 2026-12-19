@@ -1463,6 +1463,8 @@
       "text": "As duas demonstrações ao vivo abaixo funcionam conectadas a um CRM real — Salesforce. Conectamos e integramos o seu assistente ao Salesforce, e também podemos integrá-lo a outros sistemas de CRM e ERP de back-office que a sua empresa já usa. Ligado aos seus próprios dados, o assistente busca as respostas ao vivo enquanto conversa — assim, ele ajuda os seus visitantes, os seus leads e os seus clientes atuais tanto com perguntas de vendas quanto de suporte: consulta de produtos e estoque, preços por conta, status de pedidos e abertura de um caso de suporte na hora."
     },
     "palmettoFeatured": {
+      "siteShotAction": "Ver a demonstração da Palmetto ao vivo",
+      "siteShotAlt": "O site da Palmetto Premium Cigars na seção Conheça o Frank, com o retrato do Frank na página e o assistente dele pronto para falar",
       "exampleCallout": "Veja um exemplo ao vivo do Salesforce",
       "title": "Palmetto Premium Cigars",
       "oneLiner": "Um importador e distribuidor atacadista de charutos premium. Assista a uma demonstração ao vivo — Frank, nosso recepcionista com avatar em vídeo, conectado a um CRM real: Salesforce.",
