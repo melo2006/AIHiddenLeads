@@ -40,12 +40,12 @@ describe("AvatarLibraryGrid", () => {
     expect(labels).toEqual([
       "Choose face Aspen",
       "Choose face Frank",
+      "Choose face Tony",
       "Choose face Monica",
       "Choose face Denise",
       "Choose face Andy",
       "Choose face Daniel",
       "Choose face Sara",
-      "Choose face Alex",
     ]);
     expect(screen.getByRole("button", { name: "Choose face Aspen" })).toHaveAttribute("aria-pressed", "true");
     expect(screen.getByRole("button", { name: "Choose face Frank" })).toHaveAttribute("aria-pressed", "false");
