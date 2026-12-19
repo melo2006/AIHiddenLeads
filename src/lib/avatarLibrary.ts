@@ -22,8 +22,19 @@
  * applied when the tile is picked; the customer can change it right after
  * in the full voice picker. Presets carry no matched voice — picking one
  * leaves the current voice untouched.
+ *
+ * One face's voice is not a Gemini voice at all: Tony speaks with Ron's
+ * own ElevenLabs clone. His entry carries `clonedVoiceId` from the
+ * server-known binding table (supabase/functions/_shared/
+ * library-cloned-voices.ts — the same table gemini-session resolves at
+ * session time), and picking his tile ALSO selects the cloned voice and
+ * turns the ElevenLabs live-voice toggle on, so a session started from
+ * the pick speaks with the clone. The matched Gemini voice stays as the
+ * base/fallback voice underneath, the same pairing his own agent record
+ * carries.
  */
 import { SIMLI_FACE_CATALOG, type AvatarFace } from "@/lib/simliFaceCatalog";
+import { LIBRARY_FACE_CLONED_VOICES } from "../../supabase/functions/_shared/library-cloned-voices";
 import frankTile from "@/assets/frank-gallery-tile.webp";
 import executiveTile from "@/assets/avatar-library/executive-d.png";
 import aspenTile from "@/assets/aspen-gallery-tile.webp";
@@ -42,6 +53,15 @@ export interface AvatarLibraryEntry {
   nameSettled: boolean;
   /** Gemini Live voice applied on pick (our own models only). */
   matchedVoice?: string;
+  /** ElevenLabs cloned voice this face speaks with, when the face's
+   *  voice IS one specific clone (Tony → Ron's own clone). Sourced from
+   *  the server-known binding table (_shared/library-cloned-voices.ts)
+   *  — never a second literal — so the pick and gemini-session's stamp
+   *  resolve the same voice. Picking such a tile selects the cloned
+   *  voice and the live-voice toggle alongside the matched voice. */
+  clonedVoiceId?: string;
+  /** Display name of that clone (e.g. "Ron Melo -V3"), for comments/UI. */
+  clonedVoiceName?: string;
   image?: string;
   category?: string;
   /** Mirrors the catalog flag: the face is one of OUR generated faces whose
@@ -121,17 +141,23 @@ const OWN_MODELS: AvatarLibraryEntry[] = [
     // Tony (2026-12-19): Ron's OWN face — his Simli Trinity-2 face
     // generated from his approved portrait v7 (renamed "Ron Melo" in
     // Simli Studio). Ron directed the website display name to be just
-    // "Tony". His voice is his own ElevenLabs clone "Ron Melo -V3",
-    // attached to his voice_agents row (cloned_voice_id, status ready)
-    // with the ElevenLabs live-voice toggle on, so his avatar speaks
-    // with his real voice; the matchedVoice below is only the Gemini
-    // pick-time default every own-model tile carries (Frank's Schedar).
+    // "Tony". His voice is his own ElevenLabs clone "Ron Melo -V3":
+    // the clonedVoiceId below is read from the server-known binding
+    // table (_shared/library-cloned-voices.ts), and picking this tile
+    // selects the cloned voice + the ElevenLabs live-voice toggle, so
+    // a session started from the pick is stamped with the clone by
+    // gemini-session (which resolves the same table from the face).
+    // The matchedVoice is only the Gemini base/fallback voice under
+    // the clone — Schedar, the same pairing his own voice_agents row
+    // carries (base voice + toggle on + the clone attached there).
     key: "tony",
     faceId: TONY_FACE_ID,
     label: "Tony",
     suggestedName: "Tony",
     nameSettled: true,
     matchedVoice: "Schedar",
+    clonedVoiceId: LIBRARY_FACE_CLONED_VOICES[TONY_FACE_ID]?.voiceId,
+    clonedVoiceName: LIBRARY_FACE_CLONED_VOICES[TONY_FACE_ID]?.voiceName,
     image: catalogImage(TONY_FACE_ID),
     category: "Your face",
     generation: catalogGeneration(TONY_FACE_ID),
@@ -296,10 +322,16 @@ export interface AvatarLibraryPick {
   voice?: string;
   /** Name to pre-fill, when the tile carries a suggested name. */
   suggestedName?: string;
+  /** ElevenLabs clone the face speaks with, when the tile carries the
+   *  binding (Tony only). Consumers that wire the clone selection apply
+   *  clonedVoiceSelected + the live-voice toggle when this is present;
+   *  the session layer resolves the voice itself from the face. */
+  clonedVoiceId?: string;
 }
 
 export const avatarLibraryPick = (entry: AvatarLibraryEntry): AvatarLibraryPick => ({
   faceId: entry.faceId,
   ...(entry.matchedVoice ? { voice: entry.matchedVoice } : {}),
   ...(entry.suggestedName ? { suggestedName: entry.suggestedName } : {}),
+  ...(entry.clonedVoiceId ? { clonedVoiceId: entry.clonedVoiceId } : {}),
 });

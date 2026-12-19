@@ -8,6 +8,7 @@ import {
   FRANK_FACE_ID,
   LATINA_FACE_ID,
   MIDDLE_AGED_PRO_FACE_ID,
+  TONY_FACE_ID,
 } from "@/lib/avatarLibrary";
 import { DEFAULT_VIDEO_AVATAR, type VideoAvatar } from "../../supabase/functions/_shared/video-avatar";
 
@@ -109,6 +110,60 @@ describe("AvatarSettings — library pick wiring", () => {
     expect(onChange).toHaveBeenCalledWith(expect.objectContaining({ faceId: MIDDLE_AGED_PRO_FACE_ID }));
     expect(onVoiceChange).toHaveBeenCalledWith("Rasalgethi");
     expect(onNameChange).toHaveBeenCalledWith("Daniel");
+  });
+
+  it("picking Tony sets the face, applies Schedar + his name, and selects his cloned voice with the live-voice toggle", () => {
+    const onChange = vi.fn();
+    const onVoiceChange = vi.fn();
+    const onNameChange = vi.fn();
+    const onClonedVoiceSelectedChange = vi.fn();
+    const onElevenLabsLiveVoiceChange = vi.fn();
+    const value: VideoAvatar = { ...DEFAULT_VIDEO_AVATAR, enabled: true };
+    render(
+      <AvatarSettings
+        value={value}
+        onChange={onChange}
+        voice="Kore"
+        onVoiceChange={onVoiceChange}
+        name="Aspen"
+        onNameChange={onNameChange}
+        clonedVoiceSelected={false}
+        onClonedVoiceSelectedChange={onClonedVoiceSelectedChange}
+        elevenLabsLiveVoice={false}
+        onElevenLabsLiveVoiceChange={onElevenLabsLiveVoiceChange}
+      />,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Choose face Tony" }));
+    expect(onChange).toHaveBeenCalledWith(expect.objectContaining({ faceId: TONY_FACE_ID }));
+    expect(onVoiceChange).toHaveBeenCalledWith("Schedar");
+    expect(onNameChange).toHaveBeenCalledWith("Tony");
+    expect(onClonedVoiceSelectedChange).toHaveBeenCalledTimes(1);
+    expect(onClonedVoiceSelectedChange).toHaveBeenCalledWith(true);
+    expect(onElevenLabsLiveVoiceChange).toHaveBeenCalledTimes(1);
+    expect(onElevenLabsLiveVoiceChange).toHaveBeenCalledWith(true);
+  });
+
+  it("picking Frank never touches the clone selection or the live-voice toggle", () => {
+    const onClonedVoiceSelectedChange = vi.fn();
+    const onElevenLabsLiveVoiceChange = vi.fn();
+    const value: VideoAvatar = { ...DEFAULT_VIDEO_AVATAR, enabled: true };
+    render(
+      <AvatarSettings
+        value={value}
+        onChange={vi.fn()}
+        voice="Kore"
+        onVoiceChange={vi.fn()}
+        name="Aspen"
+        onNameChange={vi.fn()}
+        clonedVoiceSelected={false}
+        onClonedVoiceSelectedChange={onClonedVoiceSelectedChange}
+        elevenLabsLiveVoice={false}
+        onElevenLabsLiveVoiceChange={onElevenLabsLiveVoiceChange}
+      />,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Choose face Frank" }));
+    expect(onClonedVoiceSelectedChange).not.toHaveBeenCalled();
+    expect(onElevenLabsLiveVoiceChange).not.toHaveBeenCalled();
   });
 
   it("picking a Simli preset sets only the face", () => {

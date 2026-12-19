@@ -240,10 +240,20 @@ describe('toggle default — Gemini voice everywhere unless flipped', () => {
 
   it('gemini-session stamps the voice id only when attached, ready AND toggled on', () => {
     const src = read('supabase/functions/gemini-session/index.ts');
-    expect(src).toContain("if(id && status==='ready' && target.elevenLabsLiveVoice===true) target.elevenLabsVoiceId=id;");
-    expect(src).toContain('else delete target.elevenLabsVoiceId;');
+    expect(src).toContain("if(id && status==='ready' && target.elevenLabsLiveVoice===true) { target.elevenLabsVoiceId=id; return; }");
+    expect(src).toContain('delete target.elevenLabsVoiceId;');
     // Persona segments never inherit the mouth.
     expect(src).toContain('if (b.personaSegment) delete config.elevenLabsVoiceId;');
+  });
+
+  it('gemini-session stamps the library-bound clone for a bound face under the same toggle', () => {
+    // Tony (Ron's own face) is bound to Ron's clone in the server-known
+    // table; the stamp resolves it from the config's face only when the
+    // live-voice toggle is on and the agent row supplied no ready clone.
+    const src = read('supabase/functions/gemini-session/index.ts');
+    expect(src).toContain("from '../_shared/library-cloned-voices.ts'");
+    expect(src).toContain('libraryClonedVoiceForFace(typeof va?.faceId===\'string\' ? va.faceId : \'\')');
+    expect(src).toContain('if(bound) target.elevenLabsVoiceId=bound.voiceId;');
   });
 });
 

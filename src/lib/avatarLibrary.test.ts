@@ -5,32 +5,42 @@ import {
   avatarLibraryPick,
   ASPEN_FACE_ID,
   FRANK_FACE_ID,
+  TONY_FACE_ID,
   LATINA_FACE_ID,
   BLACK_PROFESSIONAL_LADY_FACE_ID,
   EXECUTIVE_D_FACE_ID,
   MIDDLE_AGED_PRO_FACE_ID,
   SARA_FACE_ID,
   ALEX_FACE_ID,
+  JAMES_FACE_ID,
+  DIEGO_FACE_ID,
 } from "./avatarLibrary";
+import { LIBRARY_FACE_CLONED_VOICES } from "../../supabase/functions/_shared/library-cloned-voices";
 import { SIMLI_FACE_CATALOG } from "./simliFaceCatalog";
 import { liveVoiceById } from "./voiceCatalog";
 
+// Library order (OWN_MODELS): Aspen, Frank, Tony, Monica, Denise, Andy,
+// Daniel, Sara, Alex, James, Diego. (The Tony/James/Diego pins were
+// missing here until 2026-12-19 — the tests lagged the library.)
 const OWN_IDS = [
   ASPEN_FACE_ID,
   FRANK_FACE_ID,
+  TONY_FACE_ID,
   LATINA_FACE_ID,
   BLACK_PROFESSIONAL_LADY_FACE_ID,
   EXECUTIVE_D_FACE_ID,
   MIDDLE_AGED_PRO_FACE_ID,
   SARA_FACE_ID,
   ALEX_FACE_ID,
+  JAMES_FACE_ID,
+  DIEGO_FACE_ID,
 ];
 
 describe("avatar library — data integrity", () => {
-  it("orders Aspen, our customs, Sara and Alex first, in that order", () => {
-    expect(AVATAR_LIBRARY.slice(0, 8).map((e) => e.faceId)).toEqual(OWN_IDS);
-    expect(AVATAR_LIBRARY.slice(0, 8).every((e) => e.own)).toBe(true);
-    expect(AVATAR_LIBRARY.slice(8).every((e) => !e.own)).toBe(true);
+  it("orders our own models first, in library order", () => {
+    expect(AVATAR_LIBRARY.slice(0, OWN_IDS.length).map((e) => e.faceId)).toEqual(OWN_IDS);
+    expect(AVATAR_LIBRARY.slice(0, OWN_IDS.length).every((e) => e.own)).toBe(true);
+    expect(AVATAR_LIBRARY.slice(OWN_IDS.length).every((e) => !e.own)).toBe(true);
   });
 
   it("has unique face ids and unique keys", () => {
@@ -47,7 +57,7 @@ describe("avatar library — data integrity", () => {
 
   it("carries settled names only for our named models (Denise, Andy and Daniel settled by Ron 2026-11-15)", () => {
     const settled = AVATAR_LIBRARY.filter((e) => e.nameSettled);
-    expect(settled.map((e) => e.suggestedName).sort()).toEqual(["Alex", "Andy", "Aspen", "Daniel", "Denise", "Frank", "Monica", "Sara"]);
+    expect(settled.map((e) => e.suggestedName).sort()).toEqual(["Alex", "Andy", "Aspen", "Daniel", "Denise", "Diego", "Frank", "James", "Monica", "Sara", "Tony"]);
     for (const e of settled) expect(e.suggestedName).toBe(e.label);
   });
 
@@ -100,6 +110,24 @@ describe("avatar library — data integrity", () => {
     }
   });
 
+  it("binds a cloned voice to Tony's face only, sourced from the shared binding table", () => {
+    // Tony speaks with Ron's own ElevenLabs clone; the binding lives in
+    // _shared/library-cloned-voices.ts (one source for this library and
+    // gemini-session's stamp), and no other face carries one.
+    for (const e of AVATAR_LIBRARY) {
+      if (e.faceId === TONY_FACE_ID) continue;
+      expect(e.clonedVoiceId, e.label).toBeUndefined();
+      expect(e.clonedVoiceName, e.label).toBeUndefined();
+    }
+    const tony = avatarLibraryEntryByFaceId(TONY_FACE_ID)!;
+    const bound = LIBRARY_FACE_CLONED_VOICES[TONY_FACE_ID];
+    expect(bound).toBeDefined();
+    expect(tony.clonedVoiceId).toBe(bound.voiceId);
+    expect(tony.clonedVoiceName).toBe(bound.voiceName);
+    expect(tony.clonedVoiceId).toBe("rcwOqU9jJWlzJm2XBBg2");
+    expect(tony.clonedVoiceName).toBe("Ron Melo -V3");
+  });
+
   it("does not include faces whose Simli generation has not completed", () => {
     // Monica's face, Denise's and Daniel's faces
     // landed once their face ids existed (they are catalog faces,
@@ -115,6 +143,16 @@ describe("avatar library — pick behavior (pure)", () => {
   it("picking Frank applies his face, the Schedar voice and the Frank name", () => {
     const frank = avatarLibraryEntryByFaceId(FRANK_FACE_ID)!;
     expect(avatarLibraryPick(frank)).toEqual({ faceId: FRANK_FACE_ID, voice: "Schedar", suggestedName: "Frank" });
+  });
+
+  it("picking Tony applies his face, the Schedar base voice, his name AND his cloned voice", () => {
+    const tony = avatarLibraryEntryByFaceId(TONY_FACE_ID)!;
+    expect(avatarLibraryPick(tony)).toEqual({
+      faceId: TONY_FACE_ID,
+      voice: "Schedar",
+      suggestedName: "Tony",
+      clonedVoiceId: "rcwOqU9jJWlzJm2XBBg2",
+    });
   });
 
   it("picking Andy (Executive D) applies face + matched voice AND his settled name", () => {
