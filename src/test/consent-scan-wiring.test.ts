@@ -18,7 +18,11 @@ const migration = read("../../supabase/migrations/20261114120000_leads_consent_b
 describe("scan-website consent recording", () => {
   it("starts the Browserless consent probe in parallel with the captures", () => {
     const probeStart = scanSource.indexOf("probeConsentBannerViaBrowserless(formattedUrl, browserlessKey)");
-    const capturesAwait = scanSource.indexOf("await browserlessPromise");
+    // The captures are awaited through a bounded race (2026-12-18: a
+    // hung Browserless session must not hold the scan hostage), but
+    // the invariant is unchanged — the probe still starts BEFORE the
+    // captures are awaited.
+    const capturesAwait = scanSource.indexOf("const browserlessResults = await Promise.race([");
     expect(probeStart).toBeGreaterThan(-1);
     expect(capturesAwait).toBeGreaterThan(-1);
     expect(probeStart).toBeLessThan(capturesAwait);
@@ -41,10 +45,25 @@ describe("scan-website consent recording", () => {
 
   it("writes the flags BEFORE the terminal scan_status save (the demo stops polling at terminal)", () => {
     const flagWrite = scanSource.indexOf("consent_banner_seen: consentFlags.seen");
-    const terminalSave = scanSource.indexOf("scan_status: 'completed'");
+    // The scan-cache fast path (2026-12-18) carries its own earlier
+    // terminal save; the FULL flow's terminal save is the one that
+    // follows this flag write.
+    const terminalSave = scanSource.indexOf("scan_status: 'completed'", flagWrite);
     expect(flagWrite).toBeGreaterThan(-1);
     expect(terminalSave).toBeGreaterThan(-1);
     expect(flagWrite).toBeLessThan(terminalSave);
+  });
+
+  it("scan-cache fast path copies the donor's flags in the same update as its terminal save", () => {
+    // The fast path returns before the full flow's flag write exists,
+    // so its own save must carry the flags atomically with the
+    // terminal status — the demo stops polling at terminal and would
+    // never see flags written afterwards.
+    const donorFlagCopy = scanSource.indexOf("consent_banner_seen: donor.consent_banner_seen");
+    const fastPathSave = scanSource.indexOf("scan_status: 'completed'");
+    expect(donorFlagCopy).toBeGreaterThan(-1);
+    expect(fastPathSave).toBeGreaterThan(-1);
+    expect(donorFlagCopy).toBeLessThan(fastPathSave);
   });
 });
 

@@ -39,6 +39,20 @@ const DEFAULT_DEMO_OWNER_NAME = "your dedicated specialist";
 const LAST_DEMO_STORAGE_KEY = "lastDemoLeadData";
 const TERMINAL_SCAN_STATUSES = new Set(["completed", "enriched", "failed"]);
 const ACTIVE_SCAN_REUSE_MS = 5 * 60 * 1000;
+/**
+ * Mirror-reveal deadline: client-demo mirror routes (Palmetto,
+ * Meridian, EMD) are NOT pinned examples, so the pinned reveal
+ * deadline below never protected them — yet their curtain waits on
+ * the mirror iframe's load event all the same. If that event is lost
+ * (a stale cached app shell after a deploy, throttled tab timers, a
+ * swallowed load), the demo sits behind the building screen
+ * indefinitely even though the mirror is a same-origin static page
+ * and the lead record is already on screen (Ron's Palmetto test,
+ * 2026-12-18: repeated reloads at the 88% progress asymptote). After
+ * this budget the mirror counts as loaded: the iframe is mounted
+ * either way, so revealing can only improve on the curtain.
+ */
+const MIRROR_REVEAL_DEADLINE_MS = 15000;
 
 const isRecentlyScanning = (record: DemoLeadRecord) => {
   if (record.scan_status !== "scanning" || !record.updated_at) return false;
@@ -1122,6 +1136,16 @@ const DemoSite = () => {
       }
     };
   }, []);
+
+  // Mirror-reveal deadline (see MIRROR_REVEAL_DEADLINE_MS): a mirror
+  // route's curtain must not outlive a lost iframe load event. The
+  // timer re-arms whenever the mirror goes back to unloaded (route
+  // change / remount) and disarms the moment the real load lands.
+  useEffect(() => {
+    if (!hasMirror || hasMirrorLoaded) return;
+    const timer = window.setTimeout(() => setHasMirrorLoaded(true), MIRROR_REVEAL_DEADLINE_MS);
+    return () => window.clearTimeout(timer);
+  }, [hasMirror, hasMirrorLoaded]);
 
   useEffect(() => {
     setHasIframeLoaded(false);

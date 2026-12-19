@@ -1646,6 +1646,126 @@ Deno.serve(async (req) => {
     const scanDeepLink = isDeepLink(websiteUrl);
     console.log('Scanning website page:', formattedUrl, '(original:', websiteUrl, ', deepLink:', scanDeepLink, ')');
 
+    // === PHASE 0: SCAN-CACHE FAST PATH ===
+    // A site that already has a completed, substantial scan on file
+    // must not re-run the whole capture pipeline (Firecrawl scrape +
+    // three Browserless viewport captures + up-to-20-page crawl +
+    // Gemini profile + research): the run takes one to several
+    // minutes, can outlive the platform wall-clock limit (which
+    // leaves the lead stuck in 'scanning' and the visitor staring at
+    // the staged 88% progress asymptote forever), and — for heavily
+    // client-rendered sites like our own aihiddenleads.com — can
+    // return near-empty content even when it "succeeds" (verified
+    // 2026-12-18: a fresh scan of aihiddenleads.com harvested ~0 real
+    // content and 1 page, while the 2026-11-21 scan on file holds
+    // 71K chars of real knowledge). Ron's direction the same day:
+    // our own site "should already be scanned... ready to load and
+    // go." So: when a prior lead for the SAME host + path carries a
+    // completed/enriched scan with substantial stored knowledge from
+    // the last 45 days, copy its scan outputs onto this lead and
+    // finish immediately. Deliberate-refresh requests stay on the
+    // full pipeline: pinned example leads (their rescans are the
+    // weekly refresh), explicit depth-2 crawls, and any submission
+    // carrying secondary URLs or uploaded files (those change what
+    // the presenter must learn). A donor must match host AND path —
+    // aihiddenleads.com/palmetto/ (Palmetto's knowledge) must never
+    // answer for aihiddenleads.com/ itself.
+    const SCAN_CACHE_WINDOW_MS = 45 * 24 * 60 * 60 * 1000;
+    const SCAN_CACHE_MIN_CONTENT_CHARS = 4000;
+    const scanPathOf = (value: string) => {
+      try {
+        return new URL(normalizeUrl(value)).pathname.replace(/\/+$/, '') || '/';
+      } catch {
+        return '/';
+      }
+    };
+    const canUseScanCache =
+      !isPinnedExampleLead &&
+      crawlDepth !== 2 &&
+      extraUrls.length === 0 &&
+      !(Array.isArray(uploadedFiles) && uploadedFiles.length > 0);
+    if (canUseScanCache) {
+      try {
+        const targetHost = getHost(formattedUrl);
+        const targetPath = scanPathOf(formattedUrl);
+        const sinceIso = new Date(Date.now() - SCAN_CACHE_WINDOW_MS).toISOString();
+        const { data: donorRows, error: donorError } = await supabase
+          .from('leads')
+          .select('id, business_name, niche, website_url, website_content, website_title, website_description, website_screenshot, screenshot_tablet, screenshot_mobile, brand_colors, brand_logo, brand_fonts, screenshot_provider, consent_banner_seen, consent_banner_dismissed, website_language')
+          .neq('id', leadId)
+          .ilike('website_url', `%${targetHost}%`)
+          .in('scan_status', ['completed', 'enriched'])
+          .gte('updated_at', sinceIso)
+          .order('updated_at', { ascending: false })
+          .limit(10);
+        if (donorError) {
+          console.warn('Scan-cache donor lookup failed, continuing with full scan:', donorError.message);
+        } else if (donorRows) {
+          const donor = donorRows.find((row: any) =>
+            getHost(cleanText(row.website_url)) === targetHost &&
+            scanPathOf(cleanText(row.website_url)) === targetPath &&
+            typeof row.website_content === 'string' &&
+            row.website_content.length >= SCAN_CACHE_MIN_CONTENT_CHARS
+          );
+          if (donor) {
+            // The provenance/flag columns ride in the SAME update as
+            // the terminal scan_status: the demo stops polling the
+            // moment it sees a terminal status, so the consent flags
+            // and language must already be on the row by then (the
+            // full flow's flag-before-terminal-save contract, kept
+            // atomically here). Folding them in is safe because the
+            // donor SELECT above already proved the columns exist —
+            // had they not, the lookup would have errored into the
+            // full scan instead.
+            const cacheUpdate = await supabase.from('leads').update({
+              business_name: cleanText(businessName) || donor.business_name,
+              niche: donor.niche || cleanText(initialNiche) || 'general',
+              ...websiteUrlWriteFor(isPinnedExampleLead, formattedUrl),
+              website_content: donor.website_content,
+              website_title: donor.website_title,
+              website_description: donor.website_description,
+              website_screenshot: donor.website_screenshot,
+              screenshot_tablet: donor.screenshot_tablet,
+              screenshot_mobile: donor.screenshot_mobile,
+              brand_colors: donor.brand_colors,
+              brand_logo: donor.brand_logo,
+              brand_fonts: donor.brand_fonts,
+              screenshot_provider: donor.screenshot_provider,
+              consent_banner_seen: donor.consent_banner_seen,
+              consent_banner_dismissed: donor.consent_banner_dismissed,
+              website_language: donor.website_language,
+              scan_status: 'completed',
+            }).eq('id', leadId);
+            if (cacheUpdate.error) {
+              console.warn('Scan-cache copy failed, continuing with full scan:', cacheUpdate.error.message);
+            } else {
+              console.log(`Scan-cache fast path: lead ${leadId} reused the scan from lead ${donor.id} (${donor.website_content.length} chars, ${targetHost}${targetPath})`);
+              return new Response(
+                JSON.stringify({
+                  success: true,
+                  data: {
+                    title: donor.website_title,
+                    description: donor.website_description,
+                    colors: donor.brand_colors,
+                    logo: donor.brand_logo,
+                    screenshot: Boolean(donor.website_screenshot),
+                    screenshotProvider: donor.screenshot_provider,
+                    pagesScraped: 0,
+                    detectedNiche: donor.niche,
+                    cached: true,
+                    cachedFromLeadId: donor.id,
+                  },
+                }),
+                { headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
+              );
+            }
+          }
+        }
+      } catch (cacheErr) {
+        console.warn('Scan-cache fast path error, continuing with full scan:', cacheErr);
+      }
+    }
+
 
     // === PHASE 1: Homepage scrape + Browserless screenshot (parallel) ===
     
@@ -1725,7 +1845,23 @@ Deno.serve(async (req) => {
     }
 
     // Await Browserless multi-viewport screenshots and recover with Firecrawl fallback if needed.
-    const browserlessResults = await browserlessPromise;
+    // BOUNDED WAIT (2026-12-18): the captures run in parallel with the
+    // scrape above, but a hung Browserless session (networkidle2 on a
+    // page with persistent connections can burn its full 45s goto
+    // timeout per viewport, and a queued provider can stall far
+    // longer) must not hold the whole function hostage: past this cap
+    // the scan continues without the pending captures and the
+    // Firecrawl screenshot fallback below covers the preview. The
+    // underlying captures may still land in storage afterwards —
+    // harmless, the row simply keeps the fallback's URL.
+    const BROWSERLESS_WAIT_CAP_MS = 55_000;
+    const browserlessResults = await Promise.race([
+      browserlessPromise,
+      sleep(BROWSERLESS_WAIT_CAP_MS).then(() => {
+        console.warn('[Browserless] Screenshot wait cap reached; continuing without pending captures');
+        return { desktop: null, tablet: null, mobile: null };
+      }),
+    ]);
     const browserlessScreenshotResult = browserlessResults.desktop;
     const firecrawlFallback = !browserlessScreenshotResult
       ? await scrapeScreenshotFallback(formattedUrl, firecrawlKey)
@@ -1776,7 +1912,13 @@ Deno.serve(async (req) => {
     // one precisely because nothing connected the witness to the
     // write. The probe promise never rejects; a null witness means
     // unrecorded, and every write proceeds exactly as before.
-    const witnessedConsentFlags = (await consentProbePromise) ??
+    const witnessedConsentFlags = (await Promise.race([
+      consentProbePromise,
+      // BOUNDED WAIT (2026-12-18): the probe is a witness, never a
+      // gate — if it has not answered in 20s it counts as unrecorded
+      // (null) instead of holding the scan's first save hostage.
+      sleep(20_000).then(() => null),
+    ])) ??
       consentScanFlagsFromEvidence(firecrawlFallback?.consentEvidence);
     const { data: storedScreenshotRow } = await supabase
       .from('leads')
