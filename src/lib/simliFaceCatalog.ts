@@ -7,6 +7,7 @@ import blackProfessionalLadyFace from '@/assets/simli/9344d4c1-6b69-43e7-a73f-dd
 import middleAgedProFace from '@/assets/simli/c0be182f-72a4-4be4-8c22-35d6db4c4a11.webp';
 import jamesFace from '@/assets/simli/4712e83e-66a8-4c49-a8bf-6c8640207546.webp';
 import diegoFace from '@/assets/simli/1187df68-a4f2-41c8-8263-dcecd8f37669.webp';
+import tonyFace from '@/assets/simli/f82da033-cd72-442a-ad6f-ed57d8ec1caf.webp';
 import frankCutout from '@/assets/simli/b3f85f7f-57ea-4f24-b1f6-a57229b4fae1-cutout.webp';
 import saraCutout from '@/assets/simli/f735e62c-dce7-4c0b-8e85-1c7e21774c45-cutout.webp';
 import latinaCutout from '@/assets/simli/e0d7b128-40a7-4d03-ac84-ef4c54b92450-cutout.webp';
@@ -87,6 +88,14 @@ export const SIMLI_FACE_CATALOG: AvatarFace[] = [
   { id: "c0be182f-72a4-4be4-8c22-35d6db4c4a11", name: "Daniel", category: "Your face", image: middleAgedProFace, generation: true },
   { id: "4712e83e-66a8-4c49-a8bf-6c8640207546", name: "James", category: "Your face", image: jamesFace, generation: true },
   { id: "1187df68-a4f2-41c8-8263-dcecd8f37669", name: "Diego", category: "Your face", image: diegoFace, generation: true },
+  // Tony (2026-12-19): Ron's OWN Simli face, generated from his approved
+  // portrait v7 and renamed "Ron Melo" in Simli Studio. Ron directed the
+  // website display name to be just "Tony". The tile is a square crop of
+  // the v7 portrait framed like the other library tiles (face, shoulders,
+  // a little chest). His voice is his own ElevenLabs clone "Ron Melo -V3",
+  // attached on his voice_agents row (cloned_voice_id, status ready, with
+  // the ElevenLabs live-voice toggle on) — the catalog carries faces only.
+  { id: "f82da033-cd72-442a-ad6f-ed57d8ec1caf", name: "Tony", category: "Your face", image: tonyFace, generation: true },
   { id: "bf13113a-355a-4d97-8b90-4edccd1da7b2", name: "Anna", category: "Standard", image: face0 },
   { id: "f735e62c-dce7-4c0b-8e85-1c7e21774c45", name: "Sara", category: "Standard", image: face1 },
   { id: "084479bf-de7c-4df0-8d9c-5484193ecd27", name: "Mei", category: "Standard", image: face2 },

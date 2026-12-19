@@ -37,6 +37,7 @@ describe("AvatarGallerySection", () => {
     expect(captions).toEqual([
       "Aspen",
       "Frank",
+      "Tony",
       "Monica",
       "Denise",
       "Andy",
@@ -57,8 +58,8 @@ describe("AvatarGallerySection", () => {
   it("shows each face once — Lukas appears only as Alex — with matching alt text", () => {
     const { container } = render(<AvatarGallerySection />);
     const alts = [...container.querySelectorAll("img")].map((img) => img.getAttribute("alt"));
-    expect(alts).toHaveLength(15);
-    expect(new Set(alts).size).toBe(15);
+    expect(alts).toHaveLength(16);
+    expect(new Set(alts).size).toBe(16);
     expect(alts).not.toContain("Lukas");
     expect(container.textContent).toContain("one-time $50 setup");
   });
@@ -66,7 +67,7 @@ describe("AvatarGallerySection", () => {
   it("gives every portrait the hover lift and a view button (Ron, 2026-11-17)", () => {
     render(<AvatarGallerySection />);
     const viewButtons = screen.getAllByRole("button", { name: /^View .+ up close$/ });
-    expect(viewButtons).toHaveLength(15);
+    expect(viewButtons).toHaveLength(16);
     for (const btn of viewButtons) {
       const img = btn.querySelector("img");
       expect(img?.className).toContain("group-hover:scale-105");

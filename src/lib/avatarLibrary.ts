@@ -12,7 +12,7 @@
  *
  * `suggestedName` is the name that pre-fills the assistant-name field when
  * the tile is picked. It is only set where the name is a real name of the
- * face: our settled product names (Aspen, Frank, Monica, Denise, Andy,
+ * face: our settled product names (Aspen, Frank, Tony, Monica, Denise, Andy,
  * Daniel, Sara, Alex, James, Diego). Descriptive tiles and Simli presets carry NO
  * suggested name — picking them never renames the assistant and never
  * invents a name. Editing the assistant name afterwards renames THEIR
@@ -37,7 +37,7 @@ export interface AvatarLibraryEntry {
   label: string;
   /** Name pre-filled into the assistant-name field on pick, when the face has one. */
   suggestedName?: string;
-  /** True only for our settled product names (Aspen, Frank, Monica,
+  /** True only for our settled product names (Aspen, Frank, Tony, Monica,
    *  Denise, Andy, Daniel, Sara, Alex, James, Diego). */
   nameSettled: boolean;
   /** Gemini Live voice applied on pick (our own models only). */
@@ -65,6 +65,7 @@ export const SARA_FACE_ID = "f735e62c-dce7-4c0b-8e85-1c7e21774c45";
 export const ALEX_FACE_ID = "a36d66df-a23d-4569-996b-d0e990019857";
 export const JAMES_FACE_ID = "4712e83e-66a8-4c49-a8bf-6c8640207546";
 export const DIEGO_FACE_ID = "1187df68-a4f2-41c8-8263-dcecd8f37669";
+export const TONY_FACE_ID = "f82da033-cd72-442a-ad6f-ed57d8ec1caf";
 
 /**
  * Our own models, in library order. To add a newly created custom face,
@@ -114,6 +115,26 @@ const OWN_MODELS: AvatarLibraryEntry[] = [
     image: frankTile,
     category: "Your face",
     generation: catalogGeneration(FRANK_FACE_ID),
+    own: true,
+  },
+  {
+    // Tony (2026-12-19): Ron's OWN face — his Simli Trinity-2 face
+    // generated from his approved portrait v7 (renamed "Ron Melo" in
+    // Simli Studio). Ron directed the website display name to be just
+    // "Tony". His voice is his own ElevenLabs clone "Ron Melo -V3",
+    // attached to his voice_agents row (cloned_voice_id, status ready)
+    // with the ElevenLabs live-voice toggle on, so his avatar speaks
+    // with his real voice; the matchedVoice below is only the Gemini
+    // pick-time default every own-model tile carries (Frank's Schedar).
+    key: "tony",
+    faceId: TONY_FACE_ID,
+    label: "Tony",
+    suggestedName: "Tony",
+    nameSettled: true,
+    matchedVoice: "Schedar",
+    image: catalogImage(TONY_FACE_ID),
+    category: "Your face",
+    generation: catalogGeneration(TONY_FACE_ID),
     own: true,
   },
   {
