@@ -18,7 +18,7 @@ import { fetchPersonaVoiceOverride, resolvePersonaVoice } from '../_shared/perso
 import { examplePresenterForSlug } from '../_shared/realtor-example-pinned-leads.ts';
 import { TEAM_INTRO_TEACHING, isIntroBoundary, teamIntroGreetingFor } from '../_shared/team-intro.ts';
 import { DEMO_OFFER_TEACHING, isDemoOfferBoundary } from '../_shared/demo-offer.ts';
-import { realtorLandingApplies, stampHomepageSales, stampRealtorLanding } from '../_shared/homepage-knowledge.ts';
+import { realtorLandingApplies, secretShopperLandingApplies, stampHomepageSales, stampRealtorLanding, stampSecretShopperLanding } from '../_shared/homepage-knowledge.ts';
 import { buildExampleListingsLayer, examplePackBySlug, examplePackForSiteUrl, stampExampleListings } from '../_shared/realtor-example-listings.ts';
 import { examplePracticeLayerForType, examplePracticeTypeForSiteUrl, stampExamplePractice } from '../_shared/example-practice-packs.ts';
 import { PUBLIC_PATHS } from '../_shared/report-context.ts';
@@ -903,7 +903,7 @@ Deno.serve(async req=>{
     // the standard sales greeting (the offer is a mid-conversation
     // beat, not an opening change). Lead/prospect demo sessions never
     // carry it — they run their own simulation chain.
-    if(demoOfferOn && !b.agentId && !b.leadId && !b.prospectId && agent.slug==='aspen-homepage' && config.teamIntroEnabled!==true && b.campaign?.entryPath!=='/demo' && b.campaign?.entryPath!=='/agents/realtors') {
+    if(demoOfferOn && !b.agentId && !b.leadId && !b.prospectId && agent.slug==='aspen-homepage' && config.teamIntroEnabled!==true && b.campaign?.entryPath!=='/demo' && b.campaign?.entryPath!=='/agents/realtors' && b.campaign?.entryPath!=='/secret-shopper') {
       config.demoOfferEnabled=true;
       config.systemPrompt=`${String(config.systemPrompt || '')}\n${DEMO_OFFER_TEACHING}`;
     }
@@ -942,6 +942,24 @@ Deno.serve(async req=>{
     // shape is regression-tested directly.
     if(realtorLandingApplies(agent.slug, b.campaign)) {
       stampRealtorLanding(config);
+    }
+    // SECRET SHOPPER LANDING STAMP (Ron's go-ahead 2026-12-17; Aspen
+    // fix 2026-12-19): a session that STARTS on /secret-shopper opens
+    // with the Secret Shopper greeting rotation and carries the
+    // Secret Shopper conversation layer — same assembly-time pattern
+    // and same trust rules as the realtor stamp above: server-derived
+    // from the campaign entryPath ('/secret-shopper' is a member of
+    // PUBLIC_PATHS and of the client's PUBLIC_CAMPAIGN_PATHS, so
+    // campaignVisit() actually returns it for this page), decided by
+    // the resolved slug, never by a client flag alone, and the stored
+    // snapshot is never edited. Ron's 2026-12-19 phone find was that
+    // the page shipped (PR #246) with no Aspen widget mounted at all;
+    // the client half of this fix mounts the floating widget on the
+    // page, and this stamp is what makes her greet, explain and sell
+    // Secret Shopper there instead of running the generic homepage
+    // flow. Mutually exclusive with the realtor stamp by entryPath.
+    if(secretShopperLandingApplies(agent.slug, b.campaign)) {
+      stampSecretShopperLanding(config);
     }
     // PAGE AWARENESS STAMP (homepage-test item 6, 2026-11-21): a
     // homepage session carries the page the visitor is viewing, so

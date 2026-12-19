@@ -21,7 +21,7 @@ import { PUBLIC_PATHS } from '../../supabase/functions/_shared/report-context';
 
 describe('recognized page set', () => {
   it('includes /plans and every public marketing route', () => {
-    for (const path of ['/', '/plans', '/demo', '/demo/br', '/demo-site', '/book', '/checkout', '/checkout/return', '/agents/realtors', '/setup', '/account', '/help', '/marketing', '/privacy', '/terms']) {
+    for (const path of ['/', '/plans', '/demo', '/demo/br', '/demo-site', '/book', '/checkout', '/checkout/return', '/agents/realtors', '/secret-shopper', '/setup', '/account', '/help', '/marketing', '/privacy', '/terms']) {
       expect(PUBLIC_PAGE_PATHS).toContain(path);
       expect(isPublicPagePath(path)).toBe(true);
     }
@@ -37,9 +37,14 @@ describe('recognized page set', () => {
   it('is deliberately wider than the campaign milestone sets, which keep their exact membership', () => {
     // Page context widening must never widen what counts as a
     // campaign conversion: both milestone sets stay exactly as they
-    // were, and /plans is in neither.
-    expect(PUBLIC_CAMPAIGN_PATHS).toEqual(['/', '/demo', '/demo-site', '/checkout', '/checkout/return', '/book', '/agents/realtors']);
-    expect(PUBLIC_PATHS).toEqual(['/', '/demo', '/demo-site', '/checkout', '/checkout/return', '/book', '/agents/realtors']);
+    // were, and /plans is in neither. '/secret-shopper' joined BOTH
+    // sets deliberately on 2026-12-19 (not via page-context widening):
+    // the page is a public sales page with the live Aspen widget, and
+    // the Secret Shopper landing stamp keys on the campaign entryPath,
+    // which is validated against these sets — the same reason
+    // /agents/realtors is a member.
+    expect(PUBLIC_CAMPAIGN_PATHS).toEqual(['/', '/demo', '/demo-site', '/checkout', '/checkout/return', '/book', '/agents/realtors', '/secret-shopper']);
+    expect(PUBLIC_PATHS).toEqual(['/', '/demo', '/demo-site', '/checkout', '/checkout/return', '/book', '/agents/realtors', '/secret-shopper']);
     expect(PUBLIC_CAMPAIGN_PATHS).not.toContain('/plans');
     expect(PUBLIC_PATHS).not.toContain('/plans');
   });

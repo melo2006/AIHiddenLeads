@@ -17,6 +17,8 @@ import {
 } from "lucide-react";
 import LandingNavbar from "@/components/landing/LandingNavbar";
 import Footer from "@/components/landing/Footer";
+import GeminiAgentWidget from "@/components/GeminiAgentWidget";
+import AssistantErrorBoundary from "@/components/AssistantErrorBoundary";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -40,6 +42,19 @@ import { formatPhoneNumber, sanitizeUrlInput } from "@/lib/formatters";
 // state recording-law checks happen before the first call. Stats are
 // the sourced set only (78% CallRail 2025 / 82% competitor / 56%
 // Invoca 70M+ calls) — the banned unverified figures never appear.
+//
+// ASPEN ON THIS PAGE (Ron's phone find, 2026-12-19): the page shipped
+// without the Aspen widget — the widget is mounted PER PAGE (the
+// homepage mounts it in Index.tsx), it is not global, so this page
+// showed only the navbar and Ron asked where Aspen was. She now
+// mounts here exactly as on the homepage (floating GeminiAgentWidget
+// inside the error boundary — same controls, captions off, session
+// behaviour), plus a hero launcher button that fires the same
+// 'open-homepage-aspen' event the homepage hero uses. Her sales role
+// on this page (Secret Shopper greeting + conversation layer) is
+// stamped server-side in gemini-session for sessions starting on
+// /secret-shopper — see the SECRET SHOPPER LANDING STAMP in
+// _shared/homepage-knowledge.ts.
 
 const STEPS = [
   {
@@ -217,11 +232,22 @@ export default function SecretShopper() {
           what happens at your other locations, at lunch, or at 7 in the evening. Our AI mystery
           caller tests every location, every week — and on Monday you get the report.
         </p>
-        <div className="mt-6">
+        <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
           <Button asChild size="lg">
             <a href="#claim">Claim your free pilot week</a>
           </Button>
+          <Button
+            size="lg"
+            variant="outline"
+            onClick={() => window.dispatchEvent(new CustomEvent("open-homepage-aspen", { detail: { mode: "voice", start: true } }))}
+          >
+            Talk to Aspen about Secret Shopper
+          </Button>
         </div>
+        <p className="mt-3 text-sm text-muted-foreground">
+          Aspen is our AI spokesperson — tap and she'll explain Secret Shopper out loud,
+          answer your questions, and help you claim the free pilot week.
+        </p>
       </section>
 
       {/* Sourced stats */}
@@ -604,6 +630,11 @@ export default function SecretShopper() {
       </section>
 
       <Footer />
+      {/* Aspen, live on this page — the same floating sales widget the
+          homepage mounts (Index.tsx). Without this mount the
+          'open-homepage-aspen' launchers have no listener and Aspen
+          simply does not exist on the page (Ron's find, 2026-12-19). */}
+      <AssistantErrorBoundary><GeminiAgentWidget floating /></AssistantErrorBoundary>
     </main>
   );
 }
