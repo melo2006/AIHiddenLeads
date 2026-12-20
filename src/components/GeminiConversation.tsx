@@ -64,7 +64,7 @@ import { shouldShowMicHint } from '@/lib/micAudibility';
 import { createMicFlowState, MIC_MUTED_START_GRACE_MS, MIC_SILENT_MIN_LOUD_FRAMES, micDiagPayload, micDiagSignature, micDiagStamp, micInputSeconds, micTrackStartVerdict, micWarningGreetingGraceActive, noteMicFrame, noteMicSessionLive, noteMicWatchdogFired, shouldShowMicWatchdog, shouldShowSilentMicNotice, type MicDiagEvent, type MicTrackState } from '@/lib/micWatchdog';
 import { createPlayoutStartupWatch, heardEngineWhy, STARTUP_BLOCKED_AFTER_MS, STARTUP_CHECK_AFTER_MS, startupDiagPayload, startupDiagSignature, type PlayoutProbe, type StartupDiagEvent, type StartupVerdict } from '@/lib/playoutStartup';
 import { classifyStartupError, STARTUP_READY_TIMEOUT_MS, STARTUP_RETRY_DELAY_MS, STARTUP_TIMEOUT_MS, startupRetryAllowed, tagStartupError, type StartupFailureKind } from '@/lib/startupRetry';
-import { clearRetainedHandoffMic, fitHandoffRecap, handoffDiagPayload, handoffDiagSignature, handoffEndRoute, handoffFaceResetDiag, handoffFaceRevivalDiag, handoffVisitFact, isHandoffAnnouncement, micRequestPromise, micStreamIsLive, retainHandoffMic, reusableMicStream, runHandoffFaceReset, runHandoffFaceRevivalProbe, stripHandoffAnnouncement, takeRetainedHandoffMic, type HandoffDiagEvent, type HandoffDiagMic, type HandoffDiagOutcome, type HandoffFaceResetOutcome } from '@/lib/handoffRecovery';
+import { clearRetainedHandoffMic, fitHandoffRecap, handoffDiagPayload, handoffDiagSignature, handoffEndRoute, handoffFaceResetDiag, handoffFaceResetRetryDiag, HANDOFF_FACE_RESET_RETRY_DELAY_MS, handoffFaceRevivalDiag, handoffVisitFact, isHandoffAnnouncement, micRequestPromise, micStreamIsLive, retainHandoffMic, reusableMicStream, runHandoffFaceReset, runHandoffFaceRevivalProbe, shouldRetryHandoffFaceReset, stripHandoffAnnouncement, takeRetainedHandoffMic, type HandoffDiagEvent, type HandoffDiagMic, type HandoffDiagOutcome, type HandoffFaceResetOutcome } from '@/lib/handoffRecovery';
 import { consumeEndConversationSignal, endSignalVisibleChunk, END_SIGNAL_DRAIN_POLL_MS, END_SIGNAL_MAX_WAIT_MS } from '@/lib/endConversation';
 import { windowRecapLines } from '../../supabase/functions/_shared/recap-builder';
 import { createMediaSink, mediaPlaybackNode, type MediaSink } from '@/lib/mediaSink';
@@ -3735,12 +3735,34 @@ const GeminiConversation = ({ agentId, leadId, prospectId, draft = false, compac
           // when the ledger says the episode's attempt is
           // spent. While a revival is in flight, degrading
           // chunks hold the fallback and play local.
-          const degradeDecision = degradeRevivalDecision(degradeRevivalLedgerRef.current, faceRequestedAtStartRef.current);
-          if (degradeDecision === 'revive') {
-            degradeRevivalLedgerRef.current = degradeRevivalBegin(degradeRevivalLedgerRef.current);
-            faceRevivalBeforeDegradeRef.current();
-          } else if (degradeDecision === 'fallback') {
-            engageVideoFallback();
+          // RETURN RESET OWNS THE WINDOW (2026-12-19 —
+          // Palmetto session 90325855): while the return guard
+          // is armed, a handoff return's face reset is in
+          // flight and avatarLiveRef is cleared BY DESIGN — so
+          // every come-back chunk reads 'wait'/not-live here.
+          // The first chunk spent the degrade ledger on an
+          // 'already-starting' revival hold, and the SECOND
+          // chunk then engaged this session-wide fallback,
+          // whose stop() bumped the resetting face's lifecycle
+          // and killed the reset's own start: verdict
+          // reset-failed, latch cleared, session watch ended,
+          // and the face stayed dead for the rest of the call
+          // while the voice played over the frozen frame. The
+          // reset (and its one retry) owns face recovery for
+          // exactly this window: hold the decision — this chunk
+          // still plays local below, no ledger is spent, no
+          // fallback engages — and the normal revive/fallback
+          // path resumes the moment the guard disarms.
+          if (returnGuardRef.current) {
+            /* held for the return reset — see above */
+          } else {
+            const degradeDecision = degradeRevivalDecision(degradeRevivalLedgerRef.current, faceRequestedAtStartRef.current);
+            if (degradeDecision === 'revive') {
+              degradeRevivalLedgerRef.current = degradeRevivalBegin(degradeRevivalLedgerRef.current);
+              faceRevivalBeforeDegradeRef.current();
+            } else if (degradeDecision === 'fallback') {
+              engageVideoFallback();
+            }
           }
         }
         pairedVideo = false;
@@ -5769,6 +5791,16 @@ const GeminiConversation = ({ agentId, leadId, prospectId, draft = false, compac
   const activeFaceHandle = () => mainSlotRef.current ?? avatarRef.current;
   handoffFaceProbeRef.current = () => {
     void (async () => {
+      // RETURN RESET OWNS THE WINDOW (2026-12-19 — Palmetto
+      // session 90325855): while the return guard is armed, the
+      // face is mid-reset — its frame counter is unreadable by
+      // construction (the element is restarting), so the probe
+      // could only spend itself on a 'no-counter' verdict that
+      // says nothing about the face. The reset's own verdict
+      // (and its retry) is the record for this window; the
+      // probe stays the backstop for returns that take the
+      // plain path, where no guard is ever armed.
+      if (returnGuardRef.current) return;
       const outcome = await runHandoffFaceRevivalProbe({
         readFrame: () => activeFaceHandle()?.frameCounter?.() ?? null,
         readLiveness: () => activeFaceHandle()?.liveness?.() ?? null,
@@ -7101,6 +7133,41 @@ const GeminiConversation = ({ agentId, leadId, prospectId, draft = false, compac
             // fresh face would sit live while every chunk still
             // routed local on the cleared flag.
             if (outcome.succeeded) avatarRequestedRef.current = true;
+            // ONE RETRY OF A FAILED RESET (2026-12-19 —
+            // handoffRecovery §5b, Palmetto session 90325855):
+            // the first attempt's failure used to be terminal —
+            // the probe had spent itself mid-reset, the session
+            // watch had ended, and the face stayed dead for the
+            // rest of the call. A failed or timed-out attempt on
+            // a live session now earns ONE bounded retry after
+            // a short settle delay, still under this guard (the
+            // chunk path's degrade decision stays held, above),
+            // with the same latch restore on a landing. Its
+            // verdict stamps the reset-retry token family, so
+            // the record shows which attempt brought her back.
+            if (shouldRetryHandoffFaceReset(outcome, liveRef.current)) {
+              await new Promise<void>((resolve) => { setTimeout(resolve, HANDOFF_FACE_RESET_RETRY_DELAY_MS); });
+              if (liveRef.current) {
+                avatarLiveRef.current = false;
+                const retryOutcome = await runHandoffFaceReset({
+                  stop: () => returnFaceHandle.stop(),
+                  start: async () => {
+                    try { return (await returnFaceHandle.start({ silent: true, maxAttempts: 1 })) === true; }
+                    catch { return false; }
+                  },
+                  activate: async () => {
+                    try { await returnFaceHandle.activate(); }
+                    catch (e) { if (e instanceof Error && e.message === SOUND_BLOCKED) setAudioNeedsTap(true); throw e; }
+                  },
+                  isSessionLive: () => liveRef.current,
+                });
+                stampHandoffDiag("face-revival", endedOutcome, handoffMicState(), handoffFaceResetRetryDiag(retryOutcome));
+                if (liveRef.current) {
+                  avatarLiveRef.current = retryOutcome.succeeded;
+                  if (retryOutcome.succeeded) avatarRequestedRef.current = true;
+                }
+              }
+            }
           } finally {
             // The guard window closes with the reset, whatever
             // its verdict — it never outlives the return it

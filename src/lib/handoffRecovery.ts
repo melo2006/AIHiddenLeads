@@ -552,6 +552,53 @@ export function handoffFaceResetDiag(outcome: HandoffFaceResetOutcome): string {
 }
 
 /* ------------------------------------------------------------------ */
+/* 5b — ONE retry of a failed return reset (2026-12-19).               */
+/*                                                                     */
+/* Ron's Palmetto session 90325855: the return reset's single          */
+/* silent start was invalidated mid-flight (its lifecycle was          */
+/* bumped by the chunk path's session-wide fallback racing the         */
+/* reset window — see the degrade gate the caller now applies          */
+/* while the return guard is armed), the verdict landed               */
+/* reset-failed, and NOTHING ever tried the face again: the            */
+/* session watch had already ended on the cleared routing latch,      */
+/* the return probe had spent itself reading no counter mid-          */
+/* reset, and Frank spoke the remaining ~4 minutes over his            */
+/* frozen last frame. A failed reset is exactly the transient          */
+/* this machinery exists for — the leg's radio/audio-focus churn       */
+/* settles within seconds — so a failed or timed-out first             */
+/* attempt earns ONE bounded retry after a short settle delay,         */
+/* run under the same return guard (the degrade gate stays             */
+/* held, mid-retry chunks route local). An aborted attempt (the        */
+/* session ended) never retries: there is nothing to restore           */
+/* the face into. The retry's verdict stamps its own token              */
+/* family so the record distinguishes a first-attempt cure             */
+/* from a retry cure — and from a face that stayed down.               */
+/* ------------------------------------------------------------------ */
+
+/** Settle delay before the single return-reset retry: long
+ *  enough for the leg's audio-focus / network churn to pass,
+ *  short enough that the visitor's next sentence still meets a
+ *  face that is coming back. */
+export const HANDOFF_FACE_RESET_RETRY_DELAY_MS = 2_500;
+
+/** Whether a settled return reset earns its one retry: only a
+ *  genuine failure or timeout on a session that is still live.
+ *  Success needs nothing; an abort means the session is gone. */
+export function shouldRetryHandoffFaceReset(outcome: HandoffFaceResetOutcome, sessionLive: boolean): boolean {
+  return sessionLive && !outcome.succeeded && !outcome.aborted;
+}
+
+/** The handoffDiag `face=` value for the RETRY's outcome — its
+ *  own token family (reset-retry-*), so a record shows whether
+ *  the face came back on the first attempt, on the retry, or
+ *  not at all. */
+export function handoffFaceResetRetryDiag(outcome: HandoffFaceResetOutcome): string {
+  if (outcome.aborted) return "reset-retry-aborted";
+  if (outcome.timedOut) return "reset-retry-timeout";
+  return outcome.succeeded ? "reset-retry-ok" : "reset-retry-failed";
+}
+
+/* ------------------------------------------------------------------ */
 /* 6 — teardown routing while a return is owed (2026-12-14).           */
 /*                                                                     */
 /* Session c79bdca7 (Dec 14, Ron's laptop test): the transfer          */

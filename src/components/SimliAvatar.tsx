@@ -815,7 +815,20 @@ const SimliAvatar = forwardRef<SimliAvatarHandle, SimliAvatarProps>(({ avatar, a
             // (attempt 0 failed, attempt 1 landed at ~30 s, as
             // Pro Car 27ada7ac's 32 s attach suggested) is now
             // provable instead of inferred.
-            emitFaceDiag(faceStartAttemptDiag(attempt, true, null));
+            // HONEST VERDICT (2026-12-19 — Palmetto session
+            // 90325855): runAttempt can also RESOLVE false — a
+            // lifecycle change mid-attempt (a stop() landing
+            // while the start was in flight) cancels it without
+            // throwing. That used to stamp ok=1 anyway, so the
+            // record showed a landed start on the very attempt
+            // the handoff reset read as failed, and the two
+            // stamps contradicted each other. A false resolve
+            // now stamps what it was: a cancelled attempt.
+            if (started) {
+              emitFaceDiag(faceStartAttemptDiag(attempt, true, null));
+            } else {
+              emitFaceDiag(faceStartAttemptDiag(attempt, false, 'cancelled'));
+            }
             return started;
           } catch (e) {
             if (lifecycle !== lifecycleRef.current) return false;

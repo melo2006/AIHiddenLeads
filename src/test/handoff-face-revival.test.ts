@@ -16,12 +16,15 @@ import { describe, expect, it, vi } from 'vitest';
 import {
   HANDOFF_FACE_PROBE_MS,
   HANDOFF_FACE_RESET_CAP_MS,
+  HANDOFF_FACE_RESET_RETRY_DELAY_MS,
   handoffDiagDetail,
   handoffDiagPayload,
   handoffFaceResetDiag,
+  handoffFaceResetRetryDiag,
   handoffFaceRevivalDiag,
   runHandoffFaceReset,
   runHandoffFaceRevivalProbe,
+  shouldRetryHandoffFaceReset,
   type HandoffFaceProbeDeps,
 } from '@/lib/handoffRecovery';
 import { runFaceRevivalStart, type FaceRevivalHandleLike } from '@/lib/personaSwap';
@@ -460,5 +463,61 @@ describe('client wiring — the come-back is delivered before the reset (2026-12
     const gate = branch.indexOf('if (!liveRef.current) return;');
     expect(stamp).toBeGreaterThan(-1);
     expect(gate).toBeGreaterThan(stamp);
+  });
+});
+
+describe('return reset retry + the degrade gate (2026-12-19 — Palmetto session 90325855)', () => {
+  // Ron's return: the reset's single start was invalidated
+  // mid-flight, the verdict landed reset-failed, and nothing
+  // ever tried the face again — Frank spoke ~4 more minutes
+  // over his frozen frame. Two changes: the chunk path holds
+  // its degrade decision while the return guard is armed (the
+  // fallback's stop() racing the reset window was the
+  // invalidator), and a failed first reset earns ONE retry
+  // under the same guard.
+  const src = read('src/components/GeminiConversation.tsx');
+
+  it('only a genuine failure or timeout on a live session earns the retry', () => {
+    expect(shouldRetryHandoffFaceReset({ succeeded: false, timedOut: false, aborted: false }, true)).toBe(true);
+    expect(shouldRetryHandoffFaceReset({ succeeded: false, timedOut: true, aborted: false }, true)).toBe(true);
+    expect(shouldRetryHandoffFaceReset({ succeeded: true, timedOut: false, aborted: false }, true)).toBe(false);
+    expect(shouldRetryHandoffFaceReset({ succeeded: false, timedOut: false, aborted: true }, true)).toBe(false);
+    expect(shouldRetryHandoffFaceReset({ succeeded: false, timedOut: false, aborted: false }, false)).toBe(false);
+    expect(HANDOFF_FACE_RESET_RETRY_DELAY_MS).toBeGreaterThan(0);
+  });
+
+  it('the retry verdict stamps its own token family', () => {
+    expect(handoffFaceResetRetryDiag({ succeeded: true, timedOut: false, aborted: false })).toBe('reset-retry-ok');
+    expect(handoffFaceResetRetryDiag({ succeeded: false, timedOut: true, aborted: false })).toBe('reset-retry-timeout');
+    expect(handoffFaceResetRetryDiag({ succeeded: false, timedOut: false, aborted: false })).toBe('reset-retry-failed');
+    expect(handoffFaceResetRetryDiag({ succeeded: false, timedOut: false, aborted: true })).toBe('reset-retry-aborted');
+  });
+
+  it('the retry runs inside the guarded reset branch, after the first verdict', () => {
+    const branch = src.slice(src.indexOf('if (socketOpen && faceRequestedAtStartRef.current && returnFaceHandle) {'));
+    expect(branch).toContain('if (shouldRetryHandoffFaceReset(outcome, liveRef.current)) {');
+    expect(branch).toContain('handoffFaceResetRetryDiag(retryOutcome)');
+    expect(branch.indexOf('handoffFaceResetRetryDiag(retryOutcome)')).toBeGreaterThan(branch.indexOf('handoffFaceResetDiag(outcome)'));
+    // The retry restores the same latches a first-attempt landing does.
+    expect(branch).toContain('avatarLiveRef.current = retryOutcome.succeeded;');
+    expect(branch).toContain('if (retryOutcome.succeeded) avatarRequestedRef.current = true;');
+  });
+
+  it('the chunk path holds its degrade decision while the return guard is armed', () => {
+    const chunkStart = src.indexOf('const playPcmChunk = useCallback');
+    const chunk = src.slice(chunkStart, chunkStart + 16000);
+    const gate = chunk.indexOf('if (returnGuardRef.current) {');
+    const decision = chunk.indexOf('degradeRevivalDecision(degradeRevivalLedgerRef.current, faceRequestedAtStartRef.current)');
+    expect(gate).toBeGreaterThan(-1);
+    expect(decision).toBeGreaterThan(gate);
+    // The fallback call stays reachable only through the decision.
+    expect(chunk.indexOf('engageVideoFallback();')).toBeGreaterThan(decision);
+  });
+
+  it('the return probe stands down while the reset owns the window', () => {
+    const probeStart = src.indexOf('handoffFaceProbeRef.current = () => {');
+    const probe = src.slice(probeStart, probeStart + 3000);
+    expect(probe).toContain('if (returnGuardRef.current) return;');
+    expect(probe.indexOf('if (returnGuardRef.current) return;')).toBeLessThan(probe.indexOf('runHandoffFaceRevivalProbe({'));
   });
 });
