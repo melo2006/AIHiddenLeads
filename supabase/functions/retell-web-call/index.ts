@@ -13,6 +13,7 @@ import {
   salesforceDemoInstruction,
   salesforceDemoProfileForLead,
   SalesforceNotConfiguredError,
+  spokenCaseNumber,
   type SalesforceDemoProfile,
 } from '../_shared/salesforce.ts';
 
@@ -1488,13 +1489,13 @@ async function dispatchSalesforceChatTool(
     if (name === 'lookup_case') {
       const result = await lookupCase(String(args?.caseNumber || ''));
       if (!result.found) return { found: false, instruction: 'That case number is not in Salesforce. Say it was not found and offer to open a new case if the visitor has a problem to report. Do not invent a status.' };
-      return { ...result, instruction: 'Report the status, priority and subject from this Salesforce result only, in 50 words or fewer.' };
+      return { ...result, caseNumberSpoken: spokenCaseNumber(result.caseNumber), instruction: `Report the status, priority and subject from this Salesforce result only, in 50 words or fewer. Say the case number in its spoken form — "case ${spokenCaseNumber(result.caseNumber)}" — never read the leading zeros of the padded number aloud.` };
     }
     if (name === 'create_case') {
       const subject = String(args?.subject || '').slice(0, 200).trim();
       if (!subject) return { error: 'Provide a short subject for the case.' };
       const result = await createDemoCase({ subject, description: String(args?.description || '').slice(0, 1000) }, profile);
-      return { ...result, instruction: `The case is open in Salesforce. Give the visitor the case number ${result.caseNumber} exactly, and say the ${profile === 'palmetto' ? 'wholesale desk' : 'service team'} will follow up from it.` };
+      return { ...result, caseNumberSpoken: spokenCaseNumber(result.caseNumber), instruction: `The case is open in Salesforce. Give the visitor the case number in its spoken form — "case ${spokenCaseNumber(result.caseNumber)}" — never read the leading zeros of the padded number ${result.caseNumber} aloud, and say the ${profile === 'palmetto' ? 'wholesale desk' : 'service team'} will follow up from it.` };
     }
     return { error: `Unknown tool ${name}.` };
   } catch (e) {

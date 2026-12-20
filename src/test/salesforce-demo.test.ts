@@ -28,6 +28,7 @@ import {
   salesforceDemoProfileForLead,
   shapeAccountLookup,
   shippingOptionsFor,
+  spokenCaseNumber,
   tierPrices,
   warehouseForState,
   type ShippingRateRow,
@@ -204,6 +205,33 @@ describe("palmetto profile (2026-12-16 rebuild)", () => {
     expect(block).toContain("distributorPrice (40% off retail)");
     expect(block).toContain("the tier the ACCOUNT RECORD carries");
     expect(block).toContain("quote the RETAIL price only");
+  });
+
+  it("carries street addresses for every Palmetto location (2026-12-19 — Ron's test: Frank had no Miami Lounge address)", () => {
+    const kb = palmettoCompanyKnowledge(true);
+    expect(kb).toContain("8455 Las Olas Boulevard, Fort Lauderdale, Florida 33301");
+    expect(kb).toContain("1200 Brickell Avenue, Miami, Florida 33131");
+    expect(kb).toContain("1600 East 7th Avenue, Tampa, Florida 33605");
+  });
+
+  it("carries the self-sufficient returns flow: email first, prepaid label, warehouse address", () => {
+    const kb = palmettoCompanyKnowledge(true);
+    expect(kb).toContain("RETURNS");
+    expect(kb).toContain("ask for the visitor's email address");
+    expect(kb).toContain("prepaid return label");
+    const block = palmettoSalesforceInstruction(true);
+    expect(block).toContain("ask for their email address BEFORE you call create_case");
+  });
+
+  it("spoken case numbers drop the zero padding (2026-12-19 — Ron's order on the call)", () => {
+    expect(spokenCaseNumber("00001035")).toBe("1035");
+    expect(spokenCaseNumber("00001026")).toBe("1026");
+    expect(spokenCaseNumber("1026")).toBe("1026");
+    expect(spokenCaseNumber("00000000")).toBe("0");
+    expect(spokenCaseNumber("")).toBe("0");
+    // The round trip stays exact: a spoken number re-pads to the
+    // record's key for lookups.
+    expect(normalizeCaseNumber(spokenCaseNumber("00001035"))).toBe("00001035");
   });
 
   it("the Palmetto knowledge carries the catalog, Tampa stock, tiers and the demo order book", () => {
