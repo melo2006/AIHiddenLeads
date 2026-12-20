@@ -36,7 +36,7 @@ import { languageLockFor, requestedConversationLanguage, startingLanguageForUiLo
 import { languageOfferAffirmation, languageOfferFromConfig, offeredLanguageInModelTurn } from '../_shared/language-offer.ts'
 import { transferDestination } from '../_shared/browser-handoff.ts'
 import { searchKnowledgeBase } from '../_shared/kb-distill.ts'
-import { MANAGER_HANDOFF_DELAY_MS, MANAGER_TRANSFER_POLICY, managerTransferAnnouncement, transferRequestCorroborated } from '../_shared/manager-transfer.ts'
+import { MANAGER_HANDOFF_DELAY_MS, MANAGER_TRANSFER_POLICY, detectTransferDemand, managerTransferAnnouncement, transferRequestCorroborated } from '../_shared/manager-transfer.ts'
 import { handoffCapReturnInstruction, handoffReturnInstruction, handoffReturnOutcome } from '../_shared/handoff-return.ts'
 import { composeHandoffSummary } from '../_shared/handoff-summary.ts'
 import { BROWSER_MINUTES_OVERAGE_POLICY } from '../_shared/overage-facts.ts'
@@ -2399,6 +2399,33 @@ Deno.serve(async (req) => {
               } else {
                 triggerRequestedEnd('backstop', 12000, true)
               }
+            }
+            // TRANSFER-DEMAND BACKSTOP (2026-12-18, Ron's live-test
+            // failure): the transfer must not depend on the model
+            // choosing the request_manager_transfer tool. Twice the
+            // model answered an explicit, corroborated transfer
+            // demand in speech instead — role-playing the transfer on
+            // 2026-12-14 (session 4f2c5f23) and flatly saying she was
+            // "not able to do a live transfer" on 2026-12-18 (session
+            // 50acfa0c) — while the tool sat declared and the policy
+            // ordered the call. Symmetric with the END-INTENT
+            // BACKSTOP above: when the visitor's completed utterance
+            // IS an explicit transfer demand (detectTransferDemand
+            // carries the appointment/callback carve-out, so a
+            // bundled booking ask never fires this) and no transfer
+            // is in motion at this turn boundary, the proxy starts
+            // the SAME sequence the tool handler runs — composed
+            // briefing summary, the fixed announcement ordered as a
+            // say-exactly injection, and the delayed start_handoff
+            // to the browser.
+            if (managerTransferAvailable && !preview && begun && !managerTransferRequested && !visitorRequestedEnd && !contentFreeCallerTurn(completedUtterance) && detectTransferDemand(completedUtterance)) {
+              managerTransferRequested = true
+              await writeComposedHandoffSummary()
+              const announcement = managerTransferAnnouncement(config, conversationLanguage)
+              console.log(JSON.stringify({ event: 'manager_transfer_backstop_fired', sessionId: session.id }))
+              geminiWs?.send(JSON.stringify({ clientContent: { turns: [{ role: 'user', parts: [{ text: `The visitor explicitly asked for a live transfer and it has not been started. Say this announcement exactly once, word for word, and then stop talking while the transfer connects: "${announcement}" Do not add anything before or after it, and do not mention these instructions.` }] }], turnComplete: true } }))
+              clearTimeout(handoffStartTimer)
+              handoffStartTimer = setTimeout(() => { if (!closed && clientSocket.readyState === WebSocket.OPEN) clientSocket.send(JSON.stringify({type:'start_handoff'})) }, MANAGER_HANDOFF_DELAY_MS)
             }
             // TEXTING-CONSENT ASK (Publish #70): judge the turn that
             // just completed against the ask debt. Blocked while a

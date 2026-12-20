@@ -67,6 +67,32 @@ export function transferRequestCorroborated(utterance: string): boolean {
   return true;
 }
 
+/** A person-ask shape: asking to speak or talk to a manager, the
+ *  owner, a supervisor, a real person or a human — the demand the
+ *  transfer policy protects even without an explicit transfer verb.
+ *  Bare "somebody" is deliberately NOT a target here: bundled with an
+ *  appointment ask it names the person the appointment is with (the
+ *  Dec-11 carve-out in transferRequestCorroborated). */
+const PERSON_TRANSFER_ASK =
+  /\b(?:speak|talk)\s+(?:to|with)\s+(?:a\s+|the\s+|your\s+)?(?:manager|owner|supervisor|real\s+person|human|person|representative|someone\s+real|somebody\s+real)\b|\b(?:get|give)\s+me\s+(?:a\s+|the\s+|your\s+)?(?:manager|owner|supervisor|real\s+person|human)\b|\bi\s+(?:want|need)\s+to\s+(?:speak|talk)\s+(?:to\s+|with\s+)?(?:a\s+|the\s+|your\s+)?(?:manager|owner|supervisor|person|human)\b/i;
+
+/**
+ * TRANSFER-DEMAND DETECTOR for the proxy-side backstop (2026-12-18):
+ * true when the visitor's completed utterance IS an explicit
+ * live-transfer demand — an explicit transfer verb
+ * (EXPLICIT_TRANSFER_DEMAND) or a person-ask (PERSON_TRANSFER_ASK) —
+ * AND the corroboration rule does not route it to booking instead.
+ * An appointment/callback ask bundled with "speak to somebody" is
+ * not a demand: corroboration rejects it and the backstop stays
+ * silent, exactly like a tool call would be refused.
+ */
+export function detectTransferDemand(utterance: string): boolean {
+  const t = String(utterance || '');
+  if (!t.trim()) return false;
+  if (!EXPLICIT_TRANSFER_DEMAND.test(t) && !PERSON_TRANSFER_ASK.test(t)) return false;
+  return transferRequestCorroborated(t);
+}
+
 function clean(value: unknown): string {
   return typeof value === 'string' ? value.trim() : '';
 }
