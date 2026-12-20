@@ -66,6 +66,14 @@ describe("salesforce demo gate", () => {
     expect(block).toContain("create_case");
     expect(block).toContain("50 words or fewer");
     expect(block).toContain("never invent");
+    // Figures discipline (2026-12-20): each figure once, from the one
+    // lookup result that carries it, never before that result returns.
+    expect(block).toContain("State each figure ONCE, from the one lookup result that carries it");
+    // Naming discipline (2026-12-20): a verified account is confirmed
+    // by company name; the caller is never addressed by the account
+    // contact's name.
+    expect(block).toContain("confirm it by its company name");
+    expect(block).toContain("never by the account contact's name");
   });
 
   it("the instruction carries the inventory, pricing and shipping discipline (2026-12-11 inventory build)", () => {
@@ -154,9 +162,19 @@ describe("salesforce demo gate", () => {
     expect(block).toContain("the tier the ACCOUNT RECORD carries");
     expect(block).toContain("never the tier the caller claimed");
     // Verification flow: ask for company name or account number,
-    // greet the verified contact by name.
+    // then confirm the account by COMPANY NAME only — never greet or
+    // address the caller by the account contact's name (2026-12-20:
+    // the contact is usually not the person calling; Frank greeted a
+    // caller as the account contact on Ron's Dec 19 test).
     expect(block).toContain("account number (retailer account numbers start with R, distributor account numbers with D)");
-    expect(block).toContain("I see your account here, Mr. Callahan");
+    expect(block).toContain("confirm the account by its COMPANY NAME only");
+    expect(block).toContain("I see the SunCoast Marine account here");
+    expect(block).toContain("NEVER address the caller by the account contact's name");
+    expect(block).toContain("a name they gave for THEMSELVES in this conversation");
+    expect(block).not.toContain("I see your account here, Mr.");
+    // And no figures ride out on the verification: a pending question
+    // is answered once, from its own lookup's result only.
+    expect(block).toContain("answer the pending question ONCE, from that result only");
     // Not found after a genuine attempt: retail price only + the
     // trade-account case offer.
     expect(block).toContain("quote the RETAIL price only");
@@ -182,6 +200,9 @@ describe("palmetto profile (2026-12-16 rebuild)", () => {
     expect(block).toContain("create_case");
     expect(block).toContain("50 words or fewer");
     expect(block).toContain("never invent");
+    // Same figures + naming discipline as Meridian (2026-12-20).
+    expect(block).toContain("State each figure ONCE, from the one lookup result that carries it");
+    expect(block).toContain("never by the account contact's name");
   });
 
   it("speaks the shared stock fields under Palmetto's location names, never Atlanta/Dallas", () => {
@@ -205,6 +226,13 @@ describe("palmetto profile (2026-12-16 rebuild)", () => {
     expect(block).toContain("distributorPrice (40% off retail)");
     expect(block).toContain("the tier the ACCOUNT RECORD carries");
     expect(block).toContain("quote the RETAIL price only");
+    // Naming discipline (2026-12-20): confirm by company name only;
+    // the caller is never "Mr. Alvarez" (the Sunrise account contact).
+    expect(block).toContain("confirm the account by its COMPANY NAME only");
+    expect(block).toContain("I see the Sunrise Cigar Co. account here");
+    expect(block).toContain("NEVER address the caller by the account contact's name");
+    expect(block).not.toContain("I see your account here, Mr.");
+    expect(block).toContain("answer the pending question ONCE, from that result only");
   });
 
   it("carries street addresses for every Palmetto location (2026-12-19 — Ron's test: Frank had no Miami Lounge address)", () => {
