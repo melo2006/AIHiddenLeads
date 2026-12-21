@@ -89,24 +89,28 @@ describe('visitor-armed meet-alex state logic', () => {
     expect(boundaryForAssistantLine("Perfect — I'm stepping into simulation mode now.", state)).toBe('meet-alex');
   });
 
-  test('simulation + intent → pending flags only, no direct swap to Alex', () => {
-    const state = noteAlexIntent(inPhase('simulation'), "What's the setup process?");
-    expect(state.pendingAlex).toBe(true);
-    // The intent also counts as a step-out signal: Sara steps out first.
-    expect(state.pendingStepout).toBe(true);
-    // Sara's in-role lines never yield meet-alex while she is live.
+  test('simulation + intent → NOTHING arms (Sara-owns-platform fix, 2026-12-21)', () => {
+    // The pre-fix rule set pendingAlex + pendingStepout in
+    // simulation so Sara stepped out and Alex fired on Aspen's
+    // first close line. That tore Sara out of the simulation for
+    // questions she now answers herself (her segment carries the
+    // setup facts and names Alex without summoning him): the fold
+    // is a no-op in simulation now — the SAME state object returns.
+    const before = inPhase('simulation');
+    const state = noteAlexIntent(before, "What's the setup process?");
+    expect(state).toBe(before);
+    expect(state.pendingAlex).toBe(false);
+    expect(state.pendingStepout).toBe(false);
     expect(boundaryForAssistantLine('We groom dogs of all sizes, and we can book you Tuesday.', state)).toBeNull();
-    expect(boundaryForAssistantLine('Let me check that for you.', state)).toBeNull();
   });
 
-  test('simulation → step-out lands in close with the flag set → fires', () => {
-    const sim = noteAlexIntent(inPhase('simulation'), 'Can I meet with anybody from your staff?');
-    // What executeSwap does at the step-out cut-over: phase/persona move
-    // to close/Aspen, stepout joins done, pendingStepout clears and
-    // pendingAlex SURVIVES (pinned in the component source test below).
+  test('a pendingAlex flag legitimately carried INTO close still fires there', () => {
+    // The host/close arming path is untouched: a flag already set
+    // when the chain reaches close (e.g. armed while Aspen hosted)
+    // still executes meet-alex on her next line.
     const close: SwapState = {
-      ...sim, phase: 'close', persona: 'aspen', segment: 2,
-      done: [...sim.done, 'stepout'], pendingStepout: false,
+      ...INITIAL_SWAP_STATE, phase: 'close', persona: 'aspen', segment: 2,
+      done: ['doorway', 'stepout'], pendingStepout: false, pendingAlex: true,
     };
     expect(boundaryForAssistantLine('So — did you like it?', close)).toBe('meet-alex');
   });

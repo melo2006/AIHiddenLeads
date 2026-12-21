@@ -7,10 +7,12 @@
 //            it). Non-sample segments stay byte-identical; Aspen's
 //            builds never carry the layer.
 //   Item 2 — summon-aspen: Sara hands back LIVE when the visitor names
-//            Aspen or asks an AI Hidden Leads pricing/platform
-//            question (F3), plus her own goodbye/hang-up handling
+//            Aspen (F3), plus her own goodbye/hang-up handling
 //            (addendum: "I am unable to hang up the line from my
-//            side" must never be said again).
+//            side" must never be said again). SUPERSEDED IN PART by
+//            the Sara-owns-platform fix (2026-12-21): the pricing /
+//            platform-question trigger family is deleted — Sara
+//            answers those herself; only the NAME summons Aspen.
 //   Item 3 — out-of-area seller rule (F5): service areas are color,
 //            never a wall — in the simulation segment AND the realtor
 //            conversation layer.
@@ -145,17 +147,24 @@ describe('Item 2 — summon-aspen (F3)', () => {
     expect(BOUNDARY_ANCHORS['summon-aspen']).toEqual(['bring aspen back']);
   });
 
-  it('visitor triggers: naming Aspen, or an AI Hidden Leads pricing/platform question', () => {
+  it('visitor triggers: naming Aspen — NAME ONLY since the Sara-owns-platform fix (2026-12-21)', () => {
     for (const line of [
       'Can I talk to Aspen?',
       'Bring Aspen back, please',
       'Ask Aspen about that',
+    ]) expect(visitorRequestsAspen(line), line).toBe(true);
+    // The 2026-11-12 platform-phrase family is DELETED: a pricing /
+    // platform question is Sara's to ANSWER now, never a summon.
+    // Ron's "I'd like to sell your products" line is the regression
+    // this locks out — it used to arm the swap via 'your product'.
+    for (const line of [
       'What is your pricing?',
       'How much do you charge?',
       'Tell me about AI Hidden Leads',
       'What does your service cost?',
       'What are your plans?',
-    ]) expect(visitorRequestsAspen(line), line).toBe(true);
+      "I'd like to sell your products on my convenience store",
+    ]) expect(visitorRequestsAspen(line), line).toBe(false);
   });
 
   it('visitor non-triggers: business roleplay questions stay Sara\'s', () => {
@@ -171,11 +180,14 @@ describe('Item 2 — summon-aspen (F3)', () => {
 
   it('noteAspenIntent folds only in simulation, and is one-shot', () => {
     const before = simState();
-    const after = noteAspenIntent(before, 'What is your pricing?');
+    // Name-only trigger (2026-12-21): the pricing question that used
+    // to fold here is Sara's to answer; the NAME folds.
+    expect(noteAspenIntent(before, 'What is your pricing?')).toBe(before);
+    const after = noteAspenIntent(before, 'Can I talk to Aspen?');
     expect(after.pendingAspen).toBe(true);
     // Host / close / intro phases never set it (Aspen is already there).
     const host = { ...INITIAL_SWAP_STATE };
-    expect(noteAspenIntent(host, 'What is your pricing?')).toBe(host);
+    expect(noteAspenIntent(host, 'Can I talk to Aspen?')).toBe(host);
     // Once done, later matches never re-fire.
     const doneState = simState({ done: ['doorway', 'summon-aspen'], pendingAspen: false });
     expect(noteAspenIntent(doneState, 'Bring Aspen back')).toBe(doneState);

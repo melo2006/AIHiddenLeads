@@ -261,7 +261,11 @@ describe('wiring pins (b) + (d) + proxy nudge', () => {
   const conversation = read('src/components/GeminiConversation.tsx');
   const proxy = read('supabase/functions/gemini-live-proxy/index.ts');
   test('(b) the confirm tap reserves a tab; both action_result handlers navigate or close it', () => {
-    expect(conversation).toContain("if (approved && !pendingAction.id.startsWith('reopen-')) reserveDemoTab();");
+    // Defect A fix (2026-12-21): the reserve now runs through
+    // answerDemoStart (the client creates the lead first, then
+    // reserves the baked tab) — the reopen exclusion is unchanged.
+    expect(conversation).toContain("if (approved && !action.id.startsWith('reopen-')) reserveDemoTab();");
+    expect(conversation).toContain('reserveDemoTab(leadId ? { leadId, callerName: demo.name, callerEmail: demo.email } : undefined)');
     expect(conversation.split('openReservedDemoTab(msg.demoPath)').length - 1).toBe(2);
     expect(conversation).toContain('closeReservedDemoTab()');
     expect(conversation).toContain('Your demo is opening in the new tab');

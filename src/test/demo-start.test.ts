@@ -11,6 +11,7 @@ import {
   demoStartToolSuccessResponse,
   looksLikeDomain,
   normalizeDemoUrl,
+  sameDemoWebsiteUrl,
   startDemoForVisitor,
   type DemoStartWriters,
 } from '../../supabase/functions/_shared/demo-start';
@@ -107,6 +108,7 @@ describe('demo-start orchestration', () => {
       websiteUrl: 'https://acme-plumbing.com',
       gate: true,
       scanInvoked: true,
+      adopted: false,
       demoPath: '/demo-site?leadId=lead-9&scan=1&gate=1&gateChannel=email&callerName=Pat+Lee&callerEmail=pat%40example.com',
     });
     // The intake's RPC argument shape — no phone on the voice path,
@@ -171,9 +173,74 @@ describe('demo-start orchestration', () => {
   });
 });
 
+describe('demo-start adopt-a-lead (Defect A fix, 2026-12-21)', () => {
+  test('sameDemoWebsiteUrl: protocol, case and www are not differences; another site is', () => {
+    expect(sameDemoWebsiteUrl('https://www.TabacaleraUSA.com/', 'tabacalerausa.com')).toBe(true);
+    expect(sameDemoWebsiteUrl('https://acmeplumbing.com', 'https://acmeplumbing.com')).toBe(true);
+    expect(sameDemoWebsiteUrl('https://acmeplumbing.com', 'https://acmeplumbing.com/services')).toBe(false);
+    expect(sameDemoWebsiteUrl('https://acmeplumbing.com', 'https://other.com')).toBe(false);
+  });
+
+  test('a verified claim is adopted: no second lead is created, gate + scan run against it', async () => {
+    const verifyCalls: string[] = [];
+    const { writers, calls } = fakeWriters({
+      verifyAdoptedLead: async (leadId) => { verifyCalls.push(leadId); return { websiteUrl: 'https://www.acme-plumbing.com' }; },
+    });
+    const result = await startDemoForVisitor(writers, { websiteUrl: 'acme-plumbing.com', name: 'Pat Lee', email: 'pat@example.com' }, 'lead-client');
+    expect(verifyCalls).toEqual(['lead-client']);
+    expect(calls.createLead).toEqual([]);
+    expect(result).toEqual({
+      ok: true,
+      leadId: 'lead-client',
+      websiteUrl: 'https://acme-plumbing.com',
+      gate: true,
+      scanInvoked: true,
+      adopted: true,
+      demoPath: '/demo-site?leadId=lead-client&scan=1&gate=1&gateChannel=email&callerName=Pat+Lee&callerEmail=pat%40example.com',
+    });
+    expect(calls.sendGateCode).toEqual([['lead-client', 'pat@example.com']]);
+    expect(calls.invokeScan).toEqual([['lead-client', 'https://acme-plumbing.com', 'Acme-plumbing']]);
+  });
+
+  test('a claim whose website does not match falls back to creating a fresh lead', async () => {
+    const { writers, calls } = fakeWriters({
+      verifyAdoptedLead: async () => ({ websiteUrl: 'https://someone-else.com' }),
+    });
+    const result = await startDemoForVisitor(writers, { websiteUrl: 'acmeplumbing.com', name: '', email: '' }, 'lead-client');
+    expect(result.ok).toBe(true);
+    if (result.ok) {
+      expect(result.adopted).toBe(false);
+      expect(result.leadId).toBe('lead-9');
+    }
+    expect(calls.createLead).toHaveLength(1);
+  });
+
+  test('a missing lead or a failed verification falls back to creating a fresh lead', async () => {
+    const missing = fakeWriters({ verifyAdoptedLead: async () => null });
+    const r1 = await startDemoForVisitor(missing.writers, { websiteUrl: 'acmeplumbing.com', name: '', email: '' }, 'lead-gone');
+    expect(r1.ok).toBe(true);
+    if (r1.ok) expect(r1.adopted).toBe(false);
+    expect(missing.calls.createLead).toHaveLength(1);
+
+    const failing = fakeWriters({ verifyAdoptedLead: async () => { throw new Error('db down'); } });
+    const r2 = await startDemoForVisitor(failing.writers, { websiteUrl: 'acmeplumbing.com', name: '', email: '' }, 'lead-client');
+    expect(r2.ok).toBe(true);
+    if (r2.ok) expect(r2.adopted).toBe(false);
+    expect(failing.calls.createLead).toHaveLength(1);
+  });
+
+  test('no claim (or no verifier wired) keeps the create-only behavior', async () => {
+    const { writers, calls } = fakeWriters();
+    const result = await startDemoForVisitor(writers, { websiteUrl: 'acmeplumbing.com', name: '', email: '' });
+    expect(result.ok).toBe(true);
+    if (result.ok) expect(result.adopted).toBe(false);
+    expect(calls.createLead).toHaveLength(1);
+  });
+});
+
 describe('demo-start model-facing responses', () => {
   test('the success response claims only what happened', () => {
-    const started = demoStartToolSuccessResponse({ ok: true, leadId: 'l1', websiteUrl: 'https://a.com', demoPath: '/demo-site?leadId=l1&scan=1', gate: true, scanInvoked: true });
+    const started = demoStartToolSuccessResponse({ ok: true, leadId: 'l1', websiteUrl: 'https://a.com', demoPath: '/demo-site?leadId=l1&scan=1', gate: true, scanInvoked: true, adopted: false });
     expect(started.started).toBe(true);
     expect(started.status).toBe('building');
     expect(started.demoPath).toBe('/demo-site?leadId=l1&scan=1');
