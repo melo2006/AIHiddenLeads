@@ -782,16 +782,47 @@ const GeminiConversation = ({ agentId, leadId, prospectId, draft = false, compac
   // a re-issue, not a fresh start). The live conversation itself is
   // never navigated; the visitor's own tab is.
   const demoTabRef = useRef<Window | null>(null);
+  // SELF-NAVIGATING HOLDING TAB (2026-12-21, Ron's stuck-tab run):
+  // the reserved tab used to be a passive page whose ONLY way out
+  // was this component setting its location when the proxy's
+  // action_result landed — a single fire-and-forget attempt on a
+  // ref-held window. In Ron's 2026-12-21 run the build completed
+  // server-side (lead enriched) yet the tab sat on the holding text
+  // forever: whichever link in that one chain hiccuped, nothing
+  // retried and nothing recovered. The holding page now carries a
+  // small script that navigates ITSELF: it listens for a
+  // postMessage from this window and polls this window's
+  // sessionStorage for the published demo path. The result handler
+  // publishes the path through every channel (storage + postMessage
+  // + the original direct navigation), so any one of them landing
+  // is enough. The storage value is timestamped and the poll
+  // ignores anything older than ten minutes; reserving a fresh tab
+  // clears any stale path so a later demo can never be hijacked by
+  // an earlier one.
+  const DEMO_PATH_HOLD_KEY = 'ahlPendingDemoPath';
+  const DEMO_HOLDING_HTML = '<!doctype html><html><head><title>Building your demo…</title></head><body style="font-family:system-ui,sans-serif;padding:2rem;color:#222">Building your demo — it will open right here in a moment.<script>(function(){var KEY="ahlPendingDemoPath";function go(p){if(p){window.location.href=p;}}window.addEventListener("message",function(e){var d=e&&e.data;if(d&&d.type==="ahl-demo-path"&&typeof d.path==="string"){go(d.path);}});var iv=setInterval(function(){try{var raw=window.opener&&window.opener.sessionStorage?window.opener.sessionStorage.getItem(KEY):null;if(raw){var v=JSON.parse(raw);if(v&&typeof v.path==="string"&&(Date.now()-v.at)<600000){clearInterval(iv);go(v.path);}}}catch(e){}},1000);setTimeout(function(){clearInterval(iv);},600000);})();<\/script></body></html>';
   const reserveDemoTab = () => {
+    try { sessionStorage.removeItem(DEMO_PATH_HOLD_KEY); } catch { /* storage unavailable: nothing stale to clear */ }
     try {
       const w = window.open('', '_blank');
       if (!w) return;
       try {
-        w.document.write('<!doctype html><html><head><title>Building your demo…</title></head><body style="font-family:system-ui,sans-serif;padding:2rem;color:#222">Building your demo — it will open right here in a moment.</body></html>');
+        w.document.write(DEMO_HOLDING_HTML);
         w.document.close();
       } catch { /* cross-origin paranoia: an unwritten blank tab still navigates fine */ }
       demoTabRef.current = w;
     } catch { /* popup blocked: the entry card is the fallback */ }
+  };
+  /** Publish a started demo's path to the reserved holding tab
+   *  through the redundant channels its self-navigation script
+   *  watches (see DEMO_HOLDING_HTML): this window's sessionStorage
+   *  (the tab polls it through window.opener) and a direct
+   *  postMessage. The caller's direct location set still runs
+   *  after this — three independent ways for the tab to move. */
+  const publishDemoPath = (demoPath: string) => {
+    try { sessionStorage.setItem(DEMO_PATH_HOLD_KEY, JSON.stringify({ path: demoPath, at: Date.now() })); } catch { /* storage unavailable: the other channels still apply */ }
+    const w = demoTabRef.current;
+    if (w && !w.closed) { try { w.postMessage({ type: 'ahl-demo-path', path: demoPath }, window.location.origin); } catch { /* the storage poll is the backstop */ } }
   };
   /** Navigate the reserved tab to a started demo. Returns true when
    *  the tab took the navigation (the entry card then stays only as
@@ -804,6 +835,7 @@ const GeminiConversation = ({ agentId, leadId, prospectId, draft = false, compac
   };
   /** A demo start that failed must not leave a blank tab hanging. */
   const closeReservedDemoTab = () => {
+    try { sessionStorage.removeItem(DEMO_PATH_HOLD_KEY); } catch { /* storage unavailable: nothing to clear */ }
     const w = demoTabRef.current;
     demoTabRef.current = null;
     if (w && !w.closed) { try { w.close(); } catch { /* already gone */ } }
@@ -4963,7 +4995,7 @@ const GeminiConversation = ({ agentId, leadId, prospectId, draft = false, compac
             // (the entry card stays as backup), a failed start
             // closes it so no blank tab hangs.
             let demoTabOpened = false;
-            if (msg.started && typeof msg.demoPath === "string") { setDemoCard({ demoPath: msg.demoPath, websiteUrl: typeof msg.websiteUrl === "string" ? msg.websiteUrl : "" }); demoTabOpened = openReservedDemoTab(msg.demoPath); }
+            if (msg.started && typeof msg.demoPath === "string") { setDemoCard({ demoPath: msg.demoPath, websiteUrl: typeof msg.websiteUrl === "string" ? msg.websiteUrl : "" }); publishDemoPath(msg.demoPath); demoTabOpened = openReservedDemoTab(msg.demoPath); }
             else if (msg.error) closeReservedDemoTab();
             if (msg.saved && msg.confirmedOnScreen && msg.contact && typeof msg.contact === "object") { const c = msg.contact as { name?: unknown; phone?: unknown; email?: unknown; company?: unknown; website?: unknown }; setCaptureSummaryContact({ name: typeof c.name === "string" ? c.name : "", phone: typeof c.phone === "string" ? c.phone : "", email: typeof c.email === "string" ? c.email : "", company: typeof c.company === "string" ? c.company : "", website: typeof c.website === "string" ? c.website : "" }); }
             setActionNotice(msg.error ? String(msg.error) : msg.started ? (demoTabOpened ? "Your demo is opening in the new tab — the card below is there if you need it." : "Your demo is building — tap the card below to step into it.") : msg.calendarConfirmed ? "Appointment confirmed on the AI Hidden Leads sales calendar." : msg.saved ? "Your confirmed follow-up details are saved." : "No action taken.");
@@ -5509,7 +5541,7 @@ const GeminiConversation = ({ agentId, leadId, prospectId, draft = false, compac
         case "action_result": {
           // One-tap demo start — same rule as the main socket.
           let demoTabOpened = false;
-          if (msg.started && typeof msg.demoPath === "string") { setDemoCard({ demoPath: msg.demoPath, websiteUrl: typeof msg.websiteUrl === "string" ? msg.websiteUrl : "" }); demoTabOpened = openReservedDemoTab(msg.demoPath); }
+          if (msg.started && typeof msg.demoPath === "string") { setDemoCard({ demoPath: msg.demoPath, websiteUrl: typeof msg.websiteUrl === "string" ? msg.websiteUrl : "" }); publishDemoPath(msg.demoPath); demoTabOpened = openReservedDemoTab(msg.demoPath); }
           else if (msg.error) closeReservedDemoTab();
           if (msg.saved && msg.confirmedOnScreen && msg.contact && typeof msg.contact === "object") { const c = msg.contact as { name?: unknown; phone?: unknown; email?: unknown; company?: unknown; website?: unknown }; setCaptureSummaryContact({ name: typeof c.name === "string" ? c.name : "", phone: typeof c.phone === "string" ? c.phone : "", email: typeof c.email === "string" ? c.email : "", company: typeof c.company === "string" ? c.company : "", website: typeof c.website === "string" ? c.website : "" }); }
             setActionNotice(msg.error ? String(msg.error) : msg.started ? (demoTabOpened ? "Your demo is opening in the new tab — the card below is there if you need it." : "Your demo is building — tap the card below to step into it.") : msg.calendarConfirmed ? "Appointment confirmed on the AI Hidden Leads sales calendar." : msg.saved ? "Your confirmed follow-up details are saved." : "No action taken.");

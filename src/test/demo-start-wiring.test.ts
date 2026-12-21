@@ -54,6 +54,21 @@ test('client renders the demo confirmation card and the persistent entry card', 
   expect(conversation).toContain('{demoEntryCard}');
 });
 
+test('the reserved holding tab can navigate itself to the published demo path (2026-12-21 stuck-tab fix)', () => {
+  // The holding page is no longer passive: its inline script takes
+  // the demo path from a postMessage or by polling the opener's
+  // sessionStorage, so a single missed direct navigation can no
+  // longer strand the visitor on the holding text.
+  expect(conversation).toContain('ahlPendingDemoPath');
+  expect(conversation).toContain('window.opener.sessionStorage');
+  expect(conversation).toContain('ahl-demo-path');
+  expect(conversation).toContain('DEMO_HOLDING_HTML');
+  // Both socket handlers publish the path alongside the direct
+  // navigation, and reserving a fresh tab clears any stale path.
+  expect(conversation.split('publishDemoPath(msg.demoPath)').length - 1).toBe(2);
+  expect(conversation).toContain('sessionStorage.removeItem(DEMO_PATH_HOLD_KEY)');
+});
+
 test('the demo card is disclosure-by-continuing: disclosure shown, no consent checkbox', () => {
   expect(card).toContain('DEMO_CONSENT_DISCLOSURE');
   expect(card).not.toContain('type="checkbox"');
