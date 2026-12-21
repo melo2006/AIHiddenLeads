@@ -822,17 +822,25 @@ const GeminiConversation = ({ agentId, leadId, prospectId, draft = false, compac
   // backstops for the browsers where they work. With no baked lead
   // (client-side creation failed and the proxy is creating the lead
   // the pre-fix way), the page is the PR #261 page unchanged.
+  // HARDENING (same day, rig-proven): the baked navigation target is
+  // ABSOLUTE (the site origin is baked in too) and the navigation is
+  // RETRIED on every poll until the document unloads — a relative
+  // path silently no-ops when the tab's base URL is an opaque
+  // about:blank (the opener-free replay case), and a one-shot
+  // navigation latch would strand the tab on exactly the devices
+  // this fix exists for.
   const demoHoldingHtml = (bake: { leadId: string; callerName?: string; callerEmail?: string } | null): string => {
     const bakedJson = bake
       ? JSON.stringify({
           leadId: bake.leadId,
+          origin: window.location.origin && window.location.origin !== 'null' ? window.location.origin : 'https://aihiddenleads.com',
           supabaseUrl: import.meta.env.VITE_SUPABASE_URL as string,
           anonKey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY as string,
           callerName: bake.callerName ?? '',
           callerEmail: bake.callerEmail ?? '',
         }).replace(/</g, '\\u003c')
       : 'null';
-    return '<!doctype html><html><head><title>Building your demo…</title></head><body style="font-family:system-ui,sans-serif;padding:2rem;color:#222">Building your demo — it will open right here in a moment.<script>(function(){var KEY="ahlPendingDemoPath";function go(p){if(p){window.location.href=p;}}window.addEventListener("message",function(e){var d=e&&e.data;if(d&&d.type==="ahl-demo-path"&&typeof d.path==="string"){go(d.path);}});var iv=setInterval(function(){try{var raw=window.opener&&window.opener.sessionStorage?window.opener.sessionStorage.getItem(KEY):null;if(raw){var v=JSON.parse(raw);if(v&&typeof v.path==="string"&&(Date.now()-v.at)<600000){clearInterval(iv);go(v.path);}}}catch(e){}},1000);setTimeout(function(){clearInterval(iv);},600000);var B=' + bakedJson + ';if(B&&B.leadId){var startedAt=Date.now();var done=false;function demoPath(lead){var p="/demo-site?leadId="+encodeURIComponent(B.leadId)+"&scan=1";if(lead&&lead.code_not_completed&&!lead.contact_verified){p+="&gate=1&gateChannel=email";}if(B.callerName){p+="&callerName="+encodeURIComponent(B.callerName);}if(B.callerEmail){p+="&callerEmail="+encodeURIComponent(B.callerEmail);}return p;}function finish(lead){if(done){return;}done=true;go(demoPath(lead));}function poll(){if(done){return;}if(Date.now()-startedAt>240000){finish(null);return;}try{fetch(B.supabaseUrl+"/rest/v1/rpc/get_demo_lead",{method:"POST",headers:{"Content-Type":"application/json","apikey":B.anonKey,"Authorization":"Bearer "+B.anonKey},body:JSON.stringify({_lead_id:B.leadId})}).then(function(r){return r.ok?r.json():null;}).then(function(rows){var lead=rows&&rows[0];if(lead&&(lead.scan_status==="enriched"||lead.scan_status==="completed"||lead.scan_status==="failed")){finish(lead);}}).catch(function(){});}catch(e){}}poll();setInterval(poll,2000);}})();<\/script></body></html>';
+    return '<!doctype html><html><head><title>Building your demo…</title></head><body style="font-family:system-ui,sans-serif;padding:2rem;color:#222">Building your demo — it will open right here in a moment.<script>(function(){var KEY="ahlPendingDemoPath";function go(p){if(p){window.location.href=p;}}window.addEventListener("message",function(e){var d=e&&e.data;if(d&&d.type==="ahl-demo-path"&&typeof d.path==="string"){go(d.path);}});var iv=setInterval(function(){try{var raw=window.opener&&window.opener.sessionStorage?window.opener.sessionStorage.getItem(KEY):null;if(raw){var v=JSON.parse(raw);if(v&&typeof v.path==="string"&&(Date.now()-v.at)<600000){clearInterval(iv);go(v.path);}}}catch(e){}},1000);setTimeout(function(){clearInterval(iv);},600000);var B=' + bakedJson + ';if(B&&B.leadId){var startedAt=Date.now();var target=null;function demoPath(lead){var p=(B.origin||"https://aihiddenleads.com")+"/demo-site?leadId="+encodeURIComponent(B.leadId)+"&scan=1";if(lead&&lead.code_not_completed&&!lead.contact_verified){p+="&gate=1&gateChannel=email";}if(B.callerName){p+="&callerName="+encodeURIComponent(B.callerName);}if(B.callerEmail){p+="&callerEmail="+encodeURIComponent(B.callerEmail);}return p;}function finish(lead){if(!target){target=demoPath(lead);}go(target);}function poll(){if(target){go(target);return;}if(Date.now()-startedAt>240000){finish(null);return;}try{fetch(B.supabaseUrl+"/rest/v1/rpc/get_demo_lead",{method:"POST",headers:{"Content-Type":"application/json","apikey":B.anonKey,"Authorization":"Bearer "+B.anonKey},body:JSON.stringify({_lead_id:B.leadId})}).then(function(r){return r.ok?r.json():null;}).then(function(rows){var lead=rows&&rows[0];if(lead&&(lead.scan_status==="enriched"||lead.scan_status==="completed"||lead.scan_status==="failed")){finish(lead);}}).catch(function(){});}catch(e){}}poll();setInterval(poll,2000);}})();<\/script></body></html>';
   };
   const DEMO_HOLDING_HTML = demoHoldingHtml(null);
   const reserveDemoTab = (bake?: { leadId: string; callerName?: string; callerEmail?: string }) => {

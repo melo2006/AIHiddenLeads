@@ -73,6 +73,12 @@ test('client creates the demo lead at confirm time and the proxy adopts it (Defe
   expect(conversation).toContain('get_demo_lead');
   expect(conversation).toContain('scan_status==="enriched"');
   expect(conversation).toContain('240000');
+  // Rig-proven hardening: the baked target is ABSOLUTE (origin
+  // baked in) and retried every poll — a relative path no-ops on
+  // an opaque about:blank base, which is the Android strand case.
+  expect(conversation).toContain('B.origin');
+  expect(conversation).toContain('var target=null');
+  expect(conversation).toContain('if(target){go(target);return;}');
   expect(conversation).toContain('VITE_SUPABASE_PUBLISHABLE_KEY');
   // Proxy side: the claim is read from the confirm payload and
   // verified (id + website URL) inside startDemoForVisitor.
