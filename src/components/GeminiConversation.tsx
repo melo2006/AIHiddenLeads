@@ -20,7 +20,7 @@ import "@/i18n";
 import { explicitUiLocale, prewarmLocaleMismatch, type UiLocale } from "@/lib/uiLocale";
 import { warmSessionUnusable } from "@/lib/warmSession";
 import { faceGateAction, lateFaceAction, greetingHoldActive, segmentHoldActive, FACE_REFUSAL_WINDOW_MS, GREETING_FACE_HOLD_MAX_SEC, GREETING_FACE_HOLD_MS, SEGMENT_FACE_HOLD_MAX_SEC, SEGMENT_FACE_HOLD_MS, type FaceStartOutcome, type FaceStartSettlement } from "@/lib/faceStartGate";
-import { clearDemoResume, normalizeDictatedEmail, normalizeDictatedPhone } from "@/lib/demoVerification";
+import { clearDemoResume, normalizeDemoUrl, normalizeDictatedEmail, normalizeDictatedPhone } from "@/lib/demoVerification";
 import { FunctionsHttpError } from "@supabase/supabase-js";
 import { microphonePcm, pcmToBase64, shouldSendMicrophone, microphoneAutoGain, initialCaptureMode, createAmbientGateState, pushAmbientRms, createSpeechGateState, pushSpeechGateFrame, autoNoiseFilter, appliedAmbientLevel, appliedNoiseFilter, deadAirRelaxedFilter, type AmbientGateState, type NoiseFilter, type CaptureMode } from "@/lib/voiceLabAudio";
 
@@ -40,7 +40,7 @@ import { salesPlans, type SalesPlan } from '@/lib/salesActions';
 import SimliAvatar, { SOUND_BLOCKED, classifyFaceStartFailure, isVideoStartFailure, type SimliAvatarHandle } from '@/components/SimliAvatar';
 import { faceDiagPayload, faceDiagSignature, faceSettleDiag, runFaceWatchdog } from '@/lib/faceWatchdog';
 import { degradeRevivalBegin, degradeRevivalDecision, degradeRevivalSettle, faceDegradeRevivalDiag, runFaceSessionWatch, INITIAL_DEGRADE_REVIVAL_LEDGER, type DegradeRevivalLedger } from '@/lib/faceSessionRecovery';
-import { BOUNDARY_TARGET, boundaryTargetFor, boundedSettle, boundaryForAssistantLine, buildSwapRecap, chainIsMidSegment, chainStashTarget, cutoverAudioSync, cutoverMode, cutoverReady, dequeueSwapExecution, dropApologyVariant, enqueueSwapExecution, faceLivenessOnLive, faceLivenessOnNotLive, faceLivenessOnStartSettled, gateWaitContinues, INITIAL_SWAP_STATE, introYieldOnVisitorLine, isHandbackBoundary, lineAnnouncesDoorway, micAudioPasses, noteAlexIntent, noteAspenIntent, noteDoorwayEngagement, noteOfferIntent, noteSaraIntent, noteSegmentFailure, otherFaceSlot, pendingExecutionBoundary, pendingRetryBoundary, PHASE_AFTER_BOUNDARY, PHASE_ENTRY, PRESTAGE_START_TIMEOUT_MS, prestageWatchDecision, reconnectTarget, recordSwapDiag, revivalHoldContinues, runFaceRevivalStart, retryArmStamp, segmentAttemptsFor, segmentConnectRetryAllowed, segmentTokenStale, SEGMENT_TOKEN_TTL_MS, swapBridgeDue, swapDiagPersistPayload, swapFallbackLine, swapWatchdogAction, SWAP_CROSSFADE_MS, SWAP_GATE_POLL_MS, SWAP_GATE_WAIT_MS, swapRecapFacts, SWAP_DIAG_PERSIST_EVENTS, visitorSignalsStepOut, type ChainStash, type FaceSlot, type PersonaBoundary, type PersonaId, type StagedFaceLiveness, type SwapDiagEntry, type SwapPhase, type SwapState } from '@/lib/personaSwap';
+import { BOUNDARY_TARGET, boundaryTargetFor, boundedSettle, boundaryForAssistantLine, buildSwapRecap, chainIsMidSegment, chainStashTarget, cutoverAudioSync, cutoverMode, cutoverReady, dequeueSwapExecution, dropApologyVariant, enqueueSwapExecution, faceLivenessOnLive, faceLivenessOnNotLive, faceLivenessOnStartSettled, gateWaitContinues, INITIAL_SWAP_STATE, introYieldOnVisitorLine, isHandbackBoundary, lineAnnouncesDoorway, micAudioPasses, noteAlexIntent, noteAspenIntent, noteDoorwayEngagement, noteOfferIntent, noteSaraIntent, noteSegmentFailure, otherFaceSlot, pendingExecutionBoundary, pendingRetryBoundary, PHASE_AFTER_BOUNDARY, PHASE_ENTRY, PRESTAGE_START_TIMEOUT_MS, prestageWatchDecision, reconnectTarget, recordSwapDiag, revivalHoldContinues, runFaceRevivalStart, retryArmStamp, segmentAttemptsFor, segmentConnectRetryAllowed, segmentTokenStale, SEGMENT_TOKEN_TTL_MS, swapBridgeDue, swapDiagPersistPayload, swapFallbackLine, swapWatchdogAction, SWAP_CROSSFADE_MS, SWAP_GATE_POLL_MS, SWAP_GATE_WAIT_MS, swapRecapFacts, SWAP_DIAG_PERSIST_EVENTS, type ChainStash, type FaceSlot, type PersonaBoundary, type PersonaId, type StagedFaceLiveness, type SwapDiagEntry, type SwapPhase, type SwapState } from '@/lib/personaSwap';
 import { PERSONAS, SARA_FACE_ID } from '../../supabase/functions/_shared/personas';
 import { presenterForExampleLeadId } from '@/data/realtorExamplePinnedLeads';
 import { ALEX_FACE_ID } from '../../supabase/functions/_shared/alex-guide';
@@ -800,14 +800,48 @@ const GeminiConversation = ({ agentId, leadId, prospectId, draft = false, compac
   // clears any stale path so a later demo can never be hijacked by
   // an earlier one.
   const DEMO_PATH_HOLD_KEY = 'ahlPendingDemoPath';
-  const DEMO_HOLDING_HTML = '<!doctype html><html><head><title>Building your demo…</title></head><body style="font-family:system-ui,sans-serif;padding:2rem;color:#222">Building your demo — it will open right here in a moment.<script>(function(){var KEY="ahlPendingDemoPath";function go(p){if(p){window.location.href=p;}}window.addEventListener("message",function(e){var d=e&&e.data;if(d&&d.type==="ahl-demo-path"&&typeof d.path==="string"){go(d.path);}});var iv=setInterval(function(){try{var raw=window.opener&&window.opener.sessionStorage?window.opener.sessionStorage.getItem(KEY):null;if(raw){var v=JSON.parse(raw);if(v&&typeof v.path==="string"&&(Date.now()-v.at)<600000){clearInterval(iv);go(v.path);}}}catch(e){}},1000);setTimeout(function(){clearInterval(iv);},600000);})();<\/script></body></html>';
-  const reserveDemoTab = () => {
+  // SELF-POLLING HOLDING TAB (Defect A fix, 2026-12-21 round 2):
+  // PR #261's three channels all still depended on the OPENER
+  // relationship — the direct location set on the ref-held window,
+  // the postMessage to it, and the tab polling the opener's
+  // sessionStorage. On Android Chrome the reserved tab is a
+  // separate tab in the tab strip, and Ron's live run proved those
+  // channels can ALL miss there: the demo built, the result landed,
+  // and the tab sat on the holding text until he found the demo by
+  // hand in another tab. The holding page now carries everything it
+  // needs BAKED IN at write time — the lead id (the client creates
+  // the lead itself at confirm time; see answerDemoStart), the
+  // Supabase URL and the publishable key — and polls the public
+  // get_demo_lead RPC for its OWN lead until the scan reaches a
+  // terminal status (enriched / completed / failed), then navigates
+  // ITSELF to the /demo-site path, adding the gate parameters when
+  // the lead carries an unfinished verification code, exactly as
+  // buildDemoSitePath does. A ~240-second navigate-anyway fallback
+  // means the page can never strand: /demo-site joins or restarts
+  // the scan itself on open. The PR #261 channels stay as extra
+  // backstops for the browsers where they work. With no baked lead
+  // (client-side creation failed and the proxy is creating the lead
+  // the pre-fix way), the page is the PR #261 page unchanged.
+  const demoHoldingHtml = (bake: { leadId: string; callerName?: string; callerEmail?: string } | null): string => {
+    const bakedJson = bake
+      ? JSON.stringify({
+          leadId: bake.leadId,
+          supabaseUrl: import.meta.env.VITE_SUPABASE_URL as string,
+          anonKey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY as string,
+          callerName: bake.callerName ?? '',
+          callerEmail: bake.callerEmail ?? '',
+        }).replace(/</g, '\\u003c')
+      : 'null';
+    return '<!doctype html><html><head><title>Building your demo…</title></head><body style="font-family:system-ui,sans-serif;padding:2rem;color:#222">Building your demo — it will open right here in a moment.<script>(function(){var KEY="ahlPendingDemoPath";function go(p){if(p){window.location.href=p;}}window.addEventListener("message",function(e){var d=e&&e.data;if(d&&d.type==="ahl-demo-path"&&typeof d.path==="string"){go(d.path);}});var iv=setInterval(function(){try{var raw=window.opener&&window.opener.sessionStorage?window.opener.sessionStorage.getItem(KEY):null;if(raw){var v=JSON.parse(raw);if(v&&typeof v.path==="string"&&(Date.now()-v.at)<600000){clearInterval(iv);go(v.path);}}}catch(e){}},1000);setTimeout(function(){clearInterval(iv);},600000);var B=' + bakedJson + ';if(B&&B.leadId){var startedAt=Date.now();var done=false;function demoPath(lead){var p="/demo-site?leadId="+encodeURIComponent(B.leadId)+"&scan=1";if(lead&&lead.code_not_completed&&!lead.contact_verified){p+="&gate=1&gateChannel=email";}if(B.callerName){p+="&callerName="+encodeURIComponent(B.callerName);}if(B.callerEmail){p+="&callerEmail="+encodeURIComponent(B.callerEmail);}return p;}function finish(lead){if(done){return;}done=true;go(demoPath(lead));}function poll(){if(done){return;}if(Date.now()-startedAt>240000){finish(null);return;}try{fetch(B.supabaseUrl+"/rest/v1/rpc/get_demo_lead",{method:"POST",headers:{"Content-Type":"application/json","apikey":B.anonKey,"Authorization":"Bearer "+B.anonKey},body:JSON.stringify({_lead_id:B.leadId})}).then(function(r){return r.ok?r.json():null;}).then(function(rows){var lead=rows&&rows[0];if(lead&&(lead.scan_status==="enriched"||lead.scan_status==="completed"||lead.scan_status==="failed")){finish(lead);}}).catch(function(){});}catch(e){}}poll();setInterval(poll,2000);}})();<\/script></body></html>';
+  };
+  const DEMO_HOLDING_HTML = demoHoldingHtml(null);
+  const reserveDemoTab = (bake?: { leadId: string; callerName?: string; callerEmail?: string }) => {
     try { sessionStorage.removeItem(DEMO_PATH_HOLD_KEY); } catch { /* storage unavailable: nothing stale to clear */ }
     try {
       const w = window.open('', '_blank');
       if (!w) return;
       try {
-        w.document.write(DEMO_HOLDING_HTML);
+        w.document.write(bake ? demoHoldingHtml(bake) : DEMO_HOLDING_HTML);
         w.document.close();
       } catch { /* cross-origin paranoia: an unwritten blank tab still navigates fine */ }
       demoTabRef.current = w;
@@ -5061,16 +5095,20 @@ const GeminiConversation = ({ agentId, leadId, prospectId, draft = false, compac
             // card from here.
             schedulePartialConsentCheck();
             setPartialUser(userLineRef.current);
-            // Soft B2 trigger: the visitor ending the try-out arms the
-            // step-out late; Sara's reply still covers the swap.
-            if (swapEnabledRef.current && liveRef.current && swapStateRef.current.phase === 'simulation' && visitorSignalsStepOut(userLineRef.current)) {
-              swapStateRef.current = { ...swapStateRef.current, pendingStepout: true };
-            }
+            // (Sara-owns-platform fix, 2026-12-21: the soft B2
+            // step-out fold that used to sit here — a visitor line
+            // matching visitorSignalsStepOut arming pendingStepout in
+            // simulation — is REMOVED. Sara owns the simulation's
+            // close herself now; a wrap-up phrase in role ("I've seen
+            // enough", "what happens next") is conversation for her
+            // to answer, never a mechanical tear-out. The step-out
+            // boundary still exists for her scripted announcement
+            // anchors, which she no longer speaks.)
             // Visitor-armed meet-alex (2026-11-09): the visitor asking
             // for Alex / setup help / a staff meeting arms the handover
-            // from THEIR line — noteAlexIntent sets pendingAlex (in
-            // simulation it also sets pendingStepout, so Sara steps out
-            // first and Alex fires on Aspen's first close line).
+            // from THEIR line — noteAlexIntent sets pendingAlex in
+            // host/close only; in simulation it arms NOTHING since
+            // 2026-12-21 (Sara answers setup questions herself).
             if (swapEnabledRef.current && liveRef.current) {
               swapStateRef.current = noteAlexIntent(swapStateRef.current, userLineRef.current);
             }
@@ -5102,9 +5140,10 @@ const GeminiConversation = ({ agentId, leadId, prospectId, draft = false, compac
               if (swapStateRef.current !== beforeOffer && swapStateRef.current.pendingOffer) prestageOfferFace();
             }
             // Visitor-armed summon-aspen (Scalone batch Item 2): the
-            // visitor naming Aspen or asking an AI Hidden Leads
-            // pricing/platform question while Sara is live sets
+            // visitor naming Aspen BY NAME while Sara is live sets
             // pendingAspen — her next line hands back, anchor or not.
+            // Platform TOPICS never arm it (Sara-owns-platform fix,
+            // 2026-12-21): Sara answers those herself.
             if (swapEnabledRef.current && liveRef.current) {
               swapStateRef.current = noteAspenIntent(swapStateRef.current, userLineRef.current);
             }
@@ -5595,9 +5634,8 @@ const GeminiConversation = ({ agentId, leadId, prospectId, draft = false, compac
           // consent card even mid-line.
           schedulePartialConsentCheck();
           setPartialUser(userLineRef.current);
-          if (swapEnabledRef.current && liveRef.current && swapStateRef.current.phase === 'simulation' && visitorSignalsStepOut(userLineRef.current)) {
-            swapStateRef.current = { ...swapStateRef.current, pendingStepout: true };
-          }
+          // (Sara-owns-platform fix, 2026-12-21: the soft B2 step-out
+          // fold is removed on this socket too — see the main socket.)
           // Visitor-armed meet-alex — same rule as the main socket.
           if (swapEnabledRef.current && liveRef.current) {
             swapStateRef.current = noteAlexIntent(swapStateRef.current, userLineRef.current);
@@ -7267,8 +7305,66 @@ const GeminiConversation = ({ agentId, leadId, prospectId, draft = false, compac
       <span>{t('card.savedLabel')}: {[captureSummaryContact.name, captureSummaryContact.phone, captureSummaryContact.email, captureSummaryContact.company, captureSummaryContact.website].filter(v => v && v.trim()).join(' · ')}</span>
     </p>
   ) : null;
+  // CLIENT-CREATED DEMO LEAD (Defect A fix, 2026-12-21 round 2):
+  // the lead is created HERE, at confirm time, through the same
+  // create_demo_lead RPC the /demo intake uses (anon-callable), so
+  // the reserved tab can be written with the lead id baked in and
+  // poll for its own scan (see demoHoldingHtml). The proxy ADOPTS
+  // the claimed lead — verified by id + website URL inside
+  // startDemoForVisitor — instead of creating a second one, and
+  // still runs the gate-code send and the scan invoke itself.
+  // Returns null on any failure: the caller then falls back to the
+  // pre-fix flow untouched (no claim in the confirm, a legacy
+  // holding tab, the proxy creates the lead).
+  const createClientDemoLead = async (demo: DemoStartValues): Promise<string | null> => {
+    try {
+      const websiteUrl = normalizeDemoUrl(demo.websiteUrl);
+      // The proxy's businessNameFromWebsiteUrl port: the site's
+      // first host label, capitalized.
+      const clean = websiteUrl.replace(/^(?:https?:\/\/)/i, '').replace(/^www\./i, '');
+      const label = clean.split('/')[0].split('.')[0];
+      const businessName = label ? label.charAt(0).toUpperCase() + label.slice(1) : 'this business';
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any -- untyped RPC (same cast the intake uses)
+      const { data, error } = await (supabase as any).rpc('create_demo_lead', {
+        _business_name: businessName,
+        _full_name: demo.name.trim() || 'Website visitor',
+        _phone: null,
+        _email: demo.email.trim() || null,
+        _website_url: websiteUrl,
+        _niche: 'general',
+        _secondary_url: null,
+        _scan_status: 'pending',
+      });
+      if (error || typeof data !== 'string' || !data) return null;
+      return data;
+    } catch { return null; }
+  };
+  // The demo-start card's answer: an approved fresh confirm creates
+  // the lead client-side FIRST (the proxy needs the claimed id in
+  // this very message to adopt it), then answers and reserves the
+  // baked holding tab. Dismissals and synthetic reopens keep the
+  // exact pre-fix behavior.
+  const answerDemoStart = (approved: boolean, demo?: DemoStartValues) => {
+    const action = pendingAction;
+    if (!action) return;
+    const sendAnswer = (payloadDemo?: DemoStartValues & { leadId?: string }) => {
+      wsRef.current?.send(JSON.stringify({type:'confirm_action',id:action.id,approved,demo:payloadDemo}));
+      if (approved) { setWaitingAction(null); trackDemoDraft(null); } else setWaitingAction(action);
+      trackPendingAction(null);
+    };
+    if (!approved || !demo || action.id.startsWith('reopen-')) {
+      sendAnswer(demo);
+      if (approved && !action.id.startsWith('reopen-')) reserveDemoTab();
+      return;
+    }
+    void (async () => {
+      const leadId = await createClientDemoLead(demo);
+      sendAnswer(leadId ? { ...demo, leadId } : demo);
+      reserveDemoTab(leadId ? { leadId, callerName: demo.name, callerEmail: demo.email } : undefined);
+    })();
+  };
   const confirmation = pendingAction ? (pendingAction.action === 'request_demo_start'
-    ? <DemoStartConfirmation key={pendingAction.id} action={demoDraft ? { ...pendingAction, demo: demoDraft.values } : pendingAction} onAnswer={(approved, demo) => { wsRef.current?.send(JSON.stringify({type:'confirm_action',id:pendingAction.id,approved,demo})); if (approved) { setWaitingAction(null); trackDemoDraft(null); } else setWaitingAction(pendingAction); trackPendingAction(null); if (approved && !pendingAction.id.startsWith('reopen-')) reserveDemoTab(); }} onDraftChange={liftDemoDraft}/>
+    ? <DemoStartConfirmation key={pendingAction.id} action={demoDraft ? { ...pendingAction, demo: demoDraft.values } : pendingAction} onAnswer={answerDemoStart} onDraftChange={liftDemoDraft}/>
     : pendingAction.action === 'request_contact_check'
     ? (faceFirst ? null : checkCardElement)
     : <VoiceActionConfirmation key={pendingAction.id} action={contactDrafts[pendingAction.action] ? { ...pendingAction, contact: contactDrafts[pendingAction.action]!.values } : pendingAction} presenterName={cardPresenterName} verbalConsent={verbalConsentActionId === pendingAction.id} onAnswer={(approved, contact) => { wsRef.current?.send(JSON.stringify({type:'confirm_action',id:pendingAction.id,approved,contact})); if (verbalConsentActionIdRef.current === pendingAction.id) { verbalConsentActionIdRef.current = null; setVerbalConsentActionId(null); } if (approved) { setWaitingAction(null); trackContactDraft(pendingAction.action, null); } else setWaitingAction(pendingAction); trackPendingAction(null); }} onDraftChange={liftContactDraft}/>) : null;

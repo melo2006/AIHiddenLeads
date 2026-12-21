@@ -3009,10 +3009,19 @@ Deno.serve(async (req) => {
               name: typeof submitted.name === 'string' ? submitted.name : action.demo?.name ?? '',
               email: typeof submitted.email === 'string' ? submitted.email : action.demo?.email ?? '',
             };
+            // ADOPT PATH (Defect A fix, 2026-12-21): the client
+            // creates the lead itself at confirm time and claims it
+            // here by id, so the reserved demo tab can poll for its
+            // own scan without any opener relationship. The claim is
+            // verified inside startDemoForVisitor (id + website URL)
+            // before it is honored — an unverifiable claim simply
+            // falls back to the create path below.
+            const adoptLeadId = typeof submitted.leadId === 'string' && submitted.leadId ? submitted.leadId : undefined;
             const supabaseUrl = Deno.env.get('SUPABASE_URL') || '';
             const serviceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') || '';
             const started = await startDemoForVisitor({
               createLead: async (args) => { const { data, error } = await db.rpc('create_demo_lead', args); return { data: typeof data === 'string' ? data : null, error }; },
+              verifyAdoptedLead: async (leadId) => { const { data, error } = await db.from('leads').select('id, website_url').eq('id', leadId).maybeSingle(); if (error || !data) return null; return { websiteUrl: typeof data.website_url === 'string' ? data.website_url : '' }; },
               sendGateCode: async (leadId, email) => {
                 try {
                   const res = await fetch(`${supabaseUrl}/functions/v1/demo-verification`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${serviceKey}`, 'apikey': serviceKey }, body: JSON.stringify({ action: 'request-code', leadId, channel: 'email', target: email, disclosureVersion: DEMO_CONSENT_DISCLOSURE_VERSION }) });
@@ -3027,7 +3036,7 @@ Deno.serve(async (req) => {
                   return { ok: res.ok };
                 } catch { return { ok: false }; }
               },
-            }, card);
+            }, card, adoptLeadId);
             if (!started.ok) {
               // Honest on both channels, like the contact save: the
               // model gets the fallback instruction (no technical
@@ -3043,7 +3052,7 @@ Deno.serve(async (req) => {
               lastCardAction = null;
               response = demoStartToolSuccessResponse(started);
               clientResult = { started: true, demoPath: started.demoPath, websiteUrl: started.websiteUrl };
-              console.info('voice demo started', JSON.stringify({ sessionId: session.id, leadId: started.leadId, gate: started.gate, scanInvoked: started.scanInvoked }));
+              console.info('voice demo started', JSON.stringify({ sessionId: session.id, leadId: started.leadId, gate: started.gate, scanInvoked: started.scanInvoked, adopted: started.adopted }));
             }
           } else if (action.call.name === 'request_contact_check') {
             // CONTACT CHECK CARD (2026-12-11 — Ron's EMD rehearsal):

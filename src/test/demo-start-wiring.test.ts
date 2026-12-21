@@ -48,10 +48,38 @@ test('proxy confirm handler creates the lead through the existing demo pipeline'
 test('client renders the demo confirmation card and the persistent entry card', () => {
   expect(conversation).toContain("import DemoStartConfirmation, { type DemoStartValues } from \"./DemoStartConfirmation\"");
   expect(conversation).toContain("pendingAction.action === 'request_demo_start'");
-  expect(conversation).toContain('JSON.stringify({type:\'confirm_action\',id:pendingAction.id,approved,demo})');
+  // The answer now runs through answerDemoStart (Defect A fix,
+  // 2026-12-21): the payload carries the client-created lead claim
+  // when there is one.
+  expect(conversation).toContain('onAnswer={answerDemoStart}');
+  expect(conversation).toContain("JSON.stringify({type:'confirm_action',id:action.id,approved,demo:payloadDemo})");
   expect(conversation).toContain('setDemoCard({ demoPath: msg.demoPath');
   expect(conversation).toContain('href={demoCard.demoPath}');
   expect(conversation).toContain('{demoEntryCard}');
+});
+
+test('client creates the demo lead at confirm time and the proxy adopts it (Defect A fix, 2026-12-21)', () => {
+  // Client side: the same create_demo_lead RPC the intake uses,
+  // fired from the confirm handler; the claim rides the confirm
+  // payload; the reserved tab is reserved WITH the baked lead.
+  expect(conversation).toContain("rpc('create_demo_lead'");
+  expect(conversation).toContain('createClientDemoLead');
+  expect(conversation).toContain('leadId ? { ...demo, leadId } : demo');
+  expect(conversation).toContain('reserveDemoTab(leadId ? { leadId, callerName: demo.name, callerEmail: demo.email } : undefined)');
+  // The holding page polls its OWN lead through the public
+  // get_demo_lead RPC — no opener relationship involved — and
+  // navigates itself at a terminal scan status, with the
+  // navigate-anyway fallback so it can never strand.
+  expect(conversation).toContain('get_demo_lead');
+  expect(conversation).toContain('scan_status==="enriched"');
+  expect(conversation).toContain('240000');
+  expect(conversation).toContain('VITE_SUPABASE_PUBLISHABLE_KEY');
+  // Proxy side: the claim is read from the confirm payload and
+  // verified (id + website URL) inside startDemoForVisitor.
+  expect(proxy).toContain('submitted.leadId');
+  expect(proxy).toContain('verifyAdoptedLead');
+  expect(proxy).toContain("select('id, website_url')");
+  expect(proxy).toContain('}, card, adoptLeadId)');
 });
 
 test('the reserved holding tab can navigate itself to the published demo path (2026-12-21 stuck-tab fix)', () => {

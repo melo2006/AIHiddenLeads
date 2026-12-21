@@ -169,7 +169,11 @@ describe('client: no Aspen boundary can arm on a presenter chain', () => {
 
   test('control: the same visitor lines DO record intent on the standard chain', () => {
     const standard: SwapState = { ...INITIAL_SWAP_STATE, phase: 'simulation', persona: 'sara' };
-    expect(noteAspenIntent(standard, 'How much does AI Hidden Leads charge for your plans?').pendingAspen).toBe(true);
+    // Sara-owns-platform fix (2026-12-21): a platform TOPIC no
+    // longer records summon intent on ANY chain — Sara answers
+    // those herself; only the Aspen NAME records it.
+    expect(noteAspenIntent(standard, 'How much does AI Hidden Leads charge for your plans?').pendingAspen).toBe(false);
+    expect(noteAspenIntent(standard, 'Can I talk to Aspen instead?').pendingAspen).toBe(true);
     expect(boundaryForAssistantLine(ASPEN_LINE, standard)).toBe('summon-aspen');
   });
 

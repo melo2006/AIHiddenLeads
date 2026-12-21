@@ -80,18 +80,22 @@ export interface SwapState {
    *  promise instead of speaking the exact anchor in the close phase).
    *  Set from a VISITOR line via noteAlexIntent — never from Aspen's
    *  wording. In host/close the NEXT finalized Aspen line executes
-   *  meet-alex; in simulation it rides the step-out (noteAlexIntent
-   *  also sets pendingStepout) and fires on Aspen's first close line.
+   *  meet-alex. In simulation it is NEVER set (Sara-owns-platform
+   *  fix, 2026-12-21): Sara answers setup/Alex questions herself —
+   *  Alex is a name she mentions, never a swap she arms.
    *  Cleared when meet-alex executes; one-shot via state.done. */
   pendingAlex: boolean;
-  /** Visitor asked for Aspen by name, or asked an AI Hidden Leads
-   *  pricing/platform question, while SARA is live (Scalone batch
-   *  Item 2 — forensics F3: Sara refused both, in writing, because
-   *  her segment taught deflection and she had no way back). Set
-   *  from a VISITOR line via noteAspenIntent — simulation phase
-   *  only — and Sara's NEXT finalized line executes 'summon-aspen'
-   *  via boundaryForAssistantLine, anchor or no anchor. Cleared when
-   *  summon-aspen executes; one-shot via state.done. */
+  /** Visitor asked for Aspen BY NAME while SARA is live
+   *  (Scalone batch Item 2 — forensics F3: Sara refused both, in
+   *  writing, because her segment taught deflection and she had no
+   *  way back; NAME-ONLY since the Sara-owns-platform fix,
+   *  2026-12-21 — platform-topic phrases no longer arm this flag:
+   *  Sara answers platform questions herself, so only her name
+   *  summons her). Set from a VISITOR line via noteAspenIntent —
+   *  simulation phase only — and Sara's NEXT finalized line
+   *  executes 'summon-aspen' via boundaryForAssistantLine, anchor
+   *  or no anchor. Cleared when summon-aspen executes; one-shot
+   *  via state.done. */
   pendingAspen: boolean;
   /** Visitor asked for SARA by name (or for "the receptionist")
    *  while ASPEN hosts (obey-requests pass, 2026-11-23 — Ron's
@@ -616,11 +620,14 @@ export function visitorRequestsAlex(text: string): boolean {
  *  - host / close (Aspen live): set pendingAlex — her NEXT finalized
  *    line executes meet-alex via boundaryForAssistantLine, anchor or
  *    no anchor.
- *  - simulation (Sara live): do NOT swap straight to Alex — set
- *    pendingAlex AND pendingStepout, so the existing step-out path
- *    runs first; the flag survives the step-out cut-over (executeSwap
- *    clears it only for meet-alex itself) and fires on Aspen's first
- *    close line.
+ *  - simulation (Sara live): NEVER ARMED (Sara-owns-platform fix,
+ *    2026-12-21). The old rule set pendingAlex AND pendingStepout so
+ *    Sara stepped out and Alex fired on Aspen's first close line —
+ *    but a setup/Alex question put to SARA is hers to answer: her
+ *    segment now carries the setup facts and names Alex as the
+ *    onboarding engineer who never joins the demo. Arming anything
+ *    here tore her out of the simulation for a question she owns,
+ *    so the simulation phase returns the state untouched.
  *  - alex-guest / intro family: untouched — meet-alex is done or the
  *    cameo chain owns Alex's introduction.
  *  One-shot: once 'meet-alex' is in state.done this is a no-op, so
@@ -635,43 +642,32 @@ export function noteAlexIntent(state: SwapState, text: string): SwapState {
     if (state.pendingAlex && !state.pendingSara) return state;
     return { ...state, pendingAlex: true, pendingSara: false };
   }
-  if (state.phase === 'simulation') {
-    return state.pendingAlex && state.pendingStepout ? state : { ...state, pendingAlex: true, pendingStepout: true };
-  }
   return state;
 }
 
 /** Visitor intent to summon Aspen back (Scalone batch Item 2 — the
  *  noteAlexIntent pattern applied to the Sara → Aspen hand-back).
- *  Two trigger families, both about AI HIDDEN LEADS, never about the
- *  simulated business:
- *  - Aspen named as a WHOLE WORD ("can I talk to Aspen", "bring
- *    Aspen back", "ask Aspen") — "Aspen" the place or a surname in
- *    a listings chat is not this demo's host, but a visitor line in
- *    a live demo that names Aspen at all is overwhelmingly about
- *    her; the worst case is a needless hand-back she recovers from
- *    gracefully in one line.
- *  - Platform-topic phrases: AI Hidden Leads by name, or pricing /
- *    plan / service questions phrased at the PLATFORM ("your
- *    pricing", "how much do you charge"). BARE topic words never
- *    fire: "how much is it", "what's the price" belong to Sara's
- *    roleplay (a listing's price is hers to answer from facts).
- *  Sara's own prompt teaches the same distinction semantically and
- *  speaks the "bring Aspen back" anchor line herself — this trigger
- *  is the structural net for when she doesn't. */
+ *  NAME ONLY (Sara-owns-platform fix, 2026-12-21): the trigger is
+ *  Aspen named as a WHOLE WORD ("can I talk to Aspen", "bring
+ *  Aspen back", "ask Aspen") — and nothing else. The platform-topic
+ *  phrase family that used to ride along here ('your product',
+ *  'your pricing', 'your plans', …) is DELETED: Ron's live
+ *  Tabacalera run is the failure it caused — his in-role line "I'd
+ *  like to sell your products on my convenience store" substring-
+ *  matched 'your product', armed pendingAspen, and Sara's next
+ *  finalized line executed the summon swap mid-capture, tearing
+ *  her away mid-sentence. Platform questions are Sara's to ANSWER
+ *  now (her segment carries the approved facts), so a platform
+ *  TOPIC must never arm a swap — only her NAME does. "Aspen" the
+ *  place or a surname in a listings chat is not this demo's host,
+ *  but a visitor line in a live demo that names Aspen at all is
+ *  overwhelmingly about her; the worst case is a needless hand-back
+ *  she recovers from gracefully in one line. */
 const ASPEN_NAME_WORD = /\baspen\b/;
-const ASPEN_PLATFORM_PHRASES = [
-  'ai hidden leads', 'aihiddenleads',
-  'your pricing', 'your prices', 'your price', 'your plans', 'your plan', 'your rates', 'your subscription',
-  'your service', 'your services', 'your platform', 'your company', 'your product',
-  'how much do you charge', 'what do you charge', 'how much does your service cost', 'what does your service cost',
-  'how much is your service', 'cost of your service', 'price of your service',
-];
 export function visitorRequestsAspen(text: string): boolean {
   const line = normalize(text);
   if (!line) return false;
-  if (ASPEN_NAME_WORD.test(line)) return true;
-  return ASPEN_PLATFORM_PHRASES.some(a => line.includes(a));
+  return ASPEN_NAME_WORD.test(line);
 }
 
 /** Fold a finalized VISITOR line into the swap state for the

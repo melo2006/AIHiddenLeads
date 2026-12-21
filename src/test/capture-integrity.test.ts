@@ -338,8 +338,11 @@ describe('client wiring — the waiting chip (defect 1b)', () => {
   it('a dismissal moves the card into the waiting slot; a confirm retires it', () => {
     // Item 5 form fix (2026-11-21): a confirm now also retires the
     // parent-held draft; a dismissal keeps both the waiting slot
-    // and the draft for the re-presentation.
-    expect(clientSource).toContain('if (approved) { setWaitingAction(null); trackDemoDraft(null); } else setWaitingAction(pendingAction);');
+    // and the draft for the re-presentation. (Defect A fix,
+    // 2026-12-21: the demo card's answer runs through
+    // answerDemoStart now — `action` is its captured pendingAction;
+    // the waiting/draft semantics are unchanged.)
+    expect(clientSource).toContain('if (approved) { setWaitingAction(null); trackDemoDraft(null); } else setWaitingAction(action);');
     expect(clientSource).toContain('if (approved) { setWaitingAction(null); trackContactDraft(pendingAction.action, null); } else setWaitingAction(pendingAction);');
   });
 

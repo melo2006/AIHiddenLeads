@@ -98,6 +98,15 @@ export function businessNameFromWebsiteUrl(url: string): string {
   }
 }
 
+/** URL equality for the adopt-a-lead check (Defect A fix,
+ *  2026-12-21): the client-created lead and the confirmed card must
+ *  name the SAME website. Both sides pass through normalizeDemoUrl;
+ *  case and a leading www. are not differences. */
+export function sameDemoWebsiteUrl(a: string, b: string): boolean {
+  const norm = (u: string) => normalizeDemoUrl(u).toLowerCase().replace('://www.', '://');
+  return norm(a) === norm(b);
+}
+
 export interface DemoStartCard {
   websiteUrl: string;
   name: string;
@@ -157,6 +166,16 @@ export interface DemoStartWriters {
     _secondary_url: null;
     _scan_status: string;
   }) => Promise<{ data: string | null; error: unknown }>;
+  /** ADOPT-A-LEAD verification (Defect A fix, 2026-12-21): the
+   *  client now creates the lead ITSELF at confirm time (so the
+   *  reserved demo tab can carry the lead id and poll for its own
+   *  scan — no opener relationship involved). The proxy must not
+   *  create a second lead for the same demo: it reads the claimed
+   *  lead back and adopts it when the stored website matches the
+   *  confirmed card. Returns the lead's stored website URL, or null
+   *  when no such lead exists. Optional so older callers/tests keep
+   *  the create-only behavior. */
+  verifyAdoptedLead?: (leadId: string) => Promise<{ websiteUrl: string } | null>;
   /** The demo-verification request-code send (email channel). */
   sendGateCode: (leadId: string, email: string) => Promise<{ ok: boolean }>;
   /** The scan-website invocation /demo-site performs on mount.
@@ -167,17 +186,25 @@ export interface DemoStartWriters {
 }
 
 export type DemoStartResult =
-  | { ok: true; leadId: string; websiteUrl: string; demoPath: string; gate: boolean; scanInvoked: boolean }
+  | { ok: true; leadId: string; websiteUrl: string; demoPath: string; gate: boolean; scanInvoked: boolean; adopted: boolean }
   | { ok: false; stage: 'validate' | 'create' };
 
 /** Create the demo lead from a CONFIRMED card and set the real build
  *  in motion. The gate code and the scan are sequenced the way the
  *  /demo intake + /demo-site sequence them: lead first, code while
  *  it builds, scan started immediately so "building" is literally
- *  true before the visitor taps the card. */
+ *  true before the visitor taps the card.
+ *  ADOPT PATH (Defect A fix, 2026-12-21): when the client created
+ *  the lead itself at confirm time it passes the id as adoptLeadId;
+ *  the lead is adopted — verified by id AND website URL — instead
+ *  of created a second time, and the gate/scan sequence runs
+ *  against it unchanged. A missing lead or a URL mismatch falls
+ *  back to creating a fresh lead: the demo must never fail because
+ *  the adoption claim was wrong. */
 export async function startDemoForVisitor(
   writers: DemoStartWriters,
   card: DemoStartCard,
+  adoptLeadId?: string,
 ): Promise<DemoStartResult> {
   const websiteUrl = normalizeDemoUrl(card.websiteUrl || '');
   if (!looksLikeDomain(websiteUrl)) return { ok: false, stage: 'validate' };
@@ -185,21 +212,35 @@ export async function startDemoForVisitor(
   const email = card.email.trim();
   const businessName = businessNameFromWebsiteUrl(websiteUrl);
   let leadId: string | null = null;
-  try {
-    const created = await writers.createLead({
-      _business_name: businessName,
-      _full_name: name || 'Website visitor',
-      _phone: null,
-      _email: email || null,
-      _website_url: websiteUrl,
-      _niche: 'general',
-      _secondary_url: null,
-      _scan_status: 'pending',
-    });
-    if (created.error || !created.data) return { ok: false, stage: 'create' };
-    leadId = created.data;
-  } catch {
-    return { ok: false, stage: 'create' };
+  let adopted = false;
+  if (adoptLeadId && writers.verifyAdoptedLead) {
+    try {
+      const found = await writers.verifyAdoptedLead(adoptLeadId);
+      if (found && sameDemoWebsiteUrl(found.websiteUrl, websiteUrl)) {
+        leadId = adoptLeadId;
+        adopted = true;
+      }
+    } catch {
+      // Verification failed — fall through to creation below.
+    }
+  }
+  if (!leadId) {
+    try {
+      const created = await writers.createLead({
+        _business_name: businessName,
+        _full_name: name || 'Website visitor',
+        _phone: null,
+        _email: email || null,
+        _website_url: websiteUrl,
+        _niche: 'general',
+        _secondary_url: null,
+        _scan_status: 'pending',
+      });
+      if (created.error || !created.data) return { ok: false, stage: 'create' };
+      leadId = created.data;
+    } catch {
+      return { ok: false, stage: 'create' };
+    }
   }
   // Gate code: only when there is an email to send it to, exactly as
   // the intake sends it before navigating. Best-effort — a failed
@@ -231,6 +272,7 @@ export async function startDemoForVisitor(
     }),
     gate,
     scanInvoked,
+    adopted,
   };
 }
 

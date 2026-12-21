@@ -228,9 +228,17 @@ describe('Bug 5 — a named-person request is a transfer, always', () => {
     expect(SIMULATION_RECEPTIONIST_SEGMENT).toContain('You may offer ONCE');
   });
 
-  it('the rule binds into Sara\'s built segment prompt', () => {
+  it('the rule binds into Sara\'s built segment prompt — TIGHTENED since 2026-12-21', () => {
+    // Sara-owns-platform fix: the shared segment keeps the original
+    // beat (legacy + presenter compositions are byte-identical),
+    // but Sara's segment build rewrites it — only an explicit
+    // Aspen-by-name ask hands the conversation over; the
+    // impersonation ban stands.
     const built = personaSegmentPrompt('sara', 'doorway', 'Jean-Luc Andriot Realty', SIMULATION_PROMPT);
-    expect(built.systemPrompt).toContain('A REQUEST FOR A NAMED PERSON IS A TRANSFER — ALWAYS');
+    expect(built.systemPrompt).not.toContain('A REQUEST FOR A NAMED PERSON IS A TRANSFER — ALWAYS');
+    expect(built.systemPrompt).toContain('ONLY an explicit ask for Aspen BY NAME');
+    expect(built.systemPrompt).toContain('never answer AS another person');
+    expect(built.systemPrompt).toContain('blonde lady');
   });
 
   it('the symmetric direction holds on the host side (asking Aspen for Sara = doorway)', () => {
